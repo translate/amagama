@@ -42,7 +42,7 @@ LOG_LINE = re.compile(
 TIMES = ("lookup_median_ms", "lookup_p95_ms", "lookup_timed")
 
 # A translation lookup: GET <prefix><source>/<target>/unit/...
-LOOKUP = re.compile(r"^/(?:api/v1|tmserver)/[^/]+/[^/]+/unit/")
+LOOKUP = re.compile(r"^/(?:api/v[12]|tmserver)/[^/]+/[^/]+/unit/")
 # The user agent of a Virtaal test instance, whose lookups aren't use.
 TEST_AGENT = " Test/instance"
 
