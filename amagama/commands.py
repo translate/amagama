@@ -378,7 +378,9 @@ class BuildTMDB(object):
                 added = current_app.tmdb.add_store(store, source_lang, target_lang,
                                                    project_style, commit=in_pieces, iid=iid)
                 units += added
-                skipped += sum(1 for u in store.units if u.istranslatable()) - added
+                # A plural stored as two pairs is one unit, not skipped less.
+                skipped += sum(1 for u in store.units if u.istranslatable()) - (
+                    added - getattr(store, "plural_pairs", 0))
             current_app.tmdb.finish_import(source_lang, iid, units, skipped,
                                            file_checksum(filename))
             self.files += 1
