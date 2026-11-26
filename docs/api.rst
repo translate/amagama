@@ -243,6 +243,28 @@ list containing zero or more results. The results contain the following fields:
 |           | fails none, or wasn't checked (added  |
 |           | since the last rebuild).              |
 +-----------+---------------------------------------+
+| forms     | Only for a plural: every form of its  |
+|           | translation, in its file's order      |
+|           | (``target`` is one of them, and a     |
+|           | form may be empty). A plural is       |
+|           | usually two suggestions: found by its |
+|           | singular English (with the form for   |
+|           | one), and by its plural (with the     |
+|           | form the language uses for most       |
+|           | counts); only the first where it has  |
+|           | one English text (Qt) or that form is |
+|           | empty.                                |
++-----------+---------------------------------------+
+| nplurals  | Only for a plural: how many forms the |
+|           | language has, by the file's           |
+|           | Plural-Forms, else Translate          |
+|           | Toolkit's table; where neither is     |
+|           | known, how many forms the file has.   |
+|           | ``null`` if that is more than ten,    |
+|           | more than any language has (a         |
+|           | Plural-Forms claiming more isn't      |
+|           | used).                                |
++-----------+---------------------------------------+
 
 An example:
 
@@ -290,6 +312,24 @@ An example:
          "checks": []
        }
      ]
+
+A plural's suggestion has its forms. ``%d files`` in Russian, whose plural
+English takes the form for most counts, the third:
+
+.. code-block:: json
+
+    [
+      {
+        "source": "%d files",
+        "quality": 100.0,
+        "target": "%d файлов",
+        "rank": 100.0,
+        "sources": ["gnome-51"],
+        "checks": [],
+        "forms": ["%d файл", "%d файла", "%d файлов"],
+        "nplurals": 3
+      }
+    ]
 
 
 .. _api#languages:
