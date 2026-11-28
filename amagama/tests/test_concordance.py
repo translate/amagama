@@ -31,6 +31,10 @@ UNITS = [
 @pytest.fixture
 def deployed(amagama_config, tmp_path):
     """A deployed TM of UNITS into Afrikaans, and "Open File" into Zulu."""
+    deploy(tmp_path)
+
+
+def deploy(tmp_path):
     runner = CliRunner()
     args = [("initdb", "-s", "en")]
     for lang, units in (("af", UNITS), ("zu", [("Open File", "Vula ifayela")])):
@@ -224,8 +228,8 @@ def test_unknown_source_language(deployed):
 def test_timeout(deployed, monkeypatch):
     """A search reading the sources too long gives what it has (nothing)
     and says it isn't complete; the connection goes on working."""
-    monkeypatch.setattr(tmdb, "_STRIP_ACCELERATORS",
-                        "(s.text || (SELECT '' FROM PG_SLEEP(0.2)))")
+    monkeypatch.setattr(tmdb, "WITHOUT_ACCELERATORS",
+                        "(%s || (SELECT '' FROM PG_SLEEP(0.2)))")
     app = amagama_server_factory()
     app.config["CONCORDANCE_TIMEOUT"] = 50
     with app.test_client() as client:
@@ -235,3 +239,51 @@ def test_timeout(deployed, monkeypatch):
         monkeypatch.undo()
         assert len(client.get("/api/v1/en/af/concordance?q=file").get_json()["matches"]) == 7
         assert client.get("/api/v1/en/af/unit/file").status_code == 200
+
+
+def plans(monkeypatch, *args, **options):
+    """The plans of the queries a concordance search for args runs to read
+    its candidates, without sequential scans where the planner has another
+    way."""
+    app = amagama_server_factory()
+    seen = []
+    with app.test_request_context():
+        db = app.tmdb
+        original = db.get_cursor
+
+        def get_cursor(schema=None):
+            cursor = original(schema)
+            execute = cursor.execute
+
+            def explained(statement, params=None):
+                if isinstance(statement, str) and statement.lstrip().startswith("WITH found"):
+                    execute("SET LOCAL enable_seqscan = off")
+                    execute("EXPLAIN " + statement, params)
+                    seen.extend(row[0] for row in cursor.fetchall())
+                return execute(statement, params)
+            cursor.execute = explained
+            return cursor
+        monkeypatch.setattr(db, "get_cursor", get_cursor)
+        db.concordance(*args, **options)
+    return "\n".join(seen)
+
+
+def test_indexes_used(deployed, monkeypatch):
+    """Whole words are found by each length band's full-text index, part of
+    a word by the sources' trigrams."""
+    plan = plans(monkeypatch, "printer is shared", "en", "af", whole_words=True)
+    for index in ("sources_up_to_28_text_idx", "sources_up_to_93_text_idx", "sources_long_idx"):
+        assert index in plan
+    plan = plans(monkeypatch, "ofile", "en", "af")
+    assert "sources_concordance_idx" in plan and "Seq Scan on sources" not in plan
+
+
+def test_without_pg_trgm(amagama_config, tmp_path, monkeypatch, pg_connection):
+    """Without pg_trgm there's no trigram index: part of a word is found by
+    reading every source, as before."""
+    monkeypatch.setattr(tmdb.TMDB, "_pg_trgm", staticmethod(lambda cursor: False))
+    deploy(tmp_path)
+    with pg_connection.cursor() as cursor:
+        cursor.execute("SELECT to_regclass('en.sources_concordance_idx')")
+        assert cursor.fetchone()[0] is None
+    assert sources(search("rofil")) == ["Profile"]

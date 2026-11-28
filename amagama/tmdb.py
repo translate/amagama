@@ -1260,6 +1260,13 @@ ORDER BY rank DESC{order};
         cursor.execute("""
             CREATE INDEX sources_long_idx ON sources USING gin(%s)
             WHERE length >= %%s""" % banded, (longest,))
+        # Concordance search for part of a word (#3227) reads the sources with
+        # their accelerator markers taken out: their trigrams find the few
+        # that may hold a phrase without reading them all. Without pg_trgm,
+        # it reads them all, under CONCORDANCE_TIMEOUT.
+        if self._pg_trgm(cursor):
+            cursor.execute("CREATE INDEX sources_concordance_idx ON sources "
+                           "USING gin ((%s) public.gin_trgm_ops)" % (WITHOUT_ACCELERATORS % "text"))
         # How many sources have each word, for lookups to match fewer of a
         # query's words (amagama.pruning); a word in fewer is rare.
         cursor.execute("""
@@ -1306,18 +1313,29 @@ ORDER BY rank DESC{order};
 
     @staticmethod
     def _btree_gin(cursor):
-        """Whether GIN indexes can hold a length (the btree_gin extension),
-        installing it if need be; it's PostgreSQL's own, but may be missing
-        or need rights this user hasn't."""
-        cursor.execute("SAVEPOINT btree_gin")
+        """Whether GIN indexes can hold a length (the btree_gin extension)."""
+        return TMDB._extension(cursor, "btree_gin")
+
+    @staticmethod
+    def _pg_trgm(cursor):
+        """Whether text can be indexed by its trigrams (the pg_trgm extension)."""
+        return TMDB._extension(cursor, "pg_trgm")
+
+    @staticmethod
+    def _extension(cursor, name):
+        """Whether the extension name is there, installing it if need be;
+        it's PostgreSQL's own, but may be missing or need rights this user
+        hasn't."""
+        cursor.execute("SAVEPOINT extension")
         try:
             # In public, not the schema being deployed: dropping that would
             # take the extension, and every index using it, with it.
-            cursor.execute("CREATE EXTENSION IF NOT EXISTS btree_gin SCHEMA public")
+            cursor.execute(sql.SQL("CREATE EXTENSION IF NOT EXISTS {} SCHEMA public").format(
+                sql.Identifier(name)))
         except psycopg2.Error:
-            cursor.execute("ROLLBACK TO SAVEPOINT btree_gin")
+            cursor.execute("ROLLBACK TO SAVEPOINT extension")
             return False
-        cursor.execute("RELEASE SAVEPOINT btree_gin")
+        cursor.execute("RELEASE SAVEPOINT extension")
         return True
 
     def _has_target_languages(self, cursor):
@@ -2269,7 +2287,8 @@ ORDER BY rank DESC{order};
             words = cursor.fetchone()[0] > 0
         params = {"config": config, "abstract": query.abstract, "loose": concordance_like(query),
                   "tlang": tlang, "candidates": CONCORDANCE_CANDIDATES}
-        holds = "%s %s %%(loose)s" % (_STRIP_ACCELERATORS, "LIKE" if query.case else "ILIKE")
+        holds = "%s %s %%(loose)s" % (WITHOUT_ACCELERATORS % "s.text",
+                                      "LIKE" if query.case else "ILIKE")
         if words:
             arms = []
             bands = source_bands(current_app.config.get("MIN_SIMILARITY"),
@@ -2351,8 +2370,9 @@ def indexed(text):
 # The most translations a concordance search reads, shortest English first,
 # as Virtaal's own TM does.
 CONCORDANCE_CANDIDATES = 1000
-# A source with its accelerator markers taken out, for a concordance search.
-_STRIP_ACCELERATORS = "REPLACE(REPLACE(REPLACE(s.text, '&', ''), '_', ''), '~', '')"
+# A text with its accelerator markers taken out, as a concordance search
+# reads the sources: the same expression as sources_concordance_idx's.
+WITHOUT_ACCELERATORS = "REPLACE(REPLACE(REPLACE(%s, '&', ''), '_', ''), '~', '')"
 
 # The longest queries of the shorter bands of sources, each band with its
 # own full-text index (source_bands()).

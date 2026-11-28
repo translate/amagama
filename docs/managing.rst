@@ -109,6 +109,13 @@ combinations in place of tens of millions of rows and their index. A
 deployed schema adds to a translation's combination where it would add a link
 (the write API, :ref:`repair_mojibake <managing#repair-mojibake>`).
 
+For :ref:`concordance search <api#concordance>` of part of a word, it indexes
+the sources' trigrams (PostgreSQL's ``pg_trgm`` extension, also trusted and
+installed in ``public`` if the user may): about twice the size of the sources'
+text. Without it, such a search reads every source; one that takes longer
+than ``CONCORDANCE_TIMEOUT`` (5 seconds) returns no matches, so on a large
+database part-of-word searches may find nothing without the index.
+
 .. _managing#dropdb:
 
 dropdb
