@@ -41,6 +41,8 @@ from amagama.mojibake import CANDIDATE_REGEX, unmangle
 from amagama.source_options import SourceOptions
 from amagama import plurals, pruning
 from amagama.vendored import abstraction
+from amagama.vendored import concordance as phrases
+from amagama.vendored import textfold
 from amagama.normalise import indexing_version
 from amagama.updater.languages import COUNTRY_CODES, normalise_language, not_language
 
@@ -152,6 +154,41 @@ def _snapshot_language(name):
     if parts:
         code += "@" + "_".join(parts)
     return lang_to_table(code) or name
+
+
+def concordance_like(query):
+    """A LIKE pattern every source query.find() can find the phrase in
+    matches: query.loose_like(), where its phrase isn't plain ASCII loosened
+    where find() folds more than LIKE and ILIKE do, so a source may match
+    and not hold the phrase but none holding it is missed. A non-ASCII
+    character (find() compares texts decomposed and case folded: ß is ss),
+    "ss" (for ß) and, if the source language has a dotless i, i become "%".
+    Only the source text is searched, so only its language's rule counts.
+    Compatibility forms (the "ﬁ" ligature for "fi") aren't loosened for."""
+    pattern = query.loose_like()
+    if query.is_plain():
+        return pattern
+    turkic = textfold.rule(query.langs.get("source")) == textfold.TURKIC_I
+    tokens = []
+    i = 0
+    while i < len(pattern):
+        char = pattern[i]
+        if char == "\\" and i + 1 < len(pattern):
+            # An escaped character (\% is a literal %) is kept as it is.
+            tokens.append(pattern[i:i + 2])
+            i += 2
+        elif pattern[i:i + 2].lower() == "ss":
+            tokens.append("%")
+            i += 2
+        elif not char.isascii() or (turkic and char in "iI"):
+            tokens.append("%")
+            i += 1
+        else:
+            tokens.append(char)
+            i += 1
+    # A run of wildcards is one; an escaped % isn't a wildcard.
+    return "".join(token for n, token in enumerate(tokens)
+                   if not (token == "%" and n and tokens[n - 1] == "%"))
 
 
 def snapshot_left_out(left_out):
@@ -2177,6 +2214,94 @@ ORDER BY rank DESC{order};
             if plural:
                 result['forms'], result['nplurals'] = plural
 
+    def concordance(self, text, source_lang, target_lang, side="source", case=False,
+                    whole_words=False, limit=phrases.LIMIT):
+        """The translations whose English holds the phrase text, found past
+        placeables and accelerators as Virtaal's own TM finds it, best first.
+
+        Only the English is searched: side "both" finds what "source" does
+        but isn't complete, and "target" is a 400 (translations have no index
+        to search by, #3227).
+
+        @return: {"matches": up to limit matches, "total": how many of the
+            translations read matched, "complete": False if more may match}"""
+        slang = lang_to_table(source_lang)
+        if slang not in self.source_langs:
+            abort(404)
+        tlang = self.listed_language(target_lang)
+        if slang == tlang or side not in ("source", "both") or "\x00" in text:
+            abort(400)
+        query = phrases.Query(text, case, whole_words,
+                              {"source": source_lang, "target": target_lang})
+        complete = side == "source"
+        if len(query.text.strip()) < phrases.MIN_LENGTH:
+            return {"matches": [], "total": 0, "complete": complete}
+        cursor = self.get_cursor(self.schema(slang))
+        rows = self._concordance_candidates(cursor, slang, tlang, query)
+        if rows is None or len(rows) >= CONCORDANCE_CANDIDATES:
+            complete = False
+        matches = []
+        for sid, source, target in rows or ():
+            found = phrases.match_hits(query, ("source",), {"source": [source]})
+            if found:
+                matches.append(phrases.describe(
+                    {"sid": sid, "source": source, "target": target}, found))
+        listed = phrases.rank(matches)[:limit]
+        self._add_sources(cursor, tlang, listed, self.check_names(slang))
+        return {"matches": listed, "total": len(matches), "complete": complete}
+
+    def _concordance_candidates(self, cursor, slang, tlang, query):
+        """(sid, source, target) of up to CONCORDANCE_CANDIDATES translations
+        into tlang whose English may hold query's phrase, shortest first; None
+        if reading them took longer than CONCORDANCE_TIMEOUT.
+
+        Whole words are found by the full-text indexes, a band at a time with
+        each band's own condition, so its index is used. Part of a word, or a
+        phrase of stop words alone, is found by reading every source: with
+        its accelerator markers taken out, a placeable anywhere."""
+        config = lang_to_config(slang)
+        words = None
+        # The full-text index compares words as stemmed, not as Virtaal
+        # folds them (Straße isn't strasse to it): a phrase that isn't plain
+        # ASCII is found by the LIKE pattern alone.
+        if query.whole_words and query.is_plain():
+            cursor.execute("SELECT NUMNODE(PHRASETO_TSQUERY(%s, %s))", (config, query.abstract))
+            words = cursor.fetchone()[0] > 0
+        params = {"config": config, "abstract": query.abstract, "loose": concordance_like(query),
+                  "tlang": tlang, "candidates": CONCORDANCE_CANDIDATES}
+        holds = "%s %s %%(loose)s" % (_STRIP_ACCELERATORS, "LIKE" if query.case else "ILIKE")
+        if words:
+            arms = []
+            bands = source_bands(current_app.config.get("MIN_SIMILARITY"),
+                                 current_app.config.get("MAX_LENGTH"))
+            for n, (lowest, highest) in enumerate(bands):
+                condition = " AND ".join(
+                    ["s.length >= %%(low%d)s" % n] * (lowest is not None) +
+                    ["s.length <= %%(high%d)s" % n] * (highest is not None))
+                params.update({"low%d" % n: lowest, "high%d" % n: highest})
+                arms.append("""SELECT s.sid, s.text, s.length FROM sources s
+                    WHERE s.vector @@ PHRASETO_TSQUERY(%%(config)s, %%(abstract)s) AND %s
+                    AND %s""" % (condition, holds))
+            found = " UNION ".join(arms)
+        else:
+            found = "SELECT s.sid, s.text, s.length FROM sources s WHERE %s" % holds
+        cursor.execute("SAVEPOINT concordance")
+        cursor.execute("SET LOCAL statement_timeout = %s",
+                       (current_app.config.get("CONCORDANCE_TIMEOUT", 5000),))
+        try:
+            cursor.execute("""WITH found AS (%s)
+                SELECT f.sid, f.text, t.text FROM found f
+                JOIN targets t ON t.sid = f.sid AND t.lang = %%(tlang)s
+                ORDER BY f.length, f.sid, t.text LIMIT %%(candidates)s""" % found, params)
+            rows = [tuple(row) for row in cursor.fetchall()]
+        except errors.QueryCanceled:
+            rows = None
+        # Rolled back on every path: SET LOCAL outlives RELEASE SAVEPOINT,
+        # and the timeout would bind the transaction's later queries.
+        cursor.execute("ROLLBACK TO SAVEPOINT concordance")
+        cursor.execute("RELEASE SAVEPOINT concordance")
+        return rows
+
     def _add_sources(self, cursor, tlang, results, check_names=None):
         """Give each result the names of the blocks it was imported from, and
         of the check_names ({bit: name}) it is flagged with."""
@@ -2222,6 +2347,12 @@ def indexed(text):
         return text, len(text)
     return found, len(found)
 
+
+# The most translations a concordance search reads, shortest English first,
+# as Virtaal's own TM does.
+CONCORDANCE_CANDIDATES = 1000
+# A source with its accelerator markers taken out, for a concordance search.
+_STRIP_ACCELERATORS = "REPLACE(REPLACE(REPLACE(s.text, '&', ''), '_', ''), '~', '')"
 
 # The longest queries of the shorter bands of sources, each band with its
 # own full-text index (source_bands()).
