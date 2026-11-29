@@ -28,6 +28,10 @@ jobs:
           python-version: ${{ matrix.python }}
           cache: pip
       - run: pip install -e ".[dev]"
+        env:
+          # lxml from a wheel, the newest with one for this Python: building
+          # it needs libxml2's headers, and a release may lag on a new Python.
+          PIP_ONLY_BINARY: lxml
       - name: Install Subversion
         run: command -v svn || (sudo apt-get update && sudo apt-get install -y subversion)
       - name: pytest
