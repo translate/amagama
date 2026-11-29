@@ -972,6 +972,36 @@ class TestCheck(object):
         age(10, 2)
         assert run(text, "--check").output == "x\n"
 
+    def test_languages_remapped(self, run, git_repo):
+        """A languages mapping added for a code the block has is a change,
+        even while it rests: only a fetch maps its files (#3896)."""
+        repo, git = git_repo
+        (repo / "po/pb.po").write_text("pb")
+        git("add", ".")
+        git("commit", "-q", "-m", "two")
+        text = block("x", "git", url=repo.as_uri(), files=["po/{lang}.po"], min_age_days=10)
+        run(text)
+        mapped = block("x", "git", url=repo.as_uri(), files=["po/{lang}.po"], min_age_days=10,
+                       languages={"pb": "pt_BR"})
+        assert run(mapped, "--check").output == "x\n"
+        run(mapped, "--block", "x")
+        state = json.loads((run.cache / "x/fetched.json").read_text())
+        assert state["languages"]["pt_BR"] == ["pb"]
+        assert run(mapped, "--check").output == ""
+        # Nor is a mapping for a code it hasn't; skipping one it has is.
+        other = block("x", "git", url=repo.as_uri(), files=["po/{lang}.po"], min_age_days=10,
+                      languages={"pb": "pt_BR", "xh": "zu"})
+        assert run(other, "--check").output == ""
+        skipped = block("x", "git", url=repo.as_uri(), files=["po/{lang}.po"], min_age_days=10,
+                        languages={"pb": "pt_BR", "zu": ""})
+        assert run(skipped, "--check").output == "x\n"
+        # And taking a skipped one in again, once that's fetched.
+        run(skipped, "--block", "x")
+        assert run(skipped, "--check").output == ""
+        again = block("x", "git", url=repo.as_uri(), files=["po/{lang}.po"], min_age_days=10,
+                      languages={"pb": "pt_BR", "zu": "zu"})
+        assert run(again, "--check").output == "x\n"
+
     def test_first_rest_staggered(self):
         def rest(name, fetches):
             b = load_sources_text(block(name, "translationproject", min_age_days=60))[0]
@@ -1156,6 +1186,30 @@ class TestRotation(object):
         assert result.exit_code == 0, result.output
         assert self.cached(run.cache, "zu", tmp_path) == "one"
         assert sorted(lang for path, lang in fetched(run.cache, "tp")) == list(self.LANGS)
+
+    def test_remapped_fetches_every_language(self, run, site, tmp_path):
+        """A rotating block whose languages are mapped otherwise fetches them
+        all at once: a carried language would keep its old code, and the block
+        stay changed (#3896). A skipped code is remembered while it isn't due."""
+        root, url = site
+        for lang in self.LANGS:
+            self.write(root, lang, "one")
+        text = block("tp", "translationproject", base_url=url + "/backups/last/", max_age_days=4)
+        self.fill(run, text)
+        mapped = block("tp", "translationproject", base_url=url + "/backups/last/",
+                       max_age_days=4, languages={"st": "", "zu": "zu_ZA"})
+        assert run(mapped, "--check").output == "tp\n"
+        assert run(mapped).exit_code == 0
+        state = json.loads((run.cache / "tp/fetched.json").read_text())
+        assert sorted(state["languages"]) == ["af", "xh", "zu_ZA"]
+        assert state["skipped_languages"] == ["st"]
+        assert run(mapped, "--check").output == ""
+        # A day on, a share is due; st is still known as skipped.
+        self.age(run.cache, 1)
+        assert run(mapped).exit_code == 0
+        state = json.loads((run.cache / "tp/fetched.json").read_text())
+        assert state["skipped_languages"] == ["st"]
+        assert sorted(state["languages"]) == ["af", "xh", "zu_ZA"]
 
     def test_rotating_after_whole_fetches(self, run, site, tmp_path):
         root, url = site

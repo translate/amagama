@@ -278,12 +278,13 @@ class Block(object):
     def changed(self, cache_dir):
         """Whether the source may differ from the last fetch.
 
-        A copy younger than min_age_days isn't checked at all. A source
-        without a usable fingerprint counts as changed once its copy is
-        max_age_days old; fetch() then tells whether it really did.
+        A copy younger than min_age_days isn't checked at all, unless its
+        languages are mapped otherwise since (remapped()). A source without
+        a usable fingerprint counts as changed once its copy is max_age_days
+        old; fetch() then tells whether it really did.
         """
         state = self.state(cache_dir)
-        if state is None:
+        if state is None or self.remapped(state):
             return True
         fetched = datetime.datetime.fromisoformat(state["fetched"])
         age = datetime.datetime.now(datetime.timezone.utc) - fetched
@@ -299,6 +300,18 @@ class Block(object):
         if fingerprint is None:
             return age >= datetime.timedelta(days=self.max_age_days)
         return state["fingerprint"] != fingerprint
+
+    def remapped(self, state):
+        """Whether the block's languages map a code its last fetch (state)
+        found otherwise: a mapping added or changed since, for a code it has,
+        which only a fetch applies to its files. A mapping taken out isn't
+        seen: the code's own form would need working out for every code."""
+        found = {lang: code for code, langs in state.get("languages", {}).items()
+                 for lang in langs}
+        found.update((lang, None) for lang in state.get("unknown_languages", ()))
+        found.update((lang, None) for lang in state.get("skipped_languages", ()))
+        return any(lang in found and found[lang] != map_language(lang, self.languages)
+                   for lang in self.languages)
 
     @property
     def rotates(self):
@@ -360,7 +373,9 @@ class Block(object):
         listed = (previous or {}).get("language_count")
         if self.rotates and (not available or listed and len(available) < listed / 2):
             raise FetchError("%d languages listed, %d last time" % (len(available), listed or 0))
-        due = self.due(previous, available) if self.rotates else None
+        # A mapping changed since applies to every language, due or not.
+        remapped = previous is not None and self.remapped(previous)
+        due = self.due(previous, available) if self.rotates and not remapped else None
         final = self.directory(cache_dir)
         new = final + ".new"
         shutil.rmtree(new, ignore_errors=True)
@@ -376,6 +391,9 @@ class Block(object):
                                for entry in carried.get(lang, [])))
             files = []
             unknown = set()
+            # Codes the block's languages skip: seen, for remapped().
+            skipped = set() if due is None else {
+                lang for lang in (previous or {}).get("skipped_languages", ()) if lang not in due}
             no_template = []
             codes = {}
             # Git keeps one repository per URL here, shared between blocks.
@@ -416,6 +434,8 @@ class Block(object):
                 if code is None:
                     if lang and lang not in self.languages:
                         unknown.add(lang)
+                    elif lang:
+                        skipped.add(lang)
                     os.remove(os.path.join(new, path))
                 else:
                     codes.setdefault(code, set()).add(lang)
@@ -496,6 +516,7 @@ class Block(object):
             "files": sorted(files),
             "hashes": hashes,
             "unknown_languages": sorted(unknown),
+            "skipped_languages": sorted(skipped),
             "outside_links": outside,
             "no_template": sorted(no_template),
             # ISO 639-3's retired codes, mapped or kept, by the code used.
