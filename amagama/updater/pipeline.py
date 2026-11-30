@@ -27,7 +27,7 @@ from amagama.tmdb import BUILD_PREFIX, OLD_PREFIX, lang_to_table, snapshot_left_
 from amagama import unit_checks
 from amagama.unit_checks import reject
 from amagama.updater import chromium, compressed
-from amagama.updater.formats import CHROMIUM, keyed, open_pieces, open_store
+from amagama.updater.formats import CHROMIUM, is_monolingual, keyed, open_pieces, open_store
 from amagama.updater.languages import described, described_retired
 from amagama.updater.pairing import paired_store, without_ids
 from amagama.updater.segment import segmented
@@ -78,6 +78,10 @@ def _import_file(path, recorded, slang, tlang, block, licence, format, template,
     try:
         if template is not None and not os.path.exists(template):
             return "no English template %s" % os.path.basename(template)
+        if template is None and format != CHROMIUM and is_monolingual(format):
+            # Fetched before its block had a template: read alone, its ids
+            # would be stored as the English.
+            return NO_TEMPLATE
         in_pieces = False
         if format == CHROMIUM:
             stores = [chromium.paired_store(path, template)]
@@ -115,6 +119,8 @@ def _import_file(path, recorded, slang, tlang, block, licence, format, template,
         return "%s: %s" % (type(e).__name__, e)
 
 
+# Why a monolingual file fetched before its block had a template is left out.
+NO_TEMPLATE = "no English template: fetched before its block had one"
 # Why a PO file keyed by id, read as ordinary PO, is left out: its keys would
 # be stored as the English.
 KEYED_PO = "PO keyed by id: format po-mono, with the English file as template, reads it"
