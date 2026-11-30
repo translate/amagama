@@ -577,6 +577,23 @@ class TestUpdate(object):
         assert lookup("zu", "Open file") == ["Vula ifayela"]
 
 
+def test_measured_source_language():
+    """A source language among the targets isn't looked up into itself: that
+    lookup is refused (#3905)."""
+    from amagama import measure
+
+    class TMDB:
+        def __init__(self):
+            self.pairs = set()
+
+        def translate_unit(self, text, slang, tlang):
+            assert slang != tlang
+            self.pairs.add((slang, tlang))
+    tmdb = TMDB()
+    assert measure.lookup_times(tmdb, "de")["lookups"] == 24
+    assert tmdb.pairs == {("de", "af"), ("de", "zu")}
+
+
 def test_import_file_unknown_language(amagama, tmp_path):
     path = tmp_path / "x.po"
     path.write_text(po("x!", ("Save file", "?")))
@@ -664,6 +681,34 @@ class TestUnchangedCopied(object):
             rebuild = json.load(f)["sourceLanguages"]["en"]["rebuild"]
         assert (rebuild["copied_blocks"], rebuild["copied_files"], rebuild["copied_targets"],
                 rebuild["files"]) == (1, 1, 1, 2)
+
+    def test_measured(self, run, site, tmp_path):
+        """Once swapped in, the lookups are timed and the schema measured, in
+        the statistics' rebuild record (#3905)."""
+        result = run("update", "-s", "en")
+        assert result.exit_code == 0, result.output
+        assert "Lookups: median " in result.output
+        with open(tmp_path / "cache" / "stats.json", encoding="utf-8") as f:
+            rebuild = json.load(f)["sourceLanguages"]["en"]["rebuild"]
+        # The same 36 every time, so rebuilds compare.
+        assert rebuild["lookups"] == 36
+        assert 0 < rebuild["lookup_median_ms"] <= rebuild["lookup_slowest_ms"]
+        assert 0 < rebuild["size_sources"] < rebuild["size_schema"]
+        assert 0 < rebuild["size_targets"] < rebuild["size_schema"]
+
+    def test_measuring_fails(self, run, site, tmp_path, monkeypatch):
+        """A failure to measure is said, and the rebuild stays live."""
+        import psycopg2
+        from amagama import measure
+
+        def fail(tmdb, slang):
+            raise psycopg2.OperationalError("gone")
+        monkeypatch.setattr(measure, "measure", fail)
+        result = run("update", "-s", "en")
+        assert result.exit_code == 0, result.output
+        assert "Couldn't measure the lookups: gone" in result.output
+        assert "Updated the statistics" in result.output
+        assert lookup("zu", "Open file") == ["Vula ifayela"]
 
     def test_forced_imports_all(self, run, site):
         root, url = site

@@ -439,7 +439,13 @@ Each source language has:
 |                 | couldn't read (``unreadable``); the blocks,     |
 |                 | files and targets it copied unchanged from the  |
 |                 | live data (``copied_blocks``, ``copied_files``, |
-|                 | ``copied_targets``); absent if unknown          |
+|                 | ``copied_targets``); once live, the median and  |
+|                 | slowest of a fixed set of ``lookups``           |
+|                 | (``lookup_median_ms``, ``lookup_slowest_ms``)   |
+|                 | and the schema's size in bytes, in all and of   |
+|                 | its sources and targets with their indexes      |
+|                 | (``size_schema``, ``size_sources``,             |
+|                 | ``size_targets``); absent if unknown            |
 +-----------------+-------------------------------------------------+
 | history         | ``built``, ``sources``, ``words``, ``targets``  |
 |                 | and ``languages`` (how many) at each of the     |
@@ -496,7 +502,10 @@ and closes the issue when nothing needs attention.
           "rebuild": {"started": "2026-11-01T05:00:00Z", "imported": "2026-11-01T12:00:00Z",
                       "swapped": "2026-11-01T13:00:00Z", "files": 100, "units": 2200,
                       "skipped": 400, "unreadable": 1, "copied_blocks": 0,
-                      "copied_files": 0, "copied_targets": 0},
+                      "copied_files": 0, "copied_targets": 0, "lookups": 36,
+                      "lookup_median_ms": 12.5, "lookup_slowest_ms": 80.2,
+                      "size_schema": 4100000, "size_sources": 900000,
+                      "size_targets": 2600000},
           "history": [
             {"built": "2026-11-01T12:00:00.000000Z", "sources": 1000, "words": 5000,
              "targets": 2000, "languages": 1,
@@ -504,7 +513,10 @@ and closes the issue when nothing needs attention.
              "rebuild": {"started": "2026-11-01T05:00:00Z", "imported": "2026-11-01T12:00:00Z",
                          "swapped": "2026-11-01T13:00:00Z", "files": 100, "units": 2200,
                          "skipped": 400, "unreadable": 1, "copied_blocks": 0,
-                         "copied_files": 0, "copied_targets": 0}}
+                         "copied_files": 0, "copied_targets": 0, "lookups": 36,
+                         "lookup_median_ms": 12.5, "lookup_slowest_ms": 80.2,
+                         "size_schema": 4100000, "size_sources": 900000,
+                         "size_targets": 2600000}}
           ]
         }
       },

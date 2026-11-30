@@ -19,7 +19,8 @@ pytestmark = pytest.mark.skipif(not SCRIPT.exists(), reason="no devsupport/ besi
 LEFT_OUT = {"targets": 5, "checks": {"printf": 3, "braces": 2, "script": 0}}
 REBUILD = {"started": "2026-11-23T20:01:39Z", "imported": "2026-11-24T05:23:45Z",
            "swapped": "2026-11-24T11:16:07Z", "files": 100, "units": 900, "skipped": 300,
-           "unreadable": 2}
+           "unreadable": 2, "lookups": 36, "lookup_median_ms": 41.5, "lookup_slowest_ms": 310.2,
+           "size_schema": 17000000000, "size_sources": 2000000000, "size_targets": 12000000000}
 
 
 @pytest.fixture
@@ -98,6 +99,10 @@ def test_later_runs_only_add(metrics, tmp_path):
     assert [row["built"] for row in rows] == [
         "2026-11-01T14:25:30Z", "2026-11-24T05:23:45Z", "2026-11-29T09:00:00Z"]
     assert (rows[2]["files"], rows[2]["unreadable"]) == ("100", "2")
+    # What was measured once it was live (#3905).
+    assert [rows[2][column] for column in ("lookups", "lookup_median_ms", "lookup_slowest_ms",
+                                           "size_schema", "size_sources", "size_targets")] == [
+        "36", "41.5", "310.2", "17000000000", "2000000000", "12000000000"]
     assert [(day["date"], day["ordinary"]) for day in read(tmp_path / "use.csv")] == [
         ("2026-11-23", "10"), ("2026-11-24", "8"), ("2026-11-29", "4")]
     assert sorted(path.name for path in (tmp_path / "builds").iterdir()) == [

@@ -21,7 +21,7 @@ import tempfile
 import psycopg2
 from flask import current_app
 
-from amagama import stats
+from amagama import measure, stats
 from amagama.commands import file_checksum
 from amagama.tmdb import BUILD_PREFIX, OLD_PREFIX, lang_to_table, snapshot_left_out
 from amagama import unit_checks
@@ -562,11 +562,29 @@ def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=prin
     os.replace(record + ".new", record)
     os.remove(pending)
     out("Swapped in '%s'; the replaced copy is %s%s." % (slang, OLD_PREFIX, slang))
+    swapped = stats.now()
     update_stats(slang, cache_dir, stats.left_out(rejected, leave_out), out,
-                 stats.rebuild(started, imported, stats.now(), files, units, skipped,
-                               len(unreadable), copied_counts))
+                 stats.rebuild(started, imported, swapped, files, units, skipped,
+                               len(unreadable), copied_counts, measured(slang, out)))
     report_failures(failed, out)
     return failed
+
+
+def measured(slang, out=print):
+    """measure.measure() of the swapped-in slang, said; a failure is reported,
+    not raised: the rebuild is live already."""
+    tmdb = current_app.tmdb
+    try:
+        found = measure.measure(tmdb, slang)
+    except (psycopg2.Error, OSError) as e:
+        with contextlib.suppress(psycopg2.Error):
+            tmdb.rollback(tmdb.connection)
+        out("Couldn't measure the lookups: %s" % e)
+        return {}
+    out("Lookups: median %.1f ms, slowest %.1f ms (%d); '%s' is %.2f GB." % (
+        found["lookup_median_ms"], found["lookup_slowest_ms"], found["lookups"], slang,
+        found["size_schema"] / 1e9))
+    return found
 
 
 def update_stats(slang, cache_dir, left_out, out=print, rebuild=None):
