@@ -180,7 +180,8 @@ per client address, with a burst of 50 answered at once. One past a limit
 gets a 429 with ``Retry-After: 30``. The rates are in the ``limit_req_zone``
 lines, the bursts in the two ``limit_req`` copies (``location /tmserver`` and
 ``location @amagama``). The access logs end with the header (``-`` when
-absent), and ``amagama-manage log_summary`` counts the three kinds::
+absent) and then the request's time in seconds (lines from before that was
+logged have none), and ``amagama-manage log_summary`` counts the three kinds::
 
     sudo /srv/amagama/venv/bin/amagama-manage log_summary /srv/amagama/logs/live-nginx.access.log
 
@@ -217,7 +218,8 @@ After the swap, an update computes the figures of the statistics page
 when it changes. ``amagama-stats.timer`` adds the lookups per day every night
 (``amagama-manage update_stats --only-use``), from the current access log and
 the last rotated one, so ``amagama`` must be able to read them (``ls -l
-/srv/amagama/logs``). Only totals are kept. To fill the page without waiting
+/srv/amagama/logs``). Only totals are kept, with each day's median and 95th
+percentile time of the lookups answered with 200. To fill the page without waiting
 for a rebuild, and to count the older logs once::
 
     sudo -u amagama env AMAGAMA_CONFIG=/srv/amagama/updater_settings.py \

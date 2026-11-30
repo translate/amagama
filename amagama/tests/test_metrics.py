@@ -43,7 +43,9 @@ def stats(built="2026-11-24T05:23:45.016916Z", days=(("2026-11-23", 10),), rebui
         en["rebuild"] = rebuild
     return {"version": 1, "sourceLanguages": {"en": en},
             "use": {"days": [{"date": date, "ordinary": n, "prefetch": 0, "bulk": 1,
-                              "limited": 0} for date, n in days]}}
+                              "limited": 0, "lookup_median_ms": 42.0, "lookup_p95_ms": 310.5,
+                              "lookup_timed": n}
+                             for date, n in days]}}
 
 
 def read(path):
@@ -79,8 +81,11 @@ def test_first_run(metrics, tmp_path):
     assert list(rows[0])[:len(metrics.COLUMNS)] == metrics.COLUMNS
     # Days from before the statistics, and each day's highest counts.
     assert read(out / "use.csv") == [
-        {"date": "2026-10-20", "ordinary": "400", "prefetch": "0", "bulk": "2", "limited": "0"},
-        {"date": "2026-11-23", "ordinary": "10", "prefetch": "0", "bulk": "1", "limited": "0"}]
+        {"date": "2026-10-20", "ordinary": "400", "prefetch": "0", "bulk": "2", "limited": "0",
+         "lookup_median_ms": "", "lookup_p95_ms": "", "lookup_timed": ""},
+        # Lookup times from the statistics, where the logs had them (#3906).
+        {"date": "2026-11-23", "ordinary": "10", "prefetch": "0", "bulk": "1", "limited": "0",
+         "lookup_median_ms": "42.0", "lookup_p95_ms": "310.5", "lookup_timed": "10"}]
     [saved] = (out / "builds").iterdir()
     assert saved.name == "en-2026-11-24T05-23-45Z.json.gz"
     assert json.loads(gzip.decompress(saved.read_bytes()))["targets"] == 70
@@ -123,3 +128,20 @@ def test_readme_kept_current(metrics, tmp_path):
     (tmp_path / "README.md").write_text("old columns\n", encoding="utf-8")
     metrics.update(stats(), str(tmp_path))
     assert (tmp_path / "README.md").read_text(encoding="utf-8") == metrics.README
+
+
+def test_times_from_the_fuller_count(metrics):
+    """A day counted again keeps the times of the count that timed the most
+    lookups, whatever its other counts (#3906)."""
+    kept = metrics.merge_use({}, [{"date": "2026-11-30", "ordinary": 100, "lookup_median_ms": 40.0,
+                                   "lookup_p95_ms": 300.0, "lookup_timed": 90}])
+    metrics.merge_use(kept, [{"date": "2026-11-30", "ordinary": 10, "lookup_median_ms": 90.0,
+                              "lookup_p95_ms": 900.0, "lookup_timed": 10}])
+    assert kept["2026-11-30"] == {"date": "2026-11-30", "ordinary": 100, "lookup_median_ms": 40.0,
+                                  "lookup_p95_ms": 300.0, "lookup_timed": 90}
+    # A count without times leaves them; one that timed more replaces them.
+    metrics.merge_use(kept, [{"date": "2026-11-30", "ordinary": 200}])
+    metrics.merge_use(kept, [{"date": "2026-11-30", "ordinary": 50, "lookup_median_ms": 35.0,
+                              "lookup_p95_ms": 250.0, "lookup_timed": 95}])
+    assert kept["2026-11-30"] == {"date": "2026-11-30", "ordinary": 200, "lookup_median_ms": 35.0,
+                                  "lookup_p95_ms": 250.0, "lookup_timed": 95}

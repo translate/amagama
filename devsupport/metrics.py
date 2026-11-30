@@ -34,7 +34,8 @@ COLUMNS = ["source", "built", "started", "imported", "swapped", "files", "units"
            "unreadable", "sources", "targets", "words", "languages", "blocks", "left_out",
            "lookups", "lookup_median_ms", "lookup_slowest_ms", "size_schema", "size_sources",
            "size_targets"]
-USE_COLUMNS = ["date", "ordinary", "prefetch", "bulk", "limited"]
+USE_COLUMNS = ["date", "ordinary", "prefetch", "bulk", "limited", "lookup_median_ms",
+               "lookup_p95_ms", "lookup_timed"]
 
 README = """\
 # amaGama metrics
@@ -52,7 +53,7 @@ what each figure means.
   Rebuilds from before the statistics kept these were filled in from the
   update journal, and the first row is the 2019 database (Legacy OSS) every
   rebuild loads first.
-- `use.csv`: lookups per day, by kind.
+- `use.csv`: lookups per day, by kind, and their median and 95th percentile times.
 - `builds/`: each rebuild's figures, as first seen.
 """
 
@@ -116,14 +117,26 @@ def write_csv(path, columns, found):
         writer.writerows(found)
 
 
+# A day's lookup times, and how many lookups they're of (lookup_timed): kept
+# from the count that timed the most.
+TIMES = ("lookup_median_ms", "lookup_p95_ms", "lookup_timed")
+
+
+def _timed(row):
+    return int(row.get(TIMES[-1]) or 0)
+
+
 def merge_use(kept, days):
     """kept ({date: row}) with days' counts, each kind's highest kept: the
-    server counts a day again as its logs grow."""
+    server counts a day again as its logs grow. A day's times are those of
+    the count that timed the most lookups."""
     for day in days:
         old = kept.setdefault(day["date"], {"date": day["date"]})
         for column, value in day.items():
-            if column != "date":
+            if column != "date" and column not in TIMES:
                 old[column] = max(int(old.get(column) or 0), int(value))
+        if _timed(day) and _timed(day) >= _timed(old):
+            old.update({column: day[column] for column in TIMES})
     return kept
 
 
