@@ -14,8 +14,9 @@ leaves _current_encoding, which read_line() decodes with, at UTF-8, so a
 file in ISO-8859-1, KOI8-R, ... with any non-ASCII text fails with
 UnicodeDecodeError. Drop this once Translate Toolkit fixes set_encoding().
 
-pypo.unescape() knows only \\n \\t \\r \\" and \\\\, and drops the backslash of
-any other escape: "\\033[1m" is read as "033[1m".
+pypo.unescape() knows only \\n \\t \\r \\" and \\\\ (and from 3.21.1 \\a \\b \\f
+\\v), and drops the backslash of any other escape: "\\033[1m" is read as
+"033[1m".
 """
 
 import re
@@ -54,7 +55,9 @@ def _unescape(match):
     return pypo.po_unescape_map.get(value) or _C_ESCAPES.get(value[1], value[1])
 
 
-if pypo.unescape("\\a") == "a":
+# Patched unless Translate Toolkit reads each escape added here: 3.21.1 reads
+# \a but still drops the backslash of an octal or hex escape.
+if pypo.unescape(r"\a\b\f\v\101\x41") != "\a\b\f\vAA":
     pypo.po_unescape_re = _escape
     pypo.unescapehandler = _unescape
     pypo._unquotefrompo.cache_clear()
