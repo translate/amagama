@@ -69,11 +69,6 @@ def reads(*formats):
 # a test fails when another is read wrongly, and when one of these is fixed,
 # to be taken out.
 KNOWN = {
-    "compose": [
-        ("Say &quot;hi&quot; &apos;now&apos;", "Say \"hi\" 'now'", "Say hi 'now'", "#3917"),
-        ("Spaces   kept", "Spaces   kept", "Spaces kept", "#3917"),
-        ('"Quoted"', '"Quoted"', "Quoted", "#3917"),
-    ],
     "joomla-ini": [
         ('"Say _QQ_hi_QQ_"', 'Say "hi"', "Say _QQ_hi_QQ_", "#3920"),
     ],
@@ -294,8 +289,12 @@ COMPOSE = XML + [
     (r"souffl\u00e9", "soufflé"),
     (r"Don\'t", "Don\\'t"),
     (r"\@string", "\\@string"),
+    # An escaped backslash masks what follows.
+    (r"Masked \\u00e9 and \\n", r"Masked \u00e9 and \n"),
     ("Spaces   kept", "Spaces   kept"),
     ('"Quoted"', '"Quoted"'),
+    ("  Ends kept ", "  Ends kept "),
+    ("Say <b>bold</b>   and  more", "Say <b>bold</b>   and  more"),
 ]
 
 
