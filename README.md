@@ -13,5 +13,5 @@ what each figure means.
   Rebuilds from before the statistics kept these were filled in from the
   update journal, and the first row is the 2019 database (Legacy OSS) every
   rebuild loads first.
-- `use.csv`: lookups per day, by kind.
+- `use.csv`: lookups per day, by kind, and their median and 95th percentile times.
 - `builds/`: each rebuild's figures, as first seen.
