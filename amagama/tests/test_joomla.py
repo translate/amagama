@@ -205,6 +205,9 @@ def test_update(run, joomla):
     assert lookup("af", "Save") == ["Stoor"]
     assert lookup("af", "Article") == ["Artikel"]
     assert lookup("sr@latin", "Save") == ["Sačuvaj"]
+    # Its files' English is recorded as the template gives it: not
+    # changed again for that (#3902).
+    assert run(joomla_block(dict(settings, max_age_days=0)), "--check").output == ""
 
 
 def test_fetch_some_languages(joomla, tmp_path):

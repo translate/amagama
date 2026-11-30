@@ -1002,6 +1002,28 @@ class TestCheck(object):
                       languages={"pb": "pt_BR", "zu": "zu"})
         assert run(again, "--check").output == "x\n"
 
+    def test_template_given(self, run, git_repo):
+        """A template given since the last fetch is a change, even while the
+        block rests: only a fetch records each file's English (#3902)."""
+        repo, git = git_repo
+        (repo / "po/en.po").write_text("en")
+        (repo / "po/en_US.po").write_text("en")
+        git("add", ".")
+        git("commit", "-q", "-m", "two")
+        settings = {"url": repo.as_uri(), "files": ["po/{lang}.po"],
+                    "exclude": ["po/en.po", "po/en_US.po"], "min_age_days": 10}
+        run(block("x", "git", **settings))
+        templated = block("x", "git", format="po-mono", template="po/en.po", **settings)
+        assert run(templated, "--check").output == "x\n"
+        run(templated, "--block", "x")
+        state = json.loads((run.cache / "x/fetched.json").read_text())
+        assert sorted(tuple(entry) for entry in state["files"]) == [
+            ("po/af.po", "af", "po/en.po"), ("po/zu.po", "zu", "po/en.po")]
+        assert run(templated, "--check").output == ""
+        # Another template since is a change too, the repository as it was.
+        moved = block("x", "git", format="po-mono", template="po/en_US.po", **settings)
+        assert run(moved, "--check").output == "x\n"
+
     def test_first_rest_staggered(self):
         def rest(name, fetches):
             b = load_sources_text(block(name, "translationproject", min_age_days=60))[0]

@@ -100,6 +100,28 @@ def test_md5_mismatch(moodle, tmp_path):
         Moodle({"release": "5.1", "base_url": url, "pause": 0}).fetch(str(tmp_path / "out"))
 
 
+def test_template_given_rotating(run, moodle):
+    """A rotating block whose fetch record has no template fetches every
+    language again, resting or not, each with its English (#3902)."""
+    root, url = moodle
+    run(moodle_block(url, max_age_days=0))
+    path = run.cache / "moodle/fetched.json"
+    state = json.loads(path.read_text())
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    # As fetched before the block had a template, every language just done.
+    state.update(files=[entry[:2] for entry in state["files"]], fetched=now, language_count=2,
+                 language_fetched={"af": now, "de": now})
+    state["by_language"] = {lang: [entry for entry in state["files"] if entry[1] == lang]
+                            for lang in ("af", "de")}
+    path.write_text(json.dumps(state))
+    text = moodle_block(url, max_age_days=4)
+    assert run(text, "--check").output == "moodle\n"
+    assert run(text).exit_code == 0
+    assert fetched(run.cache, "moodle") == [
+        ("af/moodle.php", "af", "en/moodle.php"), ("de_wp/moodle.php", "de", "en/moodle.php")]
+    assert run(text, "--check").output == ""
+
+
 def test_bad_index(moodle):
     root, url = moodle
     (root / "5.1/languages.md5").write_text("<html>Not found</html>\n")
