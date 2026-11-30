@@ -31,7 +31,9 @@ import os
 import sys
 
 COLUMNS = ["source", "built", "started", "imported", "swapped", "files", "units", "skipped",
-           "unreadable", "sources", "targets", "words", "languages", "blocks", "left_out"]
+           "unreadable", "sources", "targets", "words", "languages", "blocks", "left_out",
+           "lookups", "lookup_median_ms", "lookup_slowest_ms", "size_schema", "size_sources",
+           "size_targets"]
 USE_COLUMNS = ["date", "ordinary", "prefetch", "bulk", "limited"]
 
 README = """\
