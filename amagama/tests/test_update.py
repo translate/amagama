@@ -584,6 +584,18 @@ def test_import_file_unknown_language(amagama, tmp_path):
         assert pipeline.import_file(str(path), "en", "x!", "tp", None) == "unknown language x!"
 
 
+def test_import_file_monolingual_without_template(amagama, tmp_path):
+    """A monolingual file fetched before its block had a template is left
+    out, not read alone with its ids as the English (#3902)."""
+    path = tmp_path / "af.po"
+    path.write_text(po("af", ("app.save", "Stoor"), ("app.open", "Maak oop")))
+    with amagama.app_context():
+        assert pipeline.import_file(str(path), "en", "af", "x", None, format="po-mono") == \
+            pipeline.NO_TEMPLATE
+        assert pipeline.import_file(str(path), "en", "af", "x", None, format="json") == \
+            pipeline.NO_TEMPLATE
+
+
 def block_rows(pg_connection, schema, block):
     """(source, target, lang, checks, file) of what block supplied in schema."""
     return sorted(query(pg_connection, """SELECT s.text, t.text, t.lang, t.checks, i.filename
