@@ -279,12 +279,13 @@ class Block(object):
         """Whether the source may differ from the last fetch.
 
         A copy younger than min_age_days isn't checked at all, unless its
-        languages are mapped otherwise since (remapped()). A source without
+        languages are mapped otherwise since (remapped()) or it has a template
+        since (untemplated()). A source without
         a usable fingerprint counts as changed once its copy is max_age_days
         old; fetch() then tells whether it really did.
         """
         state = self.state(cache_dir)
-        if state is None or self.remapped(state):
+        if state is None or self.remapped(state) or self.untemplated(state):
             return True
         fetched = datetime.datetime.fromisoformat(state["fetched"])
         age = datetime.datetime.now(datetime.timezone.utc) - fetched
@@ -300,6 +301,14 @@ class Block(object):
         if fingerprint is None:
             return age >= datetime.timedelta(days=self.max_age_days)
         return state["fingerprint"] != fingerprint
+
+    def untemplated(self, state):
+        """Whether the block has a template its last fetch (state) didn't
+        record for its files: one given or changed since, which only a fetch
+        applies."""
+        return self.template is not None and any(
+            len(entry) < 3 or entry[2] != self.template_for(entry[0])
+            for entry in state.get("files", ()))
 
     def remapped(self, state):
         """Whether the block's languages map a code its last fetch (state)
@@ -373,9 +382,10 @@ class Block(object):
         listed = (previous or {}).get("language_count")
         if self.rotates and (not available or listed and len(available) < listed / 2):
             raise FetchError("%d languages listed, %d last time" % (len(available), listed or 0))
-        # A mapping changed since applies to every language, due or not.
-        remapped = previous is not None and self.remapped(previous)
-        due = self.due(previous, available) if self.rotates and not remapped else None
+        # A mapping changed, or a template given, since applies to every
+        # language, due or not.
+        every = previous is not None and (self.remapped(previous) or self.untemplated(previous))
+        due = self.due(previous, available) if self.rotates and not every else None
         final = self.directory(cache_dir)
         new = final + ".new"
         shutil.rmtree(new, ignore_errors=True)
