@@ -31,6 +31,8 @@ from translate.misc.multistring import multistring
 from translate.storage import factory, po, poheader, tmx, xliff
 from translate.storage.base import TranslationStore, TranslationUnit
 
+from amagama.updater import aresource_compat  # noqa: F401 - patches the Android reader
+
 FORMATS = {
     "po": ("translate.storage.po", "pofile", {}),
     "mo": ("translate.storage.mo", "mofile", {}),
