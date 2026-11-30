@@ -433,7 +433,7 @@ ORDER BY rank DESC{order};
     def __init__(self, *args, **kwargs):
         super(TMDB, self).__init__(*args, **kwargs)
         self._available_langs = {}
-        self._sources = None
+        self._forget_sources()
         self._weights = {}
         self._licences = {}
         self._check_names = {}
@@ -458,7 +458,7 @@ ORDER BY rank DESC{order};
         """Work on the schemas named <prefix><lang> instead of the live ones."""
         self.schema_prefix = prefix
         self._available_langs = {}
-        self._sources = None
+        self._forget_sources()
         self._weights = {}
         self._licences = {}
         self._check_names = {}
@@ -577,6 +577,8 @@ ORDER BY rank DESC{order};
         count = add(iid)
         if iid is not None:
             self.finish_import(slang, iid, count, total - count)
+            # The import is listed with the blocks (block api), stored or not.
+            self._forget_sources()
         return count
 
     @staticmethod
@@ -1189,7 +1191,7 @@ ORDER BY rank DESC{order};
             self.rollback(cursor.connection)
             raise
         self._available_langs = {}
-        self._sources = None
+        self._forget_sources()
         self._weights = {}
         self._licences = {}
         self._check_names = {}
@@ -1226,6 +1228,13 @@ ORDER BY rank DESC{order};
             }
 
         return self._available_langs
+
+    def _forget_sources(self):
+        """Read the blocks again when next asked, and drop what was made from
+        them: sources_replies is for the web app's replies made from sources
+        (#3911), kept until then."""
+        self._sources = None
+        self.sources_replies = {}
 
     @property
     def sources(self):
@@ -1662,7 +1671,7 @@ ORDER BY rank DESC{order};
 
         if count:
             self._available_langs = {}
-            self._sources = None
+            self._forget_sources()
             self._weights = {}
             self._licences = {}
         self._check_names = {}

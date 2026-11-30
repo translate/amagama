@@ -318,7 +318,10 @@ The names are those suggestions give in :ref:`sources
 <api#tm-suggestion-results>`. Titles are in the language ``?lang=`` asks for,
 or else the best of ``Accept-Language``, among the :ref:`translated ones
 <sources#titles>`; otherwise English. The reply gives that language as
-``lang`` and its text direction (``ltr`` or ``rtl``) as ``dir``.
+``lang`` and its text direction (``ltr`` or ``rtl``) as ``dir``. It changes only
+with a rebuild, or with units added through the :ref:`write API
+<api#write>`: it has an ``ETag``, so a client that sends it back
+(``If-None-Match``) gets a 304 instead of the list again.
 
 +-----------------+-------------------------------------------------+
 | Field           | Description                                     |
