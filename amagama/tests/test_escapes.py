@@ -72,9 +72,6 @@ KNOWN = {
     "joomla-ini": [
         ('"Say _QQ_hi_QQ_"', 'Say "hi"', "Say _QQ_hi_QQ_", "#3920"),
     ],
-    "dtd": [
-        ("souffl&#233; &#xE9;", "soufflé é", "souffl&#233; &#xE9;", "#3919"),
-    ],
 }
 
 
@@ -441,6 +438,11 @@ def test_dtd(tmp_path):
         ("Save &amp; close", "Save & close"),
         ("Say &quot;hi&quot;", 'Say "hi"'),
         ("souffl&#233; &#xE9;", "soufflé é"),
+        ("No-break&#160;space", "No-break\u00a0space"),
+        # An escaped & before what reads as an entity stays escaped, to tell
+        # it from a reference: Translate Toolkit's text, as Virtaal shows it.
+        ("&amp;#233; escaped", "&amp;#233; escaped"),
+        ("Brand &brandShortName; kept", "Brand &brandShortName; kept"),
         ("It's", "It's"),
         (PLAIN, PLAIN),
     ]
