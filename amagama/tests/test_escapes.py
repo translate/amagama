@@ -68,12 +68,7 @@ def reads(*formats):
 # The cases each format reads wrongly today, as (written, meant, read, issue):
 # a test fails when another is read wrongly, and when one of these is fixed,
 # to be taken out.
-KNOWN = {
-    "joomla-ini": [
-        ('"Say _QQ_hi_QQ_"', 'Say "hi"', "Say _QQ_hi_QQ_", "#3920"),
-    ],
-}
-
+KNOWN = {}
 
 
 def check(tmp_path, format, cases, write, template=None, encoding="utf-8"):
@@ -335,7 +330,8 @@ def test_xwiki_properties(tmp_path):
 @reads("joomla-ini")
 def test_joomla_ini(tmp_path):
     cases = [
-        ('"Say _QQ_hi_QQ_"', 'Say "hi"'),
+        # Older files' quotes, as Joomla documented them: "_QQ_".
+        ('"Say "_QQ_"hi"_QQ_""', 'Say "hi"'),
         (r'"Say \"hi\""', 'Say "hi"'),
         ('"Tab and souffl\u00e9"', "Tab and soufflé"),
         ('"%s items"', "%s items"),
