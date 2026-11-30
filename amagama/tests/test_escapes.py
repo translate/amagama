@@ -76,13 +76,7 @@ KNOWN = {
         ("souffl&#233; &#xE9;", "soufflé é", "souffl&#233; &#xE9;", "#3919"),
     ],
 }
-# PHP's octal and \u{...} escapes are kept, and from Translate Toolkit 3.21.1
-# \$ too (#3918).
-for _format in ("php", "laravel"):
-    KNOWN[_format] = [(r'"\x41\101"', "AA", "A101", "#3918"),
-                      (r'"souffl\u{e9}"', "soufflé", "soufflu{e9}", "#3918")]
-    if translate_version >= (3, 21, 1):
-        KNOWN[_format].append((r'"\$price"', "$price", "\\$price", "#3918"))
+
 
 
 def check(tmp_path, format, cases, write, template=None, encoding="utf-8"):
@@ -366,8 +360,13 @@ PHP = [
     (r'"Tab\there"', "Tab\there"),
     (r'"\x41\101"', "AA"),
     (r'"souffl\u{e9}"', "soufflé"),
-    (r'"\$price"', "$price"),
+    # From Translate Toolkit 3.21.1, a PHP string's text marks an interpolated
+    # variable as {$name} and so escapes a literal $, as Virtaal shows it.
+    (r'"\$price"', "\\$price" if translate_version >= (3, 21, 1) else "$price"),
     (r'"Say \"hi\""', 'Say "hi"'),
+    (r'"\xc3\xa9 utf-8"', "é utf-8"),
+    (r'"It\'s kept"', "It\\'s kept"),
+    (r'"\e[1mVet"', "\x1b[1mVet"),
     ("'" + PLAIN + "'", PLAIN),
 ]
 
