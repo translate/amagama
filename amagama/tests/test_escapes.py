@@ -69,12 +69,8 @@ def reads(*formats):
 # a test fails when another is read wrongly, and when one of these is fixed,
 # to be taken out.
 KNOWN = {
-    "android": [
-        (PLAIN, PLAIN, PLAIN.replace("\u00a0", " "), "#3916"),
-    ],
     "compose": [
         ("Say &quot;hi&quot; &apos;now&apos;", "Say \"hi\" 'now'", "Say hi 'now'", "#3917"),
-        (PLAIN, PLAIN, PLAIN.replace("\u00a0", " "), "#3916"),
         ("Spaces   kept", "Spaces   kept", "Spaces kept", "#3917"),
         ('"Quoted"', '"Quoted"', "Quoted", "#3917"),
     ],
@@ -267,6 +263,13 @@ ANDROID = [case for case in XML if "&quot;" not in case[0]] + [
     (r"souffl\u00e9", "soufflé"),
     ("<![CDATA[<b>bold</b> & more]]>", "<b>bold</b> & more"),
     ("Spaces   collapse", "Spaces collapse"),
+    ("Tabs\t\t and\n lines", "Tabs and lines"),
+    ("100\u202f%, a\u2009b, c\u00a0d", "100\u202f%, a\u2009b, c\u00a0d"),
+    ("&#160;Kept&#160;", "\u00a0Kept\u00a0"),
+    (r"\u00a0Escaped\u00A0", "\u00a0Escaped\u00a0"),
+    # A Supplementary Private Use character (an icon font's) is kept.
+    ("\U000F00A0 icon", "\U000F00A0 icon"),
+    ("Say <b>bold</b> and <i>it</i> now", "Say <b>bold</b> and <i>it</i> now"),
     ('"Quoted   keeps"', "Quoted   keeps"),
 ]
 
