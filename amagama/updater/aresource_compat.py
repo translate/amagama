@@ -15,6 +15,12 @@ Translate Toolkit collapses with \\s and trims with str.strip(), which take
 them too (#3916). While its reader works, each such space stands in as a
 character of the Supplementary Private Use Area, which no collapsing or
 trimming takes, and is put back in the text it reads.
+
+Compose Multiplatform's resources look like Android's, but its build reads
+a string's text taking only \\uXXXX, \\n, \\t and \\\\ as escapes, quotes and
+whitespace as they are (handleSpecialCharacters). Translate Toolkit reads
+them by Android's rules, dropping quotes and collapsing and trimming
+whitespace (#3917).
 """
 
 import contextvars
@@ -45,6 +51,31 @@ def _held_process_string(self, content):
     return text.translate(_HOLD), trim_start, trim_end
 
 
+# Compose's escapes, read left to right, so an escaped backslash masks what
+# follows it ("\\\\u00e9" is "\\u00e9").
+_COMPOSE_ESCAPE = re.compile(r"\\(?:u([0-9a-fA-F]{4})|(.))", re.DOTALL)
+_COMPOSE_CHARACTER = {"n": "\n", "t": "\t", "\\": "\\"}
+
+
+def _compose_escape(match):
+    if match[1]:
+        return chr(int(match[1], 16))
+    return _COMPOSE_CHARACTER.get(match[2], match[0])
+
+
+def _compose_string(self, content):
+    """A Compose string's text: its escapes decoded, nothing else changed."""
+    return _COMPOSE_ESCAPE.sub(_compose_escape, content), False, False
+
+
+def _android_or_compose(android):
+    def process_string(self, content):
+        if not self.escape_all:
+            return _compose_string(self, content)
+        return android(self, content)
+    return process_string
+
+
 def _put_back_text_value(self, xmltarget):
     if _STAND_IN.search(etree.tostring(xmltarget, encoding="unicode", with_tail=False)):
         held = _holding.set(False)
@@ -62,6 +93,17 @@ def _collapses_no_break_spaces():
     return store.units[0].source != "\u00a0a\u00a0\u00a0b\u00a0"
 
 
+def _reads_compose_as_android():
+    store = aresource.CMPResourceFile()
+    store.parse(b'<resources><string name="a">"Quoted"  text</string></resources>')
+    return store.units[0].source != '"Quoted"  text'
+
+
+_android = _process_string
 if _collapses_no_break_spaces():
-    aresource.DecodingXMLParser.process_string = _held_process_string
+    _android = _held_process_string
     aresource.AndroidResourceUnit.get_xml_text_value = _put_back_text_value
+if _reads_compose_as_android():
+    aresource.DecodingXMLParser.process_string = _android_or_compose(_android)
+elif _android is not _process_string:
+    aresource.DecodingXMLParser.process_string = _android
