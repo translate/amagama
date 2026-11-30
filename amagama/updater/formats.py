@@ -32,6 +32,7 @@ from translate.storage import factory, po, poheader, tmx, xliff
 from translate.storage.base import TranslationStore, TranslationUnit
 
 from amagama.updater import aresource_compat  # noqa: F401 - patches the Android reader
+from amagama.updater import php_compat  # noqa: F401 - patches PHP's string escapes
 
 FORMATS = {
     "po": ("translate.storage.po", "pofile", {}),
