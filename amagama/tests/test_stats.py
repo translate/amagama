@@ -390,6 +390,37 @@ class TestUse(object):
         days = {day["date"]: day["ordinary"] for day in stats.load(filename)["use"]["days"]}
         assert days == {"2026-11-12": 3, "2026-11-13": 2, "2026-11-14": 2}
 
+    def test_a_day_keeps_the_fuller_runs_times(self, tmp_path):
+        """A day's lookup times are those of the run that read more of its
+        lookups, not a mix (#3906)."""
+        full = tmp_path / "full.log"
+        full.write_text("".join(log_line("14/Nov/2026:10:00:0%d" % n).replace("\n", " 0.%d00\n" % n)
+                                for n in range(1, 5)), encoding="utf-8")
+        part = tmp_path / "part.log"
+        part.write_text(log_line("14/Nov/2026:11:00:00").replace("\n", " 2.000\n"),
+                        encoding="utf-8")
+        untimed = tmp_path / "untimed.log"
+        untimed.write_text("".join([log_line("14/Nov/2026:09:00:00")] * 9), encoding="utf-8")
+        filename = str(tmp_path / "stats.json")
+
+        def day():
+            [found] = stats.load(filename)["use"]["days"]
+            return (found["ordinary"], found.get("lookup_median_ms"), found.get("lookup_p95_ms"),
+                    found.get("lookup_timed"))
+        stats.update_use(filename, [str(full)])
+        assert day() == (4, 250.0, 400.0, 4)
+        stats.update_use(filename, [str(part)])
+        assert day() == (4, 250.0, 400.0, 4)
+        # More lookups but no times (a log from before they were logged).
+        stats.update_use(filename, [str(untimed)])
+        assert day() == (9, 250.0, 400.0, 4)
+        # A run that timed more, though the day's merged counts are higher.
+        more = tmp_path / "more.log"
+        more.write_text("".join(log_line("14/Nov/2026:12:00:0%d" % n).replace("\n", " 0.050\n")
+                                for n in range(5)), encoding="utf-8")
+        stats.update_use(filename, [str(more)])
+        assert day() == (9, 50.0, 50.0, 5)
+
     def test_keeps_a_year_up_to_the_newest_day(self, tmp_path):
         old = tmp_path / "old.log"
         old.write_text(log_line("12/Nov/2025:10:00:00") + log_line("13/Nov/2025:10:00:00"),

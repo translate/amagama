@@ -458,7 +458,10 @@ Each source language has:
 ``use`` has ``computed`` and ``days``: per day (in the server's time zone),
 ``date`` and the lookups by kind, ``ordinary``, ``prefetch`` and ``bulk``
 (see :ref:`Sec-Purpose <api#prefetch>`), with ``limited``, how many of them
-were refused with a 429. They are totals only.
+were refused with a 429, and the median and 95th percentile times in
+milliseconds of those answered with a 200 (``lookup_median_ms``,
+``lookup_p95_ms``) and how many those were (``lookup_timed``), where the log
+has times. They are totals only.
 
 A daily workflow keeps these figures over time on the repository's
 ``metrics`` branch: a row per source language and rebuild in ``rebuilds.csv``,

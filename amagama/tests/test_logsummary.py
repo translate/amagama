@@ -94,6 +94,25 @@ def test_lookups_per_day(logs, tmp_path):
         "2026-11-07": {ORDINARY: 2, PREFETCH: 1, BULK: 3, "limited": 2}}
 
 
+def test_lookup_times_per_day(tmp_path):
+    """Each day's answered lookups' median and 95th percentile times, from
+    the time at the end of the line; older lines have none (#3906)."""
+    log = tmp_path / "live-nginx.access.log"
+    log.write_text("".join(
+        [line(purpose="-").replace("\n", " %s\n" % took) for took in ("0.010", "0.020", "0.030")]
+        + [line(purpose="prefetch").replace("\n", " 1.000\n")]
+        # Refused, and a test instance's: not timed.
+        + [line(purpose="-", status=429).replace("\n", " 9.000\n")]
+        + [line(purpose="-").replace("Virtaal/1.1.0", "Virtaal/1.1.0 Test/instance")
+           .replace("\n", " 9.000\n")]
+        + [line(purpose="-").replace("07/Nov", "08/Nov")]), encoding="utf-8")
+    days = lookups_per_day([str(log)])
+    assert days["2026-11-07"] == {ORDINARY: 4, PREFETCH: 1, BULK: 0, "limited": 1,
+                                  "lookup_median_ms": 25.0, "lookup_p95_ms": 1000.0,
+                                  "lookup_timed": 4}
+    assert days["2026-11-08"] == {ORDINARY: 1, PREFETCH: 0, BULK: 0, "limited": 0}
+
+
 def test_log_summary_command(logs):
     result = CliRunner().invoke(manage, ["log_summary", *map(str, logs)])
     assert result.exit_code == 0, result.output

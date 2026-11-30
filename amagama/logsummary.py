@@ -12,6 +12,7 @@ measure each client's lookup rate."""
 import collections
 import gzip
 import re
+import statistics
 from datetime import datetime, timedelta, timezone
 
 ORDINARY = "ordinary"
@@ -22,7 +23,8 @@ KINDS = (ORDINARY, PREFETCH, BULK)
 API_PREFIXES = ("/api/", "/tmserver/")
 
 # The combined format, optionally followed by the quoted Sec-Purpose header
-# (deploy/nginx-amagama.conf's "amagama" format). nginx escapes quotes in
+# and then the request's time in seconds (deploy/nginx-amagama.conf's
+# "amagama" format; older logs lack either). nginx escapes quotes in
 # variables as \x22, so a quoted field has none.
 # $time_local, parsed by hand: strptime's %b follows the locale.
 TIME = re.compile(
@@ -33,7 +35,11 @@ MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 LOG_LINE = re.compile(
     r'^(?P<client>\S+) \S+ \S+ \[(?P<time>[^\]]*)\] "(?P<request>[^"]*)" '
     r'(?P<status>\d{3}) \S+ '
-    r'"[^"]*" "(?P<agent>[^"]*)"(?: "(?P<purpose>[^"]*)")?')
+    r'"[^"]*" "(?P<agent>[^"]*)"(?: "(?P<purpose>[^"]*)")?(?: (?P<took>\d+(?:\.\d+)?))?')
+
+# A day's lookup times: their median and 95th percentile, in milliseconds,
+# and how many lookups they're of.
+TIMES = ("lookup_median_ms", "lookup_p95_ms", "lookup_timed")
 
 # A translation lookup: GET <prefix><source>/<target>/unit/...
 LOOKUP = re.compile(r"^/(?:api/v1|tmserver)/[^/]+/[^/]+/unit/")
@@ -126,9 +132,12 @@ def _seconds(time_local):
 
 def lookups_per_day(paths):
     """Count the lookups (GET .../unit/) on each day, in the logs' time zone:
-    {"YYYY-MM-DD": {kind: lookups, "limited": 429s}}. Test instances'
+    {"YYYY-MM-DD": {kind: lookups, "limited": 429s}}, with the median and
+    95th percentile times in milliseconds of those answered with a 200, and
+    how many those were (TIMES), where the log has times. Test instances'
     lookups are left out; nothing about a client is kept."""
     days = {}
+    times = {}
     for match, kind in _requests(paths):
         method, path = match.group("request").split(" ")[:2]
         if method != "GET" or not LOOKUP.match(path) or \
@@ -143,6 +152,13 @@ def lookups_per_day(paths):
         counts[kind] += 1
         if match.group("status") == "429":
             counts["limited"] += 1
+        elif match.group("status") == "200" and match.group("took"):
+            times.setdefault(date, []).append(float(match.group("took")))
+    for date, took in times.items():
+        took.sort()
+        days[date][TIMES[0]] = round(1000 * statistics.median(took), 1)
+        days[date][TIMES[1]] = round(1000 * percentile(took, 95), 1)
+        days[date][TIMES[2]] = len(took)
     return days
 
 

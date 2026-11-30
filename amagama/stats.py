@@ -338,8 +338,15 @@ def update_use(filename, logs):
         days = {day["date"]: day for day in (figures.get("use") or {}).get("days", [])}
         for date, counts in counted.items():
             old = days.get(date, {})
-            days[date] = dict({key: max(n, old.get(key, 0)) for key, n in counts.items()},
-                              date=date)
+            day = {key: max(n, old.get(key, 0)) for key, n in counts.items()
+                   if key not in logsummary.TIMES}
+            # The times of whichever run timed more of the day's lookups, with
+            # that number: an average of two runs' would count some twice.
+            timed = [found for found in (counts, old) if logsummary.TIMES[-1] in found]
+            if timed:
+                most = max(timed, key=lambda found: found[logsummary.TIMES[-1]])
+                day.update({key: most[key] for key in logsummary.TIMES})
+            days[date] = dict(day, date=date)
         kept = sorted(days)
         if kept:
             first = (datetime.date.fromisoformat(kept[-1])
