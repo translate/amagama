@@ -8,7 +8,9 @@
 
 """JSON based public APIs for the amaGama translation memory server"""
 
+import hashlib
 import re
+import threading
 from json import dumps
 
 from flask import Blueprint, abort, current_app, request
@@ -189,16 +191,49 @@ def get_languages():
                                       headers=Headers(cache_headers))
 
 
+# The /sources/ replies a worker keeps, one per language: each is over a
+# megabyte, and made again only when the blocks are read again (#3911).
+SOURCES_REPLIES = 8
+_sources_lock = threading.Lock()
+
+
+def _sources_reply(lang):
+    """(JSON, ETag) of the blocks titled in lang, made once for the blocks the
+    database was last read for (tmdb.sources_replies)."""
+    tmdb = current_app.tmdb
+    replies = tmdb.sources_replies
+    key = (lang, bool(current_app.config['DEBUG']))
+    with _sources_lock:
+        found = replies.pop(key, None)
+        if found is not None:
+            # Kept the longest that's asked for most recently.
+            replies[key] = found
+    if found is None:
+        direction, sources = titles.localise(tmdb.sources, lang)
+        body = _dump({'lang': lang, 'dir': direction, 'sources': sources})
+        found = (body, hashlib.sha256(body.encode('utf-8')).hexdigest()[:32])
+        with _sources_lock:
+            while len(replies) >= SOURCES_REPLIES:
+                replies.pop(next(iter(replies)))
+            replies[key] = found
+    return found
+
+
 @read_api.route('/sources/', methods=('GET', ))
 def get_sources():
     """Return the blocks of translations in the database, titled in the request's language."""
     lang = titles.negotiate(request.args.get('lang'), request.accept_languages)
-    direction, sources = titles.localise(current_app.tmdb.sources, lang)
-    response = jsonwrapper({'lang': lang, 'dir': direction, 'sources': sources})
+    body, etag = _sources_reply(lang)
+    callback = jsoncallback()
     headers = Headers(cache_headers)
     headers['Vary'] = 'Accept-Language'
-    return current_app.response_class(response, mimetype='application/json',
-                                      headers=headers)
+    response = current_app.response_class('%s(%s)' % (callback, body) if callback else body,
+                                          mimetype='application/json', headers=headers)
+    if callback:
+        return response
+    # A client with this reply already gets a 304 instead of the megabyte.
+    response.set_etag(etag)
+    return response.make_conditional(request)
 
 
 @read_api.route('/stats/', methods=('GET', ))
@@ -263,12 +298,16 @@ def json_units(many=False):
     return units
 
 
+def _dump(data):
+    """data as the API's JSON: indented when debugging."""
+    if current_app.config['DEBUG']:
+        return dumps(data, ensure_ascii=False, sort_keys=True, indent=4)
+    return dumps(data, ensure_ascii=False, sort_keys=True)
+
+
 def jsonwrapper(data):
     """Do some custom actions when exporting JSON."""
-    if current_app.config['DEBUG']:
-        dump = dumps(data, ensure_ascii=False, sort_keys=True, indent=4)
-    else:
-        dump = dumps(data, ensure_ascii=False, sort_keys=True)
+    dump = _dump(data)
 
     # This is used by Pootle.
     callback = jsoncallback()

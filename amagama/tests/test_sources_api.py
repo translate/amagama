@@ -117,3 +117,79 @@ class TestSources(object):
 
     def test_no_database(self, amagama_config):
         assert sources() == []
+
+
+class TestSourcesReplyKept(object):
+    """The reply is made once for the blocks read, not for each request (#3911)."""
+
+    @pytest.fixture
+    def app(self, load, monkeypatch, amagama_config):
+        from amagama import titles
+        amagama_config(ENABLE_DATA_ALTERING_API=True)
+        run('initdb', '-s', 'en')
+        load('gnome-51', 'af')
+        made = []
+        localise = titles.localise
+        monkeypatch.setattr(titles, 'localise', lambda sources, lang: made.append(lang) or
+                            localise(sources, lang))
+        app = amagama_server_factory()
+        app.made = made
+        return app
+
+    def test_made_once(self, app):
+        with app.test_client() as client:
+            first = client.get('/api/v1/sources/')
+            second = client.get('/api/v1/sources/')
+        assert first.get_data() == second.get_data()
+        assert app.made == ['en']
+
+    def test_made_again_when_blocks_read_again(self, app):
+        with app.test_client() as client:
+            client.get('/api/v1/sources/')
+            app.tmdb.use_schemas('')
+            client.get('/api/v1/sources/')
+        assert app.made == ['en', 'en']
+
+    def test_made_again_after_write(self, app):
+        """A unit added through the write API is an import listed with the
+        blocks: the reply is made again."""
+        with app.test_client() as client:
+            client.get('/api/v1/sources/')
+            response = client.put('/api/v1/en/af/unit/Save', json={'source': 'Save',
+                                                                    'target': 'Stoor'})
+            assert response.status_code == 200
+            listed = client.get('/api/v1/sources/').get_json()['sources']
+        assert app.made == ['en', 'en']
+        assert 'api' in [block['name'] for block in listed]
+
+    def test_unchanged_reply_not_sent_again(self, app):
+        with app.test_client() as client:
+            first = client.get('/api/v1/sources/')
+            assert first.headers['ETag']
+            again = client.get('/api/v1/sources/',
+                               headers={'If-None-Match': first.headers['ETag']})
+        assert again.status_code == 304 and again.get_data() == b''
+
+    def test_jsonp(self, app):
+        with app.test_client() as client:
+            plain = client.get('/api/v1/sources/').get_data(as_text=True)
+            wrapped = client.get('/api/v1/sources/?jsoncallback=cb')
+        assert wrapped.get_data(as_text=True) == 'cb(%s)' % plain
+        assert 'ETag' not in wrapped.headers
+
+    def test_most_recent_kept(self, app):
+        """A reply asked for again is kept over ones asked for since."""
+        from amagama.views import api
+        with app.test_request_context('/api/v1/sources/'):
+            api._sources_reply('l0')
+            for n in range(1, api.SOURCES_REPLIES + 1):
+                api._sources_reply('l0')
+                api._sources_reply('l%d' % n)
+            assert ('l0', False) in app.tmdb.sources_replies
+
+    def test_bounded(self, app):
+        from amagama.views import api
+        with app.test_request_context('/api/v1/sources/'):
+            for lang in ['l%d' % n for n in range(api.SOURCES_REPLIES + 2)]:
+                api._sources_reply(lang)
+            assert len(app.tmdb.sources_replies) == api.SOURCES_REPLIES
