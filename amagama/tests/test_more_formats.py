@@ -121,6 +121,25 @@ def test_po_mono_charset(update, tmp_path):  # noqa: F811 - fixture
     assert lookup("de", "Save") == ["Größe speichern"]
 
 
+def test_po_mono_english_from_id(update, tmp_path):  # noqa: F811 - fixture
+    """A message whose English file leaves msgstr empty has its id as its
+    English, as Aimeos's code catalogs do (#3924)."""
+    (tmp_path / "repo/i18n/code").mkdir(parents=True)
+    (tmp_path / "repo/i18n/code/de.po").write_text(
+        po_mono(("color", "Farbe"), ("date.value", "Abholdatum"), ("!=", "ungleich")),
+        encoding="utf-8")
+    url = git_repo(tmp_path / "repo", {"i18n/code/en.po": po_mono(
+        ("color", ""), ("date.value", "Pick-up date"), ("!=", "not equals"))})
+    result = update(block("app", "git", url=url, format="po-mono",
+                          files=["i18n/code/{lang}.po"], exclude=["i18n/code/en.po"],
+                          template="i18n/code/en.po"))
+    assert result.exit_code == 0, result.output
+    assert lookup("de", "color") == ["Farbe"]
+    assert lookup("de", "Pick-up date") == ["Abholdatum"]
+    assert lookup("de", "not equals") == ["ungleich"]
+    assert lookup("de", "date.value") == []
+
+
 @pytest.mark.parametrize("path, expected", [
     ("app/src/commonMain/composeResources/values-af/strings.xml", "compose"),
     ("app/src/main/res/values-af/strings.xml", "android"),

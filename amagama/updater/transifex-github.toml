@@ -1310,6 +1310,7 @@ url = "https://github.com/aimeos/ai-admin-jqadm"
 files = ["i18n/code/{lang}.po", "i18n/{lang}.po"]
 sparse = ["i18n/*.po", "i18n/code/*.po"]
 licence = "LGPL-3.0-only"
+disabled = "read by replacements.toml: its code catalog is keyed by code (#3924)"
 
 [[block]]
 name = "transifex-ai-client-html"
@@ -1318,6 +1319,7 @@ url = "https://github.com/aimeos/ai-client-html"
 files = ["i18n/code/{lang}.po", "i18n/{lang}.po"]
 sparse = ["i18n/*.po", "i18n/code/*.po"]
 licence = "LGPL-3.0-only"
+disabled = "read by replacements.toml: its code catalog is keyed by code (#3924)"
 
 [[block]]
 name = "transifex-ai-cms-grapesjs"

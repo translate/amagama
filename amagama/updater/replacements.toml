@@ -1,0 +1,63 @@
+# Blocks made by hand in place of generated ones a generator can't read
+# right (a catalog keyed by id, say). Each generated block they replace is
+# disabled with the reason, so regeneration keeps it out, and these import
+# the repository, so regeneration leaves it out too. Each block keeps the
+# tier, weight and rest of the block it replaces: there are no defaults.
+
+[defaults]
+source = "git"
+
+# Aimeos (transifex-github.toml's transifex-ai-admin-jqadm and
+# transifex-ai-client-html): each repository has a code catalog whose msgids
+# are codes (date.value, !=), its English the msgstrs of i18n/code/en.po or
+# the code itself where that's empty, beside an ordinary catalog (#3924).
+
+[[block]]
+name = "aimeos-admin-jqadm"
+title = "ai-admin-jqadm"
+url = "https://github.com/aimeos/ai-admin-jqadm"
+files = ["i18n/{lang}.po"]
+sparse = ["i18n/*.po"]
+licence = "LGPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+tags = ["discovered"]
+
+[[block]]
+name = "aimeos-admin-jqadm-code"
+title = "ai-admin-jqadm"
+url = "https://github.com/aimeos/ai-admin-jqadm"
+files = ["i18n/code/{lang}.po"]
+exclude = ["i18n/code/en.po"]
+sparse = ["i18n/code/*.po"]
+format = "po-mono"
+template = "i18n/code/en.po"
+licence = "LGPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+tags = ["discovered"]
+
+[[block]]
+name = "aimeos-client-html"
+title = "ai-client-html"
+url = "https://github.com/aimeos/ai-client-html"
+files = ["i18n/{lang}.po"]
+sparse = ["i18n/*.po"]
+licence = "LGPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+tags = ["discovered"]
+
+[[block]]
+name = "aimeos-client-html-code"
+title = "ai-client-html"
+url = "https://github.com/aimeos/ai-client-html"
+files = ["i18n/code/{lang}.po"]
+exclude = ["i18n/code/en.po"]
+sparse = ["i18n/code/*.po"]
+format = "po-mono"
+template = "i18n/code/en.po"
+licence = "LGPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+tags = ["discovered"]
