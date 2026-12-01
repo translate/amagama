@@ -1,7 +1,9 @@
 name: Discover sources
 
 # Monthly, regenerate the generated sources files and propose what changed
-# for review: new candidates, blocks gone, and the disabled ones.
+# for review: new candidates, blocks gone, and the disabled ones. It pushes a
+# branch and opens an issue with the report; a maintainer opens the pull
+# request when it's ready (#3938).
 
 on:
   schedule:
@@ -21,9 +23,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     permissions:
-      # Push the branch, open the pull request, and start its tests.
+      # Push the branch, find its pull request (and start the tests of one
+      # already open), and open the report's issue.
       contents: write
-      pull-requests: write
+      pull-requests: read
+      issues: write
       actions: write
     services:
       postgres:
@@ -104,7 +108,7 @@ jobs:
           amagama/updater/lingui-gitlab.toml
           amagama/updater/inlang-gitlab.toml
           amagama/updater/wlc-gitlab.toml
-      - name: Open a pull request
+      - name: Push the branch and open the report's issue
         env:
           AMAGAMA_CONFIG: ${{ runner.temp }}/settings.py
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -124,8 +128,8 @@ jobs:
           assert found == 1, found
           test.write_text(text)
           EOF
-          # One branch: a rerun, or a run with last month's pull request still
-          # open, replaces it and updates that pull request.
+          # One branch: a rerun, or a run with last month's still unmerged,
+          # replaces it and updates the report's issue.
           branch=discovered-sources
           for report in "$RUNNER_TEMP"/reports/*.md; do
             printf '### %s\n\n' "$(basename "$report" .md)"
@@ -154,16 +158,38 @@ jobs:
           fi
           git push --force-with-lease="$branch:$lease" origin "$branch"
           title="Discovered sources, $(date -u +%Y-%m-%d)"
-          if [ -n "$number" ]; then
-            # gh pr edit fails on the retired Projects (classic) query.
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$number" -f title="$title" \
-                -F body=@"$RUNNER_TEMP/body.md" > /dev/null
+          # The report's issue: last run's if it's still open, else a new one.
+          issue=$(gh api -X GET "repos/$GITHUB_REPOSITORY/issues" -f state=open -f creator="github-actions[bot]" \
+              --paginate --jq '.[] | select(.pull_request == null and (.title | startswith("Discovered sources, "))) | .number')
+          issue=${issue%%$'\n'*}
+          # The backticks are Markdown's.
+          # shellcheck disable=SC2016
+          {
+            printf 'Review the `%s` branch, then open its pull request; merging it closes this issue:\n\n' "$branch"
+            printf '```\ngh pr create -R %s --base %s --head %s --title "%s" --body "Closes #ISSUE"\n```\n\n' \
+                "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$branch" "$title"
+            if [ -n "$number" ]; then
+              printf 'Pull request #%s is open on the branch and now has this run'"'"'s commit.\n\n' "$number"
+            fi
+            cat "$RUNNER_TEMP/body.md"
+          } > "$RUNNER_TEMP/issue.md"
+          if [ -n "$issue" ]; then
+            sed -i "s/#ISSUE/#$issue/" "$RUNNER_TEMP/issue.md"
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$issue" -f title="$title" \
+                -F body=@"$RUNNER_TEMP/issue.md" > /dev/null
+            echo "Updated issue #$issue."
           else
-            gh pr create --base "$GITHUB_REF_NAME" --head "$branch" --body-file "$RUNNER_TEMP/body.md" \
-              --title "$title"
+            url=$(gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md")
+            issue=${url##*/}
+            sed -i "s/#ISSUE/#$issue/" "$RUNNER_TEMP/issue.md"
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$issue" -F body=@"$RUNNER_TEMP/issue.md" > /dev/null
+            echo "Opened issue #$issue."
           fi
-          # A pull request the workflow's token opens starts no workflows: start the tests.
-          gh workflow run test.yml --ref "$branch"
+          if [ -n "$number" ]; then
+            # A push with the workflow's token starts no workflows: test the
+            # open pull request's new commit.
+            gh workflow run test.yml --ref "$branch"
+          fi
       - name: Fail if a file couldn't be regenerated
         if: steps.regenerate.outcome == 'failure'
         run: exit 1
