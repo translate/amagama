@@ -138,6 +138,27 @@ class TestTMDB(object):
             assert [r['target'] for r in amagama.tmdb.translate_unit('Network', 'en', 'sr-Latn')] \
                 == ['Mreža']
 
+    def test_listed_variants(self, amagama):
+        """Each code the language list gives looks up its own translations,
+        though lang_to_table() reads sr_latin as sr, en_pirate as en and
+        sr_ijekavian as nothing (#3927)."""
+        with amagama.app_context():
+            amagama.tmdb.add_test_unit('Network', 'Мрежа', 'en', 'sr')
+            amagama.tmdb.add_test_unit('Network', 'Mreža', 'en', 'sr@latin')
+            amagama.tmdb.add_test_unit('Network', 'Мрежа (ијекавски)', 'en', 'sr@ijekavian')
+            amagama.tmdb.add_test_unit('Network', "Net o' pirates", 'en', 'en@pirate')
+            listed = amagama.tmdb.available_languages['targetLanguages']
+            assert listed == ['en_pirate', 'sr', 'sr_ijekavian', 'sr_latin']
+            found = {code: [r['target'] for r in amagama.tmdb.translate_unit('Network', 'en', code)]
+                     for code in listed}
+            assert found == {'en_pirate': ["Net o' pirates"], 'sr': ['Мрежа'],
+                             'sr_ijekavian': ['Мрежа (ијекавски)'], 'sr_latin': ['Mreža']}
+            # Codes as clients write them read as before.
+            assert [r['target'] for r in amagama.tmdb.translate_unit('Network', 'en', 'sr-Latn')] \
+                == ['Mreža']
+            assert [r['target'] for r in amagama.tmdb.translate_unit('Network', 'en', 'sr_RS')] \
+                == ['Мрежа']
+
     def test_english_regions(self, amagama):
         with amagama.app_context():
             amagama.tmdb.add_test_unit('Color', 'Colour', 'en', 'en_AU')
