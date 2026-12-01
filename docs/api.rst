@@ -303,8 +303,13 @@ Available languages
 
     {
       "sourceLanguages": ["en"],
-      "targetLanguages": ["af", "ar", "de"]
+      "targetLanguages": ["af", "ar", "de", "pt_br", "sr", "sr_latin"]
     }
+
+The codes are the names translations are stored under: lower case, with a
+variant after ``_`` (``sr_latin`` is ``sr@latin``). Each looks up its own
+translations, as does any spelling of it (``sr@latin``, ``sr-Latn``,
+``pt-BR``).
 
 
 .. _api#sources:

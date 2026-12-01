@@ -1229,6 +1229,15 @@ ORDER BY rank DESC{order};
 
         return self._available_langs
 
+    def listed_language(self, code):
+        """The name code's translations are stored under: code itself if the
+        language list gives it, else lang_to_table()'s. The list gives stored
+        names, an @variant written with _ (sr_latin), which lang_to_table()
+        reads as the language (sr) (#3927)."""
+        if code in self.available_languages['targetLanguages']:
+            return code
+        return lang_to_table(code)
+
     def _forget_sources(self):
         """Read the blocks again when next asked, and drop what was made from
         them: sources_replies is for the web app's replies made from sources
@@ -1731,7 +1740,7 @@ ORDER BY rank DESC{order};
         if slang not in self.source_langs:
             abort(404)
 
-        tlang = lang_to_table(target_lang)
+        tlang = self.listed_language(target_lang)
         if slang == tlang:
             abort(400)
 
