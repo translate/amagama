@@ -285,9 +285,27 @@ def test_language_in_ids_checked(tmp_path, settings, error):
 
 class TestSourcesFile(object):
 
+    def test_aimeos_by_hand(self):
+        """Aimeos's repositories are read by replacements.toml's blocks, a code
+        catalog keyed by code (#3924): transifex-github.toml's are disabled,
+        and its regeneration finds the repositories imported already."""
+        from amagama.updater import generate
+        every = load_sources(disabled=True)
+        by_name = {block.name: block for block in every}
+        assert not by_name["transifex-ai-client-html"].enabled
+        assert not by_name["transifex-ai-admin-jqadm"].enabled
+        assert all(by_name[name].enabled for name in (
+            "aimeos-admin-jqadm", "aimeos-admin-jqadm-code",
+            "aimeos-client-html", "aimeos-client-html-code"))
+        code = by_name["aimeos-client-html-code"]
+        assert (code.format, code.template) == ("po-mono", "i18n/code/en.po")
+        _, covered, _ = generate.context(every, "transifex")
+        assert {"https://github.com/aimeos/ai-client-html",
+                "https://github.com/aimeos/ai-admin-jqadm"} <= set(covered)
+
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 4737
+        assert len(blocks) == 4739
         assert (blocks[0].name, blocks[0].title, blocks[0].source) == \
             ("legacy-2019", "Legacy OSS", "snapshot")
         assert [block.name for block in blocks[1:9]] == ["gnome-%d" % n for n in range(44, 52)]
