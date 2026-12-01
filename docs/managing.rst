@@ -707,11 +707,17 @@ To review a rerun, every command that writes blocks takes ``--report``, a
 Markdown file of the blocks new since the file was last written, those gone,
 and those disabled with their reasons; it also prints how many are new and
 gone. Rerun a command with ``--output`` on its committed file and propose the
-diff in a pull request with the report as its description (the monthly
-:file:`.github/workflows/discover.yml` does this for each file it lists,
-rerunning the command in the file's header with
-:file:`devsupport/regenerate-sources.sh`, then ``amagama-manage sources_pot`` and
-the block count in ``test_shipped_sources``): keep a new
+diff in a pull request with the report as its description. The monthly
+:file:`.github/workflows/discover.yml` reruns the command in the header of each
+file it lists with :file:`devsupport/regenerate-sources.sh`, then
+``amagama-manage sources_pot`` and the block count in ``test_shipped_sources``.
+When a file changed, it pushes the result to the ``discovered-sources`` branch
+and opens an issue with the reports. A rerun replaces the branch, updates that
+issue, and starts the tests of a pull request already open on the branch; if
+that pull request has commits added in review, the rerun fails and pushes
+nothing, so merge or close it first. A maintainer reviews the branch and opens
+its pull request when it's ready; merging it closes the issue.
+In review, keep a new
 candidate, or reject it with ``disabled = "<reason>"``, which keeps it out of
 every later run. Changes to blocks already imported are the updater's to
 find (see :ref:`update <managing#update>`), not this. A command whose server is

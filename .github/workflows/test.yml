@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Discover sources' pull requests start their tests this way.
+  # Discover sources starts the tests this way after pushing to an open pull
+  # request's branch.
   workflow_dispatch:
 
 permissions:
