@@ -1191,16 +1191,6 @@ template = "extension/_locales/en/*.json"
 licence = "MIT"
 
 [[block]]
-name = "crowdin-CrossWatch-locales"
-title = "CrossWatch"
-url = "https://github.com/cenodude/CrossWatch"
-files = ["assets/locales/{lang}/*.json"]
-sparse = ["assets/locales/*/*.json", "assets/locales/en/*.json"]
-format = "json"
-template = "assets/locales/en/*.json"
-licence = "AGPL-3.0-only"
-
-[[block]]
 name = "crowdin-Cubic-Music-strings"
 title = "Cubic-Music"
 url = "https://github.com/cybruGhost/Cubic-Music"
@@ -4350,8 +4340,7 @@ name = "crowdin-WorldEdit-BE"
 title = "WorldEdit-BE"
 url = "https://github.com/SIsilicon/WorldEdit-BE"
 files = ["texts/{lang}.po"]
-exclude = ["texts/en_US.po"]
-sparse = ["texts/*.po"]
+sparse = ["texts/*.po", "texts/en_US.po"]
 format = "po-mono"
 template = "texts/en_US.po"
 licence = "GPL-3.0-only"
@@ -4851,8 +4840,7 @@ name = "crowdin-avatar-compressor"
 title = "avatar-compressor"
 url = "https://github.com/Limitex/avatar-compressor"
 files = ["Editor/Common/Localization/{lang}.po"]
-exclude = ["Editor/Common/Localization/en-US.po"]
-sparse = ["Editor/Common/Localization/*.po"]
+sparse = ["Editor/Common/Localization/*.po", "Editor/Common/Localization/en-US.po"]
 format = "po-mono"
 template = "Editor/Common/Localization/en-US.po"
 licence = "MIT"
@@ -5849,6 +5837,16 @@ languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "
 licence = "MIT"
 
 [[block]]
+name = "crowdin-ethereum-node-en"
+title = "ethereum-node"
+url = "https://github.com/stereum-dev/ethereum-node"
+files = ["launcher/src/languages/{lang}.json"]
+sparse = ["launcher/src/languages/*.json", "launcher/src/languages/en.json"]
+format = "json"
+template = "launcher/src/languages/en.json"
+licence = "MIT"
+
+[[block]]
 name = "crowdin-ever-demand-en"
 title = "ever-demand"
 url = "https://github.com/ever-co/ever-demand"
@@ -6113,6 +6111,17 @@ sparse = ["lib/l10n/app_*.arb", "lib/l10n/app_zh.arb"]
 format = "arb"
 template = "lib/l10n/app_zh.arb"
 languages = {"zh" = "zh_TW"}
+licence = "MIT"
+
+[[block]]
+name = "crowdin-genshin-impact-wish-gacha-analyzer-strings"
+title = "genshin-impact-wish-gacha-analyzer"
+url = "https://github.com/GoneTone/genshin-impact-wish-gacha-analyzer"
+files = ["android/app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["android/app/src/main/res/values-*/strings.xml", "android/app/src/main/res/values-zh-rTW/strings.xml"]
+format = "android"
+template = "android/app/src/main/res/values-zh-rTW/strings.xml"
+languages = {"nb" = "no"}
 licence = "MIT"
 
 [[block]]
@@ -7204,8 +7213,7 @@ name = "crowdin-kiwiirc"
 title = "kiwiirc"
 url = "https://github.com/kiwiirc/kiwiirc"
 files = ["src/res/locales/app.{lang}.po"]
-exclude = ["src/res/locales/app.dev.po"]
-sparse = ["src/res/locales/app.*.po"]
+sparse = ["src/res/locales/app.*.po", "src/res/locales/app.dev.po"]
 format = "po-mono"
 template = "src/res/locales/app.dev.po"
 licence = "Apache-2.0"
@@ -7615,6 +7623,17 @@ sparse = ["src/MicroweberPackages/Translation/resources/lang/*.json", "src/Micro
 format = "json"
 template = "src/MicroweberPackages/Translation/resources/lang/en_US.json"
 licence = "MIT"
+
+[[block]]
+name = "crowdin-mini-qr-en"
+title = "mini-qr"
+url = "https://github.com/lyqht/mini-qr"
+files = ["locales/{lang}.json"]
+sparse = ["locales/*.json", "locales/en.json"]
+format = "json"
+template = "locales/en.json"
+languages = {"en-US" = "en", "zh" = "zh_TW"}
+licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-miniShop2-.inc"
@@ -9765,16 +9784,6 @@ format = "ts"
 licence = "MIT"
 
 [[block]]
-name = "crowdin-studiocms-en"
-title = "studiocms"
-url = "https://github.com/withstudiocms/studiocms"
-files = ["packages/studiocms/src/virtuals/i18n/translations/{lang}.json"]
-sparse = ["packages/studiocms/src/virtuals/i18n/translations/*.json", "packages/studiocms/src/virtuals/i18n/translations/en.json"]
-format = "json"
-template = "packages/studiocms/src/virtuals/i18n/translations/en.json"
-licence = "MIT"
-
-[[block]]
 name = "crowdin-substreamer-en"
 title = "substreamer"
 url = "https://github.com/ghenry22/substreamer"
@@ -9920,6 +9929,17 @@ sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/stri
 format = "android"
 template = "app/src/main/res/values/strings.xml"
 licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-unicanta-strings"
+title = "unicanta"
+url = "https://github.com/303562915/unicanta"
+files = ["composeApp/src/commonMain/composeResources/values-{lang}/strings.xml"]
+sparse = ["composeApp/src/commonMain/composeResources/values-*/strings.xml", "composeApp/src/commonMain/composeResources/values/strings.xml"]
+format = "compose"
+template = "composeApp/src/commonMain/composeResources/values/strings.xml"
+languages = {"he-rIL" = "he"}
+licence = "LGPL-3.0-only"
 
 [[block]]
 name = "crowdin-unifi-voucher-site-locales"
