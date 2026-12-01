@@ -68,6 +68,7 @@ licence = "GPL-3.0-only"
 
 [[block]]
 name = "gitlab-crowdin-gitlab-ce"
+disabled = "duplicates gitlab (sources.toml): a copy of GitLab's catalogs"
 title = "gitlab-ce"
 url = "https://gitlab.com/rluna-gitlab/gitlab-ce"
 files = ["locale/{lang}/gitlab.po"]
@@ -77,6 +78,7 @@ licence = "MIT"
 
 [[block]]
 name = "gitlab-crowdin-gitlab-foss"
+disabled = "duplicates gitlab (sources.toml): GitLab FOSS, the same catalogs"
 title = "gitlab-foss"
 url = "https://gitlab.com/gitlab-org/gitlab-foss"
 files = ["locale/{lang}/gitlab.po"]

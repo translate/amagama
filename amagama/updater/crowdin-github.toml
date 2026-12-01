@@ -1622,6 +1622,7 @@ licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-Ghost-Downloader-3-messages"
+disabled = "its Crowdin source is Chinese, not English (#3935)"
 title = "Ghost-Downloader-3"
 url = "https://github.com/XiaoYouChR/Ghost-Downloader-3"
 files = ["browser_extension/app/public/_locales/{lang}/messages.json"]
@@ -2822,6 +2823,7 @@ licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-Papillon-fr"
+disabled = "its Crowdin source is French, not English (#3935)"
 title = "Papillon"
 url = "https://github.com/PapillonApp/Papillon"
 files = ["locales/{lang}.json"]
@@ -3328,6 +3330,7 @@ licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-Shioru-translation"
+disabled = "its Crowdin source is Thai, not English (#3935)"
 title = "Shioru"
 url = "https://github.com/Maseshi/Shioru"
 files = ["source/locales/{lang}/translation.json"]
@@ -4046,6 +4049,7 @@ licence = "MIT"
 
 [[block]]
 name = "crowdin-Twitter-UI-Customizer-ja"
+disabled = "its Crowdin source is Japanese, not English (#3935)"
 title = "Twitter-UI-Customizer"
 url = "https://github.com/Ablaze-MIRAI/Twitter-UI-Customizer"
 files = ["i18n/{lang}.json"]
@@ -4056,6 +4060,7 @@ licence = "MIT"
 
 [[block]]
 name = "crowdin-Twitter-UI-Customizer-messages"
+disabled = "its Crowdin source is Japanese, not English (#3935)"
 title = "Twitter-UI-Customizer"
 url = "https://github.com/Ablaze-MIRAI/Twitter-UI-Customizer"
 files = ["_locales/{lang}/messages.json"]
@@ -4515,6 +4520,7 @@ licence = "MIT"
 
 [[block]]
 name = "crowdin-amll-player-translation"
+disabled = "its Crowdin source is Chinese, not English (#3935)"
 title = "amll-player"
 url = "https://github.com/amll-dev/amll-player"
 files = ["packages/player/locales/{lang}/translation.json"]
@@ -5878,6 +5884,7 @@ licence = "AGPL-3.0-only"
 
 [[block]]
 name = "crowdin-explorer-xiaoshu-messages"
+disabled = "its Crowdin source is Chinese, not English (#3935)"
 title = "explorer-xiaoshu"
 url = "https://github.com/xiaoshuapp/explorer-xiaoshu"
 files = ["extension/_locales/{lang}/messages.json"]
@@ -6104,6 +6111,7 @@ licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-genshin-impact-wish-gacha-analyzer-app_zh"
+disabled = "its Crowdin source is Chinese, not English (#3935)"
 title = "genshin-impact-wish-gacha-analyzer"
 url = "https://github.com/GoneTone/genshin-impact-wish-gacha-analyzer"
 files = ["lib/l10n/app_{lang}.arb"]
@@ -6115,6 +6123,7 @@ licence = "MIT"
 
 [[block]]
 name = "crowdin-genshin-impact-wish-gacha-analyzer-strings"
+disabled = "its Crowdin source is Chinese, not English (#3935)"
 title = "genshin-impact-wish-gacha-analyzer"
 url = "https://github.com/GoneTone/genshin-impact-wish-gacha-analyzer"
 files = ["android/app/src/main/res/values-{lang}/strings.xml"]
@@ -6532,6 +6541,7 @@ licence = "AGPL-3.0-only"
 
 [[block]]
 name = "crowdin-iMast-Strings"
+disabled = "its Crowdin source is Japanese, not English (#3935)"
 title = "iMast"
 url = "https://github.com/cinderella-project/iMast"
 files = ["Sources/Core/Assets/Strings/{lang}.lproj/*.strings"]
@@ -6542,6 +6552,7 @@ licence = "Apache-2.0"
 
 [[block]]
 name = "crowdin-iMast-Strings-2"
+disabled = "its Crowdin source is Japanese, not English (#3935)"
 title = "iMast"
 url = "https://github.com/cinderella-project/iMast"
 files = ["Sources/iOS/Core/Strings/{lang}.lproj/*.strings"]
@@ -7637,6 +7648,7 @@ licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-miniShop2-.inc"
+disabled = "its Crowdin source is Russian, not English (#3935)"
 title = "miniShop2"
 url = "https://github.com/modx-pro/miniShop2"
 files = ["core/components/minishop2/lexicon/{lang}/*.inc.php"]
@@ -9592,6 +9604,7 @@ licence = "MIT"
 
 [[block]]
 name = "crowdin-smarthr-ui-ja"
+disabled = "its Crowdin source is Japanese, not English (#3935)"
 title = "smarthr-ui"
 url = "https://github.com/kufu/smarthr-ui"
 files = ["packages/rich-text-editor/src/intl/locales/{lang}.json"]
@@ -9603,6 +9616,7 @@ licence = "MIT"
 
 [[block]]
 name = "crowdin-smarthr-ui-ja-2"
+disabled = "its Crowdin source is Japanese, not English (#3935)"
 title = "smarthr-ui"
 url = "https://github.com/kufu/smarthr-ui"
 files = ["packages/smarthr-ui/src/intl/locales/{lang}.json"]
