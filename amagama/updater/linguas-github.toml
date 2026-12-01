@@ -1278,6 +1278,14 @@ sparse = ["po/*.po"]
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "linguas-letter"
+title = "letter"
+url = "https://github.com/stalvatero/letter"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "linguas-libadapta"
 title = "libadapta"
 url = "https://github.com/xapp-project/libadapta"

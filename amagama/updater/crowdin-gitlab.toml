@@ -67,6 +67,24 @@ template = "src/lang/en.json"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "gitlab-crowdin-gitlab-ce"
+title = "gitlab-ce"
+url = "https://gitlab.com/rluna-gitlab/gitlab-ce"
+files = ["locale/{lang}/gitlab.po"]
+sparse = ["locale/*/gitlab.po"]
+languages = {"es" = "es_ES"}
+licence = "MIT"
+
+[[block]]
+name = "gitlab-crowdin-gitlab-foss"
+title = "gitlab-foss"
+url = "https://gitlab.com/gitlab-org/gitlab-foss"
+files = ["locale/{lang}/gitlab.po"]
+sparse = ["locale/*/gitlab.po"]
+languages = {"es" = "es_ES"}
+licence = "MIT"
+
+[[block]]
 name = "gitlab-crowdin-gnome-shell-extension-task-widget"
 title = "gnome-shell-extension-task-widget"
 url = "https://gitlab.com/jmiskinis/gnome-shell-extension-task-widget"
@@ -74,6 +92,17 @@ files = ["data/po/{lang}.po"]
 sparse = ["data/po/*.po"]
 languages = {"sv" = "sv_SE"}
 licence = "GPL-2.0-or-later"
+
+[[block]]
+name = "gitlab-crowdin-mj_pdf_reader-strings"
+title = "mj_pdf_reader"
+url = "https://gitlab.com/mudlej_android/mj_pdf_reader"
+files = ["app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
+format = "android"
+template = "app/src/main/res/values/strings.xml"
+languages = {"es" = "es_ES", "zh-rTW" = "zh_TW"}
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "gitlab-crowdin-revanced-patches-strings"

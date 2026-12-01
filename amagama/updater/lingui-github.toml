@@ -54,15 +54,6 @@ sparse = ["application/account/WebApp/emails/translations/locale/*.po", "applica
 licence = "MIT"
 
 [[block]]
-name = "lingui-Poracode"
-title = "Poracode"
-url = "https://github.com/Porabuild/Poracode"
-files = ["src/renderer/locales/{lang}/messages.po"]
-exclude = ["src/renderer/locales/en/messages.po"]
-sparse = ["src/renderer/locales/*/messages.po"]
-licence = "Apache-2.0"
-
-[[block]]
 name = "lingui-Suwayomi-WebUI"
 title = "Suwayomi-WebUI"
 url = "https://github.com/Suwayomi/Suwayomi-WebUI"
@@ -116,15 +107,6 @@ files = ["frontend/src/docs/locales/{lang}/messages.po"]
 exclude = ["frontend/src/docs/locales/en/messages.po"]
 sparse = ["frontend/src/docs/locales/*/messages.po"]
 licence = "Apache-2.0"
-
-[[block]]
-name = "lingui-anarlog"
-title = "anarlog"
-url = "https://github.com/fastrepl/anarlog"
-files = ["apps/desktop/src/i18n/locales/{lang}/messages.po"]
-exclude = ["apps/desktop/src/i18n/locales/en/messages.po"]
-sparse = ["apps/desktop/src/i18n/locales/*/messages.po"]
-licence = "MIT"
 
 [[block]]
 name = "lingui-antd-admin"
@@ -213,8 +195,7 @@ name = "lingui-editor"
 title = "editor"
 url = "https://github.com/pascalorg/editor"
 files = ["packages/editor/src/i18n/locales/{lang}/messages.po"]
-exclude = ["packages/editor/src/i18n/locales/en/messages.po"]
-sparse = ["packages/editor/src/i18n/locales/*/messages.po"]
+sparse = ["packages/editor/src/i18n/locales/*/messages.po", "packages/editor/src/i18n/locales/en/messages.po"]
 format = "po-mono"
 template = "packages/editor/src/i18n/locales/en/messages.po"
 licence = "MIT"
@@ -317,8 +298,7 @@ name = "lingui-jobseek"
 title = "jobseek"
 url = "https://github.com/colophon-group/jobseek"
 files = ["apps/web/locales/{lang}.po"]
-exclude = ["apps/web/locales/en.po"]
-sparse = ["apps/web/locales/*.po"]
+sparse = ["apps/web/locales/*.po", "apps/web/locales/en.po"]
 format = "po-mono"
 template = "apps/web/locales/en.po"
 licence = "MIT"
@@ -501,8 +481,7 @@ name = "lingui-subtitle-translator-electron"
 title = "subtitle-translator-electron"
 url = "https://github.com/gnehs/subtitle-translator-electron"
 files = ["src/locales/{lang}.po"]
-exclude = ["src/locales/en-US.po"]
-sparse = ["src/locales/*.po"]
+sparse = ["src/locales/*.po", "src/locales/en-US.po"]
 format = "po-mono"
 template = "src/locales/en-US.po"
 licence = "MIT"
