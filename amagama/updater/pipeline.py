@@ -557,6 +557,11 @@ def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=prin
     if current_app.config.get("UNIT_CHECKS_SUGGEST_WEIGHTS"):
         for line in rejected.weight_lines(leave_out, {block.name: block.weight for block in blocks}):
             out(line)
+    # Counted once the checks have left targets out: those deployed.
+    conflicts = tmdb.plural_conflicts(slang)
+    if conflicts and conflicts[0]:
+        out("Plurals whose forms differ from those kept: %d (languages: %d; "
+            "see plural_conflicts)." % conflicts)
 
     tmdb.deploy(slang)
     tmdb.use_schemas(OLD_PREFIX)

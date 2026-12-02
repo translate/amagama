@@ -272,6 +272,41 @@ class TestUpdate(object):
         assert "Imported 1 files: 1 units (1 skipped)." in result.output
         assert lookup("af", "Open file") == ["Maak lêer oop"]
 
+    def test_plural_conflicts_reported(self, run, git_repo, tmp_path, pg_connection):  # noqa: F811 - fixture
+        """Plurals whose forms differ from those their target kept are
+        counted in the summary (#3940)."""
+        repo, git = git_repo
+        plural = ('msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n\n'
+                  'msgid "%%d file"\nmsgid_plural "%%d files"\nmsgstr[0] "%%d lêer"\nmsgstr[1] "%s"\n')
+        # af_ZA is stored as af: the two plurals share a target.
+        (repo / "po/af.po").write_text(plural % "%d lêers")
+        (repo / "po/af_ZA.po").write_text(plural % "%d lêertjies")
+        git("add", ".")
+        git("commit", "-q", "-m", "plurals")
+        sources = tmp_path / "git.toml"
+        sources.write_text(block("x", "git", url=repo.as_uri(), files=["po/{lang}.po"]))
+        result = run("update", "-s", "en", UPDATER_SOURCES=str(sources))
+        assert result.exit_code == 0, result.output
+        assert ("Plurals whose forms differ from those kept: 1 (languages: 1; "
+                "see plural_conflicts).") in result.output
+
+    def test_conflicts_after_checks(self, run, git_repo, tmp_path, pg_connection):  # noqa: F811 - fixture
+        """A conflict on a target the checks leave out isn't counted: the
+        summary counts what is deployed (#3940)."""
+        repo, git = git_repo
+        plural = ('msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n\n'
+                  'msgid "%%d file"\nmsgid_plural "%%d files"\nmsgstr[0] "lêer"\nmsgstr[1] "%s"\n')
+        (repo / "po/af.po").write_text(plural % "%d lêers")
+        (repo / "po/af_ZA.po").write_text(plural % "%d lêertjies")
+        git("add", ".")
+        git("commit", "-q", "-m", "plurals")
+        sources = tmp_path / "git.toml"
+        sources.write_text(block("x", "git", url=repo.as_uri(), files=["po/{lang}.po"]))
+        result = run("update", "-s", "en", UPDATER_SOURCES=str(sources))
+        assert result.exit_code == 0, result.output
+        assert "printf" in result.output, result.output
+        assert "Plurals whose forms differ" not in result.output, result.output
+
     def test_symlink_outside_reported(self, run, git_repo, tmp_path, pg_connection):  # noqa: F811 - fixture
         repo, git = git_repo
         (tmp_path / "secret").write_text('msgid "Open file"\nmsgstr "secret"\n')
@@ -701,6 +736,98 @@ class TestUnchangedCopied(object):
         assert result.exit_code == 0, result.output
         assert "Copied 1 unchanged blocks" in result.output, result.output
         assert query(pg_connection, plural) == [("%d lêer", forms, 2), ("%d lêers", forms, 2)]
+
+    def test_plural_conflicts_copied(self, run, site, pg_connection):
+        """A copied block's plural conflicts are copied with it (#3940)."""
+        root, url = site
+        plural = '\nmsgid "%%d file"\nmsgid_plural "%%d files"\nmsgstr[0] "%%d lêer"\nmsgstr[1] "%s"\n'
+        write_tarball(str(root / "backups/last/af.tgz"), {
+            "af/bash-5.2.af.po": po("af", ("Save file", "Stoor lêer")) + plural % "%d lêers",
+            "af/coreutils-9.5.af.po": po("af", ("Copy", "Kopieer")) + plural % "%d lêertjies"})
+        result = run("update", "-s", "en")
+        assert result.exit_code == 0, result.output
+        line = "Plurals whose forms differ from those kept: 1 (languages: 1; see plural_conflicts)."
+        assert line in result.output
+        self.changed_gnome(root)
+        result = run("update", "-s", "en")
+        assert result.exit_code == 0, result.output
+        assert "Copied 1 unchanged blocks" in result.output, result.output
+        assert line in result.output
+        # The copy's target and import, as the build numbered them.
+        assert query(pg_connection, """SELECT i.block, t.text FROM en.plural_conflicts c
+            JOIN en.targets t ON t.tid = c.tid JOIN en.imports i ON i.iid = c.iid""") == [
+            ("tp", "%d lêer")]
+
+    def test_copied_plural_meets_other_forms(self, run, site, pg_connection):
+        """A copied plural whose target the build has already, with other
+        forms, is recorded as a conflict (#3940)."""
+        root, url = site
+        write_tarball(str(root / "backups/last/af.tgz"), {"af/bash-5.2.af.po": po(
+            "af", ("Save file", "Stoor lêer"))
+            + '\nmsgid "%d file"\nmsgid_plural "%d files"\n'
+              'msgstr[0] "%d lêer"\nmsgstr[1] "%d lêers"\n'})
+        assert run("update", "-s", "en").exit_code == 0
+        app = amagama_server_factory()
+        with app.app_context():
+            app.tmdb.use_schemas(BUILD_PREFIX)
+            app.tmdb.drop_db(["en"])
+            app.tmdb.init_db(["en"])
+            app.tmdb.add_list([{"source": "%d file", "target": "%d lêer",
+                                "forms": ["%d lêer", "%d lêertjies"], "nplurals": 2}],
+                              "en", "af")
+            app.tmdb.copy_blocks("en", ["tp"])
+        assert query(pg_connection, """SELECT t.text, t.forms, c.forms FROM _build_en.plural_conflicts c
+            JOIN _build_en.targets t ON t.tid = c.tid""") == [
+            ("%d lêer", ["%d lêer", "%d lêertjies"], ["%d lêer", "%d lêers"])]
+
+    def test_copied_conflict_not_blamed_for_kept_forms(self, run, site, tmp_path,
+                                                       pg_connection):
+        """The forms a target kept aren't put down to a copied import that live
+        recorded as bringing others: forms equal to the build's are no
+        conflict (#3940)."""
+        root, url = site
+        plural = '\nmsgid "%%d file"\nmsgid_plural "%%d files"\nmsgstr[0] "%%d lêer"\nmsgstr[1] "%s"\n'
+        legacy = tmp_path / "legacy.po"
+        legacy.write_text(po("af", ("Close file", "Maak lêer toe")) + plural % "%d lêers")
+        run("initdb", "-s", "en")
+        run("build_tmdb", "-s", "en", "-t", "af", "-i", str(legacy))
+        run("snapshot_db", "-s", "en", "--name", "legacy")
+        write_tarball(str(root / "backups/last/af.tgz"), {"af/bash-5.2.af.po": po(
+            "af", ("Save file", "Stoor lêer")) + plural % "%d lêertjies"})
+        result = run("update", "-s", "en")
+        assert result.exit_code == 0, result.output
+        # Live kept the snapshot's forms, and recorded tp's.
+        assert query(pg_connection, """SELECT i.block, c.forms FROM en.plural_conflicts c
+            JOIN en.imports i ON i.iid = c.iid""") == [("tp", ["%d lêer", "%d lêertjies"])]
+        app = amagama_server_factory()
+        with app.app_context():
+            app.tmdb.use_schemas(BUILD_PREFIX)
+            app.tmdb.drop_db(["en"])
+            app.tmdb.init_db(["en"])
+            app.tmdb.add_list([{"source": "%d file", "target": "%d lêer",
+                                "forms": ["%d lêer", "%d lêertjies"], "nplurals": 2}],
+                              "en", "af")
+            app.tmdb.copy_blocks("en", ["tp"])
+        assert query(pg_connection, "SELECT count(*) FROM _build_en.plural_conflicts") == [(0,)]
+
+    def test_copied_conflict_needs_kept_forms(self, run, site, pg_connection):
+        """A copied conflict isn't recorded against a target the build has
+        with no forms (an ordinary translation): nothing differs (#3940)."""
+        root, url = site
+        plural = '\nmsgid "%%d file"\nmsgid_plural "%%d files"\nmsgstr[0] "%%d lêer"\nmsgstr[1] "%s"\n'
+        write_tarball(str(root / "backups/last/af.tgz"), {
+            "af/bash-5.2.af.po": po("af", ("Save file", "Stoor lêer")) + plural % "%d lêers",
+            "af/coreutils-9.5.af.po": po("af", ("Copy", "Kopieer")) + plural % "%d lêertjies"})
+        assert run("update", "-s", "en").exit_code == 0
+        assert query(pg_connection, "SELECT count(*) FROM en.plural_conflicts") == [(1,)]
+        app = amagama_server_factory()
+        with app.app_context():
+            app.tmdb.use_schemas(BUILD_PREFIX)
+            app.tmdb.drop_db(["en"])
+            app.tmdb.init_db(["en"])
+            app.tmdb.add_list([{"source": "%d file", "target": "%d lêer"}], "en", "af")
+            app.tmdb.copy_blocks("en", ["tp"])
+        assert query(pg_connection, "SELECT count(*) FROM _build_en.plural_conflicts") == [(0,)]
 
     def test_unchanged_copied(self, run, site, pg_connection):
         root, url = site

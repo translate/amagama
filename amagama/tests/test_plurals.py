@@ -244,3 +244,143 @@ def test_header_without_a_count(amagama_config, tmp_path, pg_connection):
             JOIN en.sources s ON s.sid = t.sid ORDER BY 1""")
         assert cursor.fetchall() == [("%d file", "%d lêer"), ("%d files", "%d lêers")]
     pg_connection.commit()
+
+
+PLURAL = 'msgid "%%d file"\nmsgid_plural "%%d files"\nmsgstr[0] "%s"\nmsgstr[1] "%s"\n'
+
+
+def conflicts_of(pg_connection):
+    with pg_connection.cursor() as cursor:
+        cursor.execute("""SELECT t.text, c.forms FROM en.plural_conflicts c
+            JOIN en.targets t ON t.tid = c.tid ORDER BY 1, 2""")
+        found = cursor.fetchall()
+    pg_connection.commit()
+    return found
+
+
+def test_conflicting_forms_recorded(amagama, amagama_config, tmp_path, pg_connection):
+    """Two plurals sharing a target but not their forms: the first's forms
+    are kept, the other's recorded (#3940); the same forms again aren't."""
+    run("initdb", "-s", "en")
+    build(tmp_path, "one", PLURAL % ("%d lêer", "%d lêers"))
+    build(tmp_path, "same", PLURAL % ("%d lêer", "%d lêers"))
+    build(tmp_path, "two", PLURAL % ("%d lêer", "%d lêertjies"))
+    assert ("%d lêer", ["%d lêer", "%d lêers"], 2) in forms_of(pg_connection)
+    assert conflicts_of(pg_connection) == [("%d lêer", ["%d lêer", "%d lêertjies"])]
+    with amagama.app_context():
+        assert amagama.tmdb.plural_conflicts("en") == (1, 1)
+
+
+def test_conflicting_forms_in_one_file(amagama_config, tmp_path, pg_connection):
+    """Two plurals of one file (one batch) sharing a target are recorded too."""
+    run("initdb", "-s", "en")
+    build(tmp_path, "af", 'msgctxt "a"\n' + PLURAL % ("%d lêer", "%d lêers")
+          + '\nmsgctxt "b"\n' + PLURAL % ("%d lêer", "%d lêertjies"))
+    assert conflicts_of(pg_connection) == [("%d lêer", ["%d lêer", "%d lêertjies"])]
+
+
+def test_conflicting_long_forms_recorded(amagama_config, tmp_path, pg_connection):
+    """A target too long to batch is stored one at a time: its conflict is
+    recorded the same way."""
+    run("initdb", "-s", "en")
+    long = "lêer " * 600
+    build(tmp_path, "one", PLURAL % (long, "%d lêers"))
+    build(tmp_path, "two", PLURAL % (long, "%d lêertjies"))
+    assert conflicts_of(pg_connection) == [(long, [long, "%d lêertjies"])]
+
+
+def test_conflicting_forms_in_deployed_schema(amagama_config, tmp_path, pg_connection):
+    """An import into a deployed schema (one target at a time, no unique
+    index) records its conflict too."""
+    run("initdb", "-s", "en")
+    build(tmp_path, "one", PLURAL % ("%d lêer", "%d lêers"))
+    run("deploy_db", input="y\n")
+    build(tmp_path, "two", PLURAL % ("%d lêer", "%d lêertjies"))
+    assert conflicts_of(pg_connection) == [("%d lêer", ["%d lêer", "%d lêertjies"])]
+
+
+def test_forgotten_import_drops_its_conflicts(amagama, amagama_config, tmp_path, pg_connection):
+    """Forgetting an import forgets the conflicts it brought."""
+    run("initdb", "-s", "en")
+    build(tmp_path, "one", PLURAL % ("%d lêer", "%d lêers"))
+    build(tmp_path, "two", PLURAL % ("%d lêer", "%d lêertjies"))
+    with pg_connection.cursor() as cursor:
+        cursor.execute("SELECT iid FROM en.imports WHERE filename LIKE %s", ("%two.po",))
+        (iid,) = cursor.fetchone()
+    pg_connection.commit()
+    assert conflicts_of(pg_connection) == [("%d lêer", ["%d lêer", "%d lêertjies"])]
+    with amagama.app_context():
+        amagama.tmdb.forget_import("en", iid)
+    assert conflicts_of(pg_connection) == []
+
+
+def test_conflict_without_an_import(amagama, pg_connection):
+    """Units added without an import record their conflicts too, with no
+    import (#3940)."""
+    with amagama.app_context():
+        for forms in (["%d lêer", "%d lêers"], ["%d lêer", "%d lêertjies"]):
+            amagama.tmdb.add_list([{"source": "%d file", "target": "%d lêer",
+                                    "forms": forms, "nplurals": 2}], "en", "af")
+    assert conflicts_of(pg_connection) == [("%d lêer", ["%d lêer", "%d lêertjies"])]
+    with pg_connection.cursor() as cursor:
+        cursor.execute("SELECT iid FROM en.plural_conflicts")
+        assert cursor.fetchall() == [(None,)]
+    pg_connection.commit()
+
+
+def test_existing_targets_without_forms_column(amagama_config, tmp_path, pg_connection):
+    """A schema without the forms column (made before plurals had them)
+    still takes a target it has already."""
+    run("initdb", "-s", "en")
+    with pg_connection.cursor() as cursor:
+        cursor.execute("ALTER TABLE en.targets DROP COLUMN forms, DROP COLUMN nplurals")
+    pg_connection.commit()
+    build(tmp_path, "one", 'msgid "Save file"\nmsgstr "Stoor lêer"\n')
+    build(tmp_path, "two", 'msgid "Save file"\nmsgstr "Stoor lêer"\n')
+    with pg_connection.cursor() as cursor:
+        cursor.execute("SELECT count(*) FROM en.targets")
+        assert cursor.fetchall() == [(1,)]
+    pg_connection.commit()
+
+
+def test_conflicts_against_the_forms_kept(amagama_config, tmp_path, pg_connection):
+    """A batch's plurals are compared with the forms their target keeps, not
+    with the batch's first: of A and B against a target keeping B, only A
+    differs (#3940)."""
+    run("initdb", "-s", "en")
+    build(tmp_path, "one", PLURAL % ("%d lêer", "%d lêertjies"))
+    build(tmp_path, "two", 'msgctxt "a"\n' + PLURAL % ("%d lêer", "%d lêers")
+          + '\nmsgctxt "b"\n' + PLURAL % ("%d lêer", "%d lêertjies"))
+    assert conflicts_of(pg_connection) == [("%d lêer", ["%d lêer", "%d lêers"])]
+
+
+def test_conflicts_table_added_to_older_schema(amagama_config, tmp_path, pg_connection):
+    """Importing into a schema made before plural_conflicts existed adds the
+    table, and records conflicts in it (#3940)."""
+    run("initdb", "-s", "en")
+    with pg_connection.cursor() as cursor:
+        cursor.execute("DROP TABLE en.plural_conflicts")
+    pg_connection.commit()
+    build(tmp_path, "one", PLURAL % ("%d lêer", "%d lêers"))
+    build(tmp_path, "two", PLURAL % ("%d lêer", "%d lêertjies"))
+    assert conflicts_of(pg_connection) == [("%d lêer", ["%d lêer", "%d lêertjies"])]
+
+
+def test_deploy_drops_conflicts_of_deleted_targets(amagama_config, tmp_path, pg_connection):
+    """A conflict whose target was deleted since (by the checks, say) goes
+    when the schema is deployed (#3940)."""
+    run("initdb", "-s", "en")
+    build(tmp_path, "one", PLURAL % ("%d lêer", "%d lêers"))
+    build(tmp_path, "two", PLURAL % ("%d lêer", "%d lêertjies"))
+    with pg_connection.cursor() as cursor:
+        cursor.execute("SELECT count(*) FROM en.plural_conflicts")
+        assert cursor.fetchall() == [(1,)]
+        cursor.execute("DELETE FROM en.target_imports WHERE tid IN "
+                       "(SELECT tid FROM en.targets WHERE text = '%d lêer')")
+        cursor.execute("DELETE FROM en.targets WHERE text = '%d lêer'")
+    pg_connection.commit()
+    run("deploy_db", input="y\n")
+    with pg_connection.cursor() as cursor:
+        cursor.execute("SELECT count(*) FROM en.plural_conflicts")
+        assert cursor.fetchall() == [(0,)]
+    pg_connection.commit()
