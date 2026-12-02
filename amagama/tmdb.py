@@ -18,6 +18,7 @@ except ImportError:
     from gzip import compress
     COMPRESSED_LIMIT = 2000
 
+import collections
 import datetime
 import json
 import logging
@@ -307,6 +308,18 @@ CREATE TABLE target_imports (
 CREATE UNIQUE INDEX target_imports_unique_idx ON target_imports (tid, iid);
 """
 
+    # Made with targets, and by init_imports() in a schema made before it.
+    INIT_PLURAL_CONFLICTS = """
+-- Plurals whose forms differ from those of the target they share, which
+-- keeps the first forms (#3940): the target, the import that brought the
+-- other forms, and those forms.
+CREATE TABLE IF NOT EXISTS plural_conflicts (
+    tid INTEGER NOT NULL,
+    iid INTEGER,
+    forms TEXT[] NOT NULL
+);
+"""
+
     INIT_IMPORTS = """
 CREATE TABLE IF NOT EXISTS imports (
     iid SERIAL PRIMARY KEY,
@@ -495,17 +508,20 @@ ORDER BY rank DESC{order};
             cursor.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(self.schema(slang))))
             cursor.execute(self.INIT_SOURCE)
             cursor.execute(self.INIT_TARGET)
+            cursor.execute(self.INIT_PLURAL_CONFLICTS)
             cursor.execute(self.INIT_IMPORTS)
             cursor.execute(self.INIT_BLOCKS)
             self.source_langs.add(slang)
             cursor.connection.commit()
 
     def init_imports(self, slang):
-        """Create the imports table in a schema made before it existed."""
+        """Create the imports and plural_conflicts tables in a schema made
+        before they existed."""
         cursor = self.get_cursor(self.schema(slang))
         # Parallel imports would race on CREATE TABLE IF NOT EXISTS.
         cursor.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (self.schema(slang),))
         cursor.execute(self.INIT_IMPORTS)
+        cursor.execute(self.INIT_PLURAL_CONFLICTS)
         cursor.connection.commit()
 
     def start_import(self, slang, tlang, filename, block=None, licence=None):
@@ -544,6 +560,8 @@ ORDER BY rank DESC{order};
         cursor.execute("""INSERT INTO forgotten_targets
             SELECT tid FROM target_imports WHERE iid = %s""", (iid,))
         cursor.execute("DELETE FROM target_imports WHERE iid = %s", (iid,))
+        if self._has_relation(cursor, "plural_conflicts"):
+            cursor.execute("DELETE FROM plural_conflicts WHERE iid = %s", (iid,))
         cursor.execute("DELETE FROM imports WHERE iid = %s", (iid,))
         cursor.connection.commit()
 
@@ -795,11 +813,41 @@ ORDER BY rank DESC{order};
                 JOIN {}.targets b ON b.sid = m.new AND b.text = t.text AND b.lang = t.lang
                 ON CONFLICT DO NOTHING""").format(build, build))
             links = cursor.rowcount
+            self._copy_plural_conflicts(cursor, live, build, slang)
             cursor.connection.commit()
         except Exception:
             self.rollback(cursor.connection)
             raise
         return imports, sources, targets, links
+
+    def _copy_plural_conflicts(self, cursor, live, build, slang):
+        """copy_blocks()'s plurals whose forms differ from those their target
+        keeps in the build (#3940): those live recorded for the copied
+        imports, and a copied plural whose target the build had already,
+        with other forms."""
+        if not self._has_relation(cursor, BUILD_PREFIX + slang + ".plural_conflicts"):
+            return
+        recorded = self._has_relation(cursor, slang + ".plural_conflicts")
+        if recorded:
+            cursor.execute(sql.SQL("""INSERT INTO {0}.plural_conflicts (tid, iid, forms)
+                SELECT b.tid, c.new, p.forms FROM {1}.plural_conflicts p
+                JOIN copied_imports c ON c.old = p.iid
+                JOIN copied_targets t ON t.tid = p.tid
+                JOIN copied_sids m ON m.old = t.sid
+                JOIN {0}.targets b ON b.sid = m.new AND b.text = t.text AND b.lang = t.lang
+                WHERE b.forms IS NOT NULL AND b.forms <> p.forms""").format(build, live))
+        # The forms live kept came from an import of the target's that live
+        # didn't record as bringing others.
+        brought_others = sql.SQL("""AND NOT EXISTS (SELECT 1 FROM {}.plural_conflicts p
+            JOIN copied_imports c ON c.old = p.iid WHERE p.tid = t.tid AND c.new = l.iid)""").format(
+            live) if recorded else sql.SQL("")
+        cursor.execute(sql.SQL("""INSERT INTO {0}.plural_conflicts (tid, iid, forms)
+            SELECT b.tid, min(l.iid), t.forms FROM copied_targets t
+            JOIN copied_links l ON l.tid = t.tid
+            JOIN copied_sids m ON m.old = t.sid
+            JOIN {0}.targets b ON b.sid = m.new AND b.text = t.text AND b.lang = t.lang
+            WHERE t.forms IS NOT NULL AND b.forms IS NOT NULL AND b.forms <> t.forms {1}
+            GROUP BY b.tid, t.forms""").format(build, brought_others))
 
     def load_snapshot(self, slang, name, block=None, licence=None):
         """Copy _<name>_<slang> into the empty slang schema, keeping sids.
@@ -971,6 +1019,7 @@ ORDER BY rank DESC{order};
             cursor.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(self.schema(slang))))
             cursor.execute(self.INIT_SOURCE)
             cursor.execute(self.INIT_TARGET)
+            cursor.execute(self.INIT_PLURAL_CONFLICTS)
             cursor.execute(self.INIT_IMPORTS)
             if deployed:
                 cursor.execute("""
@@ -1111,6 +1160,11 @@ ORDER BY rank DESC{order};
         similarity = current_app.config.get("MIN_SIMILARITY")
         max_length = current_app.config.get("MAX_LENGTH")
         cursor = self.get_cursor(self.schema(slang))
+        if self._has_relation(cursor, 'plural_conflicts'):
+            # Conflicts on targets deleted since they were recorded (a
+            # forgotten import's, one the checks left out) name no target.
+            cursor.execute("""DELETE FROM plural_conflicts c
+                WHERE NOT EXISTS (SELECT 1 FROM targets t WHERE t.tid = c.tid)""")
         cursor.execute(self.DEPLOY_QUERY)
         if self._relation_kind(cursor, 'target_imports') == 'r':
             self._collapse_links(cursor)
@@ -1454,11 +1508,20 @@ ORDER BY rank DESC{order};
         if iid is None:
             # ON CONFLICT covers a parallel import adding the same target; NOT
             # EXISTS a deployed schema, which has no unique index.
-            return _insert_indexable(cursor, """INSERT INTO targets (sid, text, lang%s)
+            stored = _insert_indexable(cursor, """INSERT INTO targets (sid, text, lang%s)
                 SELECT %%(sid)s, %%(target)s, %%(target_lang)s%s
                 WHERE NOT EXISTS (SELECT 1 FROM targets
                     WHERE sid = %%(sid)s AND lang = %%(target_lang)s AND text = %%(target)s)
                 ON CONFLICT DO NOTHING""" % (columns, values), unit, unit['target'])
+            if stored and columns:
+                # A target there already, with other forms, keeps them.
+                cursor.execute("""SELECT tid, forms FROM targets
+                    WHERE sid = %(sid)s AND lang = %(target_lang)s AND text = %(target)s
+                    LIMIT 1""", unit)
+                row = cursor.fetchone()
+                if row and row[1] is not None and list(row[1]) != list(unit['forms']):
+                    self._record_plural_conflicts(cursor, [(row[0], None, list(unit['forms']))])
+            return stored
         if unique:
             # Unlike DO NOTHING, DO UPDATE returns the tid of a target that
             # is already there, even one a parallel import just added.
@@ -1469,15 +1532,20 @@ ORDER BY rank DESC{order};
             row = _insert_indexable(cursor, """INSERT INTO targets (sid, text, lang%s)
                 VALUES (%%(sid)s, %%(target)s, %%(target_lang)s%s)
                 ON CONFLICT (sid, text, lang) DO UPDATE SET sid = EXCLUDED.sid%s
-                RETURNING tid""" % (columns, values, filled), unit, unit['target'],
-                returning=True)
+                RETURNING tid%s""" % (columns, values, filled, ", forms" if columns else ""),
+                unit, unit['target'], returning=True)
             if not row:
                 return False
+            if columns and row[1] is not None and list(row[1]) != list(unit['forms']):
+                self._record_plural_conflicts(cursor, [(row[0], iid, list(unit['forms']))])
         else:
-            cursor.execute("""SELECT tid FROM targets
-                WHERE sid = %(sid)s AND lang = %(target_lang)s AND text = %(target)s
-                LIMIT 1""", unit)
+            cursor.execute("""SELECT tid%s FROM targets
+                WHERE sid = %%(sid)s AND lang = %%(target_lang)s AND text = %%(target)s
+                LIMIT 1""" % (", forms" if columns else ""), unit)
             row = cursor.fetchone()
+            if row is not None and columns and row[1] is not None \
+                    and list(row[1]) != list(unit['forms']):
+                self._record_plural_conflicts(cursor, [(row[0], iid, list(unit['forms']))])
             if row is None:
                 cursor.execute("""INSERT INTO targets (sid, text, lang%s)
                     VALUES (%%(sid)s, %%(target)s, %%(target_lang)s%s) RETURNING tid"""
@@ -1495,6 +1563,27 @@ ORDER BY rank DESC{order};
             cursor.execute("""INSERT INTO target_imports (tid, iid) VALUES (%s, %s)
                 ON CONFLICT DO NOTHING""", (row[0], iid))
         return True
+
+    def _record_plural_conflicts(self, cursor, conflicts):
+        """Record (tid, iid, forms) of plurals whose forms differ from those
+        their target kept (#3940), in a schema made with the table."""
+        if conflicts and self._has_relation(cursor, 'plural_conflicts'):
+            execute_values(cursor, """INSERT INTO plural_conflicts (tid, iid, forms)
+                VALUES %s""", conflicts, template="(%s, %s, %s::text[])",
+                page_size=INSERT_PAGE)
+
+    def plural_conflicts(self, slang):
+        """(plurals, languages) whose forms differed from those their target
+        kept, in slang's schema; None where it has no record of them."""
+        cursor = self.get_cursor(self.schema(slang))
+        if not self._has_relation(cursor, 'plural_conflicts'):
+            cursor.connection.commit()
+            return None
+        cursor.execute("""SELECT count(*), count(DISTINCT t.lang)
+            FROM plural_conflicts c JOIN targets t ON t.tid = c.tid""")
+        found = cursor.fetchone()
+        cursor.connection.commit()
+        return tuple(found)
 
     @staticmethod
     def _add_provenance(cursor, adding, params):
@@ -1535,12 +1624,17 @@ ORDER BY rank DESC{order};
         # One row per target (an INSERT can't update one twice), a plural's
         # if any of them is.
         by_target = {}
+        # Each plural's forms, by target, to compare with those the target
+        # keeps once that's known.
+        brought = collections.defaultdict(list)
         for unit in units:
             key = (sids[unit['source']], unit['target'], unit['target_lang'])
             plural = (tuple(unit['forms']), unit.get('nplurals')) if forms and unit.get('forms') \
                 else (None, None)
             if key not in by_target or by_target[key][0] is None:
                 by_target[key] = plural
+            if plural[0] is not None:
+                brought[key].append(plural[0])
         rows = sorted((key + plural for key, plural in by_target.items()),
                       key=lambda row: (row[1], row[0]))
         # A target already there isn't written again (DO UPDATE would make a
@@ -1560,14 +1654,26 @@ ORDER BY rank DESC{order};
                 ON CONFLICT (sid, text, lang) DO NOTHING
                 RETURNING sid, text, lang, tid""", [row[:3] for row in rows],
                 page_size=INSERT_PAGE, fetch=True)
-        tids = {row[3] for row in added}
-        there = sorted({row[:3] for row in rows} - {(row[0], row[1], row[2]) for row in added})
+        key_tids = {tuple(row[:3]): row[3] for row in added}
+        # A target this added, or gave its forms, keeps the batch's first.
+        kept_forms = {key: by_target[key][0] for key in key_tids}
+        there = sorted({row[:3] for row in rows} - set(key_tids))
         if there:
-            tids.update(row[0] for row in execute_values(cursor, """SELECT t.tid
-                FROM targets t JOIN (VALUES %s) AS v (sid, text, lang)
-                ON t.sid = v.sid AND t.text = v.text AND t.lang = v.lang""",
-                there, template="(%s::integer, %s::text, %s::text)",
-                page_size=INSERT_PAGE, fetch=True))
+            for sid, text, lang, tid, kept in execute_values(cursor, """SELECT t.sid, t.text,
+                t.lang, t.tid, %s
+                FROM targets t JOIN (VALUES %%s) AS v (sid, text, lang)
+                ON t.sid = v.sid AND t.text = v.text AND t.lang = v.lang"""
+                    % ("t.forms" if forms else "NULL::text[]"),
+                    there, template="(%s::integer, %s::text, %s::text)",
+                    page_size=INSERT_PAGE, fetch=True):
+                key_tids[(sid, text, lang)] = tid
+                kept_forms[(sid, text, lang)] = tuple(kept) if kept is not None else None
+        tids = set(key_tids.values())
+        conflicts = [(key_tids[key], iid, list(other)) for key, others in brought.items()
+                     if key in key_tids and kept_forms.get(key) is not None
+                     for other in others if other != kept_forms[key]]
+        if conflicts:
+            self._record_plural_conflicts(cursor, conflicts)
         execute_values(cursor, """INSERT INTO target_imports (tid, iid) VALUES %s
             ON CONFLICT DO NOTHING""", sorted((tid, iid) for tid in tids),
             page_size=INSERT_PAGE)

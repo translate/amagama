@@ -501,7 +501,18 @@ This subcommand refreshes a source language from the :ref:`sources file
     Flagged 2000 targets.
       tags: 10 (0.11%)
     ...
+    Plurals whose forms differ from those kept: 3 (languages: 2; see plural_conflicts).
     Swapped in 'en'; the replaced copy is _old_en.
+
+A plural is stored as up to two targets, each with all its forms (see
+:ref:`the API's plurals <api#plurals>`); a target keeps the first forms it is
+given. Each plural whose forms differ from those its target kept is recorded
+in the build's ``plural_conflicts`` table (the target's ``tid``, the import's
+``iid``, NULL for units stored without an import, and the other forms), and
+the summary counts them, to find the projects that disagree. The conflicts of
+an unchanged block are copied with it, those of a forgotten import are
+dropped, and those of a target deleted since are dropped when the build is
+deployed.
 
 The build starts empty: snapshot blocks are loaded first. A block whose files
 and settings are as they were when the live data was built is copied from the
