@@ -313,8 +313,25 @@ An example:
        }
      ]
 
-A plural's suggestion has its forms. ``%d files`` in Russian, whose plural
-English takes the form for most counts, the third:
+.. _api#plurals:
+
+Plurals
++++++++
+
+A plural message is stored as up to two translations: its singular English
+with the form the language uses for one, and its plural English with the form
+for most counts. Each is found like any other translation, by its English, and
+each suggestion has all the plural's forms (``forms``) and how many the
+language has (``nplurals``), so a client filling a plural message can take
+every form from either. A suggestion that isn't from a plural has neither
+field.
+
+Projects can translate the same plural differently. A translation is stored
+once, with the first forms given for it; a later plural with the same English
+and translation but other forms is suggested with the first one's forms.
+
+``%d files`` in Russian, whose plural English takes the form for most counts,
+the third:
 
 .. code-block:: json
 
