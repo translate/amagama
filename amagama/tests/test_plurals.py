@@ -214,3 +214,33 @@ def test_neither_form_in_the_file(amagama_config, tmp_path, pg_connection):
         cursor.execute("SELECT text FROM en.targets ORDER BY text")
         assert cursor.fetchall() == [("Stoor lêer",)]
     pg_connection.commit()
+
+
+@pytest.mark.parametrize("header", ["plural=(n == 1);", "nplurals=; plural=(n == 1);",
+                                    "nplurals=two; plural=(n == 1);",
+                                    "nplurals=2.5; plural=(n == 1);",
+                                    "nplurals=%s; plural=(n == 1);" % ("9" * 5000)])
+def test_rule_without_a_count(header):
+    """A Plural-Forms without a usable nplurals isn't used (#3942): its
+    expression, unlike Afrikaans' own, isn't what's returned."""
+    from translate.storage import po
+    store = po.pofile()
+    store.updateheader(add=True, plural_forms=header)
+    assert plurals.rule(store, "af") == (2, "(n != 1)")
+
+
+def test_header_without_a_count(amagama_config, tmp_path, pg_connection):
+    """A file whose Plural-Forms has no nplurals is imported, with the
+    language's rule (#3942): by the header's, the singular would take the
+    second form."""
+    run("initdb", "-s", "en")
+    build(tmp_path, "af", 'msgid "%d file"\nmsgid_plural "%d files"\n'
+          'msgstr[0] "%d lêer"\nmsgstr[1] "%d lêers"\n',
+          header='"Plural-Forms: plural=(n == 1);\\n"\n')
+    forms = ["%d lêer", "%d lêers"]
+    assert forms_of(pg_connection) == [("%d lêer", forms, 2), ("%d lêers", forms, 2)]
+    with pg_connection.cursor() as cursor:
+        cursor.execute("""SELECT s.text, t.text FROM en.targets t
+            JOIN en.sources s ON s.sid = t.sid ORDER BY 1""")
+        assert cursor.fetchall() == [("%d file", "%d lêer"), ("%d files", "%d lêers")]
+    pg_connection.commit()

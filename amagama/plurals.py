@@ -79,21 +79,24 @@ def rule(store, lang):
     if getheaderplural:
         nplurals, expression = getheaderplural()
         try:
-            forms = _forms_of(expression) if expression else None
-            # Only one whose forms are among its nplurals, of a language's
-            # number of them; past CLDR's, a warning shows the file to check.
-            if forms and 0 < int(nplurals) and max(forms) < int(nplurals):
-                name = getattr(store, "filename", None) or "a file"
-                if int(nplurals) > MAX_NPLURALS:
-                    log.warning("%s: Plural-Forms nplurals=%s is more than any language has; "
-                                "using the language's rule.", name, nplurals)
-                    return _table_rule(lang)
-                if int(nplurals) > CLDR_NPLURALS:
-                    log.warning("%s: Plural-Forms nplurals=%s is more than CLDR's %d plural "
-                                "categories; check it.", name, nplurals, CLDR_NPLURALS)
-                return int(nplurals), expression
-        except ValueError:
-            pass
+            # Missing (plural= alone gives None), empty or not a whole number:
+            # the header doesn't work (#3942).
+            count = int(nplurals)
+        except (TypeError, ValueError):
+            count = None
+        forms = _forms_of(expression) if expression and count else None
+        # Only one whose forms are among its nplurals, of a language's number
+        # of them; past CLDR's, a warning shows the file to check.
+        if forms and 0 < count and max(forms) < count:
+            name = getattr(store, "filename", None) or "a file"
+            if count > MAX_NPLURALS:
+                log.warning("%s: Plural-Forms nplurals=%s is more than any language has; "
+                            "using the language's rule.", name, nplurals)
+                return _table_rule(lang)
+            if count > CLDR_NPLURALS:
+                log.warning("%s: Plural-Forms nplurals=%s is more than CLDR's %d plural "
+                            "categories; check it.", name, nplurals, CLDR_NPLURALS)
+            return count, expression
     return _table_rule(lang)
 
 
