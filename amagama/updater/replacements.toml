@@ -80,3 +80,31 @@ licence = "GPL-3.0-or-later"
 min_age_days = 60
 weight = 0.8
 tags = ["platform"]
+
+# grocy (transifex-github.toml's transifex-grocy): component_translations.po
+# is keyed by id, its English the msgstrs of the en catalog (#3946).
+
+[[block]]
+name = "grocy"
+title = "grocy"
+url = "https://github.com/grocy/grocy"
+files = ["localization/{lang}/chore_assignment_types.po", "localization/{lang}/chore_period_types.po", "localization/{lang}/demo_data.po", "localization/{lang}/locales.po", "localization/{lang}/permissions.po", "localization/{lang}/stock_transaction_types.po", "localization/{lang}/strings.po", "localization/{lang}/userfield_types.po"]
+sparse = ["localization/*/chore_assignment_types.po", "localization/*/chore_period_types.po", "localization/*/demo_data.po", "localization/*/locales.po", "localization/*/permissions.po", "localization/*/stock_transaction_types.po", "localization/*/strings.po", "localization/*/userfield_types.po"]
+licence = "MIT"
+min_age_days = 60
+weight = 0.8
+tags = ["discovered"]
+
+[[block]]
+name = "grocy-components"
+title = "grocy"
+url = "https://github.com/grocy/grocy"
+files = ["localization/{lang}/component_translations.po"]
+exclude = ["localization/en/component_translations.po"]
+sparse = ["localization/*/component_translations.po"]
+format = "po-mono"
+template = "localization/en/component_translations.po"
+licence = "MIT"
+min_age_days = 60
+weight = 0.8
+tags = ["discovered"]
