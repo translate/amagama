@@ -1,3 +1,4 @@
+babel==2.18.0
 blinker==1.9.0
 boolean.py==5.0
 cachelib==0.17.2

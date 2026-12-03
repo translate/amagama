@@ -14,6 +14,9 @@ import hashlib
 import itertools
 import os
 
+import babel
+import babel.dates
+import babel.numbers
 from flask import Blueprint, current_app, make_response, render_template, request
 
 from amagama import charts, languagenames, stats, titles, unit_checks, webtext
@@ -65,14 +68,60 @@ TOP = 10
 KINDS = ("ordinary", "prefetch", "bulk")
 
 
-def number(value):
-    """value with its thousands apart, as SI writes them."""
-    return "{:,}".format(value).replace(",", "\u202f")
+# A page language's @variant, as Babel's script (sr@latin is sr_Latn).
+_SCRIPTS = {"latin": "Latn", "cyrillic": "Cyrl"}
 
 
-def percent(part, whole):
-    """part as a percentage of whole, to one decimal."""
-    return "%.1f%%" % (100 * part / whole) if whole else "0.0%"
+@functools.lru_cache(maxsize=64)
+def page_locale(tag):
+    """The Babel locale of a page language's tag (pt-BR, sr@latin): its
+    numbers, percentages and dates (#3932). English where Babel has none."""
+    base, _, variant = tag.replace("-", "_").partition("@")
+    lang, _, region = base.partition("_")
+    # Babel takes the script before the region: sr_Latn_RS.
+    candidates = ([lang + "_" + _SCRIPTS[variant] + ("_" + region if region else "")]
+                  if variant in _SCRIPTS else []) + [base]
+    for candidate in candidates:
+        try:
+            return babel.Locale.parse(candidate)
+        except (ValueError, babel.UnknownLocaleError):
+            continue
+    return babel.Locale.parse("en")
+
+
+def number(value, locale=None):
+    """value as locale writes numbers (1,234 / 1.234 / 1 234)."""
+    return babel.numbers.format_decimal(value, locale=locale or page_locale("en"),
+                                        numbering_system="default")
+
+
+def percent(part, whole, locale=None):
+    """part as a percentage of whole, to one decimal, as locale writes one."""
+    locale = locale or page_locale("en")
+    pattern = babel.numbers.parse_pattern(locale.percent_formats[None])
+    pattern.frac_prec = (1, 1)
+    return pattern.apply(part / whole if whole else 0, locale, numbering_system="default")
+
+
+def axis_label(when, monthly, locale=None):
+    """A chart tick's label as locale writes it, short: its month and year,
+    or its day and month (the tables and descriptions give whole dates)."""
+    return babel.dates.format_skeleton("yMMM" if monthly else "MMMd", when,
+                                       locale=locale or page_locale("en"))
+
+
+def day(text, locale=None):
+    """A YYYY-MM-DD date (or the start of a longer ISO time) as locale writes
+    one; a YYYY-MM month as its month and year. Anything else as it is."""
+    locale = locale or page_locale("en")
+    try:
+        if len(text) == 7:
+            return babel.dates.format_skeleton("yMMM", datetime.date.fromisoformat(text + "-01"),
+                                               locale=locale)
+        return babel.dates.format_date(datetime.date.fromisoformat(text[:10]), "medium",
+                                       locale=locale)
+    except (TypeError, ValueError):
+        return text
 
 
 def _share(part, whole):
@@ -100,6 +149,7 @@ def _grouped(blocks):
 
 def _source_language(slang, figures, _, names):
     """What the page shows of one source language's figures."""
+    locale = page_locale(_.tag)
     described = names(tuple([slang] + [lang["code"] for lang in figures["languages"]]))
     option = _.gettext("{name} — {code}")
 
@@ -111,7 +161,8 @@ def _source_language(slang, figures, _, names):
     history = [dict(entry) for entry in reversed(figures.get("history", []))]
     built = [(datetime.datetime.fromisoformat(entry["built"]), entry)
              for entry in reversed(history) if entry.get("built")]
-    volume = [(key, charts.line([(when, entry[key]) for when, entry in built]))
+    volume = [(key, charts.line([(when, entry[key]) for when, entry in built],
+                                label=functools.partial(axis_label, locale=locale)))
               for key in ("targets", "sources", "languages")]
     most = max((entry["targets"] for entry in history), default=0)
     for entry in history:
@@ -141,10 +192,10 @@ def _source_language(slang, figures, _, names):
         checks.append({
             "name": name, "failures": failures,
             "category": figures["checks"]["categories"].get(name),
-            "share": percent(failures, figures["targets"]),
-            "languages": [(lang["name"], n, percent(n, lang["targets"]))
+            "share": percent(failures, figures["targets"], locale),
+            "languages": [(lang["name"], n, percent(n, lang["targets"], locale))
                           for n, lang in worst[:TOP]],
-            "blocks": [(block["displayTitle"], n, percent(n, block["targets"] or 0))
+            "blocks": [(block["displayTitle"], n, percent(n, block["targets"] or 0, locale))
                        for n, block in bad_blocks[:TOP]],
         })
     order = {name: n for n, name in enumerate(unit_checks.CATEGORIES)}
@@ -168,7 +219,7 @@ def _source_language(slang, figures, _, names):
     }
 
 
-def _use(use):
+def _use(use, locale=None):
     """What the page shows of the lookups: a chart, and the days newest first."""
     if not use or not use.get("days"):
         return None
@@ -178,7 +229,8 @@ def _use(use):
         day["bars"] = [(kind, _share(day.get(kind, 0), most)) for kind in KINDS]
     totals = {kind: sum(day.get(kind, 0) for day in days) for kind in KINDS + ("total", "limited")}
     return {"days": list(reversed(days)), "totals": totals, "computed": use.get("computed"),
-            "chart": charts.columns(days, KINDS, "limited")}
+            "chart": charts.columns(days, KINDS, "limited",
+                                    label=functools.partial(axis_label, locale=locale))}
 
 
 @web_ui.route('/stats/', methods=('GET', ))
@@ -197,10 +249,13 @@ def statistics():
             "computed": (figures.get("computed") or "")[:10],
             "sourceLanguages": [_source_language(slang, figures["sourceLanguages"][slang], _, names)
                                 for slang in sorted(figures.get("sourceLanguages", {}))],
-            "use": _use(figures.get("use")),
+            "use": _use(figures.get("use"), page_locale(_.tag)),
         }
+    locale = page_locale(_.tag)
     response = make_response(render_template(
         "stats.html", _=_, gettext=_.gettext, year=datetime.date.today().year, page=page,
-        number=number, percent=percent, lang=request.args.get('lang')))
+        number=functools.partial(number, locale=locale),
+        percent=functools.partial(percent, locale=locale),
+        dated=functools.partial(day, locale=locale), lang=request.args.get('lang')))
     response.vary.add('Accept-Language')
     return response
