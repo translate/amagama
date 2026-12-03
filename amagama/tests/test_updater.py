@@ -322,9 +322,23 @@ class TestSourcesFile(object):
                      "tok/messages/lokalize-files/toki pona.lokalize"):
             assert kde.selection.select(path, path.split("/")[0]) is None
 
+    def test_grocy_by_hand(self):
+        """grocy's keyed component catalogs are read as po-mono by replacements.toml's
+        block, its other catalogs by another; the generated block is disabled
+        (#3946)."""
+        by_name = {block.name: block for block in load_sources(disabled=True)}
+        assert not by_name["transifex-grocy"].enabled
+        components = by_name["grocy-components"]
+        assert components.enabled and by_name["grocy"].enabled
+        assert (components.format, components.template) == (
+            "po-mono", "localization/en/component_translations.po")
+        others = by_name["grocy"]
+        assert others.selection.select("localization/de/strings.po", None) == "de"
+        assert others.selection.select("localization/de/component_translations.po", None) is None
+
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 4727
+        assert len(blocks) == 4728
         assert (blocks[0].name, blocks[0].title, blocks[0].source) == \
             ("legacy-2019", "Legacy OSS", "snapshot")
         assert [block.name for block in blocks[1:9]] == ["gnome-%d" % n for n in range(44, 52)]

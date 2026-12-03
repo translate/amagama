@@ -1880,6 +1880,7 @@ licence = "MIT"
 
 [[block]]
 name = "transifex-grocy"
+disabled = "read by replacements.toml: its component catalogs are keyed by id (#3946)"
 title = "grocy"
 url = "https://github.com/grocy/grocy"
 files = ["localization/{lang}/chore_assignment_types.po", "localization/{lang}/chore_period_types.po", "localization/{lang}/component_translations.po", "localization/{lang}/demo_data.po", "localization/{lang}/locales.po", "localization/{lang}/permissions.po", "localization/{lang}/stock_transaction_types.po", "localization/{lang}/strings.po", "localization/{lang}/userfield_types.po"]
