@@ -60,17 +60,21 @@ def _aligned(start, end, kind, step):
         day += datetime.timedelta(days=1)
 
 
-def date_ticks(start, end, most):
+def iso_label(day, monthly):
+    """A tick's label: YYYY-MM for a month, YYYY-MM-DD for a day."""
+    return day.strftime("%Y-%m" if monthly else "%Y-%m-%d")
+
+
+def date_ticks(start, end, most, label=iso_label):
     """[(date, label)] of at most most dates from start to end, a whole number of
-    days, weeks or months apart: months are labelled YYYY-MM, others YYYY-MM-DD."""
+    days, weeks or months apart, labelled by label(date, monthly)."""
     steps = [("day", 1), ("day", 2), ("week", 1), ("week", 2)] + \
         [("month", n) for n in (1, 2, 3, 6)] + [("month", 12 * n) for n in range(1, 100)]
     for kind, step in steps:
         ticks = list(_aligned(start, end, kind, step))
         if len(ticks) <= most:
             break
-    form = "%Y-%m" if kind == "month" else "%Y-%m-%d"
-    return [(day, day.strftime(form)) for day in ticks]
+    return [(day, label(day, kind == "month")) for day in ticks]
 
 
 def _frame(kind, width, height, values):
@@ -89,17 +93,18 @@ def _y_axis(ticks, top, bottom):
 
 
 def _x_labels(ticks, x, left, right, kind):
-    """[(x, label, anchor)] of date ticks, kept within left and right."""
-    half = 5 * CHARACTER[kind]
+    """[(x, label, anchor)] of date ticks, kept within left and right by each
+    label's own length."""
     labels = []
     for day, label in ticks:
+        half = len(label) * CHARACTER[kind] / 2
         at = x(day)
         anchor = "start" if at - half < left else "end" if at + half > right else "middle"
         labels.append((at, label, anchor))
     return labels
 
 
-def line(points, width=320, height=170):
+def line(points, width=320, height=170, label=iso_label):
     """A line through points, [(datetime, value)] in time order, or None for fewer
     than two: {"width", "height", "left", "right", "bottom", "path", "dots",
     "yTicks": [(y, value)], "xTicks": [(x, label, anchor)], "first", "last"}."""
@@ -123,9 +128,9 @@ def line(points, width=320, height=170):
     dots = [(x(when), y(value)) for when, value in points]
     path = "M" + " L".join("%s,%s" % dot for dot in dots)
     # A tick's midnight can fall before the first rebuild of its day.
-    in_range = [(day, label) for day, label in date_ticks(start.date(), end.date(), 3)
+    in_range = [(day, text) for day, text in date_ticks(start.date(), end.date(), 3, label)
                 if start <= datetime.datetime.combine(day, datetime.time(), start.tzinfo)] or \
-        [(start, start.date().isoformat())]
+        [(start, label(start.date(), False))]
     return {
         "width": width, "height": height, "left": left, "right": right, "bottom": bottom,
         "path": path, "dots": dots, "yTicks": y_ticks,
@@ -159,7 +164,8 @@ def bands(days, kinds, daily=DAILY):
     return weekly, found
 
 
-def columns(days, kinds, line_kind=None, width=640, height=280, daily=DAILY):
+def columns(days, kinds, line_kind=None, width=640, height=280, daily=DAILY,
+            label=iso_label):
     """Columns of lookups per day, stacked by kinds in order, with line_kind as a
     line over them, or None for fewer than two days: {"width", "height",
     "left", "right", "bottom", "weekly", "columns": [[(kind, x, y, w, h)]],
@@ -203,7 +209,7 @@ def columns(days, kinds, line_kind=None, width=640, height=280, daily=DAILY):
         "width": width, "height": height, "left": left, "right": right, "bottom": bottom,
         "weekly": weekly, "columns": drawn, "line": path, "dots": dots or [],
         "yTicks": y_ticks,
-        "xTicks": _x_labels(date_ticks(first, last, 5), x, left, right, "columns"),
+        "xTicks": _x_labels(date_ticks(first, last, 5, label), x, left, right, "columns"),
         "start": first, "end": last, "total": total,
         "average": round(total / ((last - first).days + 1)),
     }

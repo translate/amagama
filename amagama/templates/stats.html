@@ -55,8 +55,8 @@
         <p class="lead">{{ _("The statistics haven't been computed yet. They are computed each time the translation memory is rebuilt.") }}</p>
         {% else %}
         <p>
-          {# Translators: {date} is when the figures were computed, such as 2026-11-01. #}
-          {{ _("These figures were computed on {date}, after the translation memory was last rebuilt.", date=page.computed) }}
+          {# Translators: {date} is when the figures were computed, written as your language writes a date (Nov 1, 2026 in English). #}
+          {{ _("These figures were computed on {date}, after the translation memory was last rebuilt.", date=dated(page.computed)) }}
         </p>
 
         <nav aria-labelledby="stats-contents">
@@ -99,10 +99,10 @@
               <h3 class="stats-chart-title" aria-hidden="true">{{ labels[key] }}</h3>
               <svg class="stats-chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-labelledby="{{ id }}-title {{ id }}-desc">
                 <title id="{{ id }}-title">{{ labels[key] }}</title>
-                {# Translators: Describes a chart of the translation memory over time. {first} and {last} are numbers; {start} and {end} are dates, such as 2026-11-01. #}
+                {# Translators: Describes a chart of the translation memory over time. {first} and {last} are numbers; {start} and {end} are dates, written as your language writes one (Nov 1, 2026 in English). #}
                 <desc id="{{ id }}-desc">{{ _("From {first} on {start} to {last} on {end}.",
-                    first=number(chart.first[1]), start=chart.first[0].date().isoformat(),
-                    last=number(chart.last[1]), end=chart.last[0].date().isoformat()) }}</desc>
+                    first=number(chart.first[1]), start=dated(chart.first[0].date().isoformat()),
+                    last=number(chart.last[1]), end=dated(chart.last[0].date().isoformat())) }}</desc>
                 {{ axes(chart) }}
                 <path class="stats-line" d="{{ chart.path }}"/>
                 {% for x, y in chart.dots %}<circle class="stats-dot" cx="{{ x }}" cy="{{ y }}" r="2.5"/>{% endfor %}
@@ -134,7 +134,7 @@
             <tbody>
               {% for entry in source.history %}
               <tr>
-                <th scope="row" class="date">{{ (entry.built or "")[:10] }}</th>
+                <th scope="row" class="date">{{ dated(entry.built or "") }}</th>
                 <td class="number">{{ number(entry.sources) }}</td>
                 <td class="number">{{ number(entry.words) }}</td>
                 <td class="number">{{ number(entry.languages) }}</td>
@@ -201,7 +201,7 @@
                   <td class="number">{{ number(block.languages) }}</td>
                   <td class="number">{{ number(block.targets) if block.targets is not none else "–" }}</td>
                   <td class="bar-column" aria-hidden="true"><span class="stats-bar" style="width: {{ block.bar }}%"></span></td>
-                  <td class="date">{{ (block.imported or "")[:10] }}</td>
+                  <td class="date">{{ dated(block.imported or "") }}</td>
                 </tr>
                 {% endfor %}
               </tbody>
@@ -335,9 +335,9 @@
           {% if chart %}
           <svg class="stats-chart stats-chart-wide" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-labelledby="chart-use-title chart-use-desc">
             <title id="chart-use-title">{{ title }}</title>
-            {# Translators: Describes a chart of the lookups. {total} and {average} are numbers; {start} and {end} are dates, such as 2026-11-01. #}
+            {# Translators: Describes a chart of the lookups. {total} and {average} are numbers; {start} and {end} are dates, written as your language writes one (Nov 1, 2026 in English). #}
             <desc id="chart-use-desc">{{ _("{total} lookups from {start} to {end}, {average} a day on average.",
-                total=number(chart.total), start=chart.start.isoformat(), end=chart.end.isoformat(),
+                total=number(chart.total), start=dated(chart.start.isoformat()), end=dated(chart.end.isoformat()),
                 average=number(chart.average)) }}</desc>
             {{ axes(chart) }}
             {% for stacked in chart.columns %}{% for kind, x, y, w, h in stacked %}<rect class="{{ kind }}" x="{{ x }}" y="{{ y }}" width="{{ w }}" height="{{ h }}"/>{% endfor %}
@@ -368,7 +368,7 @@
             <tbody>
               {% for day in page.use.days %}
               <tr>
-                <th scope="row" class="date">{{ day.date }}</th>
+                <th scope="row" class="date">{{ dated(day.date) }}</th>
                 <td class="number">{{ number(day.ordinary) }}</td>
                 <td class="number">{{ number(day.prefetch) }}</td>
                 <td class="number">{{ number(day.bulk) }}</td>

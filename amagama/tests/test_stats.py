@@ -374,7 +374,7 @@ class TestUse(object):
             {"date": "2026-11-14", "ordinary": 2, "prefetch": 1, "bulk": 1, "limited": 1},
         ]
         page = get("/stats/").get_data(as_text=True)
-        assert "<th scope=\"row\" class=\"date\">2026-11-14</th>" in page
+        assert "<th scope=\"row\" class=\"date\">Nov 14, 2026</th>" in page
         # Totals only: nothing about a client is kept or shown.
         for text in (filename.read_text(encoding="utf-8"), page,
                      get("/api/v1/stats/").get_data(as_text=True)):
@@ -443,6 +443,59 @@ class TestUse(object):
         assert "No logs match" in result.output
 
 
+class TestLocalFormats(object):
+    """The page writes numbers, percentages and dates as its language does (#3932)."""
+
+    @pytest.mark.parametrize("tag, expected", [
+        ("de", "de"), ("pt-BR", "pt_BR"), ("sr@latin", "sr_Latn"), ("sr", "sr"),
+        ("ca@valencia", "ca"), ("sr_RS@latin", "sr_Latn_RS"), ("xx", "en"), ("", "en")])
+    def test_page_locale(self, tag, expected):
+        from amagama.views import web
+        assert str(web.page_locale(tag)) == expected
+
+    def test_formats(self):
+        from amagama.views import web
+        de, fr = web.page_locale("de"), web.page_locale("fr")
+        assert web.number(1234567, de) == "1.234.567"
+        assert web.number(1234567, fr) == "1\u202f234\u202f567"
+        assert web.number(1234567) == "1,234,567"
+        assert web.percent(1, 8, de) == "12,5\u00a0%"
+        assert web.percent(1, 8) == "12.5%"
+        assert web.percent(1, 0, de) == "0,0\u00a0%"
+        assert web.day("2026-11-14T05:00:00Z", de) == "14.11.2026"
+        assert web.day("2026-11", de) == "Nov. 2026"
+        assert web.day("2026-11-14") == "Nov 14, 2026"
+        assert web.day("") == "" and web.day("soon") == "soon"
+
+    def test_axis_labels_short(self):
+        """A chart's tick labels are a day and month, or a month and year: a
+        language's whole medium date would crowd the axis."""
+        from amagama.views import web
+        when = datetime.date(2026, 11, 14)
+        assert web.axis_label(when, False, web.page_locale("en")) == "Nov 14"
+        assert web.axis_label(when, False, web.page_locale("de")) == "14. Nov."
+        assert web.axis_label(when, True, web.page_locale("en")) == "Nov 2026"
+        assert len(web.axis_label(when, False, web.page_locale("pt-BR"))) <= 10
+
+    def test_labels_kept_in_by_their_length(self):
+        """A long label near an edge is anchored to stay within the chart."""
+        from amagama import charts
+        ticks = [(datetime.date(2026, 11, 1), "x" * 30), (datetime.date(2026, 11, 7), "short")]
+        labels = charts._x_labels(ticks, lambda day: {1: 100, 7: 250}[day.day], 40, 310, "line")
+        assert [anchor for _, _, anchor in labels] == ["start", "middle"]
+
+    def test_page_in_german(self, amagama_config, tmp_path, monkeypatch):
+        from amagama import webtext
+        monkeypatch.setattr(webtext, "negotiate", lambda lang, accept: "de")
+        page = TestCharts().page(amagama_config, tmp_path,
+                                 [(1, 8, 1000, 2), (14, 10, 2500, 3)],
+                                 [{"date": "2026-11-14", "ordinary": 1234, "prefetch": 0,
+                                   "bulk": 0, "limited": 0}])
+        assert ('<desc id="chart-en-targets-desc">From 1.000 on 01.11.2026 to 2.500 on '
+                '14.11.2026.</desc>') in page
+        assert '<th scope="row" class="date">14.11.2026</th>' in page
+
+
 class TestCharts(object):
 
     def page(self, amagama_config, tmp_path, history, days):
@@ -467,16 +520,16 @@ class TestCharts(object):
             assert ('role="img" aria-labelledby="chart-en-%s-title chart-en-%s-desc"'
                     % (key, key)) in page
         assert '<title id="chart-en-targets-title">Translations</title>' in page
-        assert ('<desc id="chart-en-targets-desc">From 1 000 on 2026-11-01 to 2 500 on '
-                '2026-11-14.</desc>') in page
+        assert ('<desc id="chart-en-targets-desc">From 1,000 on Nov 1, 2026 to 2,500 on '
+                'Nov 14, 2026.</desc>') in page
         assert '<title id="chart-use-title">Lookups per day</title>' in page
-        assert ('<desc id="chart-use-desc">14 154 lookups from 2026-11-01 to 2026-11-14, '
-                '1 011 a day on average.</desc>') in page
+        assert ('<desc id="chart-use-desc">14,154 lookups from Nov 1, 2026 to Nov 14, 2026, '
+                '1,011 a day on average.</desc>') in page
         assert page.count('<rect class="ordinary"') == 14
         assert '<path class="stats-line limited"' in page
         assert "Refused (429)" in page
         # The numbers stay in the tables.
-        assert '<th scope="row" class="date">2026-11-14</th>' in page
+        assert '<th scope="row" class="date">Nov 14, 2026</th>' in page
 
     def test_one_rebuild_and_one_day(self, amagama_config, tmp_path):
         page = self.page(amagama_config, tmp_path, [(14, 10, 2500, 3)],
@@ -522,9 +575,9 @@ def test_page_groups_blocks_by_title(amagama_config, tmp_path):
     rows = [[cell.split(">", 1)[1].split("<", 1)[0] for cell in row.split("<t")[1:]
              if cell.startswith(("h", "d")) and 'class="bar-column"' not in cell]
             for row in table.split("<tr>")[2:]]
-    assert rows == [["GNOME 51", "95", "600", "2026-10-02"],
-                    ["Tor Project", "55", "500", "2026-11-08"],
-                    ["GNOME 50", "90", "450", "2026-10-01"]]
+    assert rows == [["GNOME 51", "95", "600", "Oct 2, 2026"],
+                    ["Tor Project", "55", "500", "Nov 8, 2026"],
+                    ["GNOME 50", "90", "450", "Oct 1, 2026"]]
     # The checks by project add up too.
     checks = page[page.index("By project"):]
     assert '<th scope="row" dir="ltr">Tor Project</th><td class="number">5</td>' in checks

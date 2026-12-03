@@ -101,7 +101,7 @@ msgid ""
 "translation memory is rebuilt."
 msgstr ""
 
-#. {date} is when the figures were computed, such as 2026-11-01.
+#. {date} is when the figures were computed, written as your language writes a date (Nov 1, 2026 in English).
 msgid ""
 "These figures were computed on {date}, after the translation memory was last "
 "rebuilt."
@@ -139,7 +139,7 @@ msgstr ""
 msgid "Words"
 msgstr ""
 
-#. Describes a chart of the translation memory over time. {first} and {last} are numbers; {start} and {end} are dates, such as 2026-11-01.
+#. Describes a chart of the translation memory over time. {first} and {last} are numbers; {start} and {end} are dates, written as your language writes one (Nov 1, 2026 in English).
 msgid "From {first} on {start} to {last} on {end}."
 msgstr ""
 
@@ -244,7 +244,7 @@ msgstr ""
 msgid "Bulk"
 msgstr ""
 
-#. Describes a chart of the lookups. {total} and {average} are numbers; {start} and {end} are dates, such as 2026-11-01.
+#. Describes a chart of the lookups. {total} and {average} are numbers; {start} and {end} are dates, written as your language writes one (Nov 1, 2026 in English).
 msgid "{total} lookups from {start} to {end}, {average} a day on average."
 msgstr ""
 
