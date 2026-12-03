@@ -69,6 +69,8 @@ source = "svn"
 checker = "kde"
 url = "svn://anonsvn.kde.org/home/kde/trunk/l10n-kf6"
 dirs = ["messages"]
+# Catalogs only: messages also holds build files and Lokalize projects (#3948).
+files = ["*/messages/**/*.po"]
 # Paced: KDE's anonymous svn is shared.
 pause = 1.5
 

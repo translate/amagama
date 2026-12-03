@@ -313,6 +313,14 @@ class TestSourcesFile(object):
         assert (apx.format, apx.template) == (
             "po-mono", "cmd/locales/en/LC_MESSAGES/org.vanillaos.apx.po")
         assert "platform" in apx.tags
+    def test_kde_takes_catalogs_only(self):
+        """The kde block takes .po files, not the build files and Lokalize
+        projects beside them (#3948)."""
+        kde = {block.name: block for block in load_sources()}["kde"]
+        assert kde.selection.select("de/messages/kdelibs/kio6.po", "de") == "de"
+        for path in ("de/messages/libksysguard/CMakeLists.txt", "tok/messages/main.lqa",
+                     "tok/messages/lokalize-files/toki pona.lokalize"):
+            assert kde.selection.select(path, path.split("/")[0]) is None
 
     def test_shipped_sources(self):
         blocks = load_sources()
