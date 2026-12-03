@@ -100,6 +100,14 @@ from amagama.updater.sources import load_sources
     ("iw", "he"),
     ("in", "id"),
     ("iw_IL", "he_IL"),
+    ("bh", "bih"),
+    ("bh-rIN", "bih_IN"),
+    # Crowdin's codes for languages without an ISO 639-1 code (#3947).
+    ("me-ME", "cnr_ME"),
+    ("me_ME", "cnr_ME"),
+    ("ry_ua", "rue_UA"),
+    ("ry-UA", "rue_UA"),
+    ("ns-ZA", "nso_ZA"),
     # A country's code for its language.
     ("cn", "zh_CN"),
     ("ua", "uk"),

@@ -21,7 +21,13 @@ import re
 import pycountry
 
 # Codes ISO 639 replaced.
-RENAMED = {"iw": "he", "in": "id", "ji": "yi", "jw": "jv", "mo": "ro"}
+RENAMED = {"iw": "he", "in": "id", "ji": "yi", "jw": "jv", "mo": "ro",
+           # ISO 639-1's Bihari, retired for ISO 639-5's collective.
+           "bh": "bih"}
+
+# Codes a translation platform gives languages that have no ISO 639-1 code,
+# none of them an ISO 639 code: Crowdin's (its language table) (#3947).
+PLATFORM_CODES = {"me": "cnr", "ns": "nso", "ry": "rue"}
 
 # Countries' codes that some projects name their files by (cn.po, ua.po,
 # jp.json), none of them an ISO 639 language: the country's language.
@@ -103,6 +109,7 @@ def _language(lang):
 def _short(lang):
     """lang's current code, two letters where ISO 639-1 has one."""
     lang = RENAMED.get(lang, lang)
+    lang = PLATFORM_CODES.get(lang, lang)
     return _two_letter_codes().get(lang, lang)
 
 # A language's usual script (CLDR's likely script) is left out: sr-Cyrl is
