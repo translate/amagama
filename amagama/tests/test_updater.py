@@ -302,6 +302,17 @@ class TestSourcesFile(object):
         _, covered, _ = generate.context(every, "transifex")
         assert {"https://github.com/aimeos/ai-client-html",
                 "https://github.com/aimeos/ai-admin-jqadm"} <= set(covered)
+    def test_vanilla_os_by_hand(self):
+        """Vanilla OS's keyed apx catalogs are read by replacements.toml's block,
+        po-mono with the English as template (#3944); the generated one is
+        disabled."""
+        by_name = {block.name: block for block in load_sources(disabled=True)}
+        assert not by_name["hosted-vanilla-os-3"].enabled
+        apx = by_name["vanilla-os-apx"]
+        assert apx.enabled
+        assert (apx.format, apx.template) == (
+            "po-mono", "cmd/locales/en/LC_MESSAGES/org.vanillaos.apx.po")
+        assert "platform" in apx.tags
 
     def test_shipped_sources(self):
         blocks = load_sources()
