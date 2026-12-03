@@ -19516,6 +19516,7 @@ licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "hosted-vanilla-os-3"
+disabled = "read by replacements.toml: its catalogs are keyed by id (#3944)"
 title = "Vanilla OS"
 url = "https://github.com/Vanilla-OS/apx"
 ref = "main"

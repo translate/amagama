@@ -61,3 +61,22 @@ licence = "LGPL-3.0-only"
 min_age_days = 60
 weight = 0.8
 tags = ["discovered"]
+
+# Vanilla OS (weblate-hosted.toml's hosted-vanilla-os-3): each msgid of the
+# apx catalogs is a key, its English the msgstr in the en catalog (#3944).
+# Hosted Weblate records the component as bilingual PO.
+
+[[block]]
+name = "vanilla-os-apx"
+title = "Vanilla OS"
+url = "https://github.com/Vanilla-OS/apx"
+ref = "main"
+files = ["cmd/locales/{lang}/LC_MESSAGES/org.vanillaos.apx.po"]
+exclude = ["cmd/locales/en/LC_MESSAGES/org.vanillaos.apx.po"]
+sparse = ["cmd/locales/*/LC_MESSAGES/org.vanillaos.apx.po"]
+format = "po-mono"
+template = "cmd/locales/en/LC_MESSAGES/org.vanillaos.apx.po"
+licence = "GPL-3.0-or-later"
+min_age_days = 60
+weight = 0.8
+tags = ["platform"]
