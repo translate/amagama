@@ -178,6 +178,61 @@ def test_blocks_names_kept():
     assert [b["name"] for b in found] == ["crowdin-app", "crowdin-mine", "crowdin-app-locale"]
 
 
+def test_blocks_source_not_english():
+    # Twitter-UI-Customizer's source is i18n/ja.json: a monolingual file
+    # takes the English one as its template (#3935).
+    japanese = "files: [{source: /i18n/ja.json, translation: '/i18n/%two_letters_code%.json'}]"
+    # Shioru's is Thai, with no English file: left out.
+    thai = ("files: [{source: /locales/th/translation.json, "
+            "translation: '/locales/%two_letters_code%/translation.json'}]")
+    # A bilingual file's msgids are the source's language: left out.
+    chinese = ("files: [{source: /po/zh_CN.po, translation: '/po/%locale_with_underscore%.po', "
+               "type: gettext}]")
+    # A source named dev (Dera's code) isn't Dera.
+    dev = "files: [{source: /locales/app.dev.po, translation: '/locales/app.%locale%.po'}]"
+    found, skipped = generated(
+        ["https://git.example/o/ja", "https://git.example/o/th", "https://git.example/o/zh",
+         "https://git.example/o/dev"], trees={
+            "https://git.example/o/ja": (["i18n/ja.json", "i18n/en-US.json", "i18n/en.json",
+                                          "i18n/de.json"], {"crowdin.yml": japanese}),
+            "https://git.example/o/th": (["locales/th/translation.json",
+                                          "locales/de/translation.json"], {"crowdin.yml": thai}),
+            "https://git.example/o/zh": (["po/zh_CN.po", "po/en.po"], {"crowdin.yml": chinese}),
+            "https://git.example/o/dev": (["locales/app.dev.po", "locales/app.de.po"],
+                                          {"crowdin.yml": dev})})
+    assert [(b["name"], b["files"], b.get("template")) for b in found] == [
+        ("crowdin-ja-en", ["i18n/{lang}.json"], "i18n/en.json"),
+        ("crowdin-dev", ["locales/app.{lang}.po"], None)]
+    assert skipped == {("files", "source not English"): 2}
+
+
+@pytest.mark.parametrize("source, paths, expected", [
+    # English, or no language in its path: kept.
+    ("i18n/en.json", [], "i18n/en.json"),
+    ("i18n/en-GB.json", [], "i18n/en-GB.json"),
+    ("i18n/strings.json", [], "i18n/strings.json"),
+    # Mapped by the project: Crowdin's code for the path's.
+    ("i18n/british.json", [], "i18n/british.json"),
+    # The plain English file first, a glob's too.
+    ("i18n/ja.json", ["i18n/en_US.json", "i18n/en.json"], "i18n/en.json"),
+    ("i18n/ja.json", ["i18n/en_US.json"], "i18n/en_US.json"),
+    ("i18n/ja.json", ["i18n/de.json"], None),
+])
+def test_english_source(source, paths, expected):
+    found = {"name": "x", "mask": "i18n/{lang}.json", "format": "json", "template": source,
+             "source": None, "languages": {"british": "en_GB"}}
+    english = crowdin.english_source(found, paths + [source])
+    assert (english and english["template"]) == expected
+
+
+def test_english_source_glob():
+    found = {"name": "Strings", "mask": "Strings/{lang}.lproj/*.strings", "format": "strings",
+             "template": "Strings/ja.lproj/*.strings", "source": None, "languages": {}}
+    english = crowdin.english_source(found, ["Strings/ja.lproj/A.strings",
+                                             "Strings/en.lproj/A.strings"])
+    assert english["template"] == "Strings/en.lproj/*.strings"
+
+
 @pytest.fixture
 def crowdin_repository(tmp_path):
     """A local repository translated on Crowdin, with a vendored copy."""

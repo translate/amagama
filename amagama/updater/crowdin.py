@@ -23,7 +23,7 @@ import yaml
 from amagama.updater import repositories
 from amagama.updater.filemask import compile_mask
 from amagama.updater.formats import is_monolingual
-from amagama.updater.generate import clone
+from amagama.updater.generate import clone, matches
 from amagama.updater.languages import normalise_language
 from amagama.updater.repositories import blocks as repository_blocks
 from amagama.updater.repositories import candidates as repository_candidates
@@ -44,6 +44,11 @@ LANGUAGE = {
 # Crowdin's own codes that aren't the language's code, as they appear in a
 # path: its two_letters_code for Brazilian Portuguese is "pb".
 CODES = {"pb": "pt_BR"}
+
+# Names a project gives its source file where the translations' code goes,
+# which aren't the source's language though ISO 639 has them: kiwiirc's
+# app.dev.po (Dera's code).
+SOURCE_NAMES = {"dev", "src", "source", "base", "default", "template"}
 
 # Crowdin file types amaGama reads, as amaGama's format ("po" for none).
 TYPES = {
@@ -226,16 +231,64 @@ def files(text, directory="", xml=None):
         if base:
             filemask = posixpath.join(base, filemask)
         monolingual = is_monolingual(file_format)
-        # A block is named by its file, or the directory of a file pattern;
-        # "*.strings.xml" is named strings, not .strings.
-        name = posixpath.splitext(posixpath.basename(source))[0].replace("*", "").strip("._-") or \
-            posixpath.basename(posixpath.dirname(filemask.split("{lang}")[0]) or "files")
-        found.append({"name": name,
+        found.append({"name": _name(source, filemask),
                       "mask": filemask, "format": file_format,
                       "template": source if monolingual else None,
                       "source": None if monolingual else source,
                       "languages": _languages(entry.get("languages_mapping"), placeholder)})
     return found, skipped
+
+
+def _name(source, filemask):
+    """A file's block name: its source's, or the directory of a file pattern;
+    "*.strings.xml" is named strings, not .strings."""
+    return posixpath.splitext(posixpath.basename(source))[0].replace("*", "").strip("._-") or \
+        posixpath.basename(posixpath.dirname(filemask.split("{lang}")[0]) or "files")
+
+
+def _language(found, code):
+    """The language of code where a file found's mask has {lang}, or None
+    if it isn't one."""
+    if code.lower() in SOURCE_NAMES:
+        return None
+    if code in found["languages"]:
+        return found["languages"][code] or None
+    return normalise_language(CODES.get(code, code))
+
+
+def english_source(found, paths):
+    """found, a crowdin.yml's file, with an English source, or None if it
+    has none (#3935).
+
+    Crowdin's source language is the project's, not in crowdin.yml; a
+    source the translations' mask matches is in the language it gives
+    (_locales/zh_CN/messages.json). A monolingual file in another language
+    takes the project's English file as its template, if it has one; a
+    bilingual one's msgids are in that language, so it has none."""
+    source = found["template"] or found["source"]
+    try:
+        mask = compile_mask(found["mask"])
+    except ValueError:
+        return found
+    match = mask.match(source)
+    language = _language(found, match.group("lang")) if match else None
+    if language is None or repositories.is_english(language):
+        return found
+    if not found["template"]:
+        return None
+
+    def with_code(code):
+        return source[:match.start("lang")] + code + source[match.end("lang"):]
+    codes = {found_match.group("lang") for found_match in map(mask.match, paths) if found_match}
+    # Plain English first: en, then en_US, en_GB...
+    english = sorted((language != "en", language, code) for code in codes
+                     for language in [_language(found, code)]
+                     if language and repositories.is_english(language))
+    for _, _, code in english:
+        template = with_code(code)
+        if any(matches(template, path) for path in paths):
+            return dict(found, template=template, name=_name(template, found["mask"]))
+    return None
 
 
 def configs(paths):
@@ -304,9 +357,15 @@ def blocks(repositories, prefix, covered=(), names=None, pause=1, read=None, lic
             found_files, reasons = files(text, posixpath.dirname(config), xml)
             skipped.update({("files", reason): count for reason, count in reasons.items()})
             entries += found_files
+        english = []
         for entry in entries:
             _own_codes(entry, paths)
-        found, reasons = repository_candidates(entries, paths, "files",
+            entry = english_source(entry, paths)
+            if entry is None:
+                skipped["files", "source not English"] += 1
+            else:
+                english.append(entry)
+        found, reasons = repository_candidates(english, paths, "files",
                                                "translation matches nothing")
         return found, skipped + reasons
 
