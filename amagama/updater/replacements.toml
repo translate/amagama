@@ -108,3 +108,23 @@ licence = "MIT"
 min_age_days = 60
 weight = 0.8
 tags = ["discovered"]
+
+# pkmn-chest (crowdin-github.toml's crowdin-pkmn-chest-gui): its folders
+# chs and cht are Simplified and Traditional Chinese, not the retired code
+# for Chumash, and brh is a joke language, not Brahui (#3933).
+
+[[block]]
+name = "pkmn-chest-gui"
+title = "pkmn-chest"
+url = "https://github.com/Universal-Team/pkmn-chest"
+files = ["nitrofiles/i18n/{lang}/gui.json"]
+sparse = ["nitrofiles/i18n/*/gui.json", "nitrofiles/i18n/eng/gui.json"]
+format = "json"
+template = "nitrofiles/i18n/eng/gui.json"
+languages.chs = "zh_CN"
+languages.cht = "zh_TW"
+languages.brh = ""
+licence = "GPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+tags = ["discovered"]
