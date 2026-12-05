@@ -24,8 +24,9 @@ import urllib.parse
 from amagama.updater.fetchers import FetchError, run_tool
 from amagama.updater.filemask import compile_mask
 from amagama.updater.formats import keyed_template
-from amagama.updater.generate import (Names, Pacer, check_block, clone, identity, matches, matching,
-                                      normal_url, with_mirror)
+from amagama.licences import later_of, or_later
+from amagama.updater.generate import (Names, Pacer, check_block, clone, declared_licences, identity,
+                                      matches, matching, normal_url, with_mirror)
 from amagama.updater.languages import normalise_language
 from amagama.updater.sources import sparse_patterns
 
@@ -127,9 +128,14 @@ def blocks(repositories, prefix, resolve, what, covered=(), names=None, pause=No
         if {normal_url(url), normal_url((mirrors or {}).get(url, url))} & covered:
             skipped["repositories", "imported by another block"] += 1
             continue
-        pacer.wait((mirrors or {}).get(url, url))
+        read_url = (mirrors or {}).get(url, url)
+        pacer.wait(read_url)
+        detected = licences.get(normal_url(url))
+        # A GPL-family licence GitHub detects is -only; the project's own
+        # files may say "or later", read while it's cloned.
         try:
-            resolved = resolve((mirrors or {}).get(url, url))
+            with declared_licences([read_url] if later_of(detected) else []) as declared:
+                resolved = resolve(read_url)
         except FetchError:
             skipped["repositories", "not read"] += 1
             if _UNREAD.get() is not None:
@@ -140,14 +146,14 @@ def blocks(repositories, prefix, resolve, what, covered=(), names=None, pause=No
             continue
         candidates, reasons = resolved
         skipped.update(reasons)
-        licence = licences.get(normal_url(url))
+        licence = or_later(detected, declared.get(normal_url(read_url)) or [])
         owner_repo = urllib.parse.urlsplit(url).path.strip("/").removesuffix(".git")
         title = owner_repo.rsplit("/", 1)[-1]
         base = "%s-%s" % (prefix, slug(title))
         if base in names:
             base = "%s-%s" % (prefix, slug(owner_repo))
 
-        def identity_of(settings):
+        def identity_of(settings, licence=licence):
             return identity(url, None, settings.get("template"), settings.get("segment", False),
                             licence)
         identities = collections.Counter(identity_of(candidate) for candidate in candidates)
@@ -159,9 +165,13 @@ def blocks(repositories, prefix, resolve, what, covered=(), names=None, pause=No
                 block["licence"] = licence
             # A previous name is kept for the same files, or when nothing
             # else here reads the same.
-            kept = names.kept(identity_of(settings), settings.get("files", ())) or (
-                names.kept(identity_of(settings)) if identities[identity_of(settings)] == 1
-                else None)
+            # As recorded before, too: under GitHub's -only, or its -or-later.
+            kept = next((name for name in (
+                names.kept(identity_of(settings, recorded), settings.get("files", ())) or (
+                    names.kept(identity_of(settings, recorded))
+                    if identities[identity_of(settings)] == 1 else None)
+                for recorded in dict.fromkeys((licence, detected, later_of(detected))))
+                if name), None)
             name = kept or (
                 "%s-%s" % (base, slug(candidate["suffix"])) if candidate.get("suffix") else base)
             unique = names.unique(name)

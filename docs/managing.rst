@@ -825,7 +825,17 @@ repository's stats then select it: not archived or a fork, at least
 ``--min-stars`` stars (default 100), pushed since ``--pushed-since`` (default
 1 January of last year), and a licence GitHub detected, which becomes the
 block's. GitHub gives ``GPL-3.0`` and its like, which SPDX defines as
-``GPL-3.0-only``: correct a block whose project allows later versions.
+``GPL-3.0-only``, since a licence file doesn't say "or later". For these,
+the project's own top-level files are read while it's cloned
+(:file:`meson.build`, :file:`package.json`, :file:`pyproject.toml`,
+:file:`setup.cfg`, :file:`setup.py`, :file:`Cargo.toml`, a :file:`.spec`
+and the README), and the block records ``GPL-3.0-or-later`` where one says so:
+``GPL-3.0-or-later`` or ``GPL-3.0+``, ``GPLv3+`` or "GPL v3 or later", the
+licence notice's "version 3 of the License, or (at your option) any later
+version", or "version 3 or later" beside the licence's name. One saying
+``GPL-3.0-only`` keeps it. A file that isn't text is left out; one that
+can't be fetched for now leaves the repository unread, so its blocks are kept
+as they were. A block found again keeps its name either way.
 
 GitLab.com has no code search across projects, so ``--forge gitlab`` lists
 its public projects instead, most stars first down to ``--min-stars``, with a
