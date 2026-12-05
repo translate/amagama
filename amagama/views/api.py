@@ -18,7 +18,7 @@ from werkzeug.datastructures import Headers
 from werkzeug.routing import PathConverter
 
 from amagama import stats, titles
-from amagama.source_options import SourceOptions
+from amagama.source_options import LISTED_SOURCES, SourceOptions
 from amagama.tmdb import lang_to_table
 from amagama.vendored import abstraction
 
@@ -132,10 +132,13 @@ def _suggestions(slang, tlang, query, abstracted=False):
     except ValueError:
         abort(400)
 
+    # ?sources=all lists every block of each suggestion (#3910).
+    max_sources = None if request.args.get('sources') == 'all' else LISTED_SOURCES
     candidates = current_app.tmdb.translate_unit(query, slang, tlang,
                                                  project_style, min_similarity,
                                                  max_candidates, source_options,
-                                                 abstracted=abstracted)
+                                                 abstracted=abstracted,
+                                                 max_sources=max_sources)
     response = jsonwrapper(candidates)
     return current_app.response_class(response, mimetype='application/json',
                                       headers=Headers(cache_headers))

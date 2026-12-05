@@ -15,6 +15,9 @@ import math
 from license_expression import ExpressionError, LicenseSymbol, LicenseWithExceptionSymbol, Licensing
 
 MAX_WEIGHT = 10
+# The blocks a suggestion lists, unless the client asks for all (#3910): a
+# common translation can come from hundreds.
+LISTED_SOURCES = 10
 LICENSING = Licensing()
 # What license-expression raises for a malformed expression: its own error, and
 # these for some ("()", ",", "(and +").
@@ -105,17 +108,34 @@ class SourceOptions(object):
             return None
         return kept
 
-    def weight(self, names, defaults=None):
-        """The best weight of names: each one's first matching glob's, else its default, else 1."""
-        defaults = defaults or {}
-        return max((next((weight for glob, weight in self.weights if fnmatchcase(name, glob)),
-                         defaults.get(name, 1.0))
-                    for name in names), default=1.0)
+    def name_weight(self, name, defaults=None):
+        """name's weight: its first matching glob's, else its default, else 1."""
+        return next((weight for glob, weight in self.weights if fnmatchcase(name, glob)),
+                    (defaults or {}).get(name, 1.0))
 
-    def choose(self, results, max_candidates, defaults=None, licences=None):
+    def weight(self, names, defaults=None):
+        """The best weight of names."""
+        return max((self.name_weight(name, defaults) for name in names), default=1.0)
+
+    def listed(self, names, defaults=None, limit=None):
+        """names, the most telling first (by weight, then by name): at most
+        limit of them (None: all), besides any a weight glob matches, which a
+        client weighing suggestions by them needs (#3910)."""
+        names = sorted(names, key=lambda name: (-self.name_weight(name, defaults), name))
+        if limit is None or len(names) <= limit:
+            return names
+        globs = [glob for glob, weight in self.weights]
+        weighted = [name for name in names if _matches(name, globs)]
+        others = [name for name in names if not _matches(name, globs)]
+        kept = set(weighted) | set(others[:max(limit - len(weighted), 0)])
+        return [name for name in names if name in kept]
+
+    def choose(self, results, max_candidates, defaults=None, licences=None, max_sources=None):
         """The results kept, at most max_candidates: best quality times weight
         first, then the one more sources supplied, then in the given order.
-        A result flagged with a check exclude_checks matches is left out."""
+        A result flagged with a check exclude_checks matches is left out.
+        Each lists its sources by listed() (at most max_sources; None: all),
+        with how many there are in sources_count."""
         chosen = []
         for result in results:
             if any(_matches(name, self.exclude_checks) for name in result.get('checks', ())):
@@ -126,4 +146,8 @@ class SourceOptions(object):
         chosen.sort(key=lambda result: (
             result['quality'] * self.weight(result['sources'], defaults), len(result['sources'])),
             reverse=True)
-        return chosen[:max_candidates]
+        chosen = chosen[:max_candidates]
+        for result in chosen:
+            result['sources_count'] = len(result['sources'])
+            result['sources'] = self.listed(result['sources'], defaults, max_sources)
+        return chosen
