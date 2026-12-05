@@ -9,7 +9,8 @@
 """Find stored translations that look broken rather than styled differently.
 
 A target fails a check when its printf or brace placeholders, XML tags or
-escapes don't match the source's, or when it is a sentence left in English.
+escapes don't match the source's, when it is a sentence left in English, or
+when it is msgcat's conflict block rather than a translation.
 Two more are measured against the rest of the language's targets: a script
 the language hardly uses, and a length far from the language's usual one.
 translate-toolkit's checks (TTK_CHECKS) can run beside them, with the
@@ -309,6 +310,15 @@ def tags(text):
     return sorted(close + name + empty for close, name, empty in _TAG.findall(text))
 
 
+# What msgcat writes before each translation where the catalogs it merges
+# translate a msgid differently: #-#-#-#-#  file.po (project)  #-#-#-#-#.
+MSGCAT_MARKER = "#-#-#-#-#"
+
+
+def _msgcat(source, target, lang):
+    return MSGCAT_MARKER in target and MSGCAT_MARKER not in source
+
+
 def _unchanged(source, target, lang):
     return (target == source and not lang.split("_")[0] == "en"
             and len(_WORD.findall(source)) >= UNCHANGED_MIN_WORDS)
@@ -320,12 +330,14 @@ CHECKS = {
     "tags": lambda source, target, lang: tags(source) != tags(target),
     "escapes": lambda source, target, lang: _escapes(source, target),
     "unchanged": _unchanged,
+    "msgcat": _msgcat,
 }
 # Measured against the language's other targets.
 MEASURES = ("script", "length")
 # Checks whose failures rebuilds leave out: placeholders that don't match the
-# source, and text in a script the language doesn't use.
-FILTER = ("printf", "braces", "script")
+# source, msgcat's conflict blocks, and text in a script the language doesn't
+# use.
+FILTER = ("printf", "braces", "msgcat", "script")
 
 
 # translate-toolkit's checks that aren't run: they need what amaGama hasn't
@@ -382,10 +394,11 @@ _CATEGORY_NAMES = {Category.CRITICAL: "critical", Category.FUNCTIONAL: "function
 # amaGama's checks and measures, as translate-toolkit would have them: a
 # placeholder, tag, escape or script that doesn't match breaks the
 # translation; a sentence left in English, or a length far from the usual,
-# is likely the wrong text, like translate-toolkit's unchanged, long and short.
+# is likely the wrong text, like translate-toolkit's unchanged, long and short;
+# msgcat's conflict block is a fault of how the catalog was made.
 OWN_CATEGORIES = {"printf": "critical", "braces": "critical", "tags": "critical",
                   "escapes": "critical", "script": "critical", "unchanged": "functional",
-                  "length": "functional"}
+                  "length": "functional", "msgcat": "extraction"}
 
 
 @functools.lru_cache(maxsize=1)

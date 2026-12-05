@@ -66,12 +66,12 @@ class TestRebuild(object):
         assert checks["failures"]["unchanged"] == 1
         assert en["languages"][0]["checks"]["unchanged"] == 1
         assert en["blocks"][0]["checks"] == {"unchanged": 1}
-        assert checks["leftOutChecks"] == ["printf", "braces", "script"]
+        assert checks["leftOutChecks"] == ["printf", "braces", "msgcat", "script"]
         assert sorted(checks["categories"]) == sorted(checks["flagged"] + checks["leftOutChecks"])
         assert checks["categories"]["printf"] == "critical"
         assert checks["categories"]["unchanged"] == "functional"
         assert checks["leftOut"] == {"targets": 1, "checks": {"printf": 1, "braces": 0,
-                                                             "script": 0}}
+                                                             "msgcat": 0, "script": 0}}
         rebuild = en["rebuild"]
         assert rebuild["started"] <= rebuild["imported"] <= rebuild["swapped"]
         # Five units, one of which printf leaves out.
@@ -137,7 +137,7 @@ class TestRebuild(object):
         assert '<th scope="row" lang="af">Afrikaans — af</th>' in page
         assert "<code>unchanged</code>" in page
         assert ("Translations the last rebuild left out because they look broken: 1 "
-                "(braces 0, printf 1, script 0).") in page
+                "(braces 0, msgcat 0, printf 1, script 0).") in page
         assert "printf 1" in page
         assert "Lookups haven&#39;t been counted yet." in page
         assert response.headers["Vary"] == "Accept-Language"
