@@ -151,6 +151,11 @@ from amagama.unit_checks import Report, failed_checks, length_step, script, targ
     # A name or a term may be the same.
     ("Firefox", "Firefox", "af", []),
     ("Open file", "Open file", "af", []),
+    # msgcat's conflict block, its translations under file lines (#3931).
+    ("File", "#-#-#-#-#  index.po (PACKAGE VERSION)  #-#-#-#-#\n(~F) Lêer\n"
+     "#-#-#-#-#  dialogs.po (PACKAGE VERSION)  #-#-#-#-#\n(~F) Lêer", "af", ["msgcat"]),
+    # ...but not a source that has the line too.
+    ("#-#-#-#-# %s #-#-#-#-#", "#-#-#-#-# %s #-#-#-#-#", "af", []),
 ])
 def test_checks(source, target, lang, failed):
     assert failed_checks(source, target, lang) == failed
@@ -323,10 +328,11 @@ def test_reject(imported, pg_connection, monkeypatch):
     imported('odd', 'et',
              ('Delete everything', 'මකන්න'),
              ('Close the %s window now', 'Sulge aken'),
-             ('DO YOU WANT TO SAVE?', 'DO YOU WANT TO SAVE?'))
+             ('DO YOU WANT TO SAVE?', 'DO YOU WANT TO SAVE?'),
+             ('Open', '#-#-#-#-#  a.po  #-#-#-#-#\\nAva\\n#-#-#-#-#  b.po  #-#-#-#-#\\nAvage'))
     report = unit_checks.reject(pg_connection, 'en')
     assert {name: report.failures(name) for name in unit_checks.FILTER} == {
-        'printf': 1, 'braces': 0, 'script': 1}
+        'printf': 1, 'braces': 0, 'msgcat': 1, 'script': 1}
     with pg_connection.cursor() as cursor:
         cursor.execute("SELECT text FROM en.targets ORDER BY text")
         kept = [text for text, in cursor.fetchall()]
@@ -664,7 +670,7 @@ def test_command_suggest_weights(imported, amagama_config, tmp_path, monkeypatch
     assert "  poor: 0.8 -> 0.4 (50.00% fail)" in output
     # By the checks rebuilds leave out, which none fail.
     output = check('--suggest-weights')
-    assert "Suggested weights, by printf, braces, script (0.00% of all targets fail): none" \
+    assert "Suggested weights, by printf, braces, msgcat, script (0.00% of all targets fail): none" \
         in output
 
 
@@ -678,7 +684,7 @@ def test_update_suggests_weights(update, amagama_config, tmp_path, monkeypatch):
     result = update(block("x", "git", url=url, files=["po/{lang}.po"])
                     + block("y", "git", url=url2, files=["po/{lang}.po"]))
     assert result.exit_code == 0, result.output
-    assert "Suggested weights, by printf, braces, script (33.33% of all targets fail): \n" \
+    assert "Suggested weights, by printf, braces, msgcat, script (33.33% of all targets fail): \n" \
         "  x: 1 -> 0.65 (50.00% fail)" in result.output
 
 

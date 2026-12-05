@@ -329,12 +329,16 @@ A target fails:
   language's targets, in a language with 1000 of them or more. A script other
   than the source language's that the source has too (``μ``, a language's own
   name) is kept as it is, and isn't counted.
+- ``msgcat`` when it is msgcat's conflict block, not a translation: where
+  msgcat merges catalogs that translate a msgid differently, it writes each
+  translation under a ``#-#-#-#-#  file.po (project)  #-#-#-#-#`` line in one
+  msgstr. A source with that line is left alone.
 - ``length`` when it is four or more times longer or shorter, relative to its
   source of 20 characters or more, than the language's usual. A long or short
   translation can be right, so this one is only for looking at.
 
 :ref:`update <managing#update>` leaves out the targets failing ``printf``,
-``braces`` or ``script``, and those :setting:`UNIT_CHECKS_LEAVE_OUT` adds; the
+``braces``, ``msgcat`` or ``script``, and those :setting:`UNIT_CHECKS_LEAVE_OUT` adds; the
 others only flag a translation.
 
 With ``--ttk`` it also runs `translate-toolkit's checks
@@ -541,8 +545,8 @@ that its source hasn't (a Turkish one with Crimean Tatar's ``ñ`` or
 Azerbaijani's ``ə``). A KDE translation's scripted alternative after
 ``|/|`` (a transcript, which only KDE reads) is dropped when the source has no
 ``|/|``, keeping the translation before it; a target with nothing before it is
-left out. Before the swap, targets failing the ``printf``, ``braces`` or
-``script`` checks of :ref:`check_units <managing#check-units>`, and those
+left out. Before the swap, targets failing the ``printf``, ``braces``,
+``msgcat`` or ``script`` checks of :ref:`check_units <managing#check-units>`, and those
 :setting:`UNIT_CHECKS_LEAVE_OUT` adds, are left out,
 and listed by check, language and block. The other checks, amaGama's and
 the translate-toolkit ones :setting:`UNIT_CHECKS_TTK` lists, flag the targets
@@ -626,8 +630,8 @@ For each source language it keeps:
   here, the figures of the same rebuild are kept);
 - each check's category, translate-toolkit's: critical, functional, cosmetic
   or extraction. amaGama's printf, braces, tags, escapes and script are
-  critical, its unchanged and length functional. The page lists the checks by
-  category, most serious first;
+  critical, its unchanged and length functional, its msgcat extraction. The
+  page lists the checks by category, most serious first;
 - the same totals at each of the last 52 rebuilds.
 
 ``--logs`` also counts the lookups (``GET`` requests of ``.../unit/...``) in
