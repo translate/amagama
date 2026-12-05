@@ -106,6 +106,12 @@ def _language(lang):
     return lang
 
 
+def current_code(lang):
+    """lang's current ISO 639 code, two letters where ISO 639-1 has one (kor
+    is ko, iw he), or None if it isn't a language's."""
+    return _language(lang)
+
+
 def _short(lang):
     """lang's current code, two letters where ISO 639-1 has one."""
     lang = RENAMED.get(lang, lang)

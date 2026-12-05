@@ -202,8 +202,12 @@ that a rebuild keeps data that can't be imported from files again:
 
 Source ids are kept. Text that an import would also refuse is skipped: sources
 longer than ``MAX_LENGTH``, text too long for the database indexes, and
-targets stored under a code that isn't a language's, listed with why. Each
-target language is recorded as an :ref:`import <importing#record>` under the
+targets stored under a code that isn't a language's, listed with why.
+Targets stored under a code imports would write another way are stored under
+that one, the code lookups use: a country's (``gr``) as its language's
+(``el``), a three-letter or replaced code (``kor``, ``iw``) as the
+two-letter or current one (``ko``, ``he``), and a region lookups drop as the
+language's (``spa_es`` as ``es``). Each target language is recorded as an :ref:`import <importing#record>` under the
 given ``--block`` and optional ``--licence``.
 
 
