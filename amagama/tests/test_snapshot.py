@@ -245,7 +245,9 @@ class TestLoadSnapshot(object):
                                ('zul', 'Vula ifayela'), ('sr_latin', 'Otvori'),
                                ('oci_aranes', 'y'), ('spa_es', 'Abrir archivo'),
                                ('pt_br', 'Abrir arquivo'), ('cmn_hans', '打开文件'),
-                               ('gom', 'Fail ugdi'), ('roa_tara', 'Apre')):
+                               ('gom', 'Fail ugdi'), ('roa_tara', 'Apre'),
+                               ('sat_olchiki', 'ᱨᱮᱫ'), ('sr_ije', 'Otvori datoteku'),
+                               ('bn_bd', 'ফাইল খুলুন'), ('zh_hant', '開啟檔案')):
                 cursor.execute("""INSERT INTO en.targets (sid, text, lang)
                     SELECT sid, %s, %s FROM en.sources WHERE text = 'Open file'""",
                     (text, lang))
@@ -257,15 +259,18 @@ class TestLoadSnapshot(object):
         # zul's translation is zu's already: one target.
         assert query(pg_connection, """SELECT lang, text FROM _build_en.targets
             ORDER BY lang, text""") == [
-            ('af', 'Maak lêer oop'), ('es', 'Abrir archivo'), ('fy', 'Triem iepen'),
-            ('he', 'x'), ('ko', 'Pad openen'), ('kok_latin', 'Fail ugdi'),
-            ('nap_tara', 'Apre'), ('oc_aranes', 'y'), ('pt_br', 'Abrir arquivo'),
-            ('sr_latin', 'Otvori'), ('zh_cn', '打开文件'), ('zu', 'Vula ifayela')]
+            ('af', 'Maak lêer oop'), ('bn', 'ফাইল খুলুন'), ('es', 'Abrir archivo'),
+            ('fy', 'Triem iepen'), ('he', 'x'), ('ko', 'Pad openen'),
+            ('kok_latin', 'Fail ugdi'), ('nap_tara', 'Apre'), ('oc_aranes', 'y'),
+            ('pt_br', 'Abrir arquivo'), ('sat', 'ᱨᱮᱫ'), ('sr_ijekavian', 'Otvori datoteku'),
+            ('sr_latin', 'Otvori'), ('zh_cn', '打开文件'), ('zh_tw', '開啟檔案'),
+            ('zu', 'Vula ifayela')]
         assert query(pg_connection, """SELECT lang, units, skipped FROM _build_en.imports
             ORDER BY lang""") == [
-            ('af', 1, 0), ('es', 1, 0), ('fy', 1, 0), ('he', 1, 0), ('ko', 1, 0),
-            ('kok_latin', 1, 0), ('nap_tara', 1, 0), ('oc_aranes', 1, 0), ('pt_br', 1, 0),
-            ('sr_latin', 1, 0), ('zh_cn', 1, 0), ('zu', 1, 1)]
+            ('af', 1, 0), ('bn', 1, 0), ('es', 1, 0), ('fy', 1, 0), ('he', 1, 0),
+            ('ko', 1, 0), ('kok_latin', 1, 0), ('nap_tara', 1, 0), ('oc_aranes', 1, 0),
+            ('pt_br', 1, 0), ('sat', 1, 0), ('sr_ijekavian', 1, 0), ('sr_latin', 1, 0),
+            ('zh_cn', 1, 0), ('zh_tw', 1, 0), ('zu', 1, 1)]
         run('swap_db', '-s', 'en')
         app = amagama_server_factory()
         with app.test_client() as client:
@@ -275,3 +280,6 @@ class TestLoadSnapshot(object):
             assert lookup(client, 'es_ES', 'Open file') == ['Abrir archivo']
             assert lookup(client, 'zh_CN', 'Open file') == ['打开文件']
             assert lookup(client, 'gom', 'Open file') == ['Fail ugdi']
+            assert lookup(client, 'sat-Olck', 'Open file') == ['ᱨᱮᱫ']
+            assert lookup(client, 'bn_BD', 'Open file') == ['ফাইল খুলুন']
+            assert lookup(client, 'zh-Hant', 'Open file') == ['開啟檔案']

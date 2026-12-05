@@ -20,6 +20,8 @@ import functools
 import re
 
 import pycountry
+from babel import Locale
+from babel.core import get_global
 
 # Codes ISO 639 replaced.
 RENAMED = {"iw": "he", "in": "id", "ji": "yi", "jw": "jv", "mo": "ro",
@@ -135,15 +137,29 @@ def _short(lang):
     lang = _two_letter_codes().get(lang, lang)
     return MACROLANGUAGES.get(lang, lang)
 
-# A language's usual script (CLDR's likely script) is left out: sr-Cyrl is
-# sr. Any other script becomes a POSIX @modifier, so text in two scripts of
-# one language stays apart: sr-Latn is sr@latin, aeb-Arab aeb@arabic.
-USUAL_SCRIPTS = {
-    "az": "latn", "be": "cyrl", "bs": "latn", "ckb": "arab", "ff": "latn", "ha": "latn",
-    "kk": "cyrl", "kok": "deva", "ks": "arab", "ku": "latn", "ky": "cyrl", "mn": "cyrl",
-    "ms": "latn", "pa": "guru", "sd": "arab", "shi": "tfng", "skr": "arab", "sr": "cyrl",
-    "tg": "cyrl", "tt": "cyrl", "ug": "arab", "uz": "latn", "yue": "hant",
-}
+# A language's usual script is left out: sr-Cyrl is sr. Any other script
+# becomes a POSIX @modifier, so text in two scripts of one language stays
+# apart: sr-Latn is sr@latin, aeb-Latn aeb@latin. The usual script is CLDR's
+# likely one (usual_script()), but where projects write the language in
+# another: Crimean Tatar's is Latin, not Cyrillic (#3928).
+USUAL_SCRIPTS = {"crh": "latn"}
+
+
+@functools.cache
+def _likely_scripts():
+    """CLDR's likely script of each language, as a lower-case ISO 15924 code."""
+    scripts = {}
+    for language, likely in get_global("likely_subtags").items():
+        parts = likely.split("_")
+        if "_" not in language and len(parts) > 1 and len(parts[1]) == 4:
+            scripts[language] = parts[1].lower()
+    return scripts
+
+
+def usual_script(lang):
+    """lang's usual script, a lower-case ISO 15924 code, or None if unknown."""
+    return USUAL_SCRIPTS.get(lang) or _likely_scripts().get(lang)
+
 
 # The script a code's text is in when it names none, where that isn't the
 # script of the code it becomes: Mozilla's gom (Goan Konkani, CLDR's kok) is
@@ -152,6 +168,30 @@ IMPLIED_SCRIPTS = {"gom": "latn"}
 
 # Scripts written by name in a modifier; others by their lower-case code.
 SCRIPT_NAMES = {"latn": "latin", "cyrl": "cyrillic", "arab": "arabic", "deva": "devanagari"}
+
+# Names a modifier gives a script besides its code and CLDR's English name
+# (Ol Chiki is olchiki): KDE's mni@bengali, Tux Paint's kok@roman (#3928).
+SCRIPT_ALIASES = {"bengali": "beng", "roman": "latn"}  # codespell:ignore beng
+
+# A language's variants' other spellings: sr@ije is sr@ijekavian (#3928).
+VARIANT_ALIASES = {"sr": {"ije": "ijekavian"}}
+
+
+@functools.cache
+def _script_codes():
+    """{name or code, lower-case letters only: ISO 15924 code} of every script
+    CLDR names."""
+    codes = {}
+    for code, name in Locale("en").scripts.items():
+        # Hans and Hant are named Simplified and Traditional, words a
+        # variant could be.
+        if re.fullmatch(r"[A-Z][a-z]{3}", code) and code not in ("Hans", "Hant"):
+            codes[re.sub(r"[^a-z]", "", name.lower())] = code.lower()
+    codes.update({code.lower(): code.lower() for code in Locale("en").scripts
+                  if re.fullmatch(r"[A-Z][a-z]{3}", code)})
+    codes.update({name: code for code, name in SCRIPT_NAMES.items()})
+    codes.update(SCRIPT_ALIASES)
+    return codes
 
 # BCP 47's extended language subtags follow these: zh-yue is yue.
 EXTLANG_PREFIXES = {"ar", "kok", "lv", "ms", "sgn", "sw", "uz", "zh"}
@@ -212,14 +252,15 @@ def normalise_language(code):
         region = "_" + match["region"].upper() if match["region"] else ""
         modifier = match["modifier"].lower() if match["modifier"] else ""
         modifier = modifier or IMPLIED_SCRIPTS.get(original, "")
-        # GNOME writes sr@Latn. The usual script is left out: uz@latin is uz.
-        modifier = SCRIPT_NAMES.get(modifier, modifier)
-        if lang == "zh" and modifier in CHINESE:
-            # cmn@hans
-            region, modifier = region or "_" + CHINESE[modifier], ""
-        usual = USUAL_SCRIPTS.get(lang)
-        if usual and modifier == SCRIPT_NAMES.get(usual, usual):
-            modifier = ""
+        # A script in any spelling (GNOME's sr@Latn, KDE's mni@bengali); the
+        # usual one is left out: uz@latin is uz. Chinese's is the region's.
+        script = _script_codes().get(modifier)
+        if lang == "zh" and script in CHINESE:
+            region, modifier = region or "_" + CHINESE[script], ""
+        elif script:
+            modifier = "" if script == usual_script(lang) else SCRIPT_NAMES.get(script, script)
+        else:
+            modifier = VARIANT_ALIASES.get(lang, {}).get(modifier, modifier)
         return lang + region + ("@" + modifier if modifier else "")
     if code[:2].lower() == "b+":  # Android BCP 47 qualifier
         code = code[2:].replace("+", "-")
@@ -253,7 +294,7 @@ def normalise_language(code):
     script = script or IMPLIED_SCRIPTS.get(original, "")
     if lang == "zh" and script in CHINESE:
         region = region or CHINESE[script]
-    elif script and script != USUAL_SCRIPTS.get(lang):
+    elif script and script != usual_script(lang):
         modifier = "@" + SCRIPT_NAMES.get(script, script)
     return lang + ("_" + region if region else "") + modifier
 

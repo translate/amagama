@@ -33,12 +33,41 @@ from amagama.updater.sources import load_sources
     ("sr-Cyrl", "sr"),
     ("kmr-Latn", "ku"),
     ("skr-arab", "skr"),
-    # A script that isn't the usual one stays, so two scripts don't merge.
-    ("aeb-arab", "aeb@arabic"),
+    # A script that isn't the usual one stays, so two scripts don't merge;
+    # the usual one, CLDR's likely script, is left out (#3928).
+    ("aeb-arab", "aeb"),
     ("aeb-latn", "aeb@latin"),
     ("cdo-hant", "cdo@hant"),
-    ("sat-Olck", "sat@olck"),
+    ("sat-Olck", "sat"),
+    ("sat-Deva", "sat@devanagari"),
     ("ks-Deva", "ks@devanagari"),
+    ("mni-Beng", "mni"),
+    ("mni-Mtei", "mni@mtei"),
+    ("got-Goth", "got"),
+    ("vai-Vaii", "vai"),  # codespell:ignore vai
+    # ...but where projects write the language in another: Crimean Tatar.
+    ("crh@latin", "crh"),
+    ("crh-Cyrl", "crh@cyrillic"),
+    # A script by any name.
+    ("mni@bengali", "mni"),
+    ("mni@beng", "mni"),  # codespell:ignore beng
+    ("sat@olchiki", "sat"),
+    ("kok@roman", "kok@latin"),
+    ("ady@cyrillic", "ady"),
+    ("kbd@cyrillic", "kbd"),
+    ("su@latin", "su"),
+    # ...and Simplified and Traditional, words a variant could be, aren't.
+    ("sr@traditional", "sr@traditional"),
+    # Chinese's script is its region's, as zh-Hans is zh_CN.
+    ("zh@hans", "zh_CN"),
+    ("zh@hant", "zh_TW"),
+    ("zh_HK@hant", "zh_HK"),
+    # A variant's other spellings.
+    ("sr@ije", "sr@ijekavian"),
+    ("sr@ijekavian", "sr@ijekavian"),
+    ("sr@ijekavianlatin", "sr@ijekavianlatin"),
+    # ...that language's alone.
+    ("en@ije", "en@ije"),
     ("sr@latin", "sr@latin"),
     ("sr@Latn", "sr@latin"),
     ("zh_Hans_CN", "zh_CN"),
@@ -158,6 +187,9 @@ from amagama.updater.sources import load_sources
     ("zh@hans", "zh_CN"),
     ("kmr", "ku"),
     ("gug", "gn"),
+    # ...whose usual script, CLDR's, is left out (#3928).
+    ("gug-Latn", "gn"),
+    ("ory-Orya", "or"),
     ("dgo", "doi"),
     ("kpv", "kv"),
     ("ory", "or"),

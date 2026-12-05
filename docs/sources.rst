@@ -317,7 +317,11 @@ Templates (:file:`.pot`) are never imported.
 Every language code is turned into one form, language with optional
 ``_REGION`` and ``@variant``, whichever way the source writes it: ``pt-BR``,
 Android's ``pt-rBR`` and ``pt_br`` become ``pt_BR``; ``sr-Latn``,
-``b+sr+Latn`` and ``sr@Latn`` become ``sr@latin``; ``zh-Hans`` and ``zh-Hant``
+``b+sr+Latn`` and ``sr@Latn`` become ``sr@latin``; a script by its code or
+name (``mni@bengali``, ``sat@olchiki``, ``kok@roman``) is left out where it's
+the language's usual one, CLDR's likely script (``mni``, ``sat``), and
+otherwise kept (``kok@latin``), but Crimean Tatar's usual script is Latin, as
+projects write it; ``sr@ije`` becomes ``sr@ijekavian``; ``zh-Hans`` and ``zh-Hant``
 become ``zh_CN`` and ``zh_TW``; ``ca-valencia`` becomes ``ca@valencia``;
 replaced codes such as ``iw`` become ``he``; a country's code used for its
 language (``cn``, ``ua``) becomes the language's (``zh_CN``, ``uk``); and a
