@@ -509,15 +509,24 @@ This subcommand refreshes a source language from the :ref:`sources file
     Flagged 2000 targets.
       tags: 10 (0.11%)
     ...
+    Plurals given other forms than the first imported: 1.
     Plurals whose forms differ from those kept: 3 (languages: 2; see plural_conflicts).
     Swapped in 'en'; the replaced copy is _old_en.
 
 A plural is stored as up to two targets, each with all its forms (see
-:ref:`the API's plurals <api#plurals>`); a target keeps the first forms it is
-given. Each plural whose forms differ from those its target kept is recorded
-in the build's ``plural_conflicts`` table (the target's ``tid``, the import's
-``iid``, NULL for units stored without an import, and the other forms), and
-the summary counts them, to find the projects that disagree. The conflicts of
+:ref:`the API's plurals <api#plurals>`). Each plural whose forms differ from
+those its target kept is recorded in the build's ``plural_conflicts`` table
+(the target's ``tid``, the import's ``iid``, NULL for units stored without an
+import, the other forms and their ``nplurals``). Before the build is
+deployed, each target keeps, of all the forms brought for it, those as many
+as a number of forms accepted for the language, then those whose every form
+keeps the source's placeholders, then the first imported; the others are the
+conflicts. The accepted numbers are the count of CLDR's plural categories that
+whole numbers reach (Russian's three, French's three with ``many`` for
+millions) and the ``nplurals`` of the language's rule in Translate Toolkit's
+table (French's two), with no preference between them. The summary counts the targets given
+other forms than the first imported, and the conflicts, to find the projects
+that disagree. The conflicts of
 an unchanged block are copied with it, those of a forgotten import are
 dropped, and those of a target deleted since are dropped when the build is
 deployed.

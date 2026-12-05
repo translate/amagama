@@ -290,6 +290,27 @@ class TestUpdate(object):
         assert ("Plurals whose forms differ from those kept: 1 (languages: 1; "
                 "see plural_conflicts).") in result.output
 
+    def test_plural_forms_chosen(self, run, git_repo, tmp_path, pg_connection):  # noqa: F811 - fixture
+        """A rebuild keeps the plural forms that keep their placeholders, of
+        those brought for a target, and says how many changed (#3955)."""
+        repo, git = git_repo
+        plural = ('msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n\n'
+                  'msgid "%%d file"\nmsgid_plural "%%d files"\nmsgstr[0] "%s"\n'
+                  'msgstr[1] "%%d lêers"\n')
+        (repo / "po/af.po").write_text(plural % "een lêer")
+        (repo / "po/af_ZA.po").write_text(plural % "%d lêer")
+        git("add", ".")
+        git("commit", "-q", "-m", "plurals")
+        sources = tmp_path / "git.toml"
+        sources.write_text(block("x", "git", url=repo.as_uri(), files=["po/{lang}.po"]))
+        result = run("update", "-s", "en", UPDATER_SOURCES=str(sources))
+        assert result.exit_code == 0, result.output
+        assert "Plurals given other forms than the first imported: 1." in result.output
+        assert query(pg_connection, """SELECT forms FROM en.targets
+            WHERE text = '%d lêers'""") == [(["%d lêer", "%d lêers"],)]
+        assert query(pg_connection, "SELECT forms FROM en.plural_conflicts") == [
+            (["een lêer", "%d lêers"],)]
+
     def test_conflicts_after_checks(self, run, git_repo, tmp_path, pg_connection):  # noqa: F811 - fixture
         """A conflict on a target the checks leave out isn't counted: the
         summary counts what is deployed (#3940)."""
