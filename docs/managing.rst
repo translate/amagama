@@ -887,8 +887,15 @@ monolingual source is the template. ``languages_mapping`` gives the block's
 ``languages``; ``type``, else the extension, the format: an :file:`.xml`
 source outside a :file:`values*/` directory is Android's string resources
 if the first of its files has ``<resources>`` as its root. Bilingual files of a
-repository share a block, and a monolingual file has its own. Left out, and
-counted: files of a type amaGama doesn't read (:file:`.stringsdict`), with
+repository share a block, and a monolingual file has its own. Crowdin keeps a
+project's source language, not :file:`crowdin.yml`: a source its
+``translation`` pattern matches is in the language it gives
+(:file:`_locales/zh_CN/messages.json`), but a name that isn't one there
+(``dev``). A monolingual file whose source isn't English takes the project's
+English file as its template (:file:`i18n/en.json` for :file:`i18n/ja.json`);
+a bilingual one, whose msgids are in that language, or one with no English
+file, is left out as "source not English". Left out, and counted
+too: files of a type amaGama doesn't read (:file:`.stringsdict`), with
 a placeholder it can't (``%language%``) or none, and patterns matching no
 file, such as a configuration whose translations aren't committed. Units
 aren't counted, so ``--min-units`` doesn't apply.
