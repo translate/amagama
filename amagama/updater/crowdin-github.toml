@@ -8748,6 +8748,7 @@ licence = "MIT"
 [[block]]
 name = "crowdin-pkmn-chest-gui"
 title = "pkmn-chest"
+disabled = "read by replacements.toml: chs and cht are Chinese, brh a joke language (#3933)"
 url = "https://github.com/Universal-Team/pkmn-chest"
 files = ["nitrofiles/i18n/{lang}/gui.json"]
 sparse = ["nitrofiles/i18n/*/gui.json", "nitrofiles/i18n/eng/gui.json"]

@@ -244,7 +244,8 @@ class TestLoadSnapshot(object):
             for lang, text in (('fry', 'Triem iepen'), ('kor', 'Pad openen'), ('iw', 'x'),
                                ('zul', 'Vula ifayela'), ('sr_latin', 'Otvori'),
                                ('oci_aranes', 'y'), ('spa_es', 'Abrir archivo'),
-                               ('pt_br', 'Abrir arquivo')):
+                               ('pt_br', 'Abrir arquivo'), ('cmn_hans', '打开文件'),
+                               ('gom', 'Fail ugdi'), ('roa_tara', 'Apre')):
                 cursor.execute("""INSERT INTO en.targets (sid, text, lang)
                     SELECT sid, %s, %s FROM en.sources WHERE text = 'Open file'""",
                     (text, lang))
@@ -257,12 +258,14 @@ class TestLoadSnapshot(object):
         assert query(pg_connection, """SELECT lang, text FROM _build_en.targets
             ORDER BY lang, text""") == [
             ('af', 'Maak lêer oop'), ('es', 'Abrir archivo'), ('fy', 'Triem iepen'),
-            ('he', 'x'), ('ko', 'Pad openen'), ('oc_aranes', 'y'), ('pt_br', 'Abrir arquivo'),
-            ('sr_latin', 'Otvori'), ('zu', 'Vula ifayela')]
+            ('he', 'x'), ('ko', 'Pad openen'), ('kok_latin', 'Fail ugdi'),
+            ('nap_tara', 'Apre'), ('oc_aranes', 'y'), ('pt_br', 'Abrir arquivo'),
+            ('sr_latin', 'Otvori'), ('zh_cn', '打开文件'), ('zu', 'Vula ifayela')]
         assert query(pg_connection, """SELECT lang, units, skipped FROM _build_en.imports
             ORDER BY lang""") == [
             ('af', 1, 0), ('es', 1, 0), ('fy', 1, 0), ('he', 1, 0), ('ko', 1, 0),
-            ('oc_aranes', 1, 0), ('pt_br', 1, 0), ('sr_latin', 1, 0), ('zu', 1, 1)]
+            ('kok_latin', 1, 0), ('nap_tara', 1, 0), ('oc_aranes', 1, 0), ('pt_br', 1, 0),
+            ('sr_latin', 1, 0), ('zh_cn', 1, 0), ('zu', 1, 1)]
         run('swap_db', '-s', 'en')
         app = amagama_server_factory()
         with app.test_client() as client:
@@ -270,3 +273,5 @@ class TestLoadSnapshot(object):
             assert lookup(client, 'fry', 'Open file') == ['Triem iepen']
             assert lookup(client, 'ko', 'Open file') == ['Pad openen']
             assert lookup(client, 'es_ES', 'Open file') == ['Abrir archivo']
+            assert lookup(client, 'zh_CN', 'Open file') == ['打开文件']
+            assert lookup(client, 'gom', 'Open file') == ['Fail ugdi']

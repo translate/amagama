@@ -12,13 +12,15 @@ Sources write the same language many ways: BCP 47 (pt-BR, sr-Latn,
 zh-Hans), Android resource qualifiers (pt-rBR, b+sr+Latn), POSIX (pt_BR,
 sr@latin), with a region the source always adds (af-ZA). This gives one
 form - language, optional _REGION, optional @variant - as GNOME, KDE and the
-Translation Project use, with ISO 639's shortest code for the language.
+Translation Project use, with ISO 639's shortest code for the language, or
+its macrolanguage's where CLDR writes it so (cmn is zh).
 """
 
 import functools
 import re
 
 import pycountry
+from babel.core import get_global
 
 # Codes ISO 639 replaced.
 RENAMED = {"iw": "he", "in": "id", "ji": "yi", "jw": "jv", "mo": "ro",
@@ -45,6 +47,30 @@ def _two_letter_codes():
             if hasattr(language, "bibliographic"):
                 codes[language.bibliographic] = language.alpha_2
     return codes
+
+
+# Individual languages written with their macrolanguage's code that CLDR
+# doesn't alias (_macrolanguages()): Malay's (zlm_arab, Malay in Jawi).
+MACROLANGUAGES = {"zlm": "ms"}
+
+
+@functools.cache
+def _macrolanguages():
+    """An individual language's code to its macrolanguage's, where CLDR's
+    aliases give it (cmn is zh, kmr ku, gug gn): projects write the one
+    language and script with either (#3933)."""
+    by_code = {}
+    for language in pycountry.languages:
+        by_code[language.alpha_3] = language
+        if hasattr(language, "alpha_2"):
+            by_code[language.alpha_2] = language
+    aliases = dict(MACROLANGUAGES)
+    for code, replacement in get_global("language_aliases").items():
+        language, macro = by_code.get(code), by_code.get(replacement)
+        if language and macro and getattr(language, "scope", None) == "I" \
+                and getattr(macro, "scope", None) == "M":
+            aliases[code] = replacement
+    return aliases
 
 
 @functools.cache
@@ -106,27 +132,28 @@ def _language(lang):
     return lang
 
 
-def current_code(lang):
-    """lang's current ISO 639 code, two letters where ISO 639-1 has one (kor
-    is ko, iw he), or None if it isn't a language's."""
-    return _language(lang)
-
-
 def _short(lang):
-    """lang's current code, two letters where ISO 639-1 has one."""
+    """lang's current code, two letters where ISO 639-1 has one, and a
+    macrolanguage's where CLDR writes an individual language with it."""
     lang = RENAMED.get(lang, lang)
     lang = PLATFORM_CODES.get(lang, lang)
-    return _two_letter_codes().get(lang, lang)
+    lang = _two_letter_codes().get(lang, lang)
+    return _macrolanguages().get(lang, lang)
 
 # A language's usual script (CLDR's likely script) is left out: sr-Cyrl is
 # sr. Any other script becomes a POSIX @modifier, so text in two scripts of
 # one language stays apart: sr-Latn is sr@latin, aeb-Arab aeb@arabic.
 USUAL_SCRIPTS = {
     "az": "latn", "be": "cyrl", "bs": "latn", "ckb": "arab", "ff": "latn", "ha": "latn",
-    "kk": "cyrl", "kmr": "latn", "ks": "arab", "ku": "latn", "ky": "cyrl", "mn": "cyrl",
+    "kk": "cyrl", "kok": "deva", "ks": "arab", "ku": "latn", "ky": "cyrl", "mn": "cyrl",
     "ms": "latn", "pa": "guru", "sd": "arab", "shi": "tfng", "skr": "arab", "sr": "cyrl",
     "tg": "cyrl", "tt": "cyrl", "ug": "arab", "uz": "latn", "yue": "hant",
 }
+
+# The script a code's text is in when it names none, where that isn't the
+# script of the code it becomes: Mozilla's gom (Goan Konkani, CLDR's kok) is
+# Romi Konkani, in Latin script; kok is Devanagari (#3933).
+IMPLIED_SCRIPTS = {"gom": "latn"}
 
 # Scripts written by name in a modifier; others by their lower-case code.
 SCRIPT_NAMES = {"latn": "latin", "cyrl": "cyrillic", "arab": "arabic", "deva": "devanagari"}
@@ -145,6 +172,10 @@ GRANDFATHERED = {
     "sgn-ch-de": "sgg", "zh-guoyu": "zh", "zh-hakka": "hak", "zh-min-nan": "nan",
     "zh-xiang": "hsn",
 }
+
+# Codes for a variety that has no code of its own, written two ways: Tarantino
+# is Wikipedia's roa-tara, MediaWiki's nap-x-tara (#3933).
+VARIETIES = {"roa-tara": "nap@tara", "nap-x-tara": "nap@tara", "roa@tara": "nap@tara"}
 
 # Chinese scripts are left to the region: their usual one if there's none.
 CHINESE = {"hans": "CN", "hant": "TW"}
@@ -168,6 +199,8 @@ def normalise_language(code):
     # sign for k and a dotless i for i.
     if not code.isascii():
         return None
+    if code.lower().replace("_", "-") in VARIETIES:
+        return VARIETIES[code.lower().replace("_", "-")]
     if code.lower() in COUNTRY_CODES:
         return COUNTRY_CODES[code.lower()]
     match = _POSIX.match(code)
@@ -177,13 +210,18 @@ def normalise_language(code):
         language = COUNTRY_CODES[match["lang"].lower()].split("_")[0]
         match = _POSIX.match(language + code[len(match["lang"]):])
     if match:
-        lang = _language(match["lang"].lower())
+        original = match["lang"].lower()
+        lang = _language(original)
         if lang is None:
             return None
         region = "_" + match["region"].upper() if match["region"] else ""
         modifier = match["modifier"].lower() if match["modifier"] else ""
+        modifier = modifier or IMPLIED_SCRIPTS.get(original, "")
         # GNOME writes sr@Latn. The usual script is left out: uz@latin is uz.
         modifier = SCRIPT_NAMES.get(modifier, modifier)
+        if lang == "zh" and modifier in CHINESE:
+            # cmn@hans
+            region, modifier = region or "_" + CHINESE[modifier], ""
         usual = USUAL_SCRIPTS.get(lang)
         if usual and modifier == SCRIPT_NAMES.get(usual, usual):
             modifier = ""
@@ -201,6 +239,7 @@ def normalise_language(code):
     if lang in EXTLANG_PREFIXES and extlang in _individual_codes() and _language(extlang) \
             and extlang not in EXTLANG_AS_PREFIX.get(lang, ()):
         lang = parts.pop(0).lower()
+    original = lang
     lang = _language(lang)
     if lang is None:
         return None
@@ -216,6 +255,7 @@ def normalise_language(code):
             continue  # other variants (Mozilla's ja-JP-mac): keep the rest
         else:
             return None
+    script = script or IMPLIED_SCRIPTS.get(original, "")
     if lang == "zh" and script in CHINESE:
         region = region or CHINESE[script]
     elif script and script != USUAL_SCRIPTS.get(lang):
