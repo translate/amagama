@@ -19,6 +19,7 @@ import collections
 import functools
 import gettext
 import logging
+import re
 
 from translate.lang import data
 
@@ -122,3 +123,72 @@ def entries(unit, plural_rule):
     nplurals = plural_rule[0] if plural_rule else len(forms)
     # Unknown, rather than a count no language has.
     return pairs, forms, nplurals if nplurals <= MAX_NPLURALS else None
+
+
+
+# The whole numbers CLDR's categories are found with: those to a thousand, and
+# the powers of ten and millions some rules single out (French's "many").
+_CLDR_COUNTS = (list(range(0, 1001)) + [10 ** k for k in range(4, 10)]
+                + [k * 10 ** 6 for k in range(2, 11)])
+
+
+@functools.lru_cache(maxsize=1024)
+def cldr_forms(lang):
+    """How many of CLDR's plural categories whole numbers reach in lang (a
+    stored language name: pt_br, sr_latin), or None if Babel doesn't know it.
+    Categories only fractions reach (Russian's other) aren't forms projects
+    translate."""
+    from babel import Locale, UnknownLocaleError
+    base, _, rest = str(lang or "").partition("_")
+    candidates = ([base + "_" + rest.upper()] if re.fullmatch(r"[A-Za-z]{2}|\d{3}", rest)
+                  else []) + [base]
+    for candidate in candidates:
+        try:
+            locale = Locale.parse(candidate)
+        except (ValueError, TypeError, UnknownLocaleError):
+            continue
+        return len({locale.plural_form(n) for n in _CLDR_COUNTS})
+    return None
+
+
+def _placeholders(text):
+    """text's printf and brace placeholders, each with how often it's used
+    (an ICU plural or select as its argument), and the printf ones its ICU
+    branches use."""
+    from amagama.unit_checks import _braces, _printf_parts
+    found, _, used = _printf_parts(text)
+    return found + collections.Counter(_braces(text)), set(used or ())
+
+
+def keeps_placeholders(forms, source):
+    """Whether every form has all of source's placeholders, as often, and
+    those its ICU branches use."""
+    wanted, wanted_used = _placeholders(source)
+    for form in forms:
+        found, used = _placeholders(form)
+        # A form's ICU branches use theirs as often as its counts need.
+        found += collections.Counter({name: max(wanted[name], 1) for name in used})
+        if wanted - found or not wanted_used <= set(found):
+            return False
+    return True
+
+
+def accepted_counts(lang):
+    """The numbers of plural forms widely used for lang: its CLDR categories
+    whole numbers reach, and its gettext rule's (Translate Toolkit's table).
+    French has both 3 and 2; a language neither knows has none."""
+    rule = _table_rule(lang)
+    return frozenset(count for count in (cldr_forms(lang), rule and rule[0])
+                     if count is not None)
+
+
+def choose(candidates, lang, source):
+    """The index of the forms to keep of candidates (lists of forms brought
+    for one translation of source, in import order): those as many as a
+    count accepted for the language (accepted_counts(), any of them alike),
+    then those whose every form keeps source's placeholders, then the first
+    (#3955)."""
+    accepted = accepted_counts(lang)
+    return min(range(len(candidates)), key=lambda i: (
+        bool(accepted) and len(candidates[i]) not in accepted,
+        not keeps_placeholders(candidates[i], source), i))
