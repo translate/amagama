@@ -110,6 +110,11 @@ following fields.
 |                   | ``accelerators,variables``; ``*`` leaves  |
 |                   | out every flagged suggestion.             |
 +-------------------+-------------------------------------------+
+| sources           | ``all`` lists every block of each         |
+|                   | suggestion in ``sources``; otherwise at   |
+|                   | most 10, besides those a ``weight`` glob  |
+|                   | matches.                                  |
++-------------------+-------------------------------------------+
 | jsoncallback      | Wrap the reply in a call to this          |
 |                   | JavaScript function (JSONP), served as    |
 |                   | ``text/javascript``. An ASCII name such   |
@@ -215,56 +220,68 @@ TM suggestion results
 The results from a TM suggestion request are provided in JSON format. It is a
 list containing zero or more results. The results contain the following fields:
 
-+-----------+---------------------------------------+
-| Field     | Description                           |
-+===========+=======================================+
-| source    | Matching unit's source language text  |
-+-----------+---------------------------------------+
-| target    | Matching unit's target language text  |
-+-----------+---------------------------------------+
-| quality   | A Levenshtein distance measure of     |
-|           | quality as percent                    |
-+-----------+---------------------------------------+
-| rank      | An internal quantity that might       |
-|           | disappear. Ignore.                    |
-+-----------+---------------------------------------+
-| sources   | The :ref:`blocks <sources>` whose     |
-|           | imports supplied this translation, in |
-|           | alphabetical order: ``api`` for the   |
-|           | :ref:`write API <api#write>`. Empty   |
-|           | if none was recorded.                 |
-+-----------+---------------------------------------+
-| checks    | The names of the :ref:`checks         |
-|           | <managing#check-units>` this          |
-|           | translation fails, in the order the   |
-|           | rebuild ran them, such as             |
-|           | ``["endpunc"]``: maybe broken, maybe  |
-|           | only styled differently. Empty if it  |
-|           | fails none, or wasn't checked (added  |
-|           | since the last rebuild).              |
-+-----------+---------------------------------------+
-| forms     | Only for a plural: every form of its  |
-|           | translation, in its file's order      |
-|           | (``target`` is one of them, and a     |
-|           | form may be empty). A plural is       |
-|           | usually two suggestions: found by its |
-|           | singular English (with the form for   |
-|           | one), and by its plural (with the     |
-|           | form the language uses for most       |
-|           | counts); only the first where it has  |
-|           | one English text (Qt) or that form is |
-|           | empty.                                |
-+-----------+---------------------------------------+
-| nplurals  | Only for a plural: how many forms the |
-|           | language has, by the file's           |
-|           | Plural-Forms, else Translate          |
-|           | Toolkit's table; where neither is     |
-|           | known, how many forms the file has.   |
-|           | ``null`` if that is more than ten,    |
-|           | more than any language has (a         |
-|           | Plural-Forms claiming more isn't      |
-|           | used).                                |
-+-----------+---------------------------------------+
++---------------+---------------------------------------+
+| Field         | Description                           |
++===============+=======================================+
+| source        | Matching unit's source language text  |
++---------------+---------------------------------------+
+| target        | Matching unit's target language text  |
++---------------+---------------------------------------+
+| quality       | A Levenshtein distance measure of     |
+|               | quality as percent                    |
++---------------+---------------------------------------+
+| rank          | An internal quantity that might       |
+|               | disappear. Ignore.                    |
++---------------+---------------------------------------+
+| sources       | The :ref:`blocks <sources>` whose     |
+|               | imports supplied this translation:    |
+|               | ``api`` for the :ref:`write API       |
+|               | <api#write>`. The most telling first: |
+|               | by weight (as ``weight`` gives it,    |
+|               | else the block's default), then by    |
+|               | name. At most 10 (a common            |
+|               | translation can come from hundreds),  |
+|               | and every block a ``weight`` glob     |
+|               | matches, so a client can weigh the    |
+|               | suggestion; ``sources=all`` lists     |
+|               | them all. Empty if none was recorded. |
++---------------+---------------------------------------+
+| sources_count | How many of the blocks kept by        |
+|               | ``exclude``, ``only`` and ``licence`` |
+|               | supplied this translation:            |
+|               | ``sources`` may list fewer.           |
++---------------+---------------------------------------+
+| checks        | The names of the :ref:`checks         |
+|               | <managing#check-units>` this          |
+|               | translation fails, in the order the   |
+|               | rebuild ran them, such as             |
+|               | ``["endpunc"]``: maybe broken, maybe  |
+|               | only styled differently. Empty if it  |
+|               | fails none, or wasn't checked (added  |
+|               | since the last rebuild).              |
++---------------+---------------------------------------+
+| forms         | Only for a plural: every form of its  |
+|               | translation, in its file's order      |
+|               | (``target`` is one of them, and a     |
+|               | form may be empty). A plural is       |
+|               | usually two suggestions: found by its |
+|               | singular English (with the form for   |
+|               | one), and by its plural (with the     |
+|               | form the language uses for most       |
+|               | counts); only the first where it has  |
+|               | one English text (Qt) or that form is |
+|               | empty.                                |
++---------------+---------------------------------------+
+| nplurals      | Only for a plural: how many forms the |
+|               | language has, by the file's           |
+|               | Plural-Forms, else Translate          |
+|               | Toolkit's table; where neither is     |
+|               | known, how many forms the file has.   |
+|               | ``null`` if that is more than ten,    |
+|               | more than any language has (a         |
+|               | Plural-Forms claiming more isn't      |
+|               | used).                                |
++---------------+---------------------------------------+
 
 An example:
 
@@ -277,6 +294,7 @@ An example:
         "target": "Rekenaar",
         "rank": 100.0,
         "sources": ["gnome-51", "kde"],
+        "sources_count": 2,
         "checks": []
       },
       {
@@ -285,6 +303,7 @@ An example:
          "target": "Rekenaars",
          "rank": 100.0,
          "sources": ["kde"],
+         "sources_count": 1,
          "checks": []
        },
        {
@@ -293,6 +312,7 @@ An example:
          "target": "Rekenaar",
          "rank": 100.0,
          "sources": ["kde"],
+         "sources_count": 1,
          "checks": ["accelerators"]
        },
        {
@@ -301,6 +321,7 @@ An example:
          "target": "_Rekenaar",
          "rank": 100.0,
          "sources": ["gnome-51"],
+         "sources_count": 1,
          "checks": []
        },
        {
@@ -309,6 +330,7 @@ An example:
          "target": "My Rekenaar",
          "rank": 100.0,
          "sources": ["legacy-2019"],
+         "sources_count": 1,
          "checks": []
        }
      ]
@@ -342,6 +364,7 @@ the third:
         "target": "%d файлов",
         "rank": 100.0,
         "sources": ["gnome-51"],
+        "sources_count": 1,
         "checks": [],
         "forms": ["%d файл", "%d файла", "%d файлов"],
         "nplurals": 3

@@ -14,6 +14,7 @@ from click.testing import CliRunner
 from amagama.application import amagama_server_factory
 from amagama.cli import manage
 from amagama.source_options import SourceOptions, licence_allowed
+from amagama.vendored import abstraction
 
 
 class TestSourceOptions(object):
@@ -107,6 +108,20 @@ class TestSourceOptions(object):
         assert SourceOptions().weight(['hosted-x', 'gnome-51'], defaults) == 1.0
         # A client's weight replaces the default.
         assert SourceOptions(weights=[('kde', 0.1)]).weight(['kde'], defaults) == 0.1
+
+    def test_listed(self):
+        names = ['b', 'a', 'kde', 'hosted-x', 'c']
+        defaults = {'kde': 2, 'hosted-x': 0.5}
+        # The heaviest first, then by name.
+        assert SourceOptions().listed(names, defaults) == ['kde', 'a', 'b', 'c', 'hosted-x']
+        assert SourceOptions().listed(names, defaults, 2) == ['kde', 'a']
+        # A request's weight replaces the default, and a block it weighs is
+        # always listed (#3910).
+        options = SourceOptions(weights=[('hosted-*', 0.1)])
+        assert options.listed(names, defaults, 2) == ['kde', 'hosted-x']
+        assert options.listed(names, defaults, 0) == ['hosted-x']
+        assert SourceOptions(weights=[('*', 1)]).listed(names, defaults, 1) == \
+            ['a', 'b', 'c', 'hosted-x', 'kde']
 
     def test_weight(self):
         options = SourceOptions(weights=[('hosted-*', 0.5), ('*', 2)])
@@ -221,6 +236,52 @@ class TestDefaultWeights(object):
             assert len(lookup(fresh)) == 3
             assert {s['weight'] for s in fresh.get('/api/v1/sources/').get_json()['sources']} \
                 == {1.0}
+
+
+class TestListedSources(object):
+
+    @pytest.fixture
+    def common(self, amagama_config, tmp_path, monkeypatch):
+        """'Open' translated alike by 12 blocks, b00 to b11."""
+        runner = CliRunner()
+        assert runner.invoke(manage, ('initdb', '-s', 'en')).exit_code == 0
+        for n in range(12):
+            path = tmp_path / ('%d.po' % n)
+            path.write_text(po(('Open', 'Oop')), encoding='utf-8')
+            result = runner.invoke(manage, ('build_tmdb', '-s', 'en', '-t', 'af', '-i', str(path),
+                                            '--block', 'b%02d' % n))
+            assert result.exit_code == 0, result.output
+        with amagama_server_factory().test_client() as client:
+            yield client
+
+    def get(self, client, path):
+        response = client.get(path)
+        assert response.status_code == 200
+        [suggestion] = response.get_json()
+        return suggestion['sources'], suggestion['sources_count']
+
+    @pytest.mark.parametrize('prefix', ['/tmserver', '/api/v1'])
+    def test_bounded(self, common, prefix):
+        assert self.get(common, prefix + '/en/af/unit/Open') == (
+            ['b%02d' % n for n in range(10)], 12)
+
+    def test_bounded_v2(self, common):
+        assert self.get(common, '/api/v2/en/af/unit/?q=Open&av=%d'
+                        % abstraction.ABSTRACTION_VERSION) == (['b%02d' % n for n in range(10)], 12)
+
+    def test_all(self, common):
+        assert self.get(common, '/api/v1/en/af/unit/Open?sources=all') == (
+            ['b%02d' % n for n in range(12)], 12)
+
+    def test_weighted_blocks_listed(self, common):
+        # A client weighing suggestions by blocks gets those it weighs.
+        sources, count = self.get(common, '/api/v1/en/af/unit/Open?weight=b11:0.5')
+        assert sources == ['b%02d' % n for n in range(9)] + ['b11'] and count == 12
+        sources, count = self.get(common, '/api/v1/en/af/unit/Open?weight=b11:2')
+        assert sources == ['b11'] + ['b%02d' % n for n in range(9)]
+
+    def test_kept_sources_counted(self, common):
+        assert self.get(common, '/api/v1/en/af/unit/Open?exclude=b0*') == (['b10', 'b11'], 2)
 
 
 class TestAgreement(object):
