@@ -109,9 +109,11 @@
           target: MGM.language.name(targetLanguage)
         });
 
+        // Every block of each suggestion: the page lists them all on request.
         var URLParams = $.param({
           'source': searchTerms,
-          'max_candidates': maxCandidates
+          'max_candidates': maxCandidates,
+          'sources': 'all'
         });
 
         var queryURL = [

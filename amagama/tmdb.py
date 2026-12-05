@@ -2104,8 +2104,11 @@ ORDER BY rank DESC{order};
 
     def translate_unit(self, unit_source, source_lang, target_lang,
                        project_style=None, min_similarity=None,
-                       max_candidates=None, source_options=None, abstracted=False):
-        """Return TM suggestions for unit_source, chosen by source_options.
+                       max_candidates=None, source_options=None, abstracted=False,
+                       max_sources=None):
+        """Return TM suggestions for unit_source, chosen by source_options,
+        each listing at most max_sources of its blocks (None: all), and
+        those a weight glob matches besides.
 
         Sources are found by their abstracts (indexed(), #3603). With
         abstracted, unit_source is an abstract (API v2) and is scored
@@ -2158,7 +2161,8 @@ ORDER BY rank DESC{order};
         self._add_sources(cursor, tlang, results, self.check_names(slang))
         source_options = source_options or SourceOptions()
         licences = self.block_licences(slang) if source_options.licences else None
-        return source_options.choose(results, max_candidates, self.block_weights(slang), licences)
+        return source_options.choose(results, max_candidates, self.block_weights(slang), licences,
+                                     max_sources)
 
     def _add_forms(self, cursor, slang, tlang, results):
         """Give each result that is a plural its forms and nplurals."""
