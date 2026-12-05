@@ -12,10 +12,11 @@ CFLAGS="" CXXFLAGS="" pip3 install ".[recommended]"
 
 for fuzzer in fuzz/fuzz_*.py; do
     name=$(basename "$fuzzer" .py)
-    # The readers are imported by name, and the language and title data are
-    # package files.
+    # The readers are imported by name, and the language, script and title
+    # data are package files; Babel's locale data imports its modules lazily.
     compile_python_fuzzer "$fuzzer" \
-        --collect-submodules translate.storage \
-        --collect-data amagama --collect-data pycountry --collect-data translate
+        --collect-submodules translate.storage --collect-submodules babel \
+        --collect-data amagama --collect-data pycountry --collect-data translate \
+        --collect-data babel
     (cd "fuzz/corpus/$name" && zip -q -r "$OUT/${name}_seed_corpus.zip" .)
 done

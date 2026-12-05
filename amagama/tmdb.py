@@ -85,8 +85,9 @@ OLD_PREFIX = '_old_'
 
 
 # Languages whose every region is localised apart, with the region that is
-# the language itself: en_AU and en_GB are targets, en_US is en, the source.
-REGIONAL = {"en": "US"}
+# the language itself: en_AU and en_GB are targets, en_US is en, the source;
+# bn_IN is a target, bn_BD is bn (#3928).
+REGIONAL = {"bn": "BD", "en": "US"}
 
 
 def lang_to_table(code):
@@ -104,8 +105,8 @@ def lang_to_table(code):
         return None
     base, _, variant = canonical.partition("@")
     lang, _, region = base.partition("_")
-    if lang in REGIONAL and region and region != REGIONAL[lang]:
-        result = base
+    if lang in REGIONAL and region:
+        result = base if region != REGIONAL[lang] else lang
     else:
         result = data.simplify_to_common(base)
     result += "@" + variant if variant else ""
@@ -138,8 +139,10 @@ def _snapshot_language(name):
     an import would store it: a country's code is its language's (gr is el),
     a language's code ISO 639's current, shortest one (kor is ko, iw he) or
     its macrolanguage's (cmn is zh), a region kept only where lookups keep it
-    (spa_es is es, pt_br stays), and a variant kept (sr_latin) (#3930, #3933).
-    A stored name writes language_REGION@variant with underscores."""
+    (spa_es is es, pt_br stays), a script left out where it's the language's
+    usual one (mni_bengali is mni), and a variant kept (sr_latin) (#3930,
+    #3933, #3928). A stored name writes language_REGION@variant with
+    underscores."""
     if name.lower() in COUNTRY_CODES:
         return lang_to_table(name)
     parts = name.split("_")
