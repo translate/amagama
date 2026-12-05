@@ -336,6 +336,17 @@ class TestSourcesFile(object):
         assert others.selection.select("localization/de/strings.po", None) == "de"
         assert others.selection.select("localization/de/component_translations.po", None) is None
 
+    def test_pkmn_chest_by_hand(self):
+        """pkmn-chest's chs and cht are Chinese, brh a joke language: read by
+        replacements.toml's block; the generated one is disabled (#3933)."""
+        from amagama.updater.languages import map_language
+        by_name = {block.name: block for block in load_sources(disabled=True)}
+        assert not by_name["crowdin-pkmn-chest-gui"].enabled
+        block = by_name["pkmn-chest-gui"]
+        assert block.enabled
+        assert [map_language(code, block.languages) for code in ("chs", "cht", "brh", "ger")] \
+            == ["zh_CN", "zh_TW", None, "de"]
+
     def test_shipped_sources(self):
         blocks = load_sources()
         assert len(blocks) == 4728

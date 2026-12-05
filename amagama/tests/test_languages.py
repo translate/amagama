@@ -10,8 +10,8 @@ import pytest
 
 from amagama.tests import test_pairing
 from amagama.tests.test_updater import block
-from amagama.updater.languages import (described, is_android_locale, map_language,
-                                       normalise_language, not_language)
+from amagama.updater.languages import (MACROLANGUAGES, described, is_android_locale,
+                                       map_language, normalise_language, not_language)
 from amagama.updater.sources import load_sources
 
 
@@ -31,7 +31,7 @@ from amagama.updater.sources import load_sources
     ("sr_Latn", "sr@latin"),
     ("sr-Latn-RS", "sr_RS@latin"),
     ("sr-Cyrl", "sr"),
-    ("kmr-Latn", "kmr"),
+    ("kmr-Latn", "ku"),
     ("skr-arab", "skr"),
     # A script that isn't the usual one stays, so two scripts don't merge.
     ("aeb-arab", "aeb@arabic"),
@@ -50,7 +50,7 @@ from amagama.updater.sources import load_sources
     ("uz@Latn", "uz"),
     ("sr@cyrillic", "sr"),
     ("sr_RS@cyrillic", "sr_RS"),
-    ("kmr@latin", "kmr"),
+    ("kmr@latin", "ku"),
     ("yue@hant", "yue"),
     # Extended language subtags and grandfathered tags: the language they name.
     ("zh-yue", "yue"),
@@ -149,6 +149,48 @@ from amagama.updater.sources import load_sources
     ("srp-Latn", "sr@latin"),
     ("sah", "sah"),
     ("fil", "fil"),
+    # An individual language checked to be its macrolanguage in the data
+    # (#3933).
+    ("cmn", "zh"),
+    ("cmn@hans", "zh_CN"),
+    ("cmn-Hant", "zh_TW"),
+    ("cmn_TW", "zh_TW"),
+    ("zh@hans", "zh_CN"),
+    ("kmr", "ku"),
+    ("gug", "gn"),
+    ("dgo", "doi"),
+    ("kpv", "kv"),
+    ("ory", "or"),
+    ("bxr", "bua"),
+    ("zlm", "ms"),
+    ("zlm_arab", "ms@arabic"),
+    # Mozilla's gom is in Latin script; kok, its macrolanguage, Devanagari.
+    ("gom", "kok@latin"),
+    ("gom@latin", "kok@latin"),
+    ("gom-Deva", "kok"),
+    ("gom@devanagari", "kok"),
+    ("kok", "kok"),
+    # Tarantino, written two ways.
+    ("roa-tara", "nap@tara"),
+    ("roa_tara", "nap@tara"),
+    ("nap-x-tara", "nap@tara"),
+    ("nap@tara", "nap@tara"),
+    # Others CLDR aliases to a macrolanguage stay as they are: whether they're
+    # one language isn't settled here.
+    ("tw", "tw"),
+    ("twi", "tw"),
+    ("fat", "fat"),
+    ("bcc", "bcc"),
+    ("pnb", "pnb"),
+    ("quz", "quz"),
+    ("ekk", "ekk"),
+    ("swh", "swh"),
+    ("npi", "npi"),
+    # Languages of their own.
+    ("koi", "koi"),
+    ("tl", "tl"),
+    ("cnr", "cnr"),
+    ("prs", "prs"),
     # ISO 639's codes for no particular language.
     ("und", None),
     ("zxx", None),
@@ -242,3 +284,12 @@ def test_update_country_codes(update, tmp_path):
     assert result.exit_code == 0, result.output
     assert test_pairing.lookup("zh_CN", "Save") == ["保存"]
     assert test_pairing.lookup("uk", "Save") == ["Зберегти"]
+
+
+def test_macrolanguages():
+    """Each macrolanguage pair maps, and is one CLDR aliases or Malay's."""
+    from babel.core import get_global
+    aliases = get_global("language_aliases")
+    for code, macrolanguage in MACROLANGUAGES.items():
+        assert normalise_language(code) == macrolanguage + ("@latin" if code == "gom" else "")
+        assert aliases.get(code, macrolanguage if code == "zlm" else None) == macrolanguage

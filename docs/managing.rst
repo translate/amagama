@@ -206,9 +206,12 @@ targets stored under a code that isn't a language's, listed with why.
 Targets stored under a code imports would write another way are stored under
 that one, the code lookups use: a country's (``gr``) as its language's
 (``el``), a three-letter or replaced code (``kor``, ``iw``) as the
-two-letter or current one (``ko``, ``he``), and a region lookups drop as the
-language's (``spa_es`` as ``es``). Each target language is recorded as an :ref:`import <importing#record>` under the
-given ``--block`` and optional ``--licence``.
+two-letter or current one (``ko``, ``he``), an individual language checked
+to be its macrolanguage as the macrolanguage (``cmn_hans`` as
+``zh_cn``), and a region lookups drop as the language's (``spa_es`` as
+``es``). Each target language is recorded as an :ref:`import
+<importing#record>` under the given ``--block`` and optional
+``--licence``.
 
 
 .. _managing#log-summary:
