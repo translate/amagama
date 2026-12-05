@@ -42,6 +42,11 @@ from amagama import tmdb
     ("en_US", "en"),
     ("en-US", "en"),
     ("en", "en"),
+    # Bengali's regions are targets but Bangladesh's, which is bn (#3928).
+    ("bn_BD", "bn"),
+    ("bn-BD", "bn"),
+    ("bn_IN", "bn_in"),
+    ("bn", "bn"),
     ("x!", None),
     ("sr@lat\u0131n", None),
     ("\u212aa", None),
