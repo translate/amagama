@@ -236,3 +236,37 @@ class TestLoadSnapshot(object):
             == [('af',), ('ber',), ('el',), ('zu',)]
         assert query(pg_connection, """SELECT lang, units FROM _build_en.imports
             ORDER BY lang""") == [('af', 1), ('ber', 1), ('el', 1), ('zu', 1)]
+
+    def test_stores_codes_lookups_use(self, run, live, pg_connection):
+        # The 2019 database stored some languages under ISO 639-2 or retired
+        # codes, which no lookup reached (#3930).
+        with pg_connection.cursor() as cursor:
+            for lang, text in (('fry', 'Triem iepen'), ('kor', 'Pad openen'), ('iw', 'x'),
+                               ('zul', 'Vula ifayela'), ('sr_latin', 'Otvori'),
+                               ('oci_aranes', 'y'), ('spa_es', 'Abrir archivo'),
+                               ('pt_br', 'Abrir arquivo')):
+                cursor.execute("""INSERT INTO en.targets (sid, text, lang)
+                    SELECT sid, %s, %s FROM en.sources WHERE text = 'Open file'""",
+                    (text, lang))
+        pg_connection.commit()
+        run('snapshot_db', '-s', 'en', '--name', 'legacy')
+        run('initdb', '-s', 'en', '--build')
+        result = run('load_snapshot', '-s', 'en', '--name', 'legacy')
+        assert result.exit_code == 0, result.output
+        # zul's translation is zu's already: one target.
+        assert query(pg_connection, """SELECT lang, text FROM _build_en.targets
+            ORDER BY lang, text""") == [
+            ('af', 'Maak lêer oop'), ('es', 'Abrir archivo'), ('fy', 'Triem iepen'),
+            ('he', 'x'), ('ko', 'Pad openen'), ('oc_aranes', 'y'), ('pt_br', 'Abrir arquivo'),
+            ('sr_latin', 'Otvori'), ('zu', 'Vula ifayela')]
+        assert query(pg_connection, """SELECT lang, units, skipped FROM _build_en.imports
+            ORDER BY lang""") == [
+            ('af', 1, 0), ('es', 1, 0), ('fy', 1, 0), ('he', 1, 0), ('ko', 1, 0),
+            ('oc_aranes', 1, 0), ('pt_br', 1, 0), ('sr_latin', 1, 0), ('zu', 1, 1)]
+        run('swap_db', '-s', 'en')
+        app = amagama_server_factory()
+        with app.test_client() as client:
+            assert lookup(client, 'fy', 'Open file') == ['Triem iepen']
+            assert lookup(client, 'fry', 'Open file') == ['Triem iepen']
+            assert lookup(client, 'ko', 'Open file') == ['Pad openen']
+            assert lookup(client, 'es_ES', 'Open file') == ['Abrir archivo']
