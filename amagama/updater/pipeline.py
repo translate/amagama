@@ -557,13 +557,17 @@ def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=prin
     if current_app.config.get("UNIT_CHECKS_SUGGEST_WEIGHTS"):
         for line in rejected.weight_lines(leave_out, {block.name: block.weight for block in blocks}):
             out(line)
-    # Counted once the checks have left targets out: those deployed.
+    # Plurals' forms chosen of all brought (#3955), and counted once the
+    # checks have left targets out: those deployed.
+    changed = tmdb.choose_plural_forms(slang)
+    if changed:
+        out("Plurals given other forms than the first imported: %d." % changed)
     conflicts = tmdb.plural_conflicts(slang)
     if conflicts and conflicts[0]:
         out("Plurals whose forms differ from those kept: %d (languages: %d; "
             "see plural_conflicts)." % conflicts)
 
-    tmdb.deploy(slang)
+    tmdb.deploy(slang, choose_plurals=False)
     tmdb.use_schemas(OLD_PREFIX)
     tmdb.drop_db([slang])
     tmdb.use_schemas("")

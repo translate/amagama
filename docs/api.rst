@@ -327,8 +327,11 @@ every form from either. A suggestion that isn't from a plural has neither
 field.
 
 Projects can translate the same plural differently. A translation is stored
-once, with the first forms given for it; a later plural with the same English
-and translation but other forms is suggested with the first one's forms.
+once, with one plural's forms: of all the forms given for it, those as many as
+a number of forms accepted for the language (Serbian's three, not KDE's four;
+French's two and three alike), then those whose every form keeps the
+English's placeholders (``%d ficheiro`` over ``um ficheiro``), then the first
+imported. It is suggested with those forms.
 
 ``%d files`` in Russian, whose plural English takes the form for most counts,
 the third:
