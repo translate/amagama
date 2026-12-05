@@ -322,7 +322,11 @@ become ``zh_CN`` and ``zh_TW``; ``ca-valencia`` becomes ``ca@valencia``;
 replaced codes such as ``iw`` become ``he``; a country's code used for its
 language (``cn``, ``ua``) becomes the language's (``zh_CN``, ``uk``); and a
 three-letter ISO 639 code with a two-letter one becomes it (``arg`` and
-``deu`` become ``an`` and ``de``). ISO 639-3's languages and ISO 639-5's
+``deu`` become ``an`` and ``de``). A language CLDR writes with its
+macrolanguage's code becomes that (``cmn``, ``kmr`` and ``gug`` become
+``zh``, ``ku`` and ``gn``), keeping a script that isn't the
+macrolanguage's: Mozilla's ``gom`` (Romi Konkani) becomes ``kok@latin``.
+Tarantino's ``roa-tara`` and ``nap-x-tara`` become ``nap@tara``. ISO 639-3's languages and ISO 639-5's
 collective codes (``son``, Songhai languages) are languages. Special codes
 (``mul``, ``und``, ``zxx``) and codes in neither (``fu``) are left out, and
 listed with why by ``fetch_sources`` and ``update``; a block's ``languages``

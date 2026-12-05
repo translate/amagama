@@ -41,8 +41,7 @@ from amagama.source_options import SourceOptions
 from amagama import plurals, pruning
 from amagama.vendored import abstraction
 from amagama.normalise import indexing_version
-from amagama.updater.languages import (COUNTRY_CODES, current_code, normalise_language,
-                                      not_language)
+from amagama.updater.languages import COUNTRY_CODES, normalise_language, not_language
 
 # Shorter strings always fit a btree index row (2704 bytes, with the row's
 # other columns); a longer one may not, however it compresses.
@@ -134,18 +133,21 @@ def _not_language_table(name):
 
 
 def _snapshot_language(name):
-    """The name a snapshot's stored target language is stored under now: a
-    country's code is its language's (gr is el), and a language's code is
-    ISO 639's current, shortest one (kor is ko, iw he), with a region kept
-    only where lookups keep it (spa_es is es, pt_br stays), and a variant
-    kept (sr_latin) (#3930)."""
+    """The name a snapshot's stored target language is stored under now, as
+    an import would store it: a country's code is its language's (gr is el),
+    a language's code ISO 639's current, shortest one (kor is ko, iw he) or
+    its macrolanguage's (cmn is zh), a region kept only where lookups keep it
+    (spa_es is es, pt_br stays), and a variant kept (sr_latin) (#3930, #3933).
+    A stored name writes language_REGION@variant with underscores."""
     if name.lower() in COUNTRY_CODES:
         return lang_to_table(name)
-    language, separator, rest = name.partition("_")
-    language = current_code(language) or language
-    if re.fullmatch(r"[A-Za-z]{2}|\d{3}", rest):
-        return lang_to_table(language + "_" + rest) or name
-    return language + separator + rest
+    parts = name.split("_")
+    code = parts.pop(0)
+    if parts and re.fullmatch(r"[A-Za-z]{2}|\d{3}", parts[0]):
+        code += "_" + parts.pop(0)
+    if parts:
+        code += "@" + "_".join(parts)
+    return lang_to_table(code) or name
 
 
 def snapshot_left_out(left_out):
