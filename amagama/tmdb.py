@@ -19,6 +19,7 @@ except ImportError:
     COMPRESSED_LIMIT = 2000
 
 import collections
+import itertools
 import datetime
 import json
 import logging
@@ -326,14 +327,16 @@ CREATE UNIQUE INDEX target_imports_unique_idx ON target_imports (tid, iid);
 
     # Made with targets, and by init_imports() in a schema made before it.
     INIT_PLURAL_CONFLICTS = """
--- Plurals whose forms differ from those of the target they share, which
--- keeps the first forms (#3940): the target, the import that brought the
--- other forms, and those forms.
+-- Plurals whose forms differ from those of the target they share (#3940):
+-- the target, the import that brought the other forms, those forms and
+-- their nplurals.
 CREATE TABLE IF NOT EXISTS plural_conflicts (
     tid INTEGER NOT NULL,
     iid INTEGER,
-    forms TEXT[] NOT NULL
+    forms TEXT[] NOT NULL,
+    nplurals SMALLINT
 );
+ALTER TABLE plural_conflicts ADD COLUMN IF NOT EXISTS nplurals SMALLINT;
 """
 
     INIT_IMPORTS = """
@@ -845,20 +848,24 @@ ORDER BY rank DESC{order};
             return
         recorded = self._has_relation(cursor, slang + ".plural_conflicts")
         if recorded:
-            cursor.execute(sql.SQL("""INSERT INTO {0}.plural_conflicts (tid, iid, forms)
-                SELECT b.tid, c.new, p.forms FROM {1}.plural_conflicts p
+            # nplurals where live recorded it (built since #3955).
+            nplurals = ("p.nplurals" if self._has_column(
+                cursor, slang + ".plural_conflicts", "nplurals") else "NULL::smallint")
+            cursor.execute(sql.SQL("""INSERT INTO {0}.plural_conflicts (tid, iid, forms, nplurals)
+                SELECT b.tid, c.new, p.forms, %s FROM {1}.plural_conflicts p
                 JOIN copied_imports c ON c.old = p.iid
                 JOIN copied_targets t ON t.tid = p.tid
                 JOIN copied_sids m ON m.old = t.sid
                 JOIN {0}.targets b ON b.sid = m.new AND b.text = t.text AND b.lang = t.lang
-                WHERE b.forms IS NOT NULL AND b.forms <> p.forms""").format(build, live))
+                WHERE b.forms IS NOT NULL AND b.forms <> p.forms""" % nplurals).format(
+                build, live))
         # The forms live kept came from an import of the target's that live
         # didn't record as bringing others.
         brought_others = sql.SQL("""AND NOT EXISTS (SELECT 1 FROM {}.plural_conflicts p
             JOIN copied_imports c ON c.old = p.iid WHERE p.tid = t.tid AND c.new = l.iid)""").format(
             live) if recorded else sql.SQL("")
-        cursor.execute(sql.SQL("""INSERT INTO {0}.plural_conflicts (tid, iid, forms)
-            SELECT b.tid, min(l.iid), t.forms FROM copied_targets t
+        cursor.execute(sql.SQL("""INSERT INTO {0}.plural_conflicts (tid, iid, forms, nplurals)
+            SELECT b.tid, min(l.iid), t.forms, min(t.nplurals) FROM copied_targets t
             JOIN copied_links l ON l.tid = t.tid
             JOIN copied_sids m ON m.old = t.sid
             JOIN {0}.targets b ON b.sid = m.new AND b.text = t.text AND b.lang = t.lang
@@ -1172,10 +1179,13 @@ ORDER BY rank DESC{order};
             cursor.connection.commit()
             self.source_langs.discard(slang)
 
-    def deploy(self, slang):
-        """Optimise the slang schema for lookups; imports no longer fit."""
+    def deploy(self, slang, choose_plurals=True):
+        """Optimise the slang schema for lookups; imports no longer fit.
+        With choose_plurals, choose_plural_forms() first (update() has)."""
         similarity = current_app.config.get("MIN_SIMILARITY")
         max_length = current_app.config.get("MAX_LENGTH")
+        if choose_plurals:
+            self.choose_plural_forms(slang)
         cursor = self.get_cursor(self.schema(slang))
         if self._has_relation(cursor, 'plural_conflicts'):
             # Conflicts on targets deleted since they were recorded (a
@@ -1537,7 +1547,8 @@ ORDER BY rank DESC{order};
                     LIMIT 1""", unit)
                 row = cursor.fetchone()
                 if row and row[1] is not None and list(row[1]) != list(unit['forms']):
-                    self._record_plural_conflicts(cursor, [(row[0], None, list(unit['forms']))])
+                    self._record_plural_conflicts(
+                        cursor, [(row[0], None, list(unit['forms']), unit.get('nplurals'))])
             return stored
         if unique:
             # Unlike DO NOTHING, DO UPDATE returns the tid of a target that
@@ -1554,7 +1565,8 @@ ORDER BY rank DESC{order};
             if not row:
                 return False
             if columns and row[1] is not None and list(row[1]) != list(unit['forms']):
-                self._record_plural_conflicts(cursor, [(row[0], iid, list(unit['forms']))])
+                self._record_plural_conflicts(
+                    cursor, [(row[0], iid, list(unit['forms']), unit.get('nplurals'))])
         else:
             cursor.execute("""SELECT tid%s FROM targets
                 WHERE sid = %%(sid)s AND lang = %%(target_lang)s AND text = %%(target)s
@@ -1562,7 +1574,8 @@ ORDER BY rank DESC{order};
             row = cursor.fetchone()
             if row is not None and columns and row[1] is not None \
                     and list(row[1]) != list(unit['forms']):
-                self._record_plural_conflicts(cursor, [(row[0], iid, list(unit['forms']))])
+                self._record_plural_conflicts(
+                    cursor, [(row[0], iid, list(unit['forms']), unit.get('nplurals'))])
             if row is None:
                 cursor.execute("""INSERT INTO targets (sid, text, lang%s)
                     VALUES (%%(sid)s, %%(target)s, %%(target_lang)s%s) RETURNING tid"""
@@ -1581,13 +1594,107 @@ ORDER BY rank DESC{order};
                 ON CONFLICT DO NOTHING""", (row[0], iid))
         return True
 
+    @staticmethod
+    def _has_column(cursor, relation, column):
+        cursor.execute("""SELECT EXISTS(SELECT 1 FROM pg_attribute
+            WHERE attrelid = to_regclass(%s) AND attname = %s AND NOT attisdropped)""",
+            (relation, column))
+        return cursor.fetchone()[0]
+
     def _record_plural_conflicts(self, cursor, conflicts):
-        """Record (tid, iid, forms) of plurals whose forms differ from those
-        their target kept (#3940), in a schema made with the table."""
-        if conflicts and self._has_relation(cursor, 'plural_conflicts'):
-            execute_values(cursor, """INSERT INTO plural_conflicts (tid, iid, forms)
-                VALUES %s""", conflicts, template="(%s, %s, %s::text[])",
+        """Record (tid, iid, forms, nplurals) of plurals whose forms differ
+        from those their target kept (#3940), in a schema made with the
+        table; nplurals only where it has the column (#3955)."""
+        if not conflicts or not self._has_relation(cursor, 'plural_conflicts'):
+            return
+        if self._has_column(cursor, 'plural_conflicts', 'nplurals'):
+            execute_values(cursor, """INSERT INTO plural_conflicts (tid, iid, forms, nplurals)
+                VALUES %s""", conflicts, template="(%s, %s, %s::text[], %s)",
                 page_size=INSERT_PAGE)
+        else:
+            execute_values(cursor, """INSERT INTO plural_conflicts (tid, iid, forms)
+                VALUES %s""", [row[:3] for row in conflicts], template="(%s, %s, %s::text[])",
+                page_size=INSERT_PAGE)
+
+    # Plurals' choices read and written at a time.
+    CHOICE_BATCH = 10000
+
+    def choose_plural_forms(self, slang):
+        """Give each target whose plurals brought other forms the forms
+        plurals.choose() prefers of those it kept and those recorded in
+        plural_conflicts, which then holds the others (#3955). Returns how
+        many targets changed forms."""
+        cursor = self.get_cursor(self.schema(slang))
+        # Targets made before plurals had forms have none to choose.
+        if not self._has_relation(cursor, 'plural_conflicts') \
+                or not self._has_column(cursor, 'targets', 'forms'):
+            cursor.connection.commit()
+            return 0
+        try:
+            nplurals = ("c.nplurals" if self._has_column(cursor, 'plural_conflicts', 'nplurals')
+                        else "NULL::smallint")
+            cursor.execute("""CREATE TEMP TABLE chosen_forms
+                (tid INTEGER PRIMARY KEY, forms TEXT[], nplurals SMALLINT) ON COMMIT DROP""")
+            reader = cursor.connection.cursor(name="plural_choices")
+            reader.itersize = self.CHOICE_BATCH
+            reader.execute("""SELECT t.tid, t.lang, s.text, t.forms, t.nplurals, c.forms, %s
+                FROM plural_conflicts c JOIN targets t ON t.tid = c.tid
+                JOIN sources s ON s.sid = t.sid
+                WHERE t.forms IS NOT NULL
+                ORDER BY c.tid, c.iid NULLS LAST""" % nplurals)
+            chosen = []
+            changed = 0
+            for tid, rows in itertools.groupby(reader, key=lambda row: row[0]):
+                rows = list(rows)
+                _, lang, source, kept, kept_nplurals = rows[0][:5]
+                # The kept forms first: they were imported first.
+                candidates = {tuple(kept): kept_nplurals}
+                for row in rows:
+                    candidates.setdefault(tuple(row[5]), row[6])
+                forms = list(candidates)
+                best = forms[plurals.choose([list(f) for f in forms], lang, source)]
+                if best != tuple(kept):
+                    # Recorded without nplurals (copied from data built before
+                    # #3955): one per form.
+                    chosen.append((tid, list(best), candidates[best] or len(best)))
+                if len(chosen) >= self.CHOICE_BATCH:
+                    changed += self._write_choices(cursor, chosen)
+                    chosen = []
+            reader.close()
+            changed += self._write_choices(cursor, chosen)
+            if changed:
+                # The forms given up are the conflict now, of the import that
+                # brought them: one of the target's that brought no other
+                # forms, else one that didn't bring those chosen, else (one
+                # file brought both) any.
+                cursor.execute("""INSERT INTO plural_conflicts (tid, iid, forms%s)
+                    SELECT t.tid, COALESCE(
+                        (SELECT min(l.iid) FROM target_imports l WHERE l.tid = t.tid
+                            AND NOT EXISTS (SELECT 1 FROM plural_conflicts p
+                                WHERE p.tid = t.tid AND p.iid = l.iid)),
+                        (SELECT min(l.iid) FROM target_imports l WHERE l.tid = t.tid
+                            AND NOT EXISTS (SELECT 1 FROM plural_conflicts p
+                                WHERE p.tid = t.tid AND p.iid = l.iid AND p.forms = c.forms)),
+                        (SELECT min(l.iid) FROM target_imports l WHERE l.tid = t.tid)),
+                        t.forms%s
+                    FROM targets t JOIN chosen_forms c ON c.tid = t.tid""" % (
+                    (", nplurals", ", t.nplurals") if nplurals != "NULL::smallint" else ("", "")))
+                cursor.execute("""DELETE FROM plural_conflicts p USING chosen_forms c
+                    WHERE p.tid = c.tid AND p.forms = c.forms""")
+                cursor.execute("""UPDATE targets t SET forms = c.forms, nplurals = c.nplurals
+                    FROM chosen_forms c WHERE t.tid = c.tid""")
+            cursor.connection.commit()
+        except Exception:
+            self.rollback(cursor.connection)
+            raise
+        return changed
+
+    @staticmethod
+    def _write_choices(cursor, chosen):
+        if chosen:
+            execute_values(cursor, "INSERT INTO chosen_forms (tid, forms, nplurals) VALUES %s",
+                           chosen, template="(%s, %s::text[], %s)", page_size=INSERT_PAGE)
+        return len(chosen)
 
     def plural_conflicts(self, slang):
         """(plurals, languages) whose forms differed from those their target
@@ -1651,7 +1758,7 @@ ORDER BY rank DESC{order};
             if key not in by_target or by_target[key][0] is None:
                 by_target[key] = plural
             if plural[0] is not None:
-                brought[key].append(plural[0])
+                brought[key].append(plural)
         rows = sorted((key + plural for key, plural in by_target.items()),
                       key=lambda row: (row[1], row[0]))
         # A target already there isn't written again (DO UPDATE would make a
@@ -1686,9 +1793,10 @@ ORDER BY rank DESC{order};
                 key_tids[(sid, text, lang)] = tid
                 kept_forms[(sid, text, lang)] = tuple(kept) if kept is not None else None
         tids = set(key_tids.values())
-        conflicts = [(key_tids[key], iid, list(other)) for key, others in brought.items()
+        conflicts = [(key_tids[key], iid, list(other), nplurals)
+                     for key, others in brought.items()
                      if key in key_tids and kept_forms.get(key) is not None
-                     for other in others if other != kept_forms[key]]
+                     for other, nplurals in others if other != kept_forms[key]]
         if conflicts:
             self._record_plural_conflicts(cursor, conflicts)
         execute_values(cursor, """INSERT INTO target_imports (tid, iid) VALUES %s

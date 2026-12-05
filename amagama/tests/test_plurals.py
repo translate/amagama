@@ -384,3 +384,149 @@ def test_deploy_drops_conflicts_of_deleted_targets(amagama_config, tmp_path, pg_
         cursor.execute("SELECT count(*) FROM en.plural_conflicts")
         assert cursor.fetchall() == [(0,)]
     pg_connection.commit()
+
+
+@pytest.mark.parametrize("lang, count", [
+    ("af", 2), ("ru", 3), ("pl", 3), ("cs", 3), ("sr", 3), ("sr_latin", 3), ("pt_br", 3),
+    ("fr", 3), ("ar", 6), ("ja", 1), ("xx", None)])
+def test_cldr_forms(lang, count):
+    """CLDR's categories whole numbers reach: not Russian's, Polish's or
+    Czech's for fractions; French's many, for millions (#3955)."""
+    assert plurals.cldr_forms(lang) == count
+
+
+@pytest.mark.parametrize("lang, counts", [
+    ("sr", {3}), ("ru", {3}), ("ar", {6}), ("af", {2}), ("ja", {1}),
+    # CLDR's many for millions, which gettext rules leave out: both accepted.
+    ("fr", {2, 3}), ("pt_br", {2, 3}), ("es", {2, 3}), ("ca", {2, 3}),
+    ("xx", set())])
+def test_accepted_counts(lang, counts):
+    assert plurals.accepted_counts(lang) == counts
+
+
+@pytest.mark.parametrize("candidates, lang, source, chosen", [
+    # An accepted count first, even over placeholders kept.
+    ([["%d a", "%d b", "%d c", "%d d"], ["a", "%d b", "%d c"]], "sr", "%d files", 1),
+    # Of accepted counts none is preferred: French's 3 doesn't beat its 2.
+    ([["%d a", "%d b"], ["%d a", "%d b", "%d c"]], "fr", "%d files", 0),
+    ([["un fichier", "%d fichiers", "%d fichiers"], ["%d fichier", "%d fichiers"]], "fr",
+     "%d files", 1),
+    # A count neither accepts loses to one they do.
+    ([["%d a", "%d b", "%d c", "%d d"], ["%d a", "%d b"]], "fr", "%d files", 1),
+    # Then every form keeping the source's placeholders.
+    ([["um ficheiro", "%d ficheiros"], ["%d ficheiro", "%d ficheiros"]], "pt", "%d files", 1),
+    ([["um ficheiro", "%1 ficheiros"], ["%1 ficheiro", "%1 ficheiros"]], "pt", "%1 files", 1),
+    ([["{0} a", "b"], ["{0} a", "{0} b"]], "af", "{0} files", 1),
+    # As often as the source has them.
+    ([["{0} a", "{0} b"], ["{0} {0} a", "{0} {0} b"]], "af", "{0} of {0} files", 1),
+    ([["%1 a", "%1 b"], ["%1 %1 a", "%1 %1 b"]], "af", "%1 of %1 files", 1),
+    # An ICU plural is its argument, and its branches' placeholders count.
+    ([["lêer", "lêers"], ["{n, plural, one {# lêer} other {# lêers}}"] * 2], "af",
+     "{n, plural, one {# file} other {# files}}", 1),
+    ([["{n, plural, one {lêer} other {lêers}}"] * 2,
+      ["{n, plural, one {%d lêer} other {%d lêers}}"] * 2], "af",
+     "{n, plural, one {%d file} other {%d files}}", 1),
+    # Then the first.
+    ([["%d lêer", "%d lêers"], ["%d lêer", "%d lêertjies"]], "af", "%d files", 0),
+    ([["a", "b"], ["c", "d"]], "xx", "files", 0),
+])
+def test_choose(candidates, lang, source, chosen):
+    assert plurals.choose(candidates, lang, source) == chosen
+
+
+SERBIAN_RULE = ("n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) "
+                "? 1 : 2")
+
+
+def serbian(forms):
+    return ('msgid "%d file"\nmsgid_plural "%d files"\n'
+            + "".join('msgstr[%d] "%s"\n' % (i, form) for i, form in enumerate(forms)))
+
+
+def conflicts_with(pg_connection):
+    with pg_connection.cursor() as cursor:
+        cursor.execute("""SELECT t.text, c.forms, c.nplurals, i.filename LIKE '%%' || %s
+            FROM en.plural_conflicts c JOIN en.targets t ON t.tid = c.tid
+            LEFT JOIN en.imports i ON i.iid = c.iid ORDER BY 1, 2""", ("first.po",))
+        found = cursor.fetchall()
+    pg_connection.commit()
+    return found
+
+
+def test_forms_chosen_by_cldr_count(amagama_config, tmp_path, pg_connection):
+    """Serbian imported first with KDE's four forms, then with CLDR's three:
+    the three are kept, and the four recorded as the first import's (#3955)."""
+    run("initdb", "-s", "en")
+    four = ["%d фајл", "%d фајла", "%d фајлова", "%d фајл"]
+    three = four[:3]
+    build(tmp_path, "first", serbian(four), lang="sr",
+          header='"Plural-Forms: nplurals=4; plural=n==1 ? 3 : %s;\\n"\n' % SERBIAN_RULE)
+    build(tmp_path, "second", serbian(three), lang="sr",
+          header='"Plural-Forms: nplurals=3; plural=%s;\\n"\n' % SERBIAN_RULE)
+    assert [row[1:] for row in forms_of(pg_connection)] == [(four, 4), (four, 4)]
+    run("deploy_db", input="y\n")
+    assert forms_of(pg_connection) == [("%d фајл", three, 3), ("%d фајлова", three, 3)]
+    assert conflicts_with(pg_connection) == [("%d фајл", four, 4, True),
+                                             ("%d фајлова", four, 4, True)]
+
+
+def test_forms_chosen_keeping_placeholders(amagama_config, tmp_path, pg_connection):
+    """Of two Portuguese plurals sharing "%d ficheiros", the one whose every
+    form keeps %d is kept, though imported second (#3955)."""
+    run("initdb", "-s", "en")
+    build(tmp_path, "first", PLURAL % ("um ficheiro", "%d ficheiros"), lang="pt")
+    build(tmp_path, "second", PLURAL % ("%d ficheiro", "%d ficheiros"), lang="pt")
+    run("deploy_db", input="y\n")
+    assert ("%d ficheiros", ["%d ficheiro", "%d ficheiros"], 2) in forms_of(pg_connection)
+    assert conflicts_with(pg_connection) == [
+        ("%d ficheiros", ["um ficheiro", "%d ficheiros"], 2, True)]
+
+
+def test_forms_first_kept_on_a_tie(amagama_config, tmp_path, pg_connection):
+    """Variants equal by CLDR's count and placeholders: the first stays."""
+    run("initdb", "-s", "en")
+    build(tmp_path, "first", PLURAL % ("%d lêer", "%d lêers"))
+    build(tmp_path, "second", PLURAL % ("%d lêer", "%d lêertjies"))
+    run("deploy_db", input="y\n")
+    assert ("%d lêer", ["%d lêer", "%d lêers"], 2) in forms_of(pg_connection)
+    assert conflicts_with(pg_connection) == [("%d lêer", ["%d lêer", "%d lêertjies"], 2, False)]
+
+
+def test_forms_chosen_in_one_file(amagama_config, tmp_path, pg_connection):
+    """Both variants from one file: the forms given up are that import's,
+    not of no import (#3955)."""
+    run("initdb", "-s", "en")
+    build(tmp_path, "first", 'msgctxt "a"\n' + PLURAL % ("um ficheiro", "%d ficheiros")
+          + '\nmsgctxt "b"\n' + PLURAL % ("%d ficheiro", "%d ficheiros"), lang="pt")
+    run("deploy_db", input="y\n")
+    assert ("%d ficheiros", ["%d ficheiro", "%d ficheiros"], 2) in forms_of(pg_connection)
+    assert conflicts_with(pg_connection) == [
+        ("%d ficheiros", ["um ficheiro", "%d ficheiros"], 2, True)]
+
+
+def test_deploy_without_forms_column(amagama_config, tmp_path, pg_connection):
+    """A schema whose targets have no forms (made before plurals had them)
+    deploys: there are no forms to choose (#3955)."""
+    run("initdb", "-s", "en")
+    with pg_connection.cursor() as cursor:
+        cursor.execute("ALTER TABLE en.targets DROP COLUMN forms, DROP COLUMN nplurals")
+    pg_connection.commit()
+    build(tmp_path, "one", 'msgid "Save file"\nmsgstr "Stoor lêer"\n')
+    run("deploy_db", input="y\n")
+
+
+def test_forms_not_chosen_between_accepted_counts(amagama_config, tmp_path, pg_connection):
+    """French with gettext's two forms, then with CLDR's three (many for
+    millions): both counts are accepted, so the first stays (#3955)."""
+    run("initdb", "-s", "en")
+    build(tmp_path, "first", PLURAL % ("%d fichier", "%d fichiers"), lang="fr",
+          header='"Plural-Forms: nplurals=2; plural=(n > 1);\\n"\n')
+    build(tmp_path, "second", 'msgid "%d file"\nmsgid_plural "%d files"\n'
+          'msgstr[0] "%d fichier"\nmsgstr[1] "%d de fichiers"\nmsgstr[2] "%d fichiers"\n',
+          lang="fr", header='"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : '
+          '(n != 0 && n % 1000000 == 0) ? 1 : 2;\\n"\n')
+    run("deploy_db", input="y\n")
+    assert ("%d fichier", ["%d fichier", "%d fichiers"], 2) in forms_of(pg_connection)
+    assert conflicts_with(pg_connection) == [
+        ("%d fichier", ["%d fichier", "%d de fichiers", "%d fichiers"], 3, False),
+        ("%d fichiers", ["%d fichier", "%d de fichiers", "%d fichiers"], 3, False)]
