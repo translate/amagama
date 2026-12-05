@@ -340,6 +340,43 @@ def with_disabled(found, disabled):
 _STORE = contextvars.ContextVar("store", default=None)
 
 
+# The repositories whose own licence declarations clone() reads, while
+# declared_licences() is in effect: {normal_url(): [texts] once read}.
+_DECLARED = contextvars.ContextVar("declared", default=None)
+# A project's own files that may declare its licence, at its root.
+DECLARATIONS = re.compile(r"(?:meson\.build|package\.json|pyproject\.toml|setup\.cfg|setup\.py"
+                          r"|Cargo\.toml|[^/]+\.spec|README(?:\.[A-Za-z]+)?)", re.I)
+
+
+@contextlib.contextmanager
+def declared_licences(urls):
+    """Let clone() read the licence declarations of urls' repositories:
+    gives {normal_url(): their texts, or None if not read}."""
+    token = _DECLARED.set(dict.fromkeys(normal_url(url) for url in urls))
+    try:
+        yield _DECLARED.get()
+    finally:
+        _DECLARED.reset(token)
+
+
+def _declarations(directory, paths, trusted):
+    """The texts of a clone's licence declarations. One that isn't text is
+    left out; one that couldn't be fetched for now raises FetchError, so
+    the repository counts as unread and its blocks are kept as they were."""
+    texts = []
+    for path in paths:
+        if DECLARATIONS.fullmatch(path):
+            try:
+                texts.append(run_tool("git", "-C", directory, "show", "HEAD:" + path,
+                                      trusted=trusted))
+            except UnicodeError:
+                continue
+            except FetchError as e:
+                if e.transient:
+                    raise
+    return texts
+
+
 @contextlib.contextmanager
 def shared_repositories(store):
     """Let clone() use the blocks' shared repositories in store (None:
@@ -375,13 +412,15 @@ def clone(url, ref):
     not, or if that fails."""
     with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as stack:
         directory = os.path.join(tmp, "repo")
-        paths = None
+        paths, trusted = None, directory
         if _STORE.get():
             git = Git(dict({"url": url}, **({"ref": ref} if ref else {})))
             git.store = _STORE.get()
             try:
-                paths = _paths(directory, stack.enter_context(git.worktree(directory)))
+                trusted = stack.enter_context(git.worktree(directory))
+                paths = _paths(directory, trusted)
             except FetchError:
+                trusted = directory
                 stack.close()
                 shutil.rmtree(directory, ignore_errors=True)
         if paths is None:
@@ -403,6 +442,9 @@ def clone(url, ref):
                     raise
                 yield None
                 return
+        declared = _DECLARED.get()
+        if declared is not None and declared.get(normal_url(url), ()) is None:
+            declared[normal_url(url)] = _declarations(directory, paths, trusted)
         yield directory, paths
 
 

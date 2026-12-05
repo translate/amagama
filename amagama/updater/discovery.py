@@ -250,7 +250,8 @@ def licence(repository):
     """A repository's SPDX licence, or None if GitHub didn't detect one.
 
     GitHub gives the deprecated GPL-3.0 and its like, which SPDX defines as
-    GPL-3.0-only: a licence file doesn't say "or later".
+    GPL-3.0-only: a licence file doesn't say "or later". The project's own
+    files may: repositories.blocks() reads them (#3937).
     """
     spdx = (repository.get("licenseInfo") or {}).get("spdxId")
     if not spdx or spdx == "NOASSERTION":

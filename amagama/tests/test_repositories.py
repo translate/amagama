@@ -6,8 +6,14 @@
 # the AUTHORS.md file for copyright and authorship information.
 
 
-from amagama.updater import crowdin, repositories
-from amagama.updater.generate import Names, identity
+import subprocess
+
+import pytest
+
+from amagama.licences import or_later
+from amagama.updater import crowdin, generate, repositories
+from amagama.updater.fetchers import FetchError
+from amagama.updater.generate import Names, clone, identity
 
 PO = {"files": ["po/{lang}.po"], "sparse": ["po/*.po"]}
 ANDROID = {"files": ["res/values-{lang}/s.xml"], "format": "android", "template": "res/values/s.xml"}
@@ -86,6 +92,139 @@ def test_blocks_names_kept_only_unique():
                             previous=previous)
     # Two blocks read the same as far as identity() tells: neither keeps it.
     assert [b["name"] for b in found] == ["t-app", "t-app-l10n"]
+
+
+def project(tmp_path, name, files):
+    """A git repository of files, as a URL."""
+    path = tmp_path / name
+    for file, text in files.items():
+        (path / file).parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(text, bytes):
+            (path / file).write_bytes(text)
+        else:
+            (path / file).write_text(text, encoding="utf-8")
+
+    def git(*args):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org",
+                        "-C", str(path)] + list(args), check=True, capture_output=True)
+    git("init", "-q", "-b", "main")
+    git("add", ".")
+    git("commit", "-q", "-m", "one")
+    return path.as_uri()
+
+
+def cloned_blocks(urls, licences, **kwargs):
+    """repositories.blocks() with a resolver that clones, as discovery's do."""
+    def resolve(url):
+        with clone(url, None) as cloned:
+            return cloned and ([dict(PO, suffix=None)], {})
+    return repositories.blocks(urls, "t", resolve, "things", pause=0, licences=licences,
+                               **kwargs)[0]
+
+
+def test_blocks_licence_or_later(tmp_path):
+    later = project(tmp_path, "later", {"po/af.po": "", "meson.build":
+                                        "project('later', license: 'GPL-3.0-or-later')\n"})
+    only = project(tmp_path, "only", {"po/af.po": "", "README.md": "Licensed under GPLv3."})
+    mit = project(tmp_path, "mit", {"po/af.po": "", "package.json": '{"license": "GPL-3.0+"}'})
+    licences = {repositories.normal_url(later): "GPL-3.0-only",
+                repositories.normal_url(only): "GPL-3.0-only",
+                repositories.normal_url(mit): "MIT"}
+    found = cloned_blocks([later, only, mit], licences)
+    # GitHub detects GPL-3.0, which is -only; the project's meson.build says
+    # or later (#3937).
+    assert [block["licence"] for block in found] == ["GPL-3.0-or-later", "GPL-3.0-only", "MIT"]
+
+
+def test_blocks_licence_or_later_keeps_name(tmp_path):
+    url = project(tmp_path, "app", {"po/af.po": "", "README": "GPLv3+"})
+    # The block was written under GitHub's -only before.
+    previous = {identity(url, None, None, False, "GPL-3.0-only"): "t-mine"}
+    found = cloned_blocks([url], {repositories.normal_url(url): "GPL-3.0-only"},
+                          names=Names((), previous))
+    assert [(block["name"], block["licence"]) for block in found] == [
+        ("t-mine", "GPL-3.0-or-later")]
+
+
+def test_blocks_licence_back_to_only_keeps_name(tmp_path):
+    url = project(tmp_path, "app", {"po/af.po": "", "README": "Licensed under the GPL."})
+    # Written as -or-later before; the project no longer says so.
+    previous = {identity(url, None, None, False, "GPL-3.0-or-later"): "t-mine"}
+    found = cloned_blocks([url], {repositories.normal_url(url): "GPL-3.0-only"},
+                          names=Names((), previous))
+    assert [(block["name"], block["licence"]) for block in found] == [("t-mine", "GPL-3.0-only")]
+
+
+def test_blocks_licence_declaration_not_text(tmp_path):
+    url = project(tmp_path, "app", {"po/af.po": "", "README": b"\xff\xfe GPL-3.0-only \xff",
+                                    "meson.build": "license: 'GPL-3.0-or-later'"})
+    found = cloned_blocks([url], {repositories.normal_url(url): "GPL-3.0-only"})
+    # The README is left out (read, its -only would win); meson.build is read.
+    assert [block["licence"] for block in found] == ["GPL-3.0-or-later"]
+
+
+def test_blocks_licence_declaration_unread(tmp_path, monkeypatch):
+    url = project(tmp_path, "app", {"po/af.po": "", "README": "GPLv3+"})
+    run_tool = generate.run_tool
+
+    def failing(tool, *args, **kwargs):
+        if "show" in args:
+            raise FetchError("git show: timed out", transient=True)
+        return run_tool(tool, *args, **kwargs)
+    monkeypatch.setattr(generate, "run_tool", failing)
+    with repositories.unread_repositories() as unread:
+        found = cloned_blocks([url], {repositories.normal_url(url): "GPL-3.0-only"})
+    # Not read for now: its blocks are kept as they were, not written -only.
+    assert found == []
+    assert unread == {repositories.normal_url(url)}
+
+
+@pytest.mark.parametrize("licence, texts, expected", [
+    ("GPL-3.0-only", ["project('a', license: 'GPL-3.0-or-later')"], "GPL-3.0-or-later"),
+    ("GPL-3.0-only", ["License: GPL-3.0+"], "GPL-3.0-or-later"),
+    ("GPL-3.0-only", ["License :: OSI Approved :: GNU General Public License v3 or later "
+                      "(GPLv3+)"], "GPL-3.0-or-later"),
+    ("GPL-2.0-only", ["either version 2 of the License, or (at your option) any later "
+                      "version."], "GPL-2.0-or-later"),
+    ("LGPL-2.1-only", ["GNU Lesser General Public License ... version 2.1 of the License, "
+                       "or (at your option) any later version"], "LGPL-2.1-or-later"),
+    ("LGPL-2.1-only", ['"license": "LGPL-2.1-or-later"'], "LGPL-2.1-or-later"),
+    ("AGPL-3.0-only", ["AGPLv3+"], "AGPL-3.0-or-later"),
+    ("GPL-3.0-only", ["GPL v3 or later"], "GPL-3.0-or-later"),
+    ("GPL-3.0-only", ["GPLv3 or any later"], "GPL-3.0-or-later"),
+    ("GPL-3.0-only", ["GNU GPL version 3 or later"], "GPL-3.0-or-later"),
+    # Each notice is of the licence named before it.
+    ("GPL-3.0-only", ["The app: GNU General Public License, either version 3 of the License, "
+                      "or (at your option) any later version.\n\nThe library: GNU Lesser "
+                      "General Public License, version 3 of the License, or (at your option) "
+                      "any later version."], "GPL-3.0-or-later"),
+    ("LGPL-3.0-only", ["GNU General Public License, either version 3 of the License, or (at "
+                       "your option) any later version."], "LGPL-3.0-only"),
+    # The notice in a source file's comment, wrapped.
+    ("GPL-3.0-only", [" * the Free Software Foundation, either version 3 of the License, or\n"
+                      " * (at your option) any later version.\n * GNU General Public License"],
+     "GPL-3.0-or-later"),
+    ("GPL-3.0-only", ["# either version 3 of the License, or\n# (at your option) any later "
+                      "version."], "GPL-3.0-or-later"),
+    ("LGPL-2.1-only", ["LGPL 2.1 or later"], "LGPL-2.1-or-later"),
+    # A version or later, with no licence named, says nothing.
+    ("GPL-3.0-only", ["Requires Python version 3 or later."], "GPL-3.0-only"),
+    # Part of a longer word isn't a declaration.
+    ("GPL-3.0-only", ["GPLv3+x"], "GPL-3.0-only"),
+    # One declaration saying -only wins.
+    ("GPL-3.0-only", ['"license": "GPL-3.0-only"', "GPLv3+"], "GPL-3.0-only"),
+    # Another licence's or later, or another version's, isn't this one's.
+    ("GPL-3.0-only", ["LGPLv3+"], "GPL-3.0-only"),
+    ("GPL-3.0-only", ["GPL-2.0-or-later"], "GPL-3.0-only"),
+    ("AGPL-3.0-only", ["GPL-3.0-or-later"], "AGPL-3.0-only"),
+    ("GPL-3.0-only", ["GNU Lesser General Public License, either version 3 of the License, "
+                      "or (at your option) any later version"], "GPL-3.0-only"),
+    ("GPL-3.0-only", [], "GPL-3.0-only"),
+    ("MIT", ["GPLv3+"], "MIT"),
+    (None, ["GPLv3+"], None),
+])
+def test_or_later(licence, texts, expected):
+    assert or_later(licence, texts) == expected
 
 
 def test_slug():
