@@ -14229,7 +14229,8 @@ licence = "MIT"
 name = "hosted-otgateway"
 title = "OTGateway"
 url = "https://github.com/Laxilef/OTGateway.git"
-ref = "async"
+# Weblate still names async, merged into master and deleted (#3966).
+ref = "master"
 files = ["src_data/locales/{lang}.json"]
 sparse = ["src_data/locales/*.json", "src_data/locales/en.json"]
 format = "json"
