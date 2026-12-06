@@ -275,8 +275,10 @@ def importer():
     from importlib.metadata import version
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     # The vendored abstraction decides what sources are indexed as (#3603).
+    # These root-level modules also affect what imported data is stored.
     paths = sorted([os.path.join(root, name) for name in (
-        "tmdb.py", "unit_checks.py", "poparser_compat.py")] + [
+        "tmdb.py", "unit_checks.py", "poparser_compat.py",
+        "plurals.py", "pruning.py", "mojibake.py", "licences.py")] + [
         os.path.join(root, directory, name) for directory in ("updater", "vendored")
         for name in os.listdir(os.path.join(root, directory)) if name.endswith(".py")])
     digest = hashlib.sha256(version("translate-toolkit").encode("utf-8"))
