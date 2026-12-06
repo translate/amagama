@@ -10,8 +10,9 @@
 
 The importer fingerprint must include all modules that can affect how
 imported data is stored. This test verifies the actual importer()
-function includes the four root-level modules added in the fix:
-plurals.py, pruning.py, mojibake.py, licences.py.
+function includes the root-level modules that affect stored data:
+plurals.py, normalise.py, mojibake.py, licences.py.
+(pruning.py is excluded as it only affects lookup filtering.)
 
 Uses a temporary directory with monkeypatched __file__ to avoid
 modifying actual source files. All file operations use binary I/O
@@ -55,9 +56,10 @@ def _setup_temp_source_tree(tmp_path, monkeypatch):
     temp_amagama_root.mkdir()
 
     # Copy root-level .py files that importer() reads
+    # normalise.py affects stored data; pruning.py only affects lookup filtering
     root_py_files = [
         "tmdb.py", "unit_checks.py", "poparser_compat.py",
-        "plurals.py", "pruning.py", "mojibake.py", "licences.py",
+        "plurals.py", "normalise.py", "mojibake.py", "licences.py",
     ]
     for name in root_py_files:
         src = os.path.join(real_amagama_root, name)
@@ -115,10 +117,11 @@ def _modify_and_restore(module_path, comment, original_fingerprint):
 
 def test_importer_includes_four_new_root_modules(tmp_path, monkeypatch):
     """The importer fingerprint changes when any of the four new root-level
-    modules changes: plurals.py, pruning.py, mojibake.py, licences.py.
+    modules changes: plurals.py, normalise.py, mojibake.py, licences.py.
 
     This verifies the fix for issue #3964 where these modules were missing
-    from the fingerprint.
+    from the fingerprint. (pruning.py is excluded as it only affects
+    lookup filtering, not what gets stored.)
     """
     temp_amagama_root = _setup_temp_source_tree(tmp_path, monkeypatch)
 
@@ -127,7 +130,7 @@ def test_importer_includes_four_new_root_modules(tmp_path, monkeypatch):
     # The four modules that should affect the fingerprint
     modules = [
         "plurals.py",
-        "pruning.py",
+        "normalise.py",
         "mojibake.py",
         "licences.py",
     ]
@@ -199,7 +202,7 @@ def test_all_four_new_modules_exist():
 
     required_modules = [
         "plurals.py",
-        "pruning.py",
+        "normalise.py",
         "mojibake.py",
         "licences.py",
     ]
