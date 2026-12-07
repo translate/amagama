@@ -585,7 +585,13 @@ Each source language has:
 | history         | ``built``, ``sources``, ``words``, ``targets``  |
 |                 | and ``languages`` (how many) at each of the     |
 |                 | last 52 rebuilds, oldest first, with ``tiers``, |
-|                 | ``leftOut`` and ``rebuild`` when known          |
+|                 | ``leftOut`` and ``rebuild`` when known; and the |
+|                 | data served before the first rebuild with       |
+|                 | fetched blocks, if added (see                   |
+|                 | :ref:`update_stats <managing#update-stats>`),   |
+|                 | with ``legacyOnly`` true and the ``snapshot``   |
+|                 | it was computed from, dated when that rebuild   |
+|                 | swapped in                                      |
 +-----------------+-------------------------------------------------+
 | computed        | When these figures were computed                |
 +-----------------+-------------------------------------------------+

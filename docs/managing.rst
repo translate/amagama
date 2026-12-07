@@ -650,6 +650,19 @@ For each source language it keeps:
   as each rebuild records its blocks' tiers;
 - the same totals at each of the last 52 rebuilds.
 
+``--legacy-only`` adds one more to that history, once: the data the server
+had before the first rebuild with fetched blocks swapped in, worked out from
+the snapshot taken of it (``--legacy-only`` takes the snapshot's name, as
+given to :ref:`snapshot_db <managing#snapshot-db>`) and dated by ``--until``,
+when that rebuild swapped in. It isn't counted in the 52, and running it
+again replaces it:
+
+.. code-block:: bash
+
+    $ amagama-manage update_stats --legacy-only legacy --until 2026-10-27T01:26:07Z
+    en: legacy only until 2026-10-27T01:26:07.000000Z: 782366 sources, 21100833 targets in 282 languages.
+    Updated the statistics in /srv/amagama/cache/stats.json.
+
 ``--logs`` also counts the lookups (``GET`` requests of ``.../unit/...``) in
 nginx access logs, per day and by kind, as :ref:`log_summary
 <managing#log-summary>` tells them apart: ordinary, prefetch and bulk, with
