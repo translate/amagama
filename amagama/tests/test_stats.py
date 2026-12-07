@@ -17,7 +17,7 @@ from amagama import stats, unit_checks
 from amagama.application import amagama_server_factory
 from amagama.cli import manage
 from amagama.updater import pipeline
-from amagama.tests.test_update import run, site, write_gnome  # noqa: F401 - fixtures
+from amagama.tests.test_update import po, run, site, write_gnome  # noqa: F401 - fixtures
 from amagama.tests.test_updater import write_stats
 
 
@@ -52,7 +52,9 @@ class TestRebuild(object):
         en = figures["sourceLanguages"]["en"]
         # The live schema is the swapped-in, deploy_db-clustered build.
         assert sorted(en) == ["blocks", "built", "checks", "computed", "history", "languages",
-                              "rebuild", "sources", "targets", "words"]
+                              "rebuild", "sources", "targets", "tiers", "words"]
+        # Neither block has a tier tag.
+        assert en["tiers"] == {"none": {"targets": 4, "only": 4}}
         assert (en["sources"], en["targets"], en["words"]) == (4, 4, 10)
         assert [(lang["code"], lang["targets"], lang["sources"], lang["words"], lang["coverage"])
                 for lang in en["languages"]] == [
@@ -79,8 +81,8 @@ class TestRebuild(object):
                                               "copied_blocks")} == \
             {"files": 3, "units": 5, "skipped": 0, "unreadable": 0, "copied_blocks": 0}
         assert en["history"] == [{"built": en["built"], "sources": 4, "targets": 4, "words": 10,
-                                  "languages": 2, "leftOut": checks["leftOut"],
-                                  "rebuild": rebuild}]
+                                  "languages": 2, "tiers": en["tiers"],
+                                  "leftOut": checks["leftOut"], "rebuild": rebuild}]
         assert os.stat(tmp_path / "cache" / "stats.json").st_mode & 0o777 == 0o644
 
     def test_history_grows_with_rebuilds(self, checked, run, site, tmp_path):  # noqa: F811
@@ -293,6 +295,46 @@ def test_source_language_gone(tmp_path, monkeypatch):
         figures["sourceLanguages"]["en"], built="2026-11-14T00:00:00Z", history=None))
     stats.update_tm(str(filename), TMDB())
     assert list(stats.load(str(filename))["sourceLanguages"]) == ["en"]
+
+
+def tiered(run, tmp_path, pg_connection):  # noqa: F811 - fixture
+    """A rebuild of a snapshot, a core block (gnome-51) and one with no tier
+    (tp); the snapshot and gnome-51 share af's "Open file"."""
+    legacy = tmp_path / "legacy.po"
+    legacy.write_text(po("af", ("Open file", "Maak lêer oop"), ("Close file", "Maak lêer toe")))
+    run("initdb", "-s", "en")
+    run("build_tmdb", "-s", "en", "-t", "af", "-i", str(legacy))
+    run("snapshot_db", "-s", "en", "--name", "legacy")
+    sources = tmp_path / "sources.toml"
+    sources.write_text(sources.read_text().replace(
+        'name = "gnome-51"', 'name = "gnome-51"\ntags = ["core"]'))
+    result = run("update", "-s", "en")
+    assert result.exit_code == 0, result.output
+
+
+class TestTiers(object):
+
+    def test_rebuild_counts_each_tier(self, run, tmp_path, pg_connection):  # noqa: F811
+        tiered(run, tmp_path, pg_connection)
+        with pg_connection.cursor() as cursor:
+            cursor.execute("SELECT name, tier FROM en.blocks ORDER BY name")
+            assert cursor.fetchall() == [("gnome-51", "core"), ("legacy-2019", "snapshot"),
+                                         ("tp", None)]
+        en = figures_in(tmp_path)["sourceLanguages"]["en"]
+        assert en["targets"] == 4
+        # A target in two tiers' blocks counts in both, "only" in neither.
+        assert en["tiers"] == {"snapshot": {"targets": 2, "only": 1},
+                               "core": {"targets": 2, "only": 1},
+                               "none": {"targets": 1, "only": 1}}
+        assert en["history"][-1]["tiers"] == en["tiers"]
+
+    def test_unknown_before_blocks_had_tiers(self, checked, run, tmp_path,  # noqa: F811
+                                             pg_connection):
+        with pg_connection.cursor() as cursor:
+            cursor.execute("ALTER TABLE en.blocks DROP COLUMN tier")
+        pg_connection.commit()
+        assert run("update_stats").exit_code == 0
+        assert figures_in(tmp_path)["sourceLanguages"]["en"]["tiers"] is None
 
 
 def test_words(pg_connection):

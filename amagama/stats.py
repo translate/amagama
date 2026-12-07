@@ -144,8 +144,29 @@ def _failures(rows, names):
     return found
 
 
+def _tiers(cursor, s):
+    """{tier: {"targets", "only"}}: the targets of the blocks of each tier
+    (blocks.tier, "none" for none), counted in each of their blocks' tiers,
+    and those in no other tier's block, from provenance_counts."""
+    cursor.execute(sql.SQL("""WITH tiered AS (
+            SELECT p.id, ARRAY(SELECT DISTINCT COALESCE(b.tier, 'none')
+                FROM UNNEST(p.blocks) u (block) LEFT JOIN {0}.blocks b ON b.name = u.block
+                ORDER BY 1) AS tiers
+            FROM {0}.provenance p)
+        SELECT t.tiers, SUM(c.n)::bigint FROM provenance_counts c
+        JOIN tiered t ON t.id = c.provenance GROUP BY 1""").format(s))
+    tiers = {}
+    for found, n in cursor.fetchall():
+        for tier in found:
+            counts = tiers.setdefault(tier, {"targets": 0, "only": 0})
+            counts["targets"] += int(n)
+            if len(found) == 1:
+                counts["only"] += int(n)
+    return tiers
+
+
 def compute(tmdb, slang):
-    """The figures of the slang schema: volume, languages, blocks and checks."""
+    """The figures of the slang schema: volume, languages, blocks, tiers and checks."""
     schema = tmdb.schema(slang)
     cursor = tmdb.get_cursor()
     s = sql.Identifier(schema)
@@ -191,15 +212,22 @@ def compute(tmdb, slang):
         blocks = [{"name": name, "title": title or name, "version": version,
                    "languages": langs, "imported": _utc(imported), "targets": None, "checks": {}}
                   for name, title, version, langs, imported in cursor.fetchall()]
+    tiers = None
     linked = blocks and _exists(cursor, schema, "provenance")
     if linked:
         # Deployed (#3554): each combination of imports once, with its blocks,
-        # counted from the targets grouped by it.
-        cursor.execute(sql.SQL("""SELECT b.block, SUM(c.n)::bigint FROM (
-                SELECT provenance, COUNT(*) AS n FROM {0}.targets GROUP BY 1) c
+        # counted from the targets grouped by it: counted once, for the
+        # blocks and their tiers.
+        cursor.execute("DROP TABLE IF EXISTS pg_temp.provenance_counts")
+        cursor.execute(sql.SQL("""CREATE TEMPORARY TABLE provenance_counts AS
+            SELECT provenance, COUNT(*) AS n FROM {0}.targets GROUP BY 1""").format(s))
+        cursor.execute(sql.SQL("""SELECT b.block, SUM(c.n)::bigint FROM provenance_counts c
             JOIN {0}.provenance p ON p.id = c.provenance, UNNEST(p.blocks) b (block)
             GROUP BY 1""").format(s))
         targets = dict(cursor.fetchall())
+        if _exists(cursor, schema, "blocks", "tier"):
+            tiers = _tiers(cursor, s)
+        cursor.execute("DROP TABLE pg_temp.provenance_counts")
         by_block = {}
         if flagged:
             cursor.execute(sql.SQL("""SELECT b.block, c.checks, SUM(c.n)::bigint FROM (
@@ -244,6 +272,7 @@ def compute(tmdb, slang):
         "targets": sum(language["targets"] for language in languages),
         "languages": languages,
         "blocks": blocks,
+        "tiers": tiers,
         "checks": {"flagged": sorted(flagged.values()), "failures": totals,
                    "leftOutChecks": left_out_names, "leftOut": None,
                    "categories": categories(list(flagged.values()) + left_out_names)},
@@ -269,10 +298,18 @@ def rebuild(started, imported, swapped, files, units, skipped, unreadable, copie
                  "copied_targets": targets}, **(measured or {}))
 
 
-def _history(previous, figures):
-    """previous's history with figures' rebuild added or replaced, last HISTORY kept."""
+def _entry(figures):
+    """figures' totals, as a history entry."""
     entry = {key: figures[key] for key in ("built", "sources", "targets", "words")}
     entry["languages"] = len(figures["languages"])
+    if figures.get("tiers"):
+        entry["tiers"] = figures["tiers"]
+    return entry
+
+
+def _history(previous, figures):
+    """previous's history with figures' rebuild added or replaced, last HISTORY kept."""
+    entry = _entry(figures)
     left_out = (figures.get("checks") or {}).get("leftOut")
     if left_out:
         entry["leftOut"] = left_out

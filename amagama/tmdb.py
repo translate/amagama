@@ -363,9 +363,12 @@ CREATE TABLE IF NOT EXISTS blocks (
     name TEXT PRIMARY KEY,
     title TEXT NOT NULL,
     version TEXT,
-    weight DOUBLE PRECISION NOT NULL DEFAULT 1
+    weight DOUBLE PRECISION NOT NULL DEFAULT 1,
+    -- How the block was chosen, for the statistics (Block.tier).
+    tier TEXT
 );
 ALTER TABLE blocks ADD COLUMN IF NOT EXISTS weight DOUBLE PRECISION NOT NULL DEFAULT 1;
+ALTER TABLE blocks ADD COLUMN IF NOT EXISTS tier TEXT;
 """
 
     # The checks a rebuild ran, each a bit of targets.checks; those left_out
@@ -561,13 +564,14 @@ ORDER BY rank DESC{order};
         return cursor.fetchone()[0]
 
     def record_blocks(self, slang, blocks):
-        """Record each of the (name, title, version, weight) blocks."""
+        """Record each of the (name, title, version, weight[, tier]) blocks."""
         cursor = self.get_cursor(self.schema(lang_to_table(slang)))
         cursor.execute(self.INIT_BLOCKS)
-        cursor.executemany("""INSERT INTO blocks (name, title, version, weight)
-            VALUES (%s, %s, %s, %s)
+        cursor.executemany("""INSERT INTO blocks (name, title, version, weight, tier)
+            VALUES (%s, %s, %s, %s, %s)
             ON CONFLICT (name) DO UPDATE SET title = EXCLUDED.title,
-            version = EXCLUDED.version, weight = EXCLUDED.weight""", blocks)
+            version = EXCLUDED.version, weight = EXCLUDED.weight, tier = EXCLUDED.tier""",
+            [tuple(block) + (None,) * (5 - len(block)) for block in blocks])
         cursor.connection.commit()
 
     def forget_import(self, slang, iid):

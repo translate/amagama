@@ -645,6 +645,9 @@ For each source language it keeps:
   or extraction. amaGama's printf, braces, tags, escapes and script are
   critical, its unchanged and length functional, its msgcat extraction. The
   page lists the checks by category, most serious first;
+- the translations of each tier of blocks: snapshots, ``core``, ``platform``,
+  ``discovered`` and blocks with none, and those in no other tier's block,
+  as each rebuild records its blocks' tiers;
 - the same totals at each of the last 52 rebuilds.
 
 ``--logs`` also counts the lookups (``GET`` requests of ``.../unit/...``) in

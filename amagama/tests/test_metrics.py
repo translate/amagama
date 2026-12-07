@@ -145,3 +145,15 @@ def test_times_from_the_fuller_count(metrics):
                               "lookup_p95_ms": 250.0, "lookup_timed": 95}])
     assert kept["2026-11-30"] == {"date": "2026-11-30", "ordinary": 200, "lookup_median_ms": 35.0,
                                   "lookup_p95_ms": 250.0, "lookup_timed": 95}
+
+
+def test_tiers(metrics):
+    figures = stats()
+    en = figures["sourceLanguages"]["en"]
+    tiers = {"snapshot": {"targets": 50, "only": 20}, "core": {"targets": 40, "only": 10}}
+    en["history"][-1]["tiers"] = en["tiers"] = tiers
+    found = metrics.rows(figures)
+    assert [row["built"] for row in found] == [
+        "2026-11-01T14:25:30Z", "2026-11-24T05:23:45Z", "2026-11-24T05:23:45Z"]
+    assert {key: found[-1][key] for key in found[-1] if key.startswith("tier_")} == {
+        "tier_snapshot": 50, "tier_snapshot_only": 20, "tier_core": 40, "tier_core_only": 10}

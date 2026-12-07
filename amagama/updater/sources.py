@@ -44,6 +44,8 @@ FAILURES_TO_REPORT = 4
 # search of repositories. A block without a content tag is documentation if
 # it's segmented, else user interface.
 TIERS = ("core", "platform", "discovered")
+# A snapshot block's tier in the statistics: data kept from before blocks.
+SNAPSHOT_TIER = "snapshot"
 CONTENTS = ("ui", "docs", "terminology")
 TAGS = TIERS + CONTENTS + ("trial",)
 
@@ -213,6 +215,14 @@ class Block(object):
             os.remove(self.directory(cache_dir) + FAILED_SUFFIX)
         except FileNotFoundError:
             pass
+
+    @property
+    def tier(self):
+        """How the block was chosen, for the statistics: SNAPSHOT_TIER for a
+        snapshot, else its tier tag, or None."""
+        if self.source == "snapshot":
+            return SNAPSHOT_TIER
+        return next((tier for tier in TIERS if tier in self.tags), None)
 
     @property
     def mirror(self):

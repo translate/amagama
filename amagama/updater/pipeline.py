@@ -460,8 +460,8 @@ def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=prin
     tmdb.use_schemas(BUILD_PREFIX)
     tmdb.drop_db([slang])
     tmdb.init_db([slang])
-    tmdb.record_blocks(slang, [(block.name, block.title, block.version, block.weight)
-                               for block in blocks])
+    tmdb.record_blocks(slang, [(block.name, block.title, block.version, block.weight,
+                                block.tier) for block in blocks])
     # Blocks unchanged since the live data was built, snapshots too, are
     # copied from it, not imported again; a forced rebuild, or changed
     # checks, imports them all.
