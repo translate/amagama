@@ -149,10 +149,12 @@ files it includes); a block's own settings take precedence. ``name`` and
   :file:`en.lproj` isn't imported. Plurals (:file:`.stringsdict`) and String
   Catalogs (:file:`.xcstrings`) aren't read.
 
-  For ``android`` and ``compose``, ``{lang}`` must be a locale qualifier alone (``af``,
-  ``pt-rBR``, ``b+sr+Latn``): directories that add another qualifier, such
-  as :file:`values-af-watch` or :file:`values-fr-feminine`, and the
-  pseudo-locales ``en-rXA``, ``ar-rXB`` and ``en-rXC`` are left out.
+  For ``android`` and ``compose``, a ``{lang}`` in a :file:`values-` directory
+  must be a locale qualifier alone (``af``, ``pt-rBR``, ``b+sr+Latn``):
+  directories that add another qualifier, such as :file:`values-af-watch` or
+  :file:`values-fr-feminine`, and the pseudo-locales ``en-rXA``, ``ar-rXB``
+  and ``en-rXC`` are left out. Files under plain codes elsewhere (Moko
+  Resources' :file:`moko-resources/pt-BR/`) take any language code.
 
   ``xtb`` is Chromium's: each :file:`.xtb` translation is keyed by a
   fingerprint of the English message, which is in a :file:`.grd` (and the
