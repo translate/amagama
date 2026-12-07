@@ -317,9 +317,11 @@ class TestUpdate(object):
         summary counts what is deployed (#3940)."""
         repo, git = git_repo
         plural = ('msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n\n'
-                  'msgid "%%d file"\nmsgid_plural "%%d files"\nmsgstr[0] "lêer"\nmsgstr[1] "%s"\n')
-        (repo / "po/af.po").write_text(plural % "%d lêers")
-        (repo / "po/af_ZA.po").write_text(plural % "%d lêertjies")
+                  'msgid "%%d file in %%s"\nmsgid_plural "%%d files in %%s"\n'
+                  'msgstr[0] "lêer"\nmsgstr[1] "%s"\n')
+        # The form for one may leave out the count (#3891), not %s too.
+        (repo / "po/af.po").write_text(plural % "%d lêers in %s")
+        (repo / "po/af_ZA.po").write_text(plural % "%d lêertjies in %s")
         git("add", ".")
         git("commit", "-q", "-m", "plurals")
         sources = tmp_path / "git.toml"

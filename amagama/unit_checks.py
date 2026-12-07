@@ -39,6 +39,7 @@ from translate.filters import checks
 from translate.filters.checks import CheckerConfig, projectcheckers
 from translate.filters.decorators import Category
 
+from amagama import plurals
 from amagama.mojibake import CANDIDATE_REGEX
 from amagama.tmdb import TMDB, lang_to_table
 from amagama.updater import languages
@@ -220,7 +221,23 @@ def _printf_parts(text, numbered_only=False):
     return found, widened, used
 
 
-def _printf_differs(source, target):
+def _printf_differs(source, target, form_for_one=False):
+    """Whether target's printf placeholders differ from source's. A plural's
+    form for one may leave out one placeholder that can be the count (an
+    integer conversion, %d, %u, Qt's %n, or a numbered one, %1): "one
+    file" for "%d file" (#3891)."""
+    differs = _printf_compare(source, target)
+    if not differs or not form_for_one or _icu_split(source) is not None:
+        return differs
+    text = source.replace("%%", "\0\0")
+    for match in _PRINTF.finditer(_VARIABLE.sub(lambda m: "\0" * len(m.group()), text)):
+        if match.group(5) or match.group(4) in ("d", "i", "u", "n"):
+            if not _printf_compare(source[:match.start()] + source[match.end():], target):
+                return False
+    return True
+
+
+def _printf_compare(source, target):
     if _STRFTIME.search(source):
         return False
     wanted, _, wanted_used = _printf_parts(source)
@@ -491,12 +508,15 @@ class Checks(object):
                 limitfilters=[name for name in self.ttk if name not in skipped])
         return self._checkers[key]
 
-    def mask(self, lang, style, source, target):
+    def mask(self, lang, style, source, target, form_for_one=False):
         """The mask of the checks target fails, with style's checker (None:
-        the standard one) for translate-toolkit's."""
+        the standard one) for translate-toolkit's. A plural's form for one
+        may leave out the count (#3891)."""
         mask = 0
         for name in self.own:
-            if CHECKS[name](source, target, lang):
+            failed = _printf_differs(source, target, form_for_one) if name == "printf" \
+                else CHECKS[name](source, target, lang)
+            if failed:
                 mask |= self.bits[name]
         if "script" in self.bits and \
                 target_script(source, target, self.home) in self.rare.get(lang, ()):
@@ -526,8 +546,8 @@ def _start_worker(checks):
 
 
 def _check_batch(batch):
-    return [_worker_checks.mask(lang, style, source, target)
-            for lang, _, source, target, style in batch]
+    return [_worker_checks.mask(lang, style, source, target, one)
+            for lang, _, source, target, style, one in batch]
 
 
 def _batched(rows, size):
@@ -542,15 +562,16 @@ def _batched(rows, size):
 
 
 def masks(rows, checks, workers=1):
-    """(row, mask) for each (lang, tid, source, target, style) of rows, in
+    """(row, mask) for each (lang, tid, source, target, style, one) of rows, in
     order; with workers over 1, checked in that many processes, unless the
     rows fit one batch."""
     batches = _batched(rows, BATCH)
     first = next(batches, [])
     if workers <= 1 or len(first) < BATCH:
         rows = itertools.chain.from_iterable(itertools.chain([first], batches))
-        for lang, tid, source, target, style in rows:
-            yield (lang, tid, source, target, style), checks.mask(lang, style, source, target)
+        for lang, tid, source, target, style, one in rows:
+            yield ((lang, tid, source, target, style, one),
+                   checks.mask(lang, style, source, target, one))
         return
     try:
         with concurrent.futures.ProcessPoolExecutor(
@@ -907,13 +928,20 @@ class Report(object):
 
 
 def _rows(connection, schema, langs, styled=False, unchecked=False):
-    """(lang, tid, source, target, style) of the targets in schema, in langs or
-    all; style is that of the target_styles table, with styled. With
-    unchecked, the targets checked_before doesn't list."""
-    query = sql.SQL("""SELECT t.lang, t.tid, s.text, t.text, {1} FROM {0}.targets t
+    """(lang, tid, source, target, style, one) of the targets in schema, in
+    langs or all; style is that of the target_styles table, with styled, and
+    one whether the target is a plural's form for one. With unchecked, the
+    targets checked_before doesn't list."""
+    with connection.cursor() as cursor:
+        cursor.execute("""SELECT EXISTS (SELECT 1 FROM information_schema.columns
+            WHERE table_schema = %s AND table_name = 'targets' AND column_name = 'forms')""",
+            (schema,))
+        has_forms = cursor.fetchone()[0]
+    query = sql.SQL("""SELECT t.lang, t.tid, s.text, t.text, {1}, {3} FROM {0}.targets t
         JOIN {0}.sources s ON s.sid = t.sid{2}""").format(
         sql.Identifier(schema), sql.SQL("ts.style" if styled else "NULL"),
-        sql.SQL(" LEFT JOIN target_styles ts ON ts.tid = t.tid" if styled else ""))
+        sql.SQL(" LEFT JOIN target_styles ts ON ts.tid = t.tid" if styled else ""),
+        sql.SQL("t.forms" if has_forms else "NULL"))
     params = ()
     conditions = []
     if langs:
@@ -928,7 +956,8 @@ def _rows(connection, schema, langs, styled=False, unchecked=False):
     with connection.cursor(name="check_units") as rows:
         rows.itersize = 10000
         rows.execute(query, params)
-        yield from rows
+        for lang, tid, source, target, style, forms in rows:
+            yield lang, tid, source, target, style, plurals.is_form_for_one(lang, forms, target)
 
 
 def _style_targets(cursor, schema, styles, langs):
@@ -1018,7 +1047,7 @@ def _check(connection, schema, langs=(), examples=3, names=None, styles=None, wo
     found = collections.defaultdict(collections.Counter)
     others = collections.defaultdict(lambda: array.array("i"))
     if set(names) & set(MEASURES):
-        for lang, tid, source, target, _ in _rows(connection, schema, langs):
+        for lang, tid, source, target, _, _ in _rows(connection, schema, langs):
             if "script" in names:
                 homes[script(source)] += 1
                 home = homes.most_common(1)[0][0]
@@ -1048,7 +1077,7 @@ def _check(connection, schema, langs=(), examples=3, names=None, styles=None, wo
         unread = sorted(set(moving) - set(langs))
         for lang in unread:
             scripts[lang], steps[lang] = collections.Counter(), collections.Counter()
-        for lang, _, source, target, _ in _rows(connection, schema, unread) if unread else ():
+        for lang, _, source, target, _, _ in _rows(connection, schema, unread) if unread else ():
             if "script" in names:
                 scripts[lang][target_script(source, target, home)] += 1
             if "length" in names:
@@ -1099,7 +1128,7 @@ def _check(connection, schema, langs=(), examples=3, names=None, styles=None, wo
             failed.seek(0)
             failed.truncate()
         written = 0
-        for (lang, tid, source, target, _), mask in masks(
+        for (lang, tid, source, target, _, _), mask in masks(
                 _rows(connection, schema, langs, styled, unchecked), checks, workers):
             report.targets += 1
             report.languages[lang] += 1

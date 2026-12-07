@@ -316,7 +316,10 @@ A target fails:
 - ``printf`` when its printf (``%s``, ``%1$s``, ``%(name)s``), numbered
   (``%1``) or LibreOffice (``%PRODUCTNAME``) placeholders don't match the
   source's, in any order. Date formats are left out, and a placeholder of a
-  kind the source doesn't use is ignored (Basque writes 95% as ``%95``).
+  kind the source doesn't use is ignored (Basque writes 95% as ``%95``). A
+  plural's form for one may leave out one placeholder that can be the count
+  (``%d``, ``%u``, Qt's ``%n``, a numbered ``%2``): many languages write
+  "one file", not "1 file".
 - ``braces`` when its brace placeholders don't: Moodle's ``{$a}``, numbered
   ``{0}``, empty ``{}`` and ``%{name}``. Java's choice format
   (``{0,choice,1#one file|1<{0} files}``) is compared by its argument and the
