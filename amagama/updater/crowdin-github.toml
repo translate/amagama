@@ -1786,6 +1786,7 @@ licence = "GPL-3.0-only"
 [[block]]
 name = "crowdin-IZ2S-Platform"
 title = "IZ2S-Platform"
+disabled = "the pcsx2-qt translations were removed (#3971)"
 url = "https://github.com/byizmysh/IZ2S-Platform"
 files = ["sources/izps2/source/engine/pcsx2-qt/Translations/pcsx2-qt_{lang}.ts"]
 exclude = ["sources/izps2/source/engine/pcsx2-qt/Translations/pcsx2-qt_en.ts"]
@@ -5502,6 +5503,7 @@ licence = "GPL-3.0-only"
 [[block]]
 name = "crowdin-cs-demo-manager"
 title = "cs-demo-manager"
+disabled = "only English is committed (#3971)"
 url = "https://github.com/akiver/cs-demo-manager"
 files = ["src/ui/translations/{lang}/*.po"]
 exclude = ["src/ui/translations/en/*.po"]
@@ -7798,6 +7800,7 @@ licence = "GPL-3.0-only"
 [[block]]
 name = "crowdin-mtasa-blue"
 title = "mtasa-blue"
+disabled = "translations are named <lang>.pot, which are templates to amaGama (#3971)"
 url = "https://github.com/multitheftauto/mtasa-blue"
 files = ["Shared/installer/locale/{lang}.pot"]
 exclude = ["Shared/installer/locale/en_US.pot"]

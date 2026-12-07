@@ -20274,6 +20274,7 @@ licence = "GPL-3.0-only"
 [[block]]
 name = "hosted-yagni-launcher-13"
 title = "Yagni Launcher"
+disabled = "the service module was removed (#3971)"
 url = "https://github.com/T31n/YagniLauncher.git"
 ref = "master"
 files = ["service/src/main/res/values-{lang}/strings.xml"]
