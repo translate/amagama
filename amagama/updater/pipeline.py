@@ -268,6 +268,18 @@ NOT_STORED = {"title", "version", "weight", "tags", "disabled", "max_age_days", 
               "pause", "mirror_lag_days"}
 
 
+# amaGama's modules, besides the updater's and the vendored ones, that decide
+# what an import stores: how text is read, checked, repaired and indexed, a
+# plural's rule and forms, an import's licence (#3964).
+IMPORTER_MODULES = ("licences.py", "mojibake.py", "normalise.py", "plurals.py",
+                    "poparser_compat.py", "tmdb.py", "unit_checks.py")
+# Those the import path uses that don't change what it stores: lookups
+# (pruning, source_options), the connection (postgres), reports (measure,
+# stats), and the app and file checksums (application, commands).
+NOT_IMPORTER_MODULES = ("application.py", "commands.py", "measure.py", "postgres.py",
+                        "pruning.py", "source_options.py", "stats.py")
+
+
 def importer():
     """A fingerprint of the code that reads and checks files, and of
     Translate Toolkit's version: a change may store a block differently, so
@@ -275,8 +287,7 @@ def importer():
     from importlib.metadata import version
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     # The vendored abstraction decides what sources are indexed as (#3603).
-    paths = sorted([os.path.join(root, name) for name in (
-        "tmdb.py", "unit_checks.py", "poparser_compat.py")] + [
+    paths = sorted([os.path.join(root, name) for name in IMPORTER_MODULES] + [
         os.path.join(root, directory, name) for directory in ("updater", "vendored")
         for name in os.listdir(os.path.join(root, directory)) if name.endswith(".py")])
     digest = hashlib.sha256(version("translate-toolkit").encode("utf-8"))
