@@ -545,7 +545,8 @@ record of its measures. So what the checks below list as left out is what
 the targets they checked lost: the newly imported ones, and any copied ones
 checked again. Every block but the snapshots is imported
 with ``--force``; when the checks, :setting:`MAX_LENGTH`, amaGama's code that
-reads and checks files, or the version of Translate Toolkit change; and when
+decides what an import stores (reading, checking, repairing and indexing
+text, plurals, licences), or the version of Translate Toolkit change; and when
 the live data isn't what the last rebuild swapped in (after ``swap_db
 --rollback``, say). The first rebuild
 after this was deployed imports every block too: it has no record yet of what

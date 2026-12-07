@@ -999,6 +999,47 @@ class TestUnchangedCopied(object):
         assert result.exit_code == 0, result.output
         assert "Copied" not in result.output
 
+    def test_importer_modules_listed(self):
+        """Every amaGama module the import path imports is fingerprinted, or
+        listed as one that doesn't change what it stores (#3964)."""
+        import ast
+        root = os.path.dirname(os.path.dirname(os.path.abspath(pipeline.__file__)))
+        paths = [os.path.join(root, name) for name in pipeline.IMPORTER_MODULES] + [
+            os.path.join(root, "updater", name)
+            for name in os.listdir(os.path.join(root, "updater")) if name.endswith(".py")]
+        imported = set()
+        for path in paths:
+            with open(path, encoding="utf-8") as f:
+                tree = ast.parse(f.read())
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                    if node.module == "amagama":
+                        imported |= {alias.name for alias in node.names}
+                    elif node.module.startswith("amagama."):
+                        imported.add(node.module.split(".")[1])
+        modules = {name + ".py" for name in imported
+                   if os.path.isfile(os.path.join(root, name + ".py"))}
+        assert modules
+        assert modules <= set(pipeline.IMPORTER_MODULES) | set(pipeline.NOT_IMPORTER_MODULES)
+
+    def test_importer_fingerprints_plurals(self, monkeypatch, tmp_path):
+        """A change to a module that decides what's stored changes the
+        fingerprint (#3964)."""
+        before = pipeline.importer()
+        real_open = open
+        root = os.path.dirname(os.path.dirname(os.path.abspath(pipeline.__file__)))
+        changed = os.path.join(root, "plurals.py")
+
+        def fake_open(path, *args, **kwargs):
+            if path == changed:
+                copy = tmp_path / "plurals.py"
+                with real_open(changed, "rb") as f:
+                    copy.write_bytes(f.read() + b"# changed\n")
+                return real_open(copy, *args, **kwargs)
+            return real_open(path, *args, **kwargs)
+        monkeypatch.setattr("builtins.open", fake_open)
+        assert pipeline.importer() != before
+
     def test_changed_max_length_imports_all(self, run, site):
         root, url = site
         assert run("update", "-s", "en").exit_code == 0
