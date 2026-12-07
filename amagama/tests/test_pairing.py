@@ -221,6 +221,40 @@ def test_update_android(update, tmp_path):
     assert lookup("en_XC", "Save file") == []
 
 
+def test_update_android_outside_values(update, tmp_path):
+    """Android-format files under plain codes, not values- directories,
+    are languages however their code is written (#3970)."""
+    url = git_repo(tmp_path / "repo", {
+        "i18n/moko-resources/base/strings.xml": android("save", "Save file"),
+        "i18n/moko-resources/af-ZA/strings.xml": android("save", "Stoor lêer"),
+        "i18n/moko-resources/pt-BR/strings.xml": android("save", "Salvar arquivo"),
+        "i18n/moko-resources/de/strings.xml": android("save", "Datei speichern"),
+    })
+    result = update(block("moko", "git", url=url, format="android",
+                          files=["i18n/moko-resources/{lang}/strings.xml"],
+                          template="i18n/moko-resources/base/strings.xml"))
+    assert result.exit_code == 0, result.output
+    assert "Imported 3 files: 3 units (0 skipped)." in result.output
+    assert lookup("af", "Save file") == ["Stoor lêer"]
+    assert lookup("pt_BR", "Save file") == ["Salvar arquivo"]
+
+
+def test_update_android_values_more_qualifiers(update, tmp_path):
+    """A values- directory with qualifiers after the language still checks
+    the language's (#3970)."""
+    url = git_repo(tmp_path / "repo", {
+        "res/values-v29/strings.xml": android("save", "Save file"),
+        "res/values-af-v29/strings.xml": android("save", "Stoor lêer"),
+        "res/values-en-rXC-v29/strings.xml": android("save", "[Šåvé ƒîļé]"),
+    })
+    result = update(block("android", "git", url=url, format="android",
+                          files=["res/values-{lang}-v29/strings.xml"],
+                          template="res/values-v29/strings.xml"))
+    assert result.exit_code == 0, result.output
+    assert "Imported 1 files: 1 units (0 skipped)." in result.output
+    assert lookup("en_XC", "Save file") == []
+
+
 def test_update_android_plurals(update, tmp_path):
     plurals = ('<resources><plurals name="files"><item quantity="one">%s</item>'
                '<item quantity="other">%s</item></plurals></resources>')

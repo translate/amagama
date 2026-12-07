@@ -48,6 +48,17 @@ CONTENTS = ("ui", "docs", "terminology")
 TAGS = TIERS + CONTENTS + ("trial",)
 
 
+def _values_qualifier(path, lang):
+    """Whether lang is the qualifier of a values- directory in path
+    (res/values-af-watch/): only there do Android's other qualifiers (a device,
+    a grammatical gender) look like a language. Files under plain codes
+    elsewhere (moko-resources/af-ZA/) are languages however written (#3970).
+    A directory naming more qualifiers after lang (values-af-v29) counts."""
+    values = "values-" + lang
+    return any(part == values or part.startswith(values + "-")
+               for part in path.replace("\\", "/").split("/"))
+
+
 def sparse_patterns(files, template=None, keep=None):
     """Git sparse-checkout patterns for a block's files: {lang} as *."""
     return sorted({mask.replace("{lang}", "*") for mask in files}
@@ -431,7 +442,8 @@ class Block(object):
                     lang = lang and self.selection.select(path, lang)
                 else:
                     lang = self.selection.select(path, lang)
-                if self.format in ("android", "compose") and lang and not is_android_locale(lang):
+                if self.format in ("android", "compose") and lang \
+                        and _values_qualifier(path, lang) and not is_android_locale(lang):
                     lang = None
                 code = lang and map_language(lang, self.languages)
                 if path in templates or any(mask.match(path.replace("\\", "/"))
