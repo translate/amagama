@@ -49,7 +49,9 @@ what each figure means.
   it started, finished importing and swapped in; `files`, `units`, `skipped`
   and `unreadable` what it imported; `copied_blocks`, `copied_files` and
   `copied_targets` what it copied unchanged from the live data; `left_out` and `left_out_<check>` the
-  targets its checks left out; `note` says what else to know about a row.
+  targets its checks left out; `tier_<tier>` the targets of each tier's blocks
+  (`snapshot`, `core`, `platform`, `discovered`, `none`) and `tier_<tier>_only`
+  those in no other tier's; `note` says what else to know about a row.
   Rebuilds from before the statistics kept these were filled in from the
   update journal, and the first row is the 2019 database (Legacy OSS) every
   rebuild loads first.
@@ -68,6 +70,9 @@ def _row(source, entry):
     for column in ("sources", "targets", "words", "languages", "blocks"):
         row[column] = entry.get(column)
     row.update(entry.get("rebuild") or {})
+    for tier, counts in (entry.get("tiers") or {}).items():
+        row["tier_" + tier] = counts.get("targets")
+        row["tier_%s_only" % tier] = counts.get("only")
     left_out = entry.get("leftOut") or {}
     if left_out:
         row["left_out"] = left_out.get("targets")

@@ -548,6 +548,15 @@ Each source language has:
 |                 | translations recorded their imports),           |
 |                 | ``imported`` and ``checks``                     |
 +-----------------+-------------------------------------------------+
+| tiers           | Per tier of the blocks (``snapshot`` for a      |
+|                 | snapshot block, the :ref:`tier tag <sources>`   |
+|                 | ``core``, ``platform`` or ``discovered``, and   |
+|                 | ``none``): ``targets`` (those of its blocks; a  |
+|                 | translation in blocks of two tiers counts in    |
+|                 | both) and ``only`` (those in no other tier's    |
+|                 | block); null for data built before rebuilds     |
+|                 | recorded the tiers                              |
++-----------------+-------------------------------------------------+
 | checks          | ``flagged``: the checks that flag translations; |
 |                 | ``failures``: each one's failures;              |
 |                 | ``leftOutChecks``: the checks whose failures    |
@@ -575,7 +584,7 @@ Each source language has:
 +-----------------+-------------------------------------------------+
 | history         | ``built``, ``sources``, ``words``, ``targets``  |
 |                 | and ``languages`` (how many) at each of the     |
-|                 | last 52 rebuilds, oldest first, with            |
+|                 | last 52 rebuilds, oldest first, with ``tiers``, |
 |                 | ``leftOut`` and ``rebuild`` when known          |
 +-----------------+-------------------------------------------------+
 | computed        | When these figures were computed                |
@@ -620,6 +629,7 @@ and closes the issue when nothing needs attention.
              "targets": 2000, "imported": "2026-11-01T12:00:00Z",
              "checks": {"tags": 10}}
           ],
+          "tiers": {"core": {"targets": 2000, "only": 2000}},
           "checks": {
             "flagged": ["tags"],
             "failures": {"tags": 10},
@@ -639,6 +649,7 @@ and closes the issue when nothing needs attention.
           "history": [
             {"built": "2026-11-01T12:00:00.000000Z", "sources": 1000, "words": 5000,
              "targets": 2000, "languages": 1,
+             "tiers": {"core": {"targets": 2000, "only": 2000}},
              "leftOut": {"targets": 5, "checks": {"printf": 5, "braces": 0, "msgcat": 0,
                                                   "script": 0}},
              "rebuild": {"started": "2026-11-01T05:00:00Z", "imported": "2026-11-01T12:00:00Z",
