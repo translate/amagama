@@ -226,16 +226,36 @@ def log_summary(rates, rate, burst, logs):
               "such as live-nginx.access.log*; may be repeated).")
 @click.option('--only-use', is_flag=True,
               help="Only count the lookups in --logs; leave the translation figures.")
+@click.option('--legacy-only', 'snapshot', metavar='NAME',
+              help="Instead, add to the history the data served before the first rebuild "
+              "with fetched blocks, from snapshot NAME (as snapshot_db --name), dated --until.")
+@click.option('--until', metavar='TIME',
+              help="With --legacy-only: when that first rebuild swapped in (ISO 8601, in UTC).")
+@click.option('-s', '--source-language', 'slang', default='en', show_default=True,
+              help="With --legacy-only: the source language.")
 @with_appcontext
-def update_stats(patterns, only_use):
+def update_stats(patterns, only_use, snapshot, until, slang):
     """Compute the statistics page's figures from the live data."""
+    filename = stats.path(current_app.config)
+    if snapshot or until:
+        if not (snapshot and until) or patterns or only_use:
+            raise click.UsageError("--legacy-only needs --until, and neither goes with "
+                                   "--logs or --only-use.")
+        try:
+            entry = stats.legacy_only(filename, current_app.tmdb, lang_to_table(slang),
+                                      snapshot, until)
+        except ValueError as e:
+            raise click.ClickException(str(e))
+        print("%s: legacy only until %s: %d sources, %d targets in %d languages." % (
+            slang, entry["built"], entry["sources"], entry["targets"], entry["languages"]))
+        print("Updated the statistics in %s." % filename)
+        return
     if only_use and not patterns:
         raise click.UsageError("--only-use needs --logs.")
     logs = sorted({log for pattern in patterns for log in glob.glob(os.path.expanduser(pattern))
                    if os.path.isfile(log)})
     if patterns and not logs:
         raise click.UsageError("No logs match %s." % ", ".join(patterns))
-    filename = stats.path(current_app.config)
     if not only_use:
         for slang, figures in stats.update_tm(filename, current_app.tmdb).items():
             print("%s: %d sources, %d targets in %d languages, %d blocks." % (

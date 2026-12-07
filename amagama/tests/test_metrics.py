@@ -147,11 +147,14 @@ def test_times_from_the_fuller_count(metrics):
                                   "lookup_p95_ms": 250.0, "lookup_timed": 95}
 
 
-def test_tiers(metrics):
+def test_tiers_and_legacy_only(metrics):
     figures = stats()
     en = figures["sourceLanguages"]["en"]
     tiers = {"snapshot": {"targets": 50, "only": 20}, "core": {"targets": 40, "only": 10}}
     en["history"][-1]["tiers"] = en["tiers"] = tiers
+    # Already the first row of rebuilds.csv.
+    en["history"].insert(0, {"built": "2026-10-27T01:26:07.000000Z", "sources": 10,
+                             "targets": 21, "words": 9, "languages": 1, "legacyOnly": True})
     found = metrics.rows(figures)
     assert [row["built"] for row in found] == [
         "2026-11-01T14:25:30Z", "2026-11-24T05:23:45Z", "2026-11-24T05:23:45Z"]

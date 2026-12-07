@@ -24,9 +24,11 @@ import tempfile
 from psycopg2 import sql
 
 from amagama import logsummary, unit_checks
+from amagama.tmdb import BUILD_PREFIX, OLD_PREFIX
 
 VERSION = 1
-# Rebuilds kept in each source language's history, and days of use.
+# Rebuilds kept in each source language's history, and days of use. An
+# entry for the data before rebuilds (legacy_only()) is kept as well.
 HISTORY = 52
 USE_DAYS = 366
 
@@ -165,9 +167,10 @@ def _tiers(cursor, s):
     return tiers
 
 
-def compute(tmdb, slang):
-    """The figures of the slang schema: volume, languages, blocks, tiers and checks."""
-    schema = tmdb.schema(slang)
+def compute(tmdb, slang, schema=None):
+    """The figures of the slang schema (or of schema, such as a snapshot's):
+    volume, languages, blocks, tiers and checks."""
+    schema = schema or tmdb.schema(slang)
     cursor = tmdb.get_cursor()
     s = sql.Identifier(schema)
     cursor.execute(sql.SQL("SELECT COUNT(*), COALESCE(SUM(%s), 0) FROM {}.sources" % WORDS)
@@ -307,19 +310,52 @@ def _entry(figures):
     return entry
 
 
+def _kept(history, entry):
+    """history with entry added, or in place of one of its kind with its
+    built, sorted: the last HISTORY rebuilds and any legacy-only entry."""
+    same = (entry["built"], bool(entry.get("legacyOnly")))
+    history = [old for old in history if (old.get("built"), bool(old.get("legacyOnly"))) != same]
+    history.append(entry)
+    history.sort(key=lambda old: old.get("built") or "")
+    rebuilds = [old for old in history if not old.get("legacyOnly")]
+    last = set(id(old) for old in rebuilds[-HISTORY:])
+    return [old for old in history if old.get("legacyOnly") or id(old) in last]
+
+
 def _history(previous, figures):
-    """previous's history with figures' rebuild added or replaced, last HISTORY kept."""
+    """previous's history with figures' rebuild added or replaced."""
     entry = _entry(figures)
     left_out = (figures.get("checks") or {}).get("leftOut")
     if left_out:
         entry["leftOut"] = left_out
     if figures.get("rebuild"):
         entry["rebuild"] = figures["rebuild"]
-    history = [old for old in (previous or {}).get("history", [])
-               if old.get("built") != entry["built"]]
-    history.append(entry)
-    history.sort(key=lambda old: old.get("built") or "")
-    return history[-HISTORY:]
+    return _kept((previous or {}).get("history", []), entry)
+
+
+def legacy_only(filename, tmdb, slang, snapshot, until):
+    """Add to slang's history in filename the data served before the first
+    rebuild with fetched blocks swapped in at until (an ISO 8601 time): the
+    snapshot taken of it, _<snapshot>_<slang>, marked legacyOnly and dated
+    until. Done again, it replaces the entry. Returns the entry."""
+    when = datetime.datetime.fromisoformat(until.replace("Z", "+00:00"))
+    if when.tzinfo is None:
+        raise ValueError("%s has no time zone." % until)
+    schema = "_%s_%s" % (snapshot, slang)
+    if schema.startswith((BUILD_PREFIX, OLD_PREFIX)):
+        raise ValueError("%s is a rebuild's schema, not a snapshot." % schema)
+    if not tmdb._schema_exists(tmdb.get_cursor(), schema):
+        raise ValueError("Snapshot %s doesn't exist." % schema)
+    figures = compute(tmdb, slang, schema)
+    entry = dict(_entry(figures), legacyOnly=True, snapshot=snapshot,
+                 built=when.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ"))
+    with _updating(filename) as stored:
+        language = stored.setdefault("sourceLanguages", {}).get(slang)
+        if language is None:
+            raise ValueError("No figures for %s yet: run update_stats first." % slang)
+        history = [old for old in language.get("history", []) if not old.get("legacyOnly")]
+        language["history"] = _kept(history, entry)
+    return entry
 
 
 def update_tm(filename, tmdb, slangs=None, rejected=None, rebuilt=None):

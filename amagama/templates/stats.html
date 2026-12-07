@@ -134,7 +134,9 @@
             <tbody>
               {% for entry in source.history %}
               <tr>
-                <th scope="row" class="date">{{ dated(entry.built or "") }}</th>
+                <th scope="row" class="date">{{ dated(entry.built or "") }}{% if entry.legacyOnly %}
+                  {# Translators: Beside the date of the translation memory before any rebuild added translations fetched from projects: it had only the old harvest until then. #}
+                  <br><small>{{ _("Before fetched translations") }}</small>{% endif %}</th>
                 <td class="number">{{ number(entry.sources) }}</td>
                 <td class="number">{{ number(entry.words) }}</td>
                 <td class="number">{{ number(entry.languages) }}</td>

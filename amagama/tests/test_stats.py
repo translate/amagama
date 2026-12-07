@@ -337,6 +337,70 @@ class TestTiers(object):
         assert figures_in(tmp_path)["sourceLanguages"]["en"]["tiers"] is None
 
 
+class TestLegacyOnly(object):
+
+    def test_added_from_the_snapshot(self, run, tmp_path, pg_connection):  # noqa: F811
+        tiered(run, tmp_path, pg_connection)
+        result = run("update_stats", "--legacy-only", "legacy",
+                     "--until", "2026-10-27T01:26:07Z")
+        assert result.exit_code == 0, result.output
+        assert ("en: legacy only until 2026-10-27T01:26:07.000000Z: 2 sources, 2 targets "
+                "in 1 languages.") in result.output
+        history = figures_in(tmp_path)["sourceLanguages"]["en"]["history"]
+        assert history[0] == {"built": "2026-10-27T01:26:07.000000Z", "sources": 2,
+                              "targets": 2, "words": 4, "languages": 1, "legacyOnly": True,
+                              "snapshot": "legacy"}
+        assert len(history) == 2
+        # Again, at another time: it replaces the entry; rebuilds keep it.
+        assert run("update_stats", "--legacy-only", "legacy",
+                   "--until", "2026-10-26T00:00:00+02:00").exit_code == 0
+        assert run("update", "-s", "en", "--force", ENABLE_WEB_UI=True).exit_code == 0
+        history = figures_in(tmp_path)["sourceLanguages"]["en"]["history"]
+        assert [entry["built"] for entry in history if entry.get("legacyOnly")] == [
+            "2026-10-25T22:00:00.000000Z"]
+        assert len(history) == 3
+        response = get("/stats/")
+        assert response.status_code == 200
+        assert response.get_data(as_text=True).count("Before fetched translations") == 1
+
+    @pytest.mark.parametrize("args, error", [
+        (["--legacy-only", "legacy"], "--legacy-only needs --until"),
+        (["--until", "2026-10-27T01:26:07Z"], "--legacy-only needs --until"),
+        (["--legacy-only", "legacy", "--until", "2026-10-27T01:26:07Z", "--only-use"],
+         "neither goes with"),
+        (["--legacy-only", "legacy", "--until", "2026-10-27T01:26:07"], "has no time zone"),
+        (["--legacy-only", "legacy", "--until", "27 October"], "Invalid isoformat"),
+    ])
+    def test_refused(self, run, args, error):  # noqa: F811
+        result = run("update_stats", *args)
+        assert result.exit_code != 0
+        assert error in result.output
+
+    def test_needs_figures(self, run, tmp_path, pg_connection):  # noqa: F811
+        legacy = tmp_path / "legacy.po"
+        legacy.write_text(po("af", ("Close file", "Maak lêer toe")))
+        run("initdb", "-s", "en")
+        run("build_tmdb", "-s", "en", "-t", "af", "-i", str(legacy))
+        run("snapshot_db", "-s", "en", "--name", "legacy")
+        result = run("update_stats", "--legacy-only", "legacy", "--until", "2026-10-27T01:26:07Z")
+        assert result.exit_code == 1
+        assert "No figures for en yet: run update_stats first." in result.output
+
+    @pytest.mark.parametrize("name", ["build", "old"])
+    def test_rebuild_schema(self, checked, run, pg_connection, name):  # noqa: F811
+        with pg_connection.cursor() as cursor:
+            cursor.execute("CREATE SCHEMA IF NOT EXISTS _%s_en" % name)
+        pg_connection.commit()
+        result = run("update_stats", "--legacy-only", name, "--until", "2026-10-27T01:26:07Z")
+        assert result.exit_code == 1
+        assert "_%s_en is a rebuild's schema, not a snapshot." % name in result.output
+
+    def test_missing_snapshot(self, checked, run):  # noqa: F811
+        result = run("update_stats", "--legacy-only", "legacy-2018", "--until", "2026-10-27T01:26:07Z")
+        assert result.exit_code == 1
+        assert "Snapshot _legacy-2018_en doesn't exist." in result.output
+
+
 def test_words(pg_connection):
     with pg_connection.cursor() as cursor:
         cursor.execute("SELECT %s FROM (VALUES ('Open file'), (E'\\tOpen  file\\n'), (''), ('  ')) "
@@ -366,6 +430,15 @@ def test_history_keeps_the_last():
     assert len(history) == stats.HISTORY
     assert history[-1] == {"built": "2026-03-01T00:00:00Z", "sources": 1, "targets": 2,
                            "words": 3, "languages": 1}
+    # The legacy-only entry is kept besides.
+    legacy = {"built": "2025-12-31T00:00:00Z", "legacyOnly": True}
+    history = stats._history({"history": [legacy] + previous["history"]}, new)
+    assert len(history) == stats.HISTORY + 1
+    assert history[0] == legacy
+    # Neither kind replaces the other at the same time.
+    same = dict(legacy, built=new["built"])
+    history = stats._kept(stats._history({"history": [same]}, new), same)
+    assert sorted(bool(entry.get("legacyOnly")) for entry in history) == [False, True]
 
 
 LINE = ('%s - - [%s +0000] "%s %s HTTP/1.1" %d 2 "-" "%s" "%s"\n')

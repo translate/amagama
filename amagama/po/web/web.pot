@@ -155,6 +155,10 @@ msgstr ""
 msgid "Rebuilt"
 msgstr ""
 
+#. Beside the date of the translation memory before any rebuild added translations fetched from projects: it had only the old harvest until then.
+msgid "Before fetched translations"
+msgstr ""
+
 msgid ""
 "Coverage is the share of the source strings a language has a translation "
 "for. Words are those of the source strings it translates."

@@ -87,7 +87,9 @@ def rows(stats):
     found = []
     for source, figures in sorted((stats.get("sourceLanguages") or {}).items()):
         for entry in figures.get("history") or []:
-            found.append(_row(source, entry))
+            # The first row already has the data from before the rebuilds.
+            if not entry.get("legacyOnly"):
+                found.append(_row(source, entry))
         current = dict(figures, languages=len(figures.get("languages") or []),
                        blocks=len(figures.get("blocks") or []),
                        leftOut=(figures.get("checks") or {}).get("leftOut"))
