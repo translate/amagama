@@ -113,6 +113,22 @@ def test_lookups(loaded, deployed):
             ("%d item", ["%d item", ""])]
 
 
+@pytest.mark.parametrize("lang, forms, text, expected", [
+    ("af", ["Een lêer", "%d lêers"], "Een lêer", True),
+    ("af", ["Een lêer", "%d lêers"], "%d lêers", False),
+    # Arabic's form for one is the second.
+    ("ar", ["0", "ثانية واحدة", "2", "3", "4", "5"], "ثانية واحدة", True),
+    ("ar", ["0", "ثانية واحدة", "2", "3", "4", "5"], "0", False),
+    # One form for every count: it keeps the count.
+    ("ja", ["%d 個のファイル"], "%d 個のファイル", False),
+    ("af", None, "Een lêer", False),
+    # The same text for one and for most counts: it's the plural's too.
+    ("af", ["lêer(s)", "lêer(s)"], "lêer(s)", False),
+])
+def test_is_form_for_one(lang, forms, text, expected):
+    assert plurals.is_form_for_one(lang, forms, text) is expected
+
+
 def test_rule_out_of_range():
     """A Plural-Forms giving a form past its nplurals isn't used."""
     from translate.storage import po

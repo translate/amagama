@@ -126,6 +126,19 @@ def entries(unit, plural_rule):
 
 
 
+def is_form_for_one(lang, forms, text):
+    """Whether text is a plural's form for one, under lang's rule, stored as
+    its singular's translation; not where that's also the form for most
+    counts (a language with one form), which keeps the count, nor where the
+    two forms have the same text, which is then the plural's too (#3891)."""
+    if not forms or len(forms) < 2:
+        return False
+    rule = _table_rule(lang)
+    one, most = (_forms_of(rule[1]) if rule else None) or (0, 1)
+    return (one != most and one < len(forms) and forms[one] == text
+            and (most >= len(forms) or forms[most] != text))
+
+
 # The whole numbers CLDR's categories are found with: those to a thousand, and
 # the powers of ten and millions some rules single out (French's "many").
 _CLDR_COUNTS = (list(range(0, 1001)) + [10 ** k for k in range(4, 10)]

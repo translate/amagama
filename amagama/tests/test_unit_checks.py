@@ -724,7 +724,7 @@ def test_masks_read_rows_as_checked(monkeypatch):
     def rows():
         for n in range(10):
             read.append(n)
-            yield ("af", n, "Save.", "Stoor", None)
+            yield ("af", n, "Save.", "Stoor", None, False)
     masks = unit_checks.masks(rows(), unit_checks.Checks(["endpunc"]))
     assert next(masks)[1] == 1
     # The first batch, not the whole table.
@@ -735,8 +735,8 @@ def test_masks_read_rows_as_checked(monkeypatch):
 def test_check_batch():
     checks = unit_checks.Checks(["endpunc"])
     unit_checks._start_worker(checks)
-    assert unit_checks._check_batch([("af", 1, "Save.", "Stoor", None),
-                                     ("af", 2, "Save.", "Stoor.", None)]) == [1, 0]
+    assert unit_checks._check_batch([("af", 1, "Save.", "Stoor", None, False),
+                                     ("af", 2, "Save.", "Stoor.", None, False)]) == [1, 0]
 
 
 def test_failures_copied_in_batches(imported, monkeypatch):
@@ -767,6 +767,44 @@ def test_sample(imported, styled):
     assert "  [de] 'Save the file.' -> 'Datei speichern' (odd)" in lines
     # The same seed, the same sample.
     assert check('--sample', 'endpunc', '--examples', '2', '--seed', '1') == output
+
+
+@pytest.mark.parametrize("source, target, form_for_one, failed", [
+    ("%n file(s)", "Eine Datei", True, False),
+    ("%d second", "ثانية واحدة", True, False),
+    ("%1 has %2 unread message", "رسالة واحدة غير مقروءة في %1", True, False),
+    ("%s of %d", "%s van een", True, False),
+    ("%d of %s", "een van %s", True, False),
+    ("%(count)d file", "een lêer", True, False),
+    ("100%% of %d file", "100%% van een lêer", True, False),
+    # Only the form for one, and only a placeholder that can be the count.
+    ("%d file", "een lêer", False, True),
+    ("%s has %d file", "een lêer", True, True),
+    ("%s: %d file", "%d: een lêer", True, True),
+    ("%d file in %s", "een lêer", True, True),
+    ("%1 has %2 unread message", "een boodskap", True, True),
+])
+def test_printf_form_for_one(source, target, form_for_one, failed):
+    """A plural's form for one may leave out the count (#3891)."""
+    assert unit_checks._printf_differs(source, target, form_for_one) is failed
+
+
+def test_update_keeps_form_for_one(update, tmp_path):
+    """A plural's form for one without the count is kept; the same text as
+    an ordinary translation isn't (#3891)."""
+    plural = ('msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n'
+              '"Plural-Forms: nplurals=2; plural=(n != 1);\\n"\n\n'
+              'msgid "%d file was deleted"\nmsgid_plural "%d files were deleted"\n'
+              'msgstr[0] "Een lêer is geskrap"\nmsgstr[1] "%d lêers is geskrap"\n\n'
+              'msgid "%d window was closed"\nmsgstr "Een venster is toegemaak"\n')
+    url = test_pairing.git_repo(tmp_path / "repo", {"po/af.po": plural})
+    result = update(block("x", "git", url=url, files=["po/{lang}.po"]))
+    assert result.exit_code == 0, result.output
+    assert "Left out 1 targets that look broken." in result.output
+    # The exact form first; the other one matches too, less closely.
+    assert test_pairing.lookup("af", "%d file was deleted")[0] == "Een lêer is geskrap"
+    assert test_pairing.lookup("af", "%d files were deleted")[0] == "%d lêers is geskrap"
+    assert test_pairing.lookup("af", "%d window was closed") == []
 
 
 def test_update_leaves_out_promoted_check(update, amagama_config, tmp_path):
