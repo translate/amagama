@@ -327,6 +327,17 @@ def test_po_domain_lines_ignored(tmp_path, size):
     assert sources(stores) == ["Save file", "Open file", "Close file", "Quit"]
 
 
+def test_arb_null_keys_skipped(tmp_path):
+    """A key Crowdin left untranslated (null) is skipped, with its @key
+    metadata, and the rest of the file read (#3980)."""
+    path = tmp_path / "app_sv.arb"
+    path.write_text('{"@@locale": "sv", "s_required": null, "@s_required": {"description": "x"},'
+                    ' "s_save": "Spara", "@s_save": {"description": "Save button"}}', encoding="utf-8")
+    store = open_store(str(path), "arb")
+    assert [(u.getid(), u.target or u.source) for u in store.units if u.getid() != "@"] == [
+        ("s_save", "Spara")]
+
+
 def test_php_parser_built_once(tmp_path):
     # More files than Python's recursion limit: the reader wraps the
     # parser's productions on each use.

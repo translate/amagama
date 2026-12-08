@@ -132,7 +132,8 @@ files it includes); a block's own settings take precedence. ``name`` and
   ``laravel`` (Laravel's :file:`lang/<lang>/*.php`), ``properties``
   (Java's ISO-8859-1; ``properties-utf8`` and ``properties-utf16`` for files in
   those encodings), ``joomla-ini``, ``json`` (key to message), ``fluent``,
-  ``arb`` (Flutter's :file:`app_<lang>.arb`), ``webextension``
+  ``arb`` (Flutter's :file:`app_<lang>.arb`; a key left ``null``, untranslated,
+  is skipped), ``webextension``
   (:file:`_locales/<lang>/messages.json`), ``resx`` (.NET's
   :file:`Resources.<lang>.resx`, with the neutral :file:`Resources.resx` as
   the template), ``po-mono`` (PO keyed by id, an empty or fuzzy ``msgstr``
