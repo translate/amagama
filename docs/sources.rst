@@ -149,6 +149,11 @@ files it includes); a block's own settings take precedence. ``name`` and
   :file:`en.lproj` isn't imported. Plurals (:file:`.stringsdict`) and String
   Catalogs (:file:`.xcstrings`) aren't read.
 
+  For ``php`` and ``laravel``, an entry whose value isn't text (quoted, perhaps
+  joined with simple variables) but another entry's (``$_lang['b']``) or one
+  computed (``''.(int) config('age')``) is skipped, and the rest of the file
+  is read.
+
   For ``android`` and ``compose``, a ``{lang}`` in a :file:`values-` directory
   must be a locale qualifier alone (``af``, ``pt-rBR``, ``b+sr+Latn``):
   directories that add another qualifier, such as :file:`values-af-watch` or
