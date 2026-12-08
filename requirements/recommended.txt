@@ -15,4 +15,4 @@ PyYAML>=6
 spdx-license-list>=3.29
 
 # Monolingual sources: PHP, Fluent and YAML readers
-translate-toolkit[fluent,php,yaml]>=3.0
+translate-toolkit[fluent,php,yaml]>=3.17

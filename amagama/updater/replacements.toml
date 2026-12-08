@@ -128,3 +128,21 @@ licence = "GPL-3.0-only"
 min_age_days = 60
 weight = 0.8
 tags = ["discovered"]
+
+# Part-DB (crowdin-github.toml's crowdin-Part-DB-server): Symfony's XLIFF 2.0,
+# each <source> a message's key, its English the en file's <target> (#3979).
+# Its two-factor bundle's files aren't Part-DB's own.
+
+[[block]]
+name = "part-db"
+title = "Part-DB-server"
+url = "https://github.com/Part-DB/Part-DB-server"
+files = ["translations/*.{lang}.xlf"]
+exclude = ["translations/*.en.xlf", "translations/SchebTwoFactorBundle*"]
+sparse = ["translations/*.xlf"]
+format = "xliff-monolingual"
+template = "translations/*.en.xlf"
+licence = "AGPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+tags = ["discovered"]
