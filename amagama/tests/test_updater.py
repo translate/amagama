@@ -302,6 +302,20 @@ class TestSourcesFile(object):
         _, covered, _ = generate.context(every, "transifex")
         assert {"https://github.com/aimeos/ai-client-html",
                 "https://github.com/aimeos/ai-admin-jqadm"} <= set(covered)
+    def test_part_db_by_hand(self):
+        """Part-DB's keyed XLIFF 2.0 is read by replacements.toml's block, with
+        its English files as templates (#3979)."""
+        every = load_sources(disabled=True)
+        by_name = {block.name: block for block in every}
+        assert not by_name["crowdin-Part-DB-server"].enabled
+        part_db = by_name["part-db"]
+        assert part_db.enabled
+        assert (part_db.format, part_db.template) == ("xliff-monolingual", "translations/*.en.xlf")
+        assert part_db.selection.select("translations/messages.cs.xlf", None) == "cs"
+        assert part_db.selection.select("translations/messages.en.xlf", None) is None
+        assert part_db.selection.select(
+            "translations/SchebTwoFactorBundle.cs.xlf", None) is None
+
     def test_vanilla_os_by_hand(self):
         """Vanilla OS's keyed apx catalogs are read by replacements.toml's block,
         po-mono with the English as template (#3944); the generated one is

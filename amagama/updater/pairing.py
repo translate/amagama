@@ -22,12 +22,13 @@ from translate.storage.base import TranslationStore, TranslationUnit
 from translate.storage.jsonl10n import BaseJsonUnit
 from translate.storage.po import pounit
 from translate.storage.xliff import xliffunit
+from translate.storage.xliff2 import Xliff2Unit
 
 
 def text(unit):
     """A monolingual unit's text: some readers put it in target, some in
     source. XLIFF's source is the id, so a unit without a target has none."""
-    if isinstance(unit, xliffunit):
+    if isinstance(unit, (xliffunit, Xliff2Unit)):
         return unit.target or ""
     return unit.target or unit.source
 

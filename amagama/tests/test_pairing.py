@@ -11,7 +11,7 @@ import subprocess
 
 import pytest
 from click.testing import CliRunner
-from translate.storage import aresource, base, jsonl10n, php, properties, tmx, xliff, yaml
+from translate.storage import aresource, base, jsonl10n, php, properties, tmx, xliff, xliff2, yaml
 
 from amagama.application import amagama_server_factory
 from amagama.cli import manage
@@ -87,6 +87,24 @@ def test_symfony_xliff():
     english = read(xliff.xlifffile, symfony_xliff("en", [("save", "Save file")]))
     bulgarian = read(xliff.xlifffile, symfony_xliff("bg", [("save", "Запиши файла")]))
     assert pairs(paired_store(bulgarian, english)) == [("Save file", "Запиши файла")]
+
+
+def symfony_xliff_2(lang, units):
+    return ('<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" '
+            'trgLang="%s"><file id="messages.%s">%s</file></xliff>') % (lang, lang, "".join(
+                '<unit id="%s" name="%s"><segment state="translated"><source>%s</source>'
+                '%s</segment></unit>' % (uid, uid, uid, "<target>%s</target>" % text if text else "")
+                for uid, text in units))
+
+
+def test_symfony_xliff_2():
+    """Symfony's XLIFF 2.0 pairs by id as its XLIFF 1.2 does: a unit without
+    a target has no text, not its id (#3979)."""
+    english = read(xliff2.Xliff2File, symfony_xliff_2("en", [("save", "Save file"),
+                                                               ("open", "Open")]))
+    czech = read(xliff2.Xliff2File, symfony_xliff_2("cs", [("save", "Uložit soubor"),
+                                                             ("open", "")]))
+    assert pairs(paired_store(czech, english)) == [("Save file", "Uložit soubor")]
 
 
 def test_symfony_xliff_untranslated():

@@ -5,5 +5,5 @@ Flask-Caching>=2.0
 license-expression>=30
 psycopg2>=2.9
 pycountry>=22.3
-translate-toolkit>=3.0
+translate-toolkit>=3.17
 zstandard>=0.22; python_version < "3.14"

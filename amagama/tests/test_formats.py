@@ -555,16 +555,75 @@ def test_xliff_pieces_states(tmp_path):
         == ["Save 1", "Save 4", "Save 7"]
 
 
-def test_xliff_2_pieces_unreadable(tmp_path):
+def xliff2_doc(units, version=b' version="2.0"'):
+    return (b'<?xml version="1.0"?><xliff' + version
+            + b' xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="de">'
+            b'<file id="f">' + units + b'</file></xliff>')
+
+
+def xliff2_unit(uid, source, target, state=b"translated"):
+    return (b'<unit id="%s"><segment state="%s"><source>%s</source><target>%s</target>'
+            b'</segment></unit>' % (uid, state, source, target))
+
+
+def xliff2_units(n=0):
+    """Four units, the middle two in a group, their ids numbered from n."""
+    ids = [b"%d" % (n + i) for i in range(1, 5)]
+    return (xliff2_unit(ids[0], b"Save", b"Speichern")
+            + b'<group id="g%d">' % n + xliff2_unit(ids[1], b"Open", b"\xc3\x96ffnen", b"final")
+            + xliff2_unit(ids[2], b"Close", b"Schlie\xc3\x9fen", b"initial") + b'</group>'
+            + xliff2_unit(ids[3], b"Quit", b"Beenden", b"reviewed"))
+
+
+XLIFF2_UNITS = xliff2_units()
+
+
+@pytest.mark.parametrize("name, format", [
+    ("de.xlf", None), ("de.xlf", "xliff"), ("de.xml", None), ("de.xliff", "xliff-monolingual")])
+def test_xliff_2(tmp_path, name, format):
+    """XLIFF 2.0 is read with its own reader, its segments' states as its
+    units' (#3979)."""
+    path = tmp_path / name
+    path.write_bytes(xliff2_doc(XLIFF2_UNITS))
+    store = open_store(str(path), format)
+    assert [(str(u.source), str(u.target), u.isfuzzy()) for u in store.units] == [
+        ("Save", "Speichern", False), ("Open", "Öffnen", False), ("Close", "Schließen", True),
+        ("Quit", "Beenden", False)]
+
+
+def test_xliff_2_by_namespace(tmp_path):
+    """An XLIFF 2.0 file without a version is told by its namespace."""
     path = tmp_path / "de.xlf"
-    path.write_bytes(b'<?xml version="1.0"?><xliff version="2.0" '
-                     b'xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="de">'
-                     b'<file id="f">' + b'<unit id="1"><segment><source>Save</source>'
-                     b'<target>Speichern</target></segment></unit>' * 10 + b'</file></xliff>')
-    with pytest.raises(ValueError, match="XLIFF 2"):
-        open_store(str(path))
-    with pytest.raises(ValueError, match="XLIFF 2"):
-        open_pieces(str(path), size=200)
+    path.write_bytes(xliff2_doc(XLIFF2_UNITS, version=b""))
+    assert len(open_store(str(path)).units) == 4
+
+
+@pytest.mark.parametrize("states, expected", [
+    (["translated"], ["Save", "Open", "Quit"]),
+    (["initial"], ["Open", "Close", "Quit"]),
+])
+def test_xliff_2_states(tmp_path, states, expected):
+    """XLIFF 2.0's segment states count for xliff_states; reviewed and final
+    are approved, so always taken."""
+    path = tmp_path / "de.xlf"
+    path.write_bytes(xliff2_doc(XLIFF2_UNITS))
+    store = open_store(str(path), "xliff", xliff_states=states)
+    assert [str(u.source) for u in store.units] == expected
+
+
+def test_xliff_2_pieces(tmp_path):
+    """An XLIFF 2.0 file too big to read whole is read in pieces of its
+    units, those in a group too, as read whole (#3979)."""
+    path = tmp_path / "de.xlf"
+    path.write_bytes(xliff2_doc(b"".join(xliff2_units(4 * i) for i in range(5))))
+    stores = list(open_pieces(str(path), size=300))
+    assert len(stores) > 2
+    assert [(str(u.source), str(u.target)) for s in stores for u in s.units] \
+        == [(str(u.source), str(u.target)) for u in open_store(str(path)).units]
+    states = ["initial"]
+    assert [str(u.source) for s in open_pieces(str(path), xliff_states=states, size=300)
+            for u in s.units] \
+        == [str(u.source) for u in open_store(str(path), xliff_states=states).units]
 
 
 def test_xliff_piece_unreadable(tmp_path):

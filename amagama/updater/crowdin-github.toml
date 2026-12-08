@@ -2836,6 +2836,7 @@ licence = "GPL-3.0-only"
 [[block]]
 name = "crowdin-Part-DB-server"
 title = "Part-DB-server"
+disabled = "read by replacements.toml: Symfony XLIFF 2.0 keyed by id (#3979)"
 url = "https://github.com/Part-DB/Part-DB-server"
 files = ["translations/frontend.{lang}.xlf", "translations/messages.{lang}.xlf", "translations/security.{lang}.xlf", "translations/validators.{lang}.xlf"]
 exclude = ["translations/frontend.en.xlf", "translations/messages.en.xlf", "translations/security.en.xlf", "translations/validators.en.xlf"]

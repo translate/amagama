@@ -24,7 +24,7 @@ dependencies = [
     "license-expression>=30",
     "psycopg2>=2.9",
     "pycountry>=22.3",
-    "translate-toolkit>=3.0",
+    "translate-toolkit>=3.17",
     # The standard library has zstd from Python 3.14.
     'zstandard>=0.22; python_version < "3.14"',
 ]
@@ -42,7 +42,7 @@ recommended = [
     "PyYAML>=6",
     "spdx-license-list>=3.29",
     # Monolingual sources: PHP, Fluent and YAML readers
-    "translate-toolkit[fluent,php,yaml]>=3.0",
+    "translate-toolkit[fluent,php,yaml]>=3.17",
 ]
 dev = [
     "amagama[recommended]",

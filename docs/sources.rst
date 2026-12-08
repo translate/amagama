@@ -143,6 +143,9 @@ files it includes); a block's own settings take precedence. ``name`` and
   ``xliff-monolingual``, XLIFF whose ``<source>`` is the message's id and
   whose template's ``<target>`` is the English (Symfony's).
 
+  XLIFF 1.2 and 2.0 are both read, as ``xliff`` or ``xliff-monolingual``:
+  the file's ``version`` (or, without one, its namespace) says which.
+
   ``strings`` is Apple's :file:`.strings`, in UTF-16 or UTF-8, usually as
   :file:`<lang>.lproj/Localizable.strings` with :file:`en.lproj` or
   :file:`Base.lproj` as the template; beside a :file:`Base.lproj` template,
@@ -221,6 +224,11 @@ files it includes); a block's own settings take precedence. ``name`` and
   .. code-block:: toml
 
       xliff_states = ["none", "translated", "final", "signed-off"]
+
+  XLIFF 2.0's states are its segments': ``initial``, ``translated``,
+  ``reviewed`` and ``final``. ``reviewed`` and ``final`` always count, as
+  approved; without ``xliff_states``, ``translated`` counts too, and
+  ``initial`` doesn't.
 
 ``segment``
   Optional ``true`` to also import each multi-sentence message as sentence

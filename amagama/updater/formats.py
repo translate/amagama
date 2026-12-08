@@ -27,7 +27,7 @@ import re
 
 from lxml import etree
 from translate.lang.data import cldr_plural_categories
-from translate.storage import factory, po, poheader, tmx, xliff
+from translate.storage import factory, po, poheader, tmx, xliff, xliff2
 from translate.storage.base import TranslationStore, TranslationUnit
 
 from amagama.updater import aresource_compat  # noqa: F401 - patches the Android reader
@@ -111,11 +111,12 @@ def is_monolingual(name):
 CSV_COLUMNS = ("source", "target", "location", "")
 
 
-# XLIFF 1.2 target states, and "none" for a target without one.
+# XLIFF 1.2 target states, XLIFF 2.0 segment states (initial, translated,
+# reviewed, final), and "none" for a target without one.
 XLIFF_STATES = (
     "none", "new", "needs-translation", "needs-adaptation", "needs-l10n",
     "needs-review-translation", "needs-review-adaptation", "needs-review-l10n",
-    "translated", "final", "signed-off",
+    "translated", "final", "signed-off", "initial", "reviewed",
 )
 
 
@@ -132,14 +133,16 @@ def check_xliff_states(format, states):
 
 
 def _accepted_xliff(store, states):
-    """The units approved, or whose target's state is in states."""
+    """The units approved, or whose state is in states: in XLIFF 1.2 their
+    target's, in XLIFF 2.0 their segment's."""
     accepted = TranslationStore()
     accepted.filename = store.filename
     for unit in store.units:
         target = unit.xmlelement.find(unit.namespaced("target"))
         if not unit.target or target is None:
             continue
-        if unit.isapproved() or (target.get("state") or "none") in states:
+        holder = unit.xmlelement if _is_xliff2(store) else target
+        if unit.isapproved() or (holder.get("state") or "none") in states:
             plain = TranslationUnit(unit.source)
             plain.target = unit.target
             accepted.addunit(plain)
@@ -414,14 +417,27 @@ def open_store(path, format=None, columns=None, header_row=False, xliff_states=N
     """
     if format == "csv" and columns:
         return _read_csv(path, columns, header_row)
-    if format in ("po", "po-mono") or format is None and path.endswith(".po"):
+    if format in ("xliff", "xliff-monolingual") or format is None and path.endswith((".xlf",
+                                                                                       ".xliff")):
+        with open(path, "rb") as f:
+            store = _read_xliff(path, f.read())
+    elif format in ("po", "po-mono") or format is None and path.endswith(".po"):
         with open(path, "rb") as f:
             store = _read_po(path, f.read())
     elif format == "strings":
         with open(path, "rb") as f:
             store = _read_strings(path, f.read())
     elif format is None:
-        store = factory.getobject(path)
+        try:
+            store = factory.getobject(path)
+        except ValueError:
+            # Translate Toolkit takes any XLIFF it finds by its content to
+            # be 1.2, and refuses 2.0 (#3979).
+            with open(path, "rb") as f:
+                data = f.read()
+            if _xliff_version(data) != 2:
+                raise
+            store = _read_xliff(path, data)
     else:
         module, name, kwargs = FORMATS.get(format) or MONOLINGUAL[format]
         reader = getattr(_reader(module), name)
@@ -430,7 +446,7 @@ def open_store(path, format=None, columns=None, header_row=False, xliff_states=N
         with open(path, "rb") as f:
             # Not store_class(f): NextcloudJsonFile then fails on _metadata.
             store.parse(f.read())
-    if xliff_states and isinstance(store, xliff.xlifffile):
+    if xliff_states and _is_xliff(store):
         return _accepted_xliff(store, xliff_states)
     if format == "nextcloud-json":
         return _nextcloud_singulars(store)
@@ -521,10 +537,37 @@ def tmx_pieces(path, size=None):
         yield wrap()
 
 
+def _xliff_version(data):
+    """The major version of the XLIFF document data: its root's version, or
+    its namespace's; 1 if neither says, or data isn't XLIFF."""
+    try:
+        for _, root in etree.iterparse(io.BytesIO(data), events=("start",), huge_tree=True):
+            return _root_version(root) if etree.QName(root).localname == "xliff" else 1
+    except etree.XMLSyntaxError:
+        pass
+    return 1
+
+
+def _root_version(root):
+    version = root.get("version") or ""
+    namespace = etree.QName(root).namespace or ""
+    return 2 if version.startswith("2.") or not version and ":2." in namespace else 1
+
+
+def _is_xliff(store):
+    return isinstance(store, (xliff.xlifffile, xliff2.Xliff2File))
+
+
+def _is_xliff2(store):
+    return isinstance(store, xliff2.Xliff2File)
+
+
 def _read_xliff(path, data, xliff_states=None):
     # As a whole file is read: one from po2xliff (datatype "po") with its
-    # plural forms as one unit.
-    store = xliff.xlifffile.parsestring(data)
+    # plural forms as one unit. XLIFF 2.0 with Translate Toolkit's reader of
+    # it (#3979).
+    reader = xliff2.Xliff2File if _xliff_version(data) == 2 else xliff.xlifffile
+    store = reader.parsestring(data)
     store.filename = path
     return _accepted_xliff(store, xliff_states) if xliff_states else store
 
@@ -533,7 +576,7 @@ def xliff_pieces(path, size=None):
     """path in XLIFF files of about size bytes, each with one <file>'s attributes.
 
     The <trans-unit> elements, and gettext plural groups, are streamed, so
-    the whole file is never held.
+    the whole file is never held; in XLIFF 2.0, the <unit> elements.
     """
     size = size or XLIFF_PIECE_SIZE
     skeleton, piece, length = None, [], 0
@@ -542,29 +585,41 @@ def xliff_pieces(path, size=None):
         before, after = skeleton
         return before + b"".join(piece) + after
     for event, elem in etree.iterparse(path, events=("start", "end"),
-                                       tag=("{*}xliff", "{*}file", "{*}group", "{*}trans-unit"),
+                                       tag=("{*}xliff", "{*}file", "{*}group", "{*}trans-unit",
+                                            "{*}unit"),
                                        huge_tree=True):
         name = etree.QName(elem).localname
         if event == "start":
             if name == "xliff":
                 root = elem
+                version = _root_version(root)
             elif name == "file":
                 # A piece holds the units of one <file>, under its attributes.
                 if piece:
                     yield wrap()
                     piece, length = [], 0
                 out = etree.Element(root.tag, root.attrib, nsmap=root.nsmap)
-                body = etree.SubElement(etree.SubElement(out, elem.tag, elem.attrib),
-                                        etree.QName(etree.QName(elem).namespace, "body"))
+                body = etree.SubElement(out, elem.tag, elem.attrib)
+                if version == 1:
+                    body = etree.SubElement(body, etree.QName(etree.QName(elem).namespace,
+                                                              "body"))
                 body.append(etree.Comment("units"))
                 skeleton = etree.tostring(out, xml_declaration=True,
                                           encoding="UTF-8").split(b"<!--units-->")
-                # Raises for what the reader doesn't read, such as XLIFF 2.0,
-                # which has no <trans-unit> to find.
+                # Raises for what the reader doesn't read, before any piece.
                 _read_xliff(path, b"".join(skeleton))
             continue
+        if version == 2:
+            # XLIFF 2.0's units, out of any <group>; a group or file is
+            # cleared once its units are taken.
+            if name != "unit":
+                if name in ("group", "file"):
+                    elem.clear(keep_tail=False)
+                    while elem.getprevious() is not None:
+                        del elem.getparent()[0]
+                continue
         # A gettext plural's forms are one message: their group goes whole.
-        if name == "trans-unit":
+        elif name == "trans-unit":
             if elem.getparent().get("restype") == "x-gettext-plurals":
                 continue
         elif name != "group" or elem.get("restype") != "x-gettext-plurals":
