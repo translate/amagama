@@ -332,6 +332,18 @@ A target fails:
   language's targets, in a language with 1000 of them or more. A script other
   than the source language's that the source has too (``μ``, a language's own
   name) is kept as it is, and isn't counted.
+
+  Before the checks, a language whose targets are in two or more scripts has
+  those in another script than its code's moved to that script's code:
+  Santali in Devanagari under ``sat`` (Ol Chiki) goes to ``sat@devanagari``
+  (stored, and reported, as ``sat_devanagari``), Latin Uzbek under
+  ``uz@cyrillic`` to ``uz``, Kurdish in Arabic script to ``ckb``. A code's script is the one it names, else the language's usual
+  one (CLDR's likely script, or Latin where projects write the language in
+  it). A script moves when it has 1% of the language's targets, and only if
+  the code's own script has 10% of them: otherwise the code is written in
+  another script all along and is left as it is. A copy of the source's text
+  (a name, a code, a date pattern) and mojibake don't move. A moved target
+  with the same text as one in its new language is merged into that one.
 - ``msgcat`` when it is msgcat's conflict block, not a translation: where
   msgcat merges catalogs that translate a msgid differently, it writes each
   translation under a ``#-#-#-#-#  file.po (project)  #-#-#-#-#`` line in one
@@ -506,6 +518,8 @@ This subcommand refreshes a source language from the :ref:`sources file
     Fetched gnome-51: 6908 files.
     Loaded legacy-2019: 5000 targets (3 skipped).
     Imported 120 files: 9000 units (40 skipped).
+    Moved 30 targets to the language of their script (2 merged into one there):
+      sat -> sat_devanagari: 30
     Left out 10 targets that look broken.
       printf: 6 (0.07%)
     ...

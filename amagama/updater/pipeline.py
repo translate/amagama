@@ -559,6 +559,8 @@ def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=prin
                       styles=styles,
                       workers=unit_checks.workers(current_app.config),
                       measured=slang if copied else None)
+    for line in rejected.moved_lines():
+        out(line)
     out("Left out %d targets that look broken." % rejected.left_out)
     for line in rejected.lines(leave_out):
         out("  " + line)

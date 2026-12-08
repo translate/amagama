@@ -20,6 +20,7 @@ from amagama.tmdb import BUILD_PREFIX
 from amagama.cli import manage
 from amagama.updater import compressed
 from amagama.updater import pipeline
+from amagama.tests.test_unit_checks import DEVANAGARI, OL_CHIKI
 from amagama.tests.test_updater import QuietHandler, block, write_stats, write_tarball
 from amagama.tests.test_updater import git_repo  # noqa: F401 - fixture
 
@@ -849,6 +850,26 @@ class TestUnchangedCopied(object):
             app.tmdb.add_list([{"source": "%d file", "target": "%d lêer"}], "en", "af")
             app.tmdb.copy_blocks("en", ["tp"])
         assert query(pg_connection, "SELECT count(*) FROM _build_en.plural_conflicts") == [(0,)]
+
+    def test_copied_moved_to_their_script(self, run, site, pg_connection):
+        """A copied block's targets in another script than their language's
+        move too, as from live data built before they did (#3929)."""
+        root, url = site
+        write_gnome(root, "sat", *(OL_CHIKI + DEVANAGARI))
+        write_stats(root, af=1, zu=1, sat=6)
+        result = run("update", "-s", "en")
+        assert "  sat -> sat_devanagari: 2" in result.output, result.output
+        langs = "SELECT lang, COUNT(*) FROM en.targets WHERE lang LIKE 'sat%' GROUP BY 1 ORDER BY 1"
+        assert query(pg_connection, langs) == [("sat", 4), ("sat_devanagari", 2)]
+        query(pg_connection, "UPDATE en.targets SET lang = 'sat' WHERE lang = 'sat_devanagari' "
+                             "RETURNING tid")
+        write_tarball(str(root / "backups/last/af.tgz"),
+                      {"af/bash-5.2.af.po": po("af", ("Save file", "Stoor lêer"), ("Close", "Sluit"))})
+        result = run("update", "-s", "en")
+        assert result.exit_code == 0, result.output
+        assert "Copied 1 unchanged blocks" in result.output, result.output
+        assert "  sat -> sat_devanagari: 2" in result.output, result.output
+        assert query(pg_connection, langs) == [("sat", 4), ("sat_devanagari", 2)]
 
     def test_unchanged_copied(self, run, site, pg_connection):
         root, url = site
