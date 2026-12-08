@@ -5342,6 +5342,7 @@ licence = "Apache-2.0"
 [[block]]
 name = "crowdin-castopod-Language"
 title = "castopod"
+disabled = "read by replacements.toml beside its modules block (#3981)"
 url = "https://code.castopod.org/adaures/castopod"
 files = ["app/Language/{lang}/*.php"]
 sparse = ["app/Language/*/*.php", "app/Language/en/*.php"]
@@ -5352,6 +5353,7 @@ licence = "AGPL-3.0-only"
 [[block]]
 name = "crowdin-castopod-Language-2"
 title = "castopod"
+disabled = "read by replacements.toml: Plugin.php is code, not a catalog (#3981)"
 url = "https://code.castopod.org/adaures/castopod"
 files = ["modules/**/Language/{lang}/*.php"]
 sparse = ["modules/**/Language/*/*.php", "modules/**/Language/en/*.php"]
