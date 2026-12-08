@@ -348,6 +348,24 @@ def test_php_parser_built_once(tmp_path):
     assert formats._php_parser.cache_info().misses == 1
 
 
+@pytest.mark.parametrize("text, units", [
+    # Another entry's value (MODX's lexicons).
+    ("<?php\n$_lang['a'] = $_lang['b'];\n$_lang['b'] = 'Bewaar';\n$_lang['c'] = 'Sluit %s';\n",
+     [("$_lang['b']", "Bewaar"), ("$_lang['c']", "Sluit %s")]),
+    # A computed value (Pixelfed's auth.php), in a nested array too.
+    ("<?php\nreturn ['age' => ''.(int) config('x', 16).'', 'failed' => 'Verkeerd',\n"
+     "    'more' => ['n' => trans('x'), 'm' => 'Meer']];\n",
+     [("return[]->'failed'", "Verkeerd"), ("return[]->'more'[]->'m'", "Meer")]),
+])
+def test_php_unreadable_values_skipped(tmp_path, text, units):
+    """A value that isn't quoted text is skipped, the rest of the file read,
+    as Translate Toolkit did before 3.21 (#3978)."""
+    path = tmp_path / "af.php"
+    path.write_text(text, encoding="utf-8")
+    store = open_store(str(path), "php")
+    assert [(u.getid(), u.target or u.source) for u in store.units] == units
+
+
 # A UTF-8 file with text merged in from Latin-1 files: a translator's name
 # in the header's comments and in an entry's, and one entry's translation.
 MIXED_PO = (b'# Jes\xfas, 2000.\nmsgid ""\nmsgstr ""\n'
