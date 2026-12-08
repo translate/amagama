@@ -315,6 +315,35 @@ class TestSourcesFile(object):
         assert part_db.selection.select("translations/messages.en.xlf", None) is None
         assert part_db.selection.select(
             "translations/SchebTwoFactorBundle.cs.xlf", None) is None
+    def test_replacements_keep_their_tier(self):
+        """Each hand block states the licence, tier, weight and age of the
+        block it replaces: replacements.toml has no defaults for them, and a
+        merge that drops them loses no error (#3981)."""
+        import tomllib
+        path = os.path.join(os.path.dirname(sources.__file__), "replacements.toml")
+        with open(path, "rb") as f:
+            blocks = tomllib.load(f)["block"]
+        assert blocks
+        for block in blocks:
+            assert {"licence", "weight", "tags", "min_age_days"} <= set(block), block["name"]
+
+    def test_castopod_by_hand(self):
+        """Castopod is read by replacements.toml's blocks, leaving out the
+        Plugin.php code in each Plugins language folder (#3981); both of
+        crowdin-github.toml's are disabled, and its regeneration finds the
+        repository imported already."""
+        from amagama.updater import generate
+        every = load_sources(disabled=True)
+        by_name = {block.name: block for block in every}
+        assert not by_name["crowdin-castopod-Language"].enabled
+        assert not by_name["crowdin-castopod-Language-2"].enabled
+        assert by_name["castopod"].enabled
+        modules = by_name["castopod-modules"]
+        assert modules.enabled
+        assert modules.selection.select("modules/Plugins/Language/br/Plugin.php", None) is None
+        assert modules.selection.select("modules/Admin/Language/br/Episode.php", None) == "br"
+        _, covered, _ = generate.context(every, "crowdin")
+        assert "https://code.castopod.org/adaures/castopod" in covered
 
     def test_vanilla_os_by_hand(self):
         """Vanilla OS's keyed apx catalogs are read by replacements.toml's block,

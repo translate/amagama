@@ -146,3 +146,35 @@ licence = "AGPL-3.0-only"
 min_age_days = 60
 weight = 0.8
 tags = ["discovered"]
+
+# Castopod (crowdin-github.toml's crowdin-castopod-Language and
+# crowdin-castopod-Language-2): each Plugins language folder has a Plugin.php
+# that loads plugins' translations at run time, code, not a catalog (#3981).
+# Both blocks are here: a repository a hand block imports isn't generated.
+
+[[block]]
+name = "castopod"
+title = "castopod"
+url = "https://code.castopod.org/adaures/castopod"
+files = ["app/Language/{lang}/*.php"]
+sparse = ["app/Language/*/*.php", "app/Language/en/*.php"]
+format = "php"
+template = "app/Language/en/*.php"
+licence = "AGPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+tags = ["discovered"]
+
+[[block]]
+name = "castopod-modules"
+title = "castopod"
+url = "https://code.castopod.org/adaures/castopod"
+files = ["modules/**/Language/{lang}/*.php"]
+exclude = ["modules/Plugins/Language/*/Plugin.php"]
+sparse = ["modules/**/Language/*/*.php", "modules/**/Language/en/*.php"]
+format = "php"
+template = "modules/**/Language/en/*.php"
+licence = "AGPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+tags = ["discovered"]
