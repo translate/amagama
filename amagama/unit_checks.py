@@ -13,6 +13,8 @@ escapes don't match the source's, when it is a sentence left in English, or
 when it is msgcat's conflict block rather than a translation.
 Two more are measured against the rest of the language's targets: a script
 the language hardly uses, and a length far from the language's usual one.
+Before that, a language whose targets are in two or more scripts has those
+in another script than its code's moved to that script's code (_moves()).
 translate-toolkit's checks (TTK_CHECKS) can run beside them, with the
 checker of the project a target came from. Rebuilds leave out the targets
 failing FILTER.
@@ -23,6 +25,7 @@ import concurrent.futures
 import contextlib
 import functools
 import io
+import array
 import itertools
 import math
 import multiprocessing
@@ -36,7 +39,9 @@ from translate.filters import checks
 from translate.filters.checks import CheckerConfig, projectcheckers
 from translate.filters.decorators import Category
 
-from amagama.tmdb import TMDB
+from amagama.mojibake import CANDIDATE_REGEX
+from amagama.tmdb import TMDB, lang_to_table
+from amagama.updater import languages
 
 _checker = checks.StandardChecker()
 
@@ -75,6 +80,14 @@ UNCHANGED_MIN_WORDS = 3
 # judged in languages with at least SCRIPT_MIN_TARGETS of them.
 SCRIPT_MIN_SHARE = 0.01
 SCRIPT_MIN_TARGETS = 1000
+# A language's targets in another script than its code's are moved to that
+# script's code, if its code's script has this share of them: else its
+# code is written in another script all along. A script under
+# SCRIPT_MIN_SHARE isn't moved but left out (#3929).
+MIXED_MIN_SHARE = 0.10
+# Text decoded as Latin-1 that couldn't be undone: in the wrong script, but
+# not another script's text.
+_MOJIBAKE = re.compile(CANDIDATE_REGEX)
 # Lengths are compared for sources at least this long, in powers of two of
 # target length over source length: two from the language's usual is four
 # times longer or shorter.
@@ -584,6 +597,137 @@ def target_script(source, target, home):
     return found
 
 
+def _letters(text, word):
+    return {char.lower() for char in text
+            if char.isalpha() and unicodedata.name(char, "").split(" ", 1)[0] == word}
+
+
+def other_script(source, target, word, home):
+    """The ISO 15924 code of target's script (word, from target_script()),
+    unless that is the source's script (home) and all its letters are the
+    source's (a name, code or pattern kept), or the target is mojibake: the
+    script it could be moved to."""
+    if word is None or (word == home and _letters(target, word) <= _letters(source, word)):
+        return None
+    if word == "LATIN" and _MOJIBAKE.search(target):
+        return None
+    return languages.word_script(word)
+
+
+def _foreign(lang, source, target, word, home):
+    """The script code of target (in lang, script word) if it isn't one of
+    lang's, else None; and whether it counts as lang's own."""
+    code = languages.word_script(word) if word else None
+    own = languages.scripts_of(lang)
+    if not code or not own or code in own:
+        return None, bool(code and own)
+    return other_script(source, target, word, home), False
+
+
+def recoded(lang, code):
+    """The stored language text of lang in script code goes to, or None: lang
+    with that script, or the language SCRIPT_LANGUAGES gives. A variant other
+    than a script (ca_valencia) isn't given another."""
+    base, region, _, variant = languages.stored_parts(lang)
+    if variant:
+        return None
+    if (base, code) in languages.SCRIPT_LANGUAGES:
+        return lang_to_table(languages.SCRIPT_LANGUAGES[base, code])
+    found = lang_to_table("%s%s@%s" % (base, "_" + region.upper() if region else "", code))
+    return found if found != lang else None
+
+
+# In _moves()'s counts, a target in its own language's script.
+OWN = "own"
+
+
+def _moves(found):
+    """{(lang, word): new lang} of the targets to move, from found:
+    {lang: {(word, code): targets}} of the targets by script, code being
+    another script's (_foreign()), OWN or None."""
+    moves = {}
+    for lang, counts in found.items():
+        judged = sum(counts.values())
+        if not judged or sum(n for (_, code), n in counts.items()
+                             if code == OWN) < MIXED_MIN_SHARE * judged:
+            continue
+        for (word, code), n in counts.items():
+            if code not in (None, OWN) and n >= SCRIPT_MIN_SHARE * judged:
+                new = recoded(lang, code)
+                if new:
+                    moves[lang, word] = new
+    return moves
+
+
+def _move(cursor, schema, moving):
+    """Store each of moving's targets ({new lang: tids}) under its new
+    language, as one with the same text there if there is one. Returns how
+    many were merged into one."""
+    table = sql.Identifier(schema)
+    cursor.execute("CREATE TEMPORARY TABLE moving (tid INTEGER PRIMARY KEY, lang TEXT NOT NULL)"
+                   " ON COMMIT DROP")
+    rows = io.StringIO("".join("%d\t%s\n" % (tid, lang) for lang, tids in moving.items()
+                               for tid in tids))
+    cursor.copy_from(rows, "moving", columns=("tid", "lang"))
+    # A moved target whose text its new language has (or another moved
+    # target has first) is merged into that one: its imports and plural
+    # conflicts go to it.
+    cursor.execute(sql.SQL("""CREATE TEMPORARY TABLE merged ON COMMIT DROP AS
+        WITH moved AS (SELECT m.tid, t.sid, t.text, m.lang FROM moving m
+                JOIN {0}.targets t ON t.tid = m.tid),
+            found AS (SELECT t.tid, t.sid, t.text, t.lang, 0 AS rank FROM {0}.targets t
+                    JOIN (SELECT DISTINCT sid, text, lang FROM moved) k
+                    ON k.sid = t.sid AND k.text = t.text AND k.lang = t.lang
+                UNION ALL SELECT tid, sid, text, lang, 1 FROM moved),
+            kept AS (SELECT tid, FIRST_VALUE(tid) OVER (
+                PARTITION BY sid, text, lang ORDER BY rank, tid) AS keeper FROM found)
+        SELECT tid, keeper FROM kept WHERE tid <> keeper""").format(table))
+    merged = cursor.rowcount
+    # A plural's forms, as an import's would be: the kept target takes them
+    # if it has none, else they differ and are its conflict, of the moved
+    # target's import (#3940).
+    cursor.execute(sql.SQL("""UPDATE {0}.targets k SET forms = t.forms, nplurals = t.nplurals
+        FROM merged g JOIN {0}.targets t ON t.tid = g.tid
+        WHERE k.tid = g.keeper AND k.forms IS NULL AND t.forms IS NOT NULL""").format(table))
+    if _has_relation_in(cursor, schema, "plural_conflicts"):
+        iid = (sql.SQL("(SELECT min(l.iid) FROM {}.target_imports l WHERE l.tid = g.tid)")
+               .format(table) if _has_relation_in(cursor, schema, "target_imports")
+               else sql.SQL("NULL::integer"))
+        cursor.execute(sql.SQL("""INSERT INTO {0}.plural_conflicts (tid, iid, forms, nplurals)
+            SELECT g.keeper, {1}, t.forms, t.nplurals FROM merged g
+            JOIN {0}.targets t ON t.tid = g.tid JOIN {0}.targets k ON k.tid = g.keeper
+            WHERE t.forms IS NOT NULL AND k.forms <> t.forms""").format(table, iid))
+    # A deployed schema's target_imports is a view of provenance; there a
+    # check only reports, and rolls back.
+    cursor.execute("SELECT relkind = 'r' FROM pg_class WHERE oid = to_regclass(%s)",
+                   (sql.Identifier(schema, "target_imports").as_string(cursor),))
+    linked = cursor.fetchone()
+    if linked and linked[0]:
+        cursor.execute(sql.SQL("""INSERT INTO {0}.target_imports (tid, iid)
+            SELECT g.keeper, l.iid FROM merged g JOIN {0}.target_imports l ON l.tid = g.tid
+            ON CONFLICT DO NOTHING""").format(table))
+        cursor.execute(sql.SQL("DELETE FROM {}.target_imports l USING merged g WHERE l.tid = g.tid")
+                       .format(table))
+    if _has_relation_in(cursor, schema, "plural_conflicts"):
+        cursor.execute(sql.SQL("""UPDATE {}.plural_conflicts p SET tid = g.keeper FROM merged g
+            WHERE p.tid = g.tid""").format(table))
+    # Checked again, in their new language.
+    if _has_relation_in(cursor, schema, "checked_before"):
+        cursor.execute(sql.SQL("DELETE FROM {}.checked_before c USING moving m WHERE c.tid = m.tid")
+                       .format(table))
+    cursor.execute(sql.SQL("DELETE FROM {}.targets t USING merged g WHERE t.tid = g.tid")
+                   .format(table))
+    cursor.execute(sql.SQL("""UPDATE {}.targets t SET lang = m.lang FROM moving m
+        WHERE t.tid = m.tid AND NOT EXISTS (SELECT 1 FROM merged g WHERE g.tid = m.tid)""")
+                   .format(table))
+    return merged
+
+
+def _move_now(connection, schema, moving):
+    with connection.cursor() as cursor:
+        return _move(cursor, schema, moving)
+
+
 def length_step(source, target):
     """log2 of target length over source length, rounded, or None for a
     short source or an empty target."""
@@ -613,11 +757,25 @@ class Report(object):
         self.weighed = collections.Counter()
         # The targets a rebuild left out, and those it flagged.
         self.left_out = self.flagged = 0
+        # Targets moved to their script's language, by (from, to), and how
+        # many of them were merged into one there (_moves()).
+        self.moved = collections.Counter()
+        self.merged = 0
         # Failures so far, for choosing examples.
         self.seen = collections.Counter()
 
     def failures(self, name):
         return sum(self.by_language[name].values())
+
+    def moved_lines(self):
+        """The targets moved to their script's language, if any: a total,
+        then each move, most first."""
+        if not self.moved:
+            return
+        yield "Moved %d targets to the language of their script (%d merged into one there):" % (
+            sum(self.moved.values()), self.merged)
+        for (lang, new), n in sorted(self.moved.items(), key=lambda item: (-item[1], item[0])):
+            yield "  %s -> %s: %d" % (lang, new, n)
 
     def add(self, name, lang, tid, source, target):
         self.by_language[name][lang] += 1
@@ -855,15 +1013,47 @@ def _check(connection, schema, langs=(), examples=3, names=None, styles=None, wo
     homes = collections.Counter()
     scripts = collections.defaultdict(collections.Counter)
     steps = collections.defaultdict(collections.Counter)
+    # For _moves(): each language's targets by (script word, code), and the
+    # tids of those in another script than its code's.
+    found = collections.defaultdict(collections.Counter)
+    others = collections.defaultdict(lambda: array.array("i"))
     if set(names) & set(MEASURES):
-        for lang, _, source, target, _ in _rows(connection, schema, langs):
+        for lang, tid, source, target, _ in _rows(connection, schema, langs):
             if "script" in names:
                 homes[script(source)] += 1
-                scripts[lang][target_script(source, target, homes.most_common(1)[0][0])] += 1
+                home = homes.most_common(1)[0][0]
+                word = target_script(source, target, home)
+                scripts[lang][word] += 1
+                code, own = _foreign(lang, source, target, word, home)
+                found[lang][word, code or (OWN if own else None)] += 1
+                if code:
+                    others[lang, word].append(tid)
             if "length" in names:
                 steps[lang][length_step(source, target)] += 1
     homes.pop(None, None)
     home = homes.most_common(1)[0][0] if homes else None
+    moves = _moves(found)
+    moving = collections.defaultdict(list)
+    for (lang, word), new in moves.items():
+        moving[new].extend(others[lang, word])
+        # Only those moved: copies and mojibake stay, and are judged there.
+        n = found[lang][word, languages.word_script(word)]
+        scripts[lang][word] -= n
+        scripts[new][word] += n
+    others.clear()
+    merged = _move_now(connection, schema, moving) if moving else 0
+    if langs and moving:
+        # Their targets are checked where they move to, measured with those
+        # already there, which the pass above didn't read.
+        unread = sorted(set(moving) - set(langs))
+        for lang in unread:
+            scripts[lang], steps[lang] = collections.Counter(), collections.Counter()
+        for lang, _, source, target, _ in _rows(connection, schema, unread) if unread else ():
+            if "script" in names:
+                scripts[lang][target_script(source, target, home)] += 1
+            if "length" in names:
+                steps[lang][length_step(source, target)] += 1
+        langs = sorted(set(langs) | set(moving))
     rare = {}
     for lang, counter in scripts.items():
         counter.pop(None, None)
@@ -877,6 +1067,9 @@ def _check(connection, schema, langs=(), examples=3, names=None, styles=None, wo
     checks = Checks(names, home, rare, usual)
 
     report = Report(examples, rng, sample)
+    report.merged = merged
+    for (lang, word), new in moves.items():
+        report.moved[lang, new] += found[lang][word, languages.word_script(word)]
     with connection.cursor() as cursor:
         links = _has_imports(cursor, schema)
         # A rebuild's targets copied with their check bits aren't checked

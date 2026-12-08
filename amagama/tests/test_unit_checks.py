@@ -345,6 +345,186 @@ def test_reject(imported, pg_connection, monkeypatch):
     assert orphans == 0
 
 
+# Santali in Ol Chiki, and in Devanagari.
+OL_CHIKI = [("Open", "ᱡᱷᱤᱡ"), ("Close", "ᱵᱚᱸᱫ"), ("Save", "ᱥᱟᱺᱪᱟᱣ"), ("Delete", "ᱢᱮᱴᱟᱣ")]
+DEVANAGARI = [("Open file", "फ़ाइल खोलें"), ("Close file", "फ़ाइल बंद करें")]
+
+
+def targets(pg_connection):
+    with pg_connection.cursor() as cursor:
+        cursor.execute("""SELECT t.lang, t.text, COUNT(l.iid) FROM en.targets t
+            LEFT JOIN en.target_imports l ON l.tid = t.tid GROUP BY 1, 2 ORDER BY 1, 2""")
+        return cursor.fetchall()
+
+
+def test_mixed_scripts_moved(imported, pg_connection):
+    """A language's targets in another script than its code's go to that
+    script's code, merged into one with the same text there (#3929)."""
+    imported('mediawiki', 'sat', *OL_CHIKI)
+    imported('libreoffice', 'sat', *DEVANAGARI)
+    imported('kde', 'sat@devanagari', DEVANAGARI[0])
+    report = unit_checks.reject(pg_connection, 'en')
+    assert report.moved == {('sat', 'sat_devanagari'): 2}
+    assert report.merged == 1
+    assert report.left_out == 0
+    assert list(report.moved_lines()) == [
+        "Moved 2 targets to the language of their script (1 merged into one there):",
+        "  sat -> sat_devanagari: 2"]
+    assert targets(pg_connection) == sorted(
+        [('sat', target, 1) for _, target in OL_CHIKI]
+        + [('sat_devanagari', 'फ़ाइल खोलें', 2), ('sat_devanagari', 'फ़ाइल बंद करें', 1)])
+
+
+@pytest.mark.parametrize("kept, conflicts", [
+    (None, []),
+    (["फ़ाइल खोलें", "फ़ाइलें खोलें"], [(["फ़ाइल खोलें", "फ़ाइलों खोलें"], 2)]),
+])
+def test_merged_plural_keeps_its_forms(imported, pg_connection, kept, conflicts):
+    imported('mediawiki', 'sat', *OL_CHIKI)
+    imported('libreoffice', 'sat', *DEVANAGARI)
+    imported('kde', 'sat@devanagari', DEVANAGARI[0])
+    moved = ["फ़ाइल खोलें", "फ़ाइलों खोलें"]
+    with pg_connection.cursor() as cursor:
+        cursor.execute("UPDATE en.targets SET forms = %s, nplurals = 2 "
+                       "WHERE lang = 'sat' AND text = %s", (moved, DEVANAGARI[0][1]))
+        cursor.execute("UPDATE en.targets SET forms = %s, nplurals = %s "
+                       "WHERE lang = 'sat_devanagari'", (kept, 2 if kept else None))
+    pg_connection.commit()
+    unit_checks.reject(pg_connection, 'en')
+    with pg_connection.cursor() as cursor:
+        cursor.execute("SELECT tid, forms FROM en.targets WHERE lang = 'sat_devanagari' "
+                       "AND text = %s", (DEVANAGARI[0][1],))
+        tid, forms = cursor.fetchone()
+        cursor.execute("SELECT forms, nplurals FROM en.plural_conflicts WHERE tid = %s", (tid,))
+        assert cursor.fetchall() == conflicts
+    assert forms == (kept or moved)
+
+
+def test_merged_plural_without_imports(imported, pg_connection):
+    imported('mediawiki', 'sat', *OL_CHIKI)
+    imported('libreoffice', 'sat', *DEVANAGARI)
+    imported('kde', 'sat@devanagari', DEVANAGARI[0])
+    with pg_connection.cursor() as cursor:
+        cursor.execute("UPDATE en.targets SET forms = ARRAY[text, text || 'ं'], nplurals = 2 "
+                       "WHERE text = %s", (DEVANAGARI[0][1],))
+        cursor.execute("UPDATE en.targets SET forms = ARRAY[text, text] "
+                       "WHERE text = %s AND lang = 'sat_devanagari'", (DEVANAGARI[0][1],))
+        cursor.execute("DROP TABLE en.target_imports")
+    pg_connection.commit()
+    report = unit_checks.reject(pg_connection, 'en')
+    assert report.merged == 1
+    with pg_connection.cursor() as cursor:
+        cursor.execute("SELECT iid, nplurals FROM en.plural_conflicts")
+        assert cursor.fetchall() == [(None, 2)]
+
+
+def test_filtered_check_measures_where_moved(imported, monkeypatch):
+    """A destination language outside the chosen ones is measured with its
+    own targets too: here they make its Ol Chiki one a rare script."""
+    monkeypatch.setattr(unit_checks, "SCRIPT_MIN_TARGETS", 0)
+    monkeypatch.setattr(unit_checks, "SCRIPT_MIN_SHARE", 0.25)
+    imported('mediawiki', 'sat', *OL_CHIKI)
+    imported('libreoffice', 'sat', *DEVANAGARI)
+    imported('kde', 'sat@devanagari', ('Copy', 'कॉपी करें'), ('Paste', 'चिपकाएँ'),
+             ('Cut', 'काटें'), ('Undo', 'ᱫᱚᱦᱲᱟ'))
+    output = check('-t', 'sat')
+    assert "  sat -> sat_devanagari: 2" in output
+    assert "script: 1 " in output
+
+
+def test_left_behind_judged_where_they_stay(imported, pg_connection, monkeypatch):
+    """Mojibake that isn't moved with its script's targets is measured
+    against what stays: here a rare script, left out."""
+    monkeypatch.setattr(unit_checks, "SCRIPT_MIN_TARGETS", 0)
+    monkeypatch.setattr(unit_checks, "SCRIPT_MIN_SHARE", 0.25)
+    imported('odd', 'sat', *OL_CHIKI, ('Remove', 'Hatao'), ('Rename', 'Nam badlao'),
+             ('Open file', 'ã¯å°ãªã'))
+    report = unit_checks.reject(pg_connection, 'en')
+    assert report.moved == {('sat', 'sat_latin'): 2}
+    assert report.left_out == 1
+
+
+def test_mixed_scripts_previewed(imported, pg_connection):
+    imported('mediawiki', 'sat', *OL_CHIKI)
+    imported('libreoffice', 'sat', *DEVANAGARI)
+    output = check()
+    assert "Moved 2 targets to the language of their script (0 merged into one there):" in output
+    assert "  sat -> sat_devanagari: 2" in output
+    # A check changes nothing.
+    assert {lang for lang, _, _ in targets(pg_connection)} == {'sat'}
+
+
+def test_mixed_scripts_previewed_when_deployed(imported, pg_connection):
+    imported('mediawiki', 'sat', *OL_CHIKI)
+    imported('libreoffice', 'sat', *DEVANAGARI)
+    imported('kde', 'sat@devanagari', DEVANAGARI[0])
+    result = CliRunner().invoke(manage, ('deploy_db',), input='y\n')
+    assert result.exit_code == 0, result.output
+    output = check()
+    assert "Moved 2 targets to the language of their script (1 merged into one there):" in output
+    assert {lang for lang, _, _ in targets(pg_connection)} == {'sat', 'sat_devanagari'}
+    assert len(targets(pg_connection)) == 7
+
+
+def test_mixed_scripts_checked_where_moved(imported):
+    imported('mediawiki', 'sat', *OL_CHIKI)
+    imported('libreoffice', 'sat', *DEVANAGARI)
+    imported('gnome', 'af', ('Open', 'Oop'))
+    output = check('-t', 'sat')
+    assert "Checked 'en': 6 targets in 2 languages." in output
+
+
+def test_kurdish_in_arabic_script_is_sorani(imported, pg_connection):
+    imported('kde', 'ku', ('Open', 'Veke'), ('Close', 'Bigire'), ('Save', 'Tomar bike'),
+             ('Delete', 'Jê bibe'))
+    imported('crowdin', 'ku', ('Cancel', 'ڕەتکردنەوە'))
+    report = unit_checks.reject(pg_connection, 'en')
+    assert report.moved == {('ku', 'ckb'): 1}
+
+
+@pytest.mark.parametrize("units", [
+    # Written in another script all along: its code's is under MIXED_MIN_SHARE.
+    [("Open", "Kholo"), ("Close", "Bondo"), ("Save", "Rakho")],
+    # Names and codes kept as the source has them.
+    OL_CHIKI + [("GMail", "GMail"), ("%d ms", "%d ms")],
+    # Mojibake: UTF-8 read as Latin-1, with bytes lost.
+    OL_CHIKI + [("Open file", "ã¯å°ãªã")],
+])
+def test_mixed_scripts_kept(imported, pg_connection, units):
+    imported('odd', 'sat', *units)
+    report = unit_checks.reject(pg_connection, 'en')
+    assert not report.moved
+    assert {lang for lang, _, _ in targets(pg_connection)} == {'sat'}
+
+
+@pytest.mark.parametrize("source, target, expected", [
+    ("Close", "ᱵᱚᱸᱫ", "olck"),
+    ("Close file", "फ़ाइल बंद करें", "deva"),
+    ("Casablanca", "Kasablanka", "latn"),
+    ("Pike", "Pike", None),
+    ("M/y", "y-MM", None),
+    ("Open file", "ã¯å°ãªã", None),
+    ("Open", "", None),
+])
+def test_other_script(source, target, expected):
+    word = target_script(source, target, "LATIN")
+    assert unit_checks.other_script(source, target, word, "LATIN") == expected
+
+
+@pytest.mark.parametrize("lang, code, expected", [
+    ("sat", "deva", "sat_devanagari"),
+    ("mni", "mtei", "mni_mtei"),
+    ("uz_cyrillic", "latn", "uz"),
+    ("sr", "latn", "sr_latin"),
+    ("pt_br", "cyrl", "pt_br_cyrillic"),
+    ("ku", "arab", "ckb"),
+    ("sr", "cyrl", None),
+    ("ca_valencia", "arab", None),
+])
+def test_recoded(lang, code, expected):
+    assert unit_checks.recoded(lang, code) == expected
+
+
 def test_reject_flags(imported, pg_connection):
     imported('gnome', 'af', ('Open the %s file now', 'Maak lêer oop'),
              ('DO YOU WANT TO SAVE?', 'DO YOU WANT TO SAVE?'),

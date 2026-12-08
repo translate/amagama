@@ -16,6 +16,7 @@ Translation Project use, with ISO 639's shortest code for the language, or
 its macrolanguage's for the languages MACROLANGUAGES lists (cmn is zh).
 """
 
+import collections
 import functools
 import re
 
@@ -141,8 +142,9 @@ def _short(lang):
 # becomes a POSIX @modifier, so text in two scripts of one language stays
 # apart: sr-Latn is sr@latin, aeb-Latn aeb@latin. The usual script is CLDR's
 # likely one (usual_script()), but where projects write the language in
-# another: Crimean Tatar's is Latin, not Cyrillic (#3928).
-USUAL_SCRIPTS = {"crh": "latn"}
+# another: Crimean Tatar's is Latin, not Cyrillic (#3928), as are
+# Karakalpak's and Tachelhit's (#3929).
+USUAL_SCRIPTS = {"crh": "latn", "kaa": "latn", "shi": "latn"}
 
 
 @functools.cache
@@ -159,6 +161,68 @@ def _likely_scripts():
 def usual_script(lang):
     """lang's usual script, a lower-case ISO 15924 code, or None if unknown."""
     return USUAL_SCRIPTS.get(lang) or _likely_scripts().get(lang)
+
+
+# Unicode character names' first words (amagama.unit_checks.script()) for
+# a script whose CLDR name starts otherwise, or which starts several (#3929).
+SCRIPT_WORDS = {"BENGALI": "beng",  # codespell:ignore beng
+                "CANADIAN": "cans", "CJK": "hani", "IDEOGRAPHIC": "hani",
+                "KATAKANA-HIRAGANA": "kana", "HENTAIGANA": "hira", "LISU": "lisu",
+                "MANDAIC": "mand", "MEETEI": "mtei", "MIAO": "plrd", "NUSHU": "nshu",
+                "ORIYA": "orya", "SAURASHTRA": "saur", "WARANG": "wara", "OL": "olck",
+                "GEORGIAN": "geor"}
+
+# Scripts whose text is in several of Unicode's: Japanese is kanji and kana.
+SCRIPT_SETS = {"jpan": {"hani", "hira", "kana"}, "kore": {"hang", "hani"}, "hans": {"hani"},
+               "hant": {"hani"}, "hanb": {"hani", "bopo"}, "kana": {"hani", "hira", "kana"},
+               "hira": {"hani", "hira", "kana"}, "aran": {"arab"}}
+
+# A language in another script that has a code of its own: Kurdish in
+# Arabic script is Sorani (#3929).
+SCRIPT_LANGUAGES = {("ku", "arab"): "ckb"}
+
+
+@functools.cache
+def _word_scripts():
+    words = collections.defaultdict(set)
+    for code, name in Locale("en").scripts.items():
+        if re.fullmatch(r"[A-Z][a-z]{3}", code):
+            words[name.upper().split(" ")[0].replace("\u2019", "")].add(code.lower())
+    found = {word: codes.pop() for word, codes in words.items() if len(codes) == 1}
+    found.update(SCRIPT_WORDS)
+    return found
+
+
+def word_script(word):
+    """The lower-case ISO 15924 code of the script a Unicode character name's
+    first word (LATIN, OL, CJK) gives, or None."""
+    return _word_scripts().get(word)
+
+
+def stored_parts(name):
+    """A stored language's (language, region, script, variant), each but the
+    first None if absent: sr_latin is ("sr", None, "latn", None)."""
+    lang, *rest = name.split("_")
+    region = script = variant = None
+    for part in rest:
+        if part in _script_codes():
+            script = _script_codes()[part]
+        elif re.fullmatch(r"[a-z]{2}|\d{3}", part) and region is None:
+            region = part
+        else:
+            variant = part
+    return lang, region, script, variant
+
+
+@functools.lru_cache(maxsize=4096)
+def scripts_of(name):
+    """The scripts a stored language's text is written in (a set of
+    lower-case ISO 15924 codes), or None if unknown."""
+    lang, region, script, _ = stored_parts(name)
+    script = script or usual_script(lang)
+    if lang == "zh" and region in CHINESE_REGIONS:
+        script = "hant"
+    return frozenset(SCRIPT_SETS.get(script, {script})) if script else None
 
 
 # The script a code's text is in when it names none, where that isn't the
@@ -214,6 +278,8 @@ VARIETIES = {"roa-tara": "nap@tara", "nap-x-tara": "nap@tara", "roa@tara": "nap@
 
 # Chinese scripts are left to the region: their usual one if there's none.
 CHINESE = {"hans": "CN", "hant": "TW"}
+# Regions whose Chinese is in traditional characters.
+CHINESE_REGIONS = {"tw", "hk", "mo"}
 
 VARIANTS = {"valencia": "@valencia", "tarask": "@tarask"}
 

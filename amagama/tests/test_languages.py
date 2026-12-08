@@ -9,6 +9,7 @@
 import pytest
 
 from amagama.tests import test_pairing
+from amagama.updater import languages
 from amagama.tests.test_updater import block
 from amagama.updater.languages import (MACROLANGUAGES, described, is_android_locale,
                                        map_language, normalise_language, not_language)
@@ -325,3 +326,27 @@ def test_macrolanguages():
     for code, macrolanguage in MACROLANGUAGES.items():
         assert normalise_language(code) == macrolanguage + ("@latin" if code == "gom" else "")
         assert aliases.get(code, macrolanguage if code == "zlm" else None) == macrolanguage
+
+
+@pytest.mark.parametrize("name, parts, scripts", [
+    ("sat", ("sat", None, None, None), {"olck"}),
+    ("sat_devanagari", ("sat", None, "deva", None), {"deva"}),
+    ("mni_mtei", ("mni", None, "mtei", None), {"mtei"}),
+    ("ja", ("ja", None, None, None), {"hani", "hira", "kana"}),
+    ("zh_tw", ("zh", "tw", None, None), {"hani"}),
+    ("ks_aran", ("ks", None, "aran", None), {"arab"}),
+    ("be_tarask", ("be", None, None, "tarask"), {"cyrl"}),
+    ("shi", ("shi", None, None, None), {"latn"}),
+    ("qaa", ("qaa", None, None, None), None),
+])
+def test_scripts_of(name, parts, scripts):
+    assert languages.stored_parts(name) == parts
+    assert languages.scripts_of(name) == (frozenset(scripts) if scripts else None)
+
+
+@pytest.mark.parametrize("word, code", [
+    ("LATIN", "latn"), ("DEVANAGARI", "deva"), ("OL", "olck"), ("MEETEI", "mtei"),
+    ("BENGALI", "beng"),  # codespell:ignore beng
+    ("CJK", "hani"), ("GEORGIAN", "geor"), ("ROMAN", None)])
+def test_word_script(word, code):
+    assert languages.word_script(word) == code

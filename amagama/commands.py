@@ -562,6 +562,8 @@ def check_units(source_langs, target_langs, examples, top, ttk, names, workers, 
                 weigh)
             out("Checked '%s': %d targets in %d languages." % (
                 slang, report.targets, len(report.languages)))
+            for line in report.moved_lines():
+                out(line)
             if table is not None:
                 for row in report.source_table(slang, names, header=not n):
                     table.write("\t".join(str(field) for field in row) + "\n")
