@@ -31,6 +31,7 @@ from translate.storage import factory, po, poheader, tmx, xliff
 from translate.storage.base import TranslationStore, TranslationUnit
 
 from amagama.updater import aresource_compat  # noqa: F401 - patches the Android reader
+from amagama.updater import arb_compat  # noqa: F401 - patches ARB's null keys
 from amagama.updater import dtd_compat  # noqa: F401 - patches DTD character references
 from amagama.updater import php_compat  # noqa: F401 - patches PHP's string escapes
 
