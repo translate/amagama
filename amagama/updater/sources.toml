@@ -460,6 +460,51 @@ licence = "MPL-2.0"
 # Each file is generated on request.
 pause = 5
 
+# Translate.org.za's Pootle translations of Mozilla's products
+# (mozilla.locamotion.org), as PO, to 2016-17 (#3987): many small languages,
+# and Firefox's only translations in the South African languages Mozilla
+# has since retired (zu nso tn st ts ss ve nr). They no longer change. Below
+# the live mozilla block, whose current translations rank first.
+[[block]]
+name = "translate-mozilla"
+title = "Mozilla (Translate.org.za)"
+source = "git"
+checker = "mozilla"
+url = "https://github.com/translate/mozilla-l10n"
+ref = "master"
+files = ["{lang}/**/*.po"]
+# Pirate English; Valencian; Hognorsk, a written norm of Nynorsk, kept apart.
+# The folders for an uncoded language and a private-use code are left out.
+languages = {"en-ARRR" = "", "roa-ES-val" = "ca@valencia", "nn-hognorsk" = "nn@hognorsk"}
+licence = "MPL-2.0"
+min_age_days = 365
+weight = 0.8
+
+[[block]]
+name = "translate-mozilla-websites"
+title = "Mozilla websites (Translate.org.za)"
+source = "git"
+checker = "mozilla"
+url = "https://github.com/translate/mozilla-lang"
+ref = "master"
+files = ["{lang}/**/*.po"]
+licence = "MPL-2.0"
+min_age_days = 365
+weight = 0.8
+tags = ["docs"]
+
+[[block]]
+name = "translate-mozilla-gaia"
+title = "Firefox OS (Translate.org.za)"
+source = "git"
+checker = "mozilla"
+url = "https://github.com/translate/mozilla-gaia"
+ref = "master"
+files = ["{lang}/**/*.po"]
+licence = "MPL-2.0"
+min_age_days = 365
+weight = 0.8
+
 [[block]]
 name = "yast"
 title = "YaST"

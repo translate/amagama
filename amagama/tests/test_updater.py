@@ -390,9 +390,27 @@ class TestSourcesFile(object):
         assert [map_language(code, block.languages) for code in ("chs", "cht", "brh", "ger")] \
             == ["zh_CN", "zh_TW", None, "de"]
 
+    def test_translate_mozilla(self):
+        """Translate.org.za's Pootle translations of Mozilla's products are
+        read as PO, ranked below the live mozilla block (#3987)."""
+        by_name = {block.name: block for block in load_sources()}
+        live = by_name["mozilla"]
+        for name in ("translate-mozilla", "translate-mozilla-websites", "translate-mozilla-gaia"):
+            block = by_name[name]
+            assert block.enabled
+            assert block.selection.mask_texts == ["{lang}/**/*.po"]
+            assert block.weight < live.weight
+            assert block.selection.select("nso/browser/chrome/browser/browser.properties.po",
+                                          None) == "nso"
+            assert block.selection.select("templates/browser.properties.pot", None) is None
+        assert "docs" in by_name["translate-mozilla-websites"].tags
+        languages = by_name["translate-mozilla"].languages
+        assert languages["roa-ES-val"] == "ca@valencia"
+        assert languages["en-ARRR"] == ""
+
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 4724
+        assert len(blocks) == 4727
         assert (blocks[0].name, blocks[0].title, blocks[0].source) == \
             ("legacy-2019", "Legacy OSS", "snapshot")
         assert [block.name for block in blocks[1:9]] == ["gnome-%d" % n for n in range(44, 52)]
