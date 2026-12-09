@@ -375,6 +375,31 @@ def test_mixed_scripts_moved(imported, pg_connection):
         + [('sat_devanagari', 'फ़ाइल खोलें', 2), ('sat_devanagari', 'फ़ाइल बंद करें', 1)])
 
 
+def test_moved_to_a_new_language_measured(imported, pg_connection):
+    """Targets moved to a language with none of its own are measured there
+    before they're checked, in a check of every language (#3991): the
+    length check needs the language's usual length."""
+    long_ol_chiki = [(en * 3, ol) for en, ol in OL_CHIKI]
+    long_devanagari = [("Open the selected file now", "चुनी गई फ़ाइल अभी खोलें"),
+                       ("Close the selected file now", "चुनी गई फ़ाइल अभी बंद करें"),
+                       ("Save the selected file now", "चुनी गई फ़ाइल अभी सहेजें"),
+                       # Eight times as long as its English: a length failure,
+                       # judged by the moved targets' usual length.
+                       ("Print the selected file now", "चुनी गई फ़ाइल अभी छापें " * 8)]
+    imported('mediawiki', 'sat', *long_ol_chiki)
+    imported('libreoffice', 'sat', *long_devanagari)
+    report = unit_checks.reject(pg_connection, 'en', names=["length"])
+    assert report.moved == {('sat', 'sat_devanagari'): 4}
+    assert report.failures("length") == 1
+    assert {lang for lang, _, _ in targets(pg_connection)} == {'sat', 'sat_devanagari'}
+
+
+def test_length_check_without_a_measure():
+    """A language with no usual length isn't judged by length (#3991)."""
+    checks = unit_checks.Checks(["length"], usual={})
+    assert checks.mask("xx", None, "Open the selected file now", "x" * 200) == 0
+
+
 @pytest.mark.parametrize("kept, conflicts", [
     (None, []),
     (["फ़ाइल खोलें", "फ़ाइलें खोलें"], [(["फ़ाइल खोलें", "फ़ाइलों खोलें"], 2)]),
