@@ -55,9 +55,11 @@ def _unescape(match):
     return pypo.po_unescape_map.get(value) or _C_ESCAPES.get(value[1], value[1])
 
 
-# Patched unless Translate Toolkit reads each escape added here: 3.21.1 reads
-# \a but still drops the backslash of an octal or hex escape.
-if pypo.unescape(r"\a\b\f\v\101\x41") != "\a\b\f\vAA":
+# Patched unless Translate Toolkit reads each escape as here: 3.21.1 reads \a
+# but drops the backslash of an octal or hex escape; 3.21.3 reads those for
+# 1-127 but still drops the backslash of \0 and \xe9, kept as written here
+# (#3993).
+if pypo.unescape(r"\a\b\f\v\101\x41\0\xe9") != "\a\b\f\vAA\\0\\xe9":
     pypo.po_unescape_re = _escape
     pypo.unescapehandler = _unescape
     pypo._unquotefrompo.cache_clear()
