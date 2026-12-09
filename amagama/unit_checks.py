@@ -523,7 +523,10 @@ class Checks(object):
             mask |= self.bits["script"]
         if "length" in self.bits:
             step = length_step(source, target)
-            if step is not None and abs(step - self.usual[lang]) >= LENGTH_MAX_STEPS:
+            usual = self.usual.get(lang)
+            # A language with no measure (none of its targets long enough)
+            # isn't judged by length (#3991).
+            if step is not None and usual is not None and abs(step - usual) >= LENGTH_MAX_STEPS:
                 mask |= self.bits["length"]
         if self.ttk:
             longest = max(len(source), len(target))
@@ -1071,18 +1074,21 @@ def _check(connection, schema, langs=(), examples=3, names=None, styles=None, wo
         scripts[new][word] += n
     others.clear()
     merged = _move_now(connection, schema, moving) if moving else 0
-    if langs and moving:
-        # Their targets are checked where they move to, measured with those
-        # already there, which the pass above didn't read.
-        unread = sorted(set(moving) - set(langs))
-        for lang in unread:
+    if moving:
+        # Every language targets moved from or to is measured again after the
+        # move: one the pass above didn't read (outside langs, or with no
+        # targets of its own before, mt_devanagari) has no measures, and the
+        # others' changed (#3991).
+        affected = sorted(set(moving) | {lang for lang, _ in moves})
+        for lang in affected:
             scripts[lang], steps[lang] = collections.Counter(), collections.Counter()
-        for lang, _, source, target, _, _ in _rows(connection, schema, unread) if unread else ():
+        for lang, _, source, target, _, _ in _rows(connection, schema, affected):
             if "script" in names:
                 scripts[lang][target_script(source, target, home)] += 1
             if "length" in names:
                 steps[lang][length_step(source, target)] += 1
-        langs = sorted(set(langs) | set(moving))
+        if langs:
+            langs = sorted(set(langs) | set(moving))
     rare = {}
     for lang, counter in scripts.items():
         counter.pop(None, None)
