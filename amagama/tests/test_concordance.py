@@ -287,3 +287,15 @@ def test_without_pg_trgm(amagama_config, tmp_path, monkeypatch, pg_connection):
         cursor.execute("SELECT to_regclass('en.sources_concordance_idx')")
         assert cursor.fetchone()[0] is None
     assert sources(search("rofil")) == ["Profile"]
+
+
+def test_decomposed_dotted_capital_i():
+    """Turkish text with a decomposed dotted capital I (I + U+0307) is found
+    as the composed one is, by the vendored matcher (#3988)."""
+    import unicodedata
+    from amagama.vendored import concordance as phrases
+    langs = {"source": "tr", "target": "en"}
+    for text in ("İstanbul", unicodedata.normalize("NFD", "İstanbul")):
+        hit = phrases.Query("istanbul", langs=langs).find(text, "tr")
+        # The whole word, the decomposed I and its dot both in it.
+        assert hit.spans == ((0, len(text)),) and hit.whole
