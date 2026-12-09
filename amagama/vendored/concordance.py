@@ -84,23 +84,49 @@ def _is_word(char):
 
 def _fold(text, case, rule=None, accents=True):
     """(text in NFKD, case folded with rule unless case, without accents
-    unless accents, offset in text of each of its characters or None for
-    the same offsets)."""
+    unless accents, (start, end) in text of each of its characters or None
+    for the same offsets)."""
     if text.isascii() and (case or rule != textfold.TURKIC_I):
         return (text if case else text.lower()), None
+    turkic = not case and rule == textfold.TURKIC_I
     pieces = []
     where = []
-    for i, char in enumerate(text):
-        if not case and rule == textfold.TURKIC_I:
-            char = textfold.lower(char, 'tr')
-        piece = unicodedata.normalize('NFKD', char)
-        if not case:
-            piece = unicodedata.normalize('NFKD', piece.casefold())
-        if not accents:
-            piece = ''.join(c for c in piece if not _is_mark(c))
-        pieces.append(piece)
-        where.extend([i] * len(piece))
+    i = 0
+    while i < len(text):
+        end = i + 1
+        chars = text[i]
+        if turkic:
+            end, chars = _dotted_capital_i(text, i)
+        for char in chars:
+            if turkic:
+                char = textfold.lower(char, 'tr')
+            piece = unicodedata.normalize('NFKD', char)
+            if not case:
+                piece = unicodedata.normalize('NFKD', piece.casefold())
+            if not accents:
+                piece = ''.join(c for c in piece if not _is_mark(c))
+            pieces.append(piece)
+            where.extend([(i, end)] * len(piece))
+        i = end
     return ''.join(pieces), where
+
+
+def _dotted_capital_i(text, i):
+    """(end, characters) of the letter at i in text: an I with a dot
+    above (U+0307) before any other mark above is "İ" and its other
+    marks, so that a decomposed İ folds to i, not to ı and a dot."""
+    end = i + 1
+    if unicodedata.normalize('NFD', text[i])[0] != 'I':
+        return end, text[i]
+    while end < len(text) and unicodedata.combining(text[end]):
+        end += 1
+    letter = unicodedata.normalize('NFD', text[i:end])
+    for n, mark in enumerate(letter[1:], 1):
+        if unicodedata.combining(mark) == 230:
+            if mark == '\u0307':
+                return end, '\u0130' + letter[1:n] + letter[n + 1 :]
+            break
+    return i + 1, text[i]
 
 
 class Query:
@@ -236,7 +262,7 @@ def _bounded(folded, start, end, needle):
 def _original(where, start, end):
     if where is None:
         return start, end
-    return where[start], where[end - 1] + 1
+    return where[start][0], where[end - 1][1]
 
 
 def _raw(offsets, first, last):
