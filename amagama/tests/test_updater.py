@@ -20,6 +20,7 @@ import pytest
 from click.testing import CliRunner
 
 from amagama.cli import manage
+from amagama.source_options import SourceOptions
 from amagama.updater import compressed, fetchers, sources
 from amagama.updater.fetchers import DamnedLies, FetchError, Git, combine
 from amagama.updater.languages import map_language
@@ -418,6 +419,22 @@ class TestSourcesFile(object):
         assert {code: map_language(code, block.languages)
                 for code in ("ch-CHS", "pt-POR", "pt-LSB", "pt-TPO")} == {
             "ch-CHS": "zh_CN", "pt-POR": "pt_BR", "pt-LSB": "pt_BR", "pt-TPO": "pt"}
+
+    def test_legacy_ranks_below_current(self):
+        """Legacy OSS ranks just below current blocks: a tie goes to the
+        current one, a weaker current match doesn't beat it (#4003)."""
+        weights = {block.name: block.weight for block in load_sources() if block.weight != 1}
+        assert weights["legacy-2019"] == 0.9
+
+        def top(*results):
+            return SourceOptions().choose([dict(r) for r in results], 5, weights)[0]["target"]
+        legacy = {"target": "old", "quality": 100, "sources": ["legacy-2019"]}
+        assert top(legacy, {"target": "new", "quality": 100, "sources": ["kde"]}) == "new"
+        assert top(legacy, {"target": "near", "quality": 89, "sources": ["kde"]}) == "old"
+        # Found in a current block too, a legacy translation takes its weight.
+        both = dict(legacy, sources=["kde", "legacy-2019"])
+        assert top({"target": "near", "quality": 95, "sources": ["gnome-51"]}, both) == "old"
+        assert top({"target": "near", "quality": 95, "sources": ["gnome-51"]}, legacy) == "near"
 
     def test_shipped_sources(self):
         blocks = load_sources()

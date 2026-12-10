@@ -24,6 +24,10 @@ name = "legacy-2019"
 title = "Legacy OSS"
 source = "snapshot"
 snapshot = "legacy"
+# A 2014 harvest: just below current blocks, so a current project's
+# translation wins a tie, but an exact legacy match still beats a weaker
+# current one (#4003).
+weight = 0.9
 
 [[block]]
 name = "gnome-{version}"
