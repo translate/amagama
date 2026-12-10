@@ -438,12 +438,14 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 4727
+        assert len(blocks) == 4728
         assert (blocks[0].name, blocks[0].title, blocks[0].source) == \
             ("legacy-2019", "Legacy OSS", "snapshot")
-        assert [block.name for block in blocks[1:9]] == ["gnome-%d" % n for n in range(44, 52)]
-        assert {block.title for block in blocks[1:9]} == {"GNOME"}
-        assert blocks[8].display_title == "GNOME 51"
+        assert (blocks[1].name, blocks[1].display_title, blocks[1].source, blocks[1].weight) == \
+            ("legacy-2012", "Legacy OSS 2012", "git", 0.8)
+        assert [block.name for block in blocks[2:10]] == ["gnome-%d" % n for n in range(44, 52)]
+        assert {block.title for block in blocks[2:10]} == {"GNOME"}
+        assert blocks[9].display_title == "GNOME 51"
         assert blocks[0].display_title == "Legacy OSS"
 
     @pytest.mark.parametrize("text, error", [
