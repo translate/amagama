@@ -30,6 +30,19 @@ snapshot = "legacy"
 weight = 0.9
 
 [[block]]
+name = "legacy-2012"
+title = "Legacy OSS"
+version = "2012"
+# The translations amaGama's database before legacy-2019 has and it
+# hasn't: an older harvest, one TMX per language, kept on the live host.
+# Below legacy-2019, so they only fill gaps (#4007).
+source = "git"
+url = "file:///srv/amagama/local/legacy-2012.git"
+ref = "main"
+files = ["{lang}.tmx"]
+weight = 0.8
+
+[[block]]
 name = "gnome-{version}"
 title = "GNOME"
 source = "damned-lies"
