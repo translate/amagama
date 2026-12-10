@@ -409,12 +409,15 @@ class TestSourcesFile(object):
         assert languages["roa-ES-val"] == "ca@valencia"
         assert languages["en-ARRR"] == ""
 
-    def test_organized_app_chinese(self):
-        """organized-app's ch-CHS, a Jehovah's Witnesses code, is Chinese
-        Simplified, not Chamorro (#4001)."""
+    def test_organized_app_languages(self):
+        """organized-app's Jehovah's Witnesses codes: ch-CHS is Chinese
+        Simplified, not Chamorro (#4001); pt-POR and pt-LSB are Brazilian
+        Portuguese, pt-TPO European (#4004)."""
         block = {block.name: block for block in load_sources()}["crowdin-organized-app-locales"]
         assert block.selection.select("src/locales/ch-CHS/activities.json", None) == "ch-CHS"
-        assert map_language("ch-CHS", block.languages) == "zh_CN"
+        assert {code: map_language(code, block.languages)
+                for code in ("ch-CHS", "pt-POR", "pt-LSB", "pt-TPO")} == {
+            "ch-CHS": "zh_CN", "pt-POR": "pt_BR", "pt-LSB": "pt_BR", "pt-TPO": "pt"}
 
     def test_shipped_sources(self):
         blocks = load_sources()
