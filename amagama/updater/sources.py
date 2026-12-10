@@ -300,13 +300,15 @@ class Block(object):
         """Whether the source may differ from the last fetch.
 
         A copy younger than min_age_days isn't checked at all, unless its
-        languages are mapped otherwise since (remapped()) or it has a template
-        since (untemplated()). A source without
+        languages are mapped otherwise since (remapped()), it has a template
+        since (untemplated()) or it selects files otherwise since
+        (reselected()). A source without
         a usable fingerprint counts as changed once its copy is max_age_days
         old; fetch() then tells whether it really did.
         """
         state = self.state(cache_dir)
-        if state is None or self.remapped(state) or self.untemplated(state):
+        if state is None or self.remapped(state) or self.untemplated(state) \
+                or self.reselected(state):
             return True
         fetched = datetime.datetime.fromisoformat(state["fetched"])
         age = datetime.datetime.now(datetime.timezone.utc) - fetched
@@ -330,6 +332,17 @@ class Block(object):
         return self.template is not None and any(
             len(entry) < 3 or entry[2] != self.template_for(entry[0])
             for entry in state.get("files", ()))
+
+    def reselected(self, state):
+        """Whether the block selects files otherwise than its last fetch
+        (state) did: files or exclude changed since, which only a fetch applies,
+        and a rotating block's carried languages wouldn't get until due
+        (#3995). A fetch from before selections were recorded counts only when
+        a file it took isn't selected now: a widened selection isn't seen."""
+        recorded = state.get("selection")
+        if recorded is not None:
+            return recorded != self.selection.recorded()
+        return any(not self.selection.selects(entry[0]) for entry in state.get("files", ()))
 
     def remapped(self, state):
         """Whether the block's languages map a code its last fetch (state)
@@ -403,9 +416,10 @@ class Block(object):
         listed = (previous or {}).get("language_count")
         if self.rotates and (not available or listed and len(available) < listed / 2):
             raise FetchError("%d languages listed, %d last time" % (len(available), listed or 0))
-        # A mapping changed, or a template given, since applies to every
-        # language, due or not.
-        every = previous is not None and (self.remapped(previous) or self.untemplated(previous))
+        # A mapping changed, a template given or a selection changed since
+        # applies to every language, due or not.
+        every = previous is not None and (self.remapped(previous) or self.untemplated(previous)
+                                          or self.reselected(previous))
         due = self.due(previous, available) if self.rotates and not every else None
         final = self.directory(cache_dir)
         new = final + ".new"
@@ -546,6 +560,7 @@ class Block(object):
             "fetches": (previous or {}).get("fetches", 0) + 1,
             "fetched": now,
             "files": sorted(files),
+            "selection": self.selection.recorded(),
             "hashes": hashes,
             "unknown_languages": sorted(unknown),
             "skipped_languages": sorted(skipped),

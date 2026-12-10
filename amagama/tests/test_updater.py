@@ -1125,6 +1125,34 @@ class TestCheck(object):
                       languages={"pb": "pt_BR", "zu": "zu"})
         assert run(again, "--check").output == "x\n"
 
+    def test_selection_changed(self, run, git_repo):
+        """files or exclude changed since the last fetch is a change, even
+        while the block rests: only a fetch applies it (#3995)."""
+        repo, git = git_repo
+        (repo / "extra").mkdir()
+        (repo / "extra/xh.po").write_text("xh")
+        git("add", ".")
+        git("commit", "-q", "-m", "extra")
+        text = block("x", "git", url=repo.as_uri(), files=["po/{lang}.po"], min_age_days=10)
+        run(text)
+        assert run(text, "--check").output == ""
+        widened = block("x", "git", url=repo.as_uri(), min_age_days=10,
+                        files=["po/{lang}.po", "extra/{lang}.po"])
+        assert run(widened, "--check").output == "x\n"
+        run(widened, "--block", "x")
+        assert fetched(run.cache, "x") == [
+            ("extra/xh.po", "xh"), ("po/af.po", "af"), ("po/zu.po", "zu")]
+        assert run(widened, "--check").output == ""
+        run(text, "--block", "x")
+        excluded = block("x", "git", url=repo.as_uri(), files=["po/{lang}.po"], min_age_days=10,
+                         exclude=["po/zu.po"])
+        assert run(excluded, "--check").output == "x\n"
+        run(excluded, "--block", "x")
+        assert fetched(run.cache, "x") == [("po/af.po", "af")]
+        assert run(excluded, "--check").output == ""
+        # Taking it in again is a change too.
+        assert run(text, "--check").output == "x\n"
+
     def test_template_given(self, run, git_repo):
         """A template given since the last fetch is a change, even while the
         block rests: only a fetch records each file's English (#3902)."""
@@ -1355,6 +1383,44 @@ class TestRotation(object):
         state = json.loads((run.cache / "tp/fetched.json").read_text())
         assert state["skipped_languages"] == ["st"]
         assert sorted(state["languages"]) == ["af", "xh", "zu_ZA"]
+
+    def test_reselected_fetches_every_language(self, run, site, tmp_path):
+        """A rotating block whose files or exclude changed fetches every
+        language at once: a carried one would keep files it no longer selects
+        until due (#3995). So does a fetch from before selections were
+        recorded that holds a file not selected now."""
+        root, url = site
+        for lang in self.LANGS:
+            write_tarball(str(root / "backups/last" / ("%s.tgz" % lang)),
+                          {"%s/bash.%s.po" % (lang, lang): 'msgid "Save"\nmsgstr "one"\n',
+                           "%s/CMakeLists.txt" % lang: "install()\n"})
+        base = url + "/backups/last/"
+        text = block("tp", "translationproject", base_url=base, max_age_days=4)
+        self.fill(run, text)
+        assert len(fetched(run.cache, "tp")) == 2 * len(self.LANGS)
+        for lang in self.LANGS:
+            write_tarball(str(root / "backups/last" / ("%s.tgz" % lang)),
+                          {"%s/bash.%s.po" % (lang, lang): 'msgid "Save"\nmsgstr "two"\n',
+                           "%s/CMakeLists.txt" % lang: "install()\n"})
+        narrowed = block("tp", "translationproject", base_url=base, max_age_days=4,
+                         exclude=["**/CMakeLists.txt"])
+        assert run(narrowed, "--check").output == "tp\n"
+        assert run(narrowed).exit_code == 0
+        assert fetched(run.cache, "tp") == [
+            ("%s/bash.%s.po" % (lang, lang), lang) for lang in self.LANGS]
+        # Downloaded again, not carried.
+        assert [self.cached(run.cache, lang, tmp_path) for lang in self.LANGS] == [
+            "two"] * len(self.LANGS)
+        assert run(narrowed, "--check").output == ""
+        assert run(text, "--check").output == "tp\n"
+        # Before selections were recorded: only a file not selected now counts.
+        run(text)
+        path = run.cache / "tp/fetched.json"
+        state = json.loads(path.read_text())
+        del state["selection"]
+        path.write_text(json.dumps(state))
+        assert run(text, "--check").output == ""
+        assert run(narrowed, "--check").output == "tp\n"
 
     def test_rotating_after_whole_fetches(self, run, site, tmp_path):
         root, url = site

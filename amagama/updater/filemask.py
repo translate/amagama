@@ -78,7 +78,8 @@ class Selection(object):
         self.mask_texts = list(masks or [])
         self.masks = [compile_mask(mask) for mask in self.mask_texts]
         self._shortest = [compile_mask(mask, greedy=True) for mask in self.mask_texts]
-        self.excludes = [compile_mask(mask, allow_lang=False) for mask in excludes or []]
+        self.exclude_texts = list(excludes or [])
+        self.excludes = [compile_mask(mask, allow_lang=False) for mask in self.exclude_texts]
 
     @property
     def gives_language(self):
@@ -93,6 +94,17 @@ class Selection(object):
             return lang
         match = self.match(path)
         return match and (match.groupdict().get("lang") or lang)
+
+    def selects(self, path):
+        """Whether the file is selected, without reading its language."""
+        path = path.replace("\\", "/")
+        if path.endswith(".pot") or any(exclude.match(path) for exclude in self.excludes):
+            return False
+        return not self.masks or any(mask.match(path) for mask in self.masks)
+
+    def recorded(self):
+        """The masks, as a fetch records them."""
+        return {"files": self.mask_texts, "exclude": self.exclude_texts}
 
     def match(self, path):
         """The first mask's match of path, or None. Of two readings of its

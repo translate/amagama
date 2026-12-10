@@ -315,6 +315,13 @@ files it includes); a block's own settings take precedence. ``name`` and
 
   Within ``min_age_days`` a block isn't touched, even past ``max_age_days``.
 
+  A changed ``files`` or ``exclude``, a ``template`` given or changed, or a
+  ``languages`` mapping changed for a code the block has, is the exception to
+  both: only a fetch applies it, so the next run fetches the block, every
+  language at once, even within ``min_age_days``. Of a selection changed
+  since a fetch made before amaGama recorded it, only a file it now leaves out
+  is seen.
+
 ``exclude_ids``
   Optional patterns of message ids to leave out, such as ``["@metadata*"]``
   (MediaWiki), ``["*.description"]`` (Signal) or a TMX ``tuid`` prefix
