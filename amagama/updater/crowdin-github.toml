@@ -8320,6 +8320,7 @@ files = ["src/locales/{lang}/*.json"]
 sparse = ["src/locales/*/*.json", "src/locales/en/*.json"]
 format = "json"
 template = "src/locales/en/*.json"
+languages = {"ch-CHS" = "zh_CN"}
 licence = "MIT"
 
 [[block]]

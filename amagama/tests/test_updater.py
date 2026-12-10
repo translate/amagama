@@ -22,6 +22,7 @@ from click.testing import CliRunner
 from amagama.cli import manage
 from amagama.updater import compressed, fetchers, sources
 from amagama.updater.fetchers import DamnedLies, FetchError, Git, combine
+from amagama.updater.languages import map_language
 from amagama.updater.sources import load_sources, select, sparse_patterns
 
 
@@ -407,6 +408,13 @@ class TestSourcesFile(object):
         languages = by_name["translate-mozilla"].languages
         assert languages["roa-ES-val"] == "ca@valencia"
         assert languages["en-ARRR"] == ""
+
+    def test_organized_app_chinese(self):
+        """organized-app's ch-CHS, a Jehovah's Witnesses code, is Chinese
+        Simplified, not Chamorro (#4001)."""
+        block = {block.name: block for block in load_sources()}["crowdin-organized-app-locales"]
+        assert block.selection.select("src/locales/ch-CHS/activities.json", None) == "ch-CHS"
+        assert map_language("ch-CHS", block.languages) == "zh_CN"
 
     def test_shipped_sources(self):
         blocks = load_sources()
