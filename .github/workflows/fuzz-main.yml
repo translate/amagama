@@ -54,7 +54,7 @@ jobs:
         with:
           language: python
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          fuzz-seconds: 600
+          fuzz-seconds: 1800
           mode: prune
           sanitizer: address
 
