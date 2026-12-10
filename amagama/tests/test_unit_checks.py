@@ -156,6 +156,13 @@ from amagama.unit_checks import Report, failed_checks, length_step, script, targ
      "#-#-#-#-#  dialogs.po (PACKAGE VERSION)  #-#-#-#-#\n(~F) Lêer", "af", ["msgcat"]),
     # ...but not a source that has the line too.
     ("#-#-#-#-# %s #-#-#-#-#", "#-#-#-#-# %s #-#-#-#-#", "af", []),
+    # Crowdin's in-context placeholder, in place of a translation (#3999).
+    ("Save", "crwdns31092:0crwdne31092:0", "mk", ["crowdin"]),
+    ("Open %s", "crwdns31038:0crwdne31038:0 %s", "mk", ["crowdin"]),
+    # ...but not one the source has too.
+    ("crwdns1:0crwdne1:0", "crwdns1:0crwdne1:0", "af", []),
+    # A word that only starts like one is a translation.
+    ("Rings", "crwdns", "af", []),
 ])
 def test_checks(source, target, lang, failed):
     assert failed_checks(source, target, lang) == failed
@@ -329,10 +336,11 @@ def test_reject(imported, pg_connection, monkeypatch):
              ('Delete everything', 'මකන්න'),
              ('Close the %s window now', 'Sulge aken'),
              ('DO YOU WANT TO SAVE?', 'DO YOU WANT TO SAVE?'),
-             ('Open', '#-#-#-#-#  a.po  #-#-#-#-#\\nAva\\n#-#-#-#-#  b.po  #-#-#-#-#\\nAvage'))
+             ('Open', '#-#-#-#-#  a.po  #-#-#-#-#\\nAva\\n#-#-#-#-#  b.po  #-#-#-#-#\\nAvage'),
+             ('Save', 'crwdns31092:0crwdne31092:0'))
     report = unit_checks.reject(pg_connection, 'en')
     assert {name: report.failures(name) for name in unit_checks.FILTER} == {
-        'printf': 1, 'braces': 0, 'msgcat': 1, 'script': 1}
+        'printf': 1, 'braces': 0, 'msgcat': 1, 'crowdin': 1, 'script': 1}
     with pg_connection.cursor() as cursor:
         cursor.execute("SELECT text FROM en.targets ORDER BY text")
         kept = [text for text, in cursor.fetchall()]
@@ -913,7 +921,7 @@ def test_command_suggest_weights(imported, amagama_config, tmp_path, monkeypatch
     assert "  poor: 0.8 -> 0.4 (50.00% fail)" in output
     # By the checks rebuilds leave out, which none fail.
     output = check('--suggest-weights')
-    assert "Suggested weights, by printf, braces, msgcat, script (0.00% of all targets fail): none" \
+    assert "Suggested weights, by printf, braces, msgcat, crowdin, script (0.00% of all targets fail): none" \
         in output
 
 
@@ -927,7 +935,7 @@ def test_update_suggests_weights(update, amagama_config, tmp_path, monkeypatch):
     result = update(block("x", "git", url=url, files=["po/{lang}.po"])
                     + block("y", "git", url=url2, files=["po/{lang}.po"]))
     assert result.exit_code == 0, result.output
-    assert "Suggested weights, by printf, braces, msgcat, script (33.33% of all targets fail): \n" \
+    assert "Suggested weights, by printf, braces, msgcat, crowdin, script (33.33% of all targets fail): \n" \
         "  x: 1 -> 0.65 (50.00% fail)" in result.output
 
 

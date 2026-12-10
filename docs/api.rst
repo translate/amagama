@@ -712,11 +712,12 @@ and closes the issue when nothing needs attention.
           "checks": {
             "flagged": ["tags"],
             "failures": {"tags": 10},
-            "leftOutChecks": ["printf", "braces", "msgcat", "script"],
+            "leftOutChecks": ["printf", "braces", "msgcat", "crowdin", "script"],
             "leftOut": {"targets": 5, "checks": {"printf": 5, "braces": 0, "msgcat": 0,
-                                                 "script": 0}},
+                                                 "crowdin": 0, "script": 0}},
             "categories": {"tags": "critical", "printf": "critical", "braces": "critical",
-                           "msgcat": "extraction", "script": "critical"}
+                           "msgcat": "extraction", "crowdin": "extraction",
+                           "script": "critical"}
           },
           "rebuild": {"started": "2026-11-01T05:00:00Z", "imported": "2026-11-01T12:00:00Z",
                       "swapped": "2026-11-01T13:00:00Z", "files": 100, "units": 2200,
@@ -730,7 +731,7 @@ and closes the issue when nothing needs attention.
              "targets": 2000, "languages": 1,
              "tiers": {"core": {"targets": 2000, "only": 2000}},
              "leftOut": {"targets": 5, "checks": {"printf": 5, "braces": 0, "msgcat": 0,
-                                                  "script": 0}},
+                                                  "crowdin": 0, "script": 0}},
              "rebuild": {"started": "2026-11-01T05:00:00Z", "imported": "2026-11-01T12:00:00Z",
                          "swapped": "2026-11-01T13:00:00Z", "files": 100, "units": 2200,
                          "skipped": 400, "unreadable": 1, "copied_blocks": 0,
