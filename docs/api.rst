@@ -107,7 +107,7 @@ following fields.
 | exclude_checks    | Comma-separated globs of check names:     |
 |                   | suggestions flagged with a matching       |
 |                   | ``checks`` name are left out, such as     |
-|                   | ``accelerators,variables``; ``*`` leaves  |
+|                   | ``endpunc,variables``; ``*`` leaves       |
 |                   | out every flagged suggestion.             |
 +-------------------+-------------------------------------------+
 | sources           | ``all`` lists every block of each         |
@@ -313,7 +313,7 @@ An example:
          "rank": 100.0,
          "sources": ["kde"],
          "sources_count": 1,
-         "checks": ["accelerators"]
+         "checks": []
        },
        {
          "source": "_Computer",

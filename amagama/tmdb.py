@@ -277,6 +277,62 @@ def without_transcript(source, target):
     return target
 
 
+# An accelerator in brackets, as languages without Latin letters write it:
+# "ファイル(&F)", "(_F)", "（~F）", with a space before it or not.
+_BRACKETED_ACCELERATOR = re.compile(r"\s?[(（]\s*[_&~][^\W_]\s*[)）]")
+# A marker before a letter or digit: a candidate, which abstraction.accelerator()
+# then judges outside placeables.
+_ACCELERATOR_MARKER = re.compile(r"[_&~](?=[^\W_])")
+
+
+def _literal_marker(text, offset):
+    """Whether the marker at offset is text, not an accelerator: an & or _
+    between two capitals (R&D, AT&T, USER_STATUS), or an _ inside an
+    all-lowercase token (create_makefiles). LibreOffice's ~ is never text
+    there (HT~ML)."""
+    if not 0 < offset < len(text) - 1:
+        return False
+    before, after = text[offset - 1], text[offset + 1]
+    if text[offset] != "~" and before.isupper() and after.isupper():
+        return True
+    if text[offset] == "_" and before.isalnum() and after.isalnum():
+        token = re.search(r"\w*$", text[:offset]).group(0) + "_" + \
+            re.match(r"\w*", text[offset + 1:]).group(0)
+        return token == token.lower()
+    return False
+
+
+def without_accelerator(source, target):
+    """target without its accelerator (#4009). Where it goes is one
+    program's choice, not the language's, and lookups match without it, so
+    a translation is stored without: one in brackets ((&F)) whole, else the
+    target's one marker (_, & or ~, outside placeables) if the source has an
+    accelerator; if the source has none, only a ~ before a letter
+    (LibreOffice's). A source whose "accelerator" is text (_literal_marker)
+    leaves its target as it is."""
+    brackets = list(_BRACKETED_ACCELERATOR.finditer(target))
+    if len(brackets) == 1:
+        found = brackets[0]
+        return target[:found.start()] + target[found.end():]
+    if not _ACCELERATOR_MARKER.search(target):
+        return target
+    accelerator = abstraction.accelerator(source) if _ACCELERATOR_MARKER.search(source) else None
+    if accelerator is not None and _literal_marker(source, accelerator[0]):
+        return target
+    own = abstraction.accelerator(target)
+    if own is None:
+        return target
+    offset, marker = own
+    if accelerator is None and not (marker == "~" and target[offset + 1].isalpha()):
+        return target
+    return target[:offset] + target[offset + 1:]
+
+
+def stored_target(source, target):
+    """target as stored: without a KDE transcript or an accelerator."""
+    return without_accelerator(source, without_transcript(source, target))
+
+
 def _foreign_letters_sql():
     """(SQL condition, its parameters) for foreign_letters() of targets t
     of sources s."""
@@ -1015,6 +1071,7 @@ ORDER BY rank DESC{order};
             if condition:
                 cursor.execute("DELETE FROM targets t USING sources s WHERE s.sid = t.sid AND (%s)"
                                % condition, params)
+            self._strip_loaded_accelerators(cursor)
             if keep_tid:
                 cursor.execute("""SELECT setval(pg_get_serial_sequence('targets', 'tid'),
                     COALESCE(MAX(tid), 0) + 1, false) FROM targets""")
@@ -1051,6 +1108,45 @@ ORDER BY rank DESC{order};
         targets = sum(row[2] for row in per_lang)
         return (sources, snapshot_sources - sources,
                 targets, snapshot_targets - targets, left_out)
+
+    def _strip_loaded_accelerators(self, cursor):
+        """Take the accelerators out of the targets load_snapshot() copied, as
+        add_store() does (without_accelerator()). Those changed are written
+        back; one whose text then is another target's of its source and
+        language is dropped, as a duplicate insert would be."""
+        cursor.execute("""CREATE TEMPORARY TABLE stripped (tid integer PRIMARY KEY,
+            sid integer, lang varchar(32), text text, forms text[]) ON COMMIT DROP""")
+        # Streamed, so the box's memory holds a batch, not every candidate.
+        candidates = cursor.connection.cursor(name="accelerator_candidates")
+        candidates.itersize = 20000
+        # The build's targets always have tids (init_db), whatever the snapshot's.
+        candidates.execute("""SELECT t.tid, t.sid, t.lang, s.text, t.text, t.forms
+            FROM targets t JOIN sources s ON s.sid = t.sid
+            WHERE t.text ~ '[_&~]' OR array_to_string(t.forms, '') ~ '[_&~]'""")
+        batch = []
+        for tid, sid, lang, source, target, forms in candidates:
+            text = without_accelerator(source, target)
+            # A plural's forms as add_store() keeps them, by its singular.
+            new_forms = forms and [without_accelerator(source, form) for form in forms]
+            if text != target or new_forms != forms:
+                batch.append((tid, sid, lang, text, new_forms))
+            if len(batch) >= 10000:
+                execute_values(cursor, "INSERT INTO stripped VALUES %s", batch)
+                batch = []
+        candidates.close()
+        if batch:
+            execute_values(cursor, "INSERT INTO stripped VALUES %s", batch)
+        # Empty now, or the same as another target of its source: dropped.
+        cursor.execute("""DELETE FROM targets t USING stripped n WHERE t.tid = n.tid AND (
+            btrim(n.text) = ''
+            OR EXISTS (SELECT 1 FROM targets o WHERE o.sid = n.sid AND o.lang = n.lang
+                       AND o.text = n.text AND NOT EXISTS (
+                           SELECT 1 FROM stripped c WHERE c.tid = o.tid))
+            OR EXISTS (SELECT 1 FROM stripped m WHERE m.sid = n.sid AND m.lang = n.lang
+                       AND m.text = n.text AND m.tid < n.tid))""")
+        cursor.execute("""UPDATE targets t SET text = n.text, forms = n.forms FROM stripped n
+            WHERE t.tid = n.tid""")
+        cursor.execute("DROP TABLE stripped")
 
     def import_summary(self, slang):
         """Files, target languages and units per block, oldest block first."""
@@ -2030,8 +2126,8 @@ ORDER BY rank DESC{order};
                 for source, target in found:
                     pairs.append(TranslationUnit(source))
                     pairs[-1].target = target
-                # As the targets are stored: without a KDE transcript.
-                forms = [_encodable(without_transcript(found[0][0], form)) for form in forms]
+                # As the targets are stored: without a KDE transcript or an accelerator.
+                forms = [_encodable(stored_target(found[0][0], form)) for form in forms]
                 if None in forms:
                     forms = nplurals = None
             stored = 0
@@ -2039,8 +2135,8 @@ ORDER BY rank DESC{order};
                 if not self._usable_unit(u, target_lang):
                     continue
                 source = _encodable(str(u.source))
-                target = _encodable(without_transcript(str(u.source), str(u.target)))
-                if source is not None and target is not None:
+                target = _encodable(stored_target(str(u.source), str(u.target)))
+                if source is not None and target is not None and target.strip():
                     units.append({'source': source, 'target': target, 'forms': forms,
                                   'nplurals': nplurals})
                     stored += 1

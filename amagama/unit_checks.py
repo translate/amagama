@@ -389,10 +389,11 @@ FILTER = ("printf", "braces", "msgcat", "crowdin", "script")
 # translate-toolkit's checks that aren't run: they need what amaGama hasn't
 # got (a dictionary, a compendium, lists of words or characters), or a stored
 # translation always passes them (it isn't empty, and credits aren't
-# imported). Its printf, escapes and unchanged are left to amaGama's own.
+# imported), or fails them by design (accelerators: targets are stored
+# without, #4009). Its printf, escapes and unchanged are left to amaGama's own.
 TTK_LEFT_OUT = frozenset({
     "spellcheck", "compendiumconflicts", "musttranslatewords", "notranslatewords", "validchars",
-    "untranslated", "blank", "credits",
+    "untranslated", "blank", "credits", "accelerators",
 })
 # translate-toolkit's checks run by default.
 TTK_CHECKS = tuple(sorted(set(_checker.defaultfilters) - TTK_LEFT_OUT - set(CHECKS)))

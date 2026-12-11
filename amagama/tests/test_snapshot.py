@@ -140,6 +140,48 @@ class TestLoadSnapshot(object):
         with app.test_client() as client:
             assert lookup(client, 'de', 'Delete') == targets[:5]
 
+    def test_imports_without_accelerators(self, run, load, pg_connection):
+        """A file's translations are stored without their accelerator (#4009)."""
+        run('initdb', '-s', 'en')
+        load('af', '_Open the file', 'Maak die lêer _oop')
+        load('ja', '&File', 'ファイル(&F)')
+        assert query(pg_connection, "SELECT text FROM en.targets ORDER BY text") == [
+            ('Maak die lêer oop',), ('ファイル',)]
+
+    def test_loads_without_accelerators(self, run, live, pg_connection):
+        """A snapshot's targets are loaded without their accelerator, as a
+        file's are; one that is then another of its source's is dropped, and
+        the snapshot keeps them as they were (#4009)."""
+        # "Open file" has no accelerator: only LibreOffice's ~ goes. The live
+        # fixture has 'Maak lêer oop' and 'Vula ifayela' already.
+        with pg_connection.cursor() as cursor:
+            cursor.execute("""INSERT INTO en.targets (sid, text, lang)
+                SELECT sid, t, l FROM en.sources, (VALUES ('Maak lêer o~op', 'af'),
+                    ('V~ula ifayela', 'zu'), ('B~ula faele', 'st'), ('Bula ~faele', 'st'),
+                    ('Bula ~faele', 'nso'), ('R&D', 'xh'), ('Vula i_fayela', 'xh'))
+                AS v (t, l) WHERE text = 'Open file'""")
+            # A plural's forms too.
+            cursor.execute("""INSERT INTO en.targets (sid, text, lang, forms, nplurals)
+                SELECT sid, 'Vula ~fayela', 'ss', ARRAY['Vula ~fayela', 'Vula ~tifayela'], 2
+                FROM en.sources WHERE text = 'Open file'""")
+        pg_connection.commit()
+        run('snapshot_db', '-s', 'en', '--name', 'legacy')
+        run('initdb', '-s', 'en', '--build')
+        result = run('load_snapshot', '-s', 'en', '--name', 'legacy')
+        assert result.exit_code == 0, result.output
+        # Another target's text now: dropped; two that became one: one kept.
+        assert query(pg_connection, """SELECT lang, text FROM _build_en.targets
+            ORDER BY lang, text""") == [
+            ('af', 'Maak lêer oop'), ('nso', 'Bula faele'), ('ss', 'Vula fayela'),
+            ('st', 'Bula faele'), ('xh', 'R&D'), ('xh', 'Vula i_fayela'), ('zu', 'Vula ifayela')]
+        assert query(pg_connection, """SELECT forms FROM _build_en.targets
+            WHERE lang = 'ss'""") == [(['Vula fayela', 'Vula tifayela'],)]
+        assert query(pg_connection, """SELECT lang, units FROM _build_en.imports
+            ORDER BY lang""") == [('af', 1), ('nso', 1), ('ss', 1), ('st', 1), ('xh', 2),
+                                  ('zu', 1)]
+        assert ('zu', 'V~ula ifayela') in query(
+            pg_connection, "SELECT lang, text FROM _legacy_en.targets")
+
     def test_skips_text_imports_refuse(self, run, live, pg_connection):
         # Random text can't compress into an index entry.
         def random_text(length):

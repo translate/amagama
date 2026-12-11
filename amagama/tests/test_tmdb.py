@@ -271,3 +271,36 @@ class TestTMDB(object):
         long_str = str(base64.encodebytes(bytes(getrandbits(10000).to_bytes(13000, 'big'))))
         with amagama.app_context():
             amagama.tmdb.add_test_unit('The long one', long_str)
+
+
+@pytest.mark.parametrize("source, target, stored", [
+    # Inline, whatever the project's marker (#4009).
+    ("_Open", "_Öffnen", "Öffnen"),
+    ("&Edit", "&Bearbeiten", "Bearbeiten"),
+    ("~Edit", "Wy~sig", "Wysig"),
+    ("Sa_ve", "Wydarz_enie", "Wydarzenie"),
+    # Inside an acronym in the translation: still the accelerator.
+    ("Disable _support for POP3", "P_OP3 tiltása", "POP3 tiltása"),
+    ("HT~ML Source", "HTM~L - Quelltext", "HTML - Quelltext"),
+    # Another project's marker.
+    ("Duplicate ~Slide", "Dia dupli_ceren", "Dia dupliceren"),
+    # Bracketed, whole, whatever the source has.
+    ("&File", "ファイル(&F)", "ファイル"),
+    ("Cu_t", "ቁረጥ (_t)", "ቁረጥ"),
+    ("Join", "參加（_J）", "參加"),
+    # A ~ before a letter without the source's say-so; not & or _.
+    ("User", "U~suario", "Usuario"),
+    ("Cut", "A_usschneiden", "A_usschneiden"),
+    ("about", "~5 MB", "~5 MB"),
+    ("Pacific/Guam", "Tihi_ocean/Gvam", "Tihi_ocean/Gvam"),
+    # Text, not accelerators.
+    ("R&D", "R&D", "R&D"),
+    ("USER_STATUS", "USER_STATUS", "USER_STATUS"),
+    ("create_makefiles(1)", "create_makefiles(1)", "create_makefiles(1)"),
+    ("Q&&A", "Q&&A", "Q&&A"),
+    ("&nbsp;Open &File", "&nbsp;&Ouvrir", "&nbsp;Ouvrir"),
+    ("~/Documents", "~/Dokumente", "~/Dokumente"),
+    ("Save", "Stoor", "Stoor"),
+])
+def test_without_accelerator(source, target, stored):
+    assert tmdb.without_accelerator(source, target) == stored
