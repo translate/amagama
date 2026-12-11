@@ -7912,10 +7912,6 @@ msgid "WoWAnalyzer"
 msgstr ""
 
 #. The name of a project amaGama has translations from. Translate or transliterate it only where that's usual.
-msgid "aedifex"
-msgstr ""
-
-#. The name of a project amaGama has translations from. Translate or transliterate it only where that's usual.
 msgid "agent-orchestrator"
 msgstr ""
 
