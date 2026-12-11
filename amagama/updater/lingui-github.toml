@@ -101,6 +101,7 @@ licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "lingui-aedifex-locales"
+disabled = "derived from pascalorg/editor, which lingui-editor imports: 75 of its 122 strings are editor's"
 title = "aedifex"
 url = "https://github.com/TangSY/aedifex"
 files = ["packages/editor/src/i18n/locales/{lang}/messages.po"]
