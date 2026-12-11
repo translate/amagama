@@ -561,6 +561,28 @@ class TestUpdate(object):
         assert query(pg_connection, "SELECT count(*) FROM en.sources "
                                     "WHERE text LIKE 'worldedit.%'") == [(0,)]
 
+    def test_crowdin_in_context_file(self, run, site, pg_connection):
+        """A file whose translations are mostly Crowdin's in-context
+        placeholders is left out whole and named, an ordinary-looking entry
+        too; one with a placeholder among translations keeps them, the
+        crowdin check leaving out the placeholder (#4026)."""
+        root, url = site
+        write_gnome(root, "af", ("Open file", "Maak lêer oop"), extra={
+            "incontext.af.po": po("af", ("Save", "crwdns1:0crwdne1:0"),
+                                  ("Close", "crwdns2:0crwdne2:0"), ("Quit", "Verlaat")),
+            "mostly.af.po": po("af", ("Print", "crwdns3:0crwdne3:0"), ("Undo", "Ontdoen"),
+                               ("Redo", "Herdoen"))})
+        result = run("update", "-s", "en")
+        assert result.exit_code == 0, result.output
+        assert "incontext.af.po: Crowdin in-context file: 2 of its 3 translations are " \
+            "placeholders" in result.output
+        assert lookup("af", "Quit") == []
+        assert query(pg_connection, "SELECT count(*) FROM en.sources "
+                                    "WHERE text IN ('Save', 'Close', 'Quit')") == [(0,)]
+        assert lookup("af", "Undo") == ["Ontdoen"]
+        assert query(pg_connection, "SELECT count(*) FROM en.targets "
+                                    "WHERE text LIKE 'crwdns%'") == [(0,)]
+
     def test_unstorable_value(self, run, site, pg_connection, monkeypatch):
         """A value PostgreSQL won't take (DataError) is left out the same way."""
         import psycopg2

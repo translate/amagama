@@ -362,7 +362,8 @@ A target fails:
   (``crwdns31092:0crwdne31092:0``), which Crowdin's in-context pseudo-language
   has for each string in place of a translation; a project that commits that
   file under a real language's code would have them imported. A source with
-  one is left alone.
+  one is left alone. A whole in-context file is left out on :ref:`update
+  <managing#update>`.
 - ``length`` when it is four or more times longer or shorter, relative to its
   source of 20 characters or more, than the language's usual. A long or short
   translation can be right, so this one is only for looking at.
@@ -582,7 +583,9 @@ after this was deployed imports every block too: it has no record yet of what
 the live data was built from.
 Then every file of every other block, :setting:`UPDATER_WORKERS` at a time, each with its known
 target language, block name and licence. Files that can't be read are listed
-and left out, and so is a target with a letter its language never writes
+and left out, and so is a Crowdin in-context file, most of whose translations
+are the ``crowdin`` check's placeholders (judged by its first piece, after
+``exclude_ids``), and so is a target with a letter its language never writes
 that its source hasn't (a Turkish one with Crimean Tatar's ``ñ`` or
 Azerbaijani's ``ə``). A KDE translation's scripted alternative after
 ``|/|`` (a transcript, which only KDE reads) is dropped when the source has no

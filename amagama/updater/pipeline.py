@@ -98,14 +98,20 @@ def _import_file(path, recorded, slang, tlang, block, licence, format, template,
                                          language_in_ids)
                 elif _ordinary_po(path, format) and keyed(store):
                     return KEYED_PO
-                stores = [store]
-            elif _ordinary_po(path, format):
+                first, stores = store, [store]
+            else:
                 first = next(stores, None)
-                if first is not None and keyed(first):
+                if first is not None and _ordinary_po(path, format) and keyed(first):
                     return KEYED_PO
                 stores = itertools.chain([] if first is None else [first], stores)
             if template is None and exclude_ids:
                 stores = (without_ids(store, exclude_ids) for store in stores)
+                first = first if first is None else without_ids(first, exclude_ids)
+            # Judged by the first piece: an in-context export replaces every
+            # string, so a large one is that through and through.
+            in_context = first is not None and _in_context(first)
+            if in_context:
+                return IN_CONTEXT % in_context
     except Exception as e:
         return "%s: %s" % (type(e).__name__, e)
     # The row goes first, so the targets can link to it.
@@ -124,6 +130,34 @@ NO_TEMPLATE = "no English template: fetched before its block had one"
 # Why a PO file keyed by id, read as ordinary PO, is left out: its keys would
 # be stored as the English.
 KEYED_PO = "PO keyed by id: format po-mono, with the English file as template, reads it"
+
+
+# Why a Crowdin in-context file is left out: its "translations" are Crowdin's
+# placeholders, committed under a real language's code (#4026).
+IN_CONTEXT = "Crowdin in-context file: %d of its %d translations are placeholders"
+
+
+def _in_context(store):
+    """(placeholders, translations) if most of store's translations are
+    Crowdin's in-context placeholders, else None. A real translation never
+    has one its source hasn't, so a file this far gone is the in-context
+    pseudo-language; one under half keeps its translations, the check
+    leaving out the placeholders (unit_checks.crowdin_placeholder)."""
+    translations = placeholders = 0
+    for unit in store.units:
+        try:
+            if not (unit.istranslatable() and unit.target):
+                continue
+            source, target = str(unit.source), str(unit.target)
+        except ValueError:
+            # One Translate Toolkit can't read (a TS plural with no forms);
+            # storing skips it the same way.
+            continue
+        translations += 1
+        placeholders += unit_checks.crowdin_placeholder(source, target)
+    if placeholders * 2 > translations:
+        return placeholders, translations
+    return None
 
 
 def _ordinary_po(path, format):
