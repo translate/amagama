@@ -933,6 +933,7 @@ licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-Break-This-Repo-en_us"
+disabled = "a repository that merges any pull request; its fabric-api is a copy of FabricMC's, which crowdin-fabric-api-en_us imports"
 title = "Break-This-Repo"
 url = "https://github.com/KrisTHL181/Break-This-Repo"
 files = ["fabric-api/*/src/*/resources/assets/*/lang/{lang}.json"]
@@ -943,6 +944,7 @@ licence = "Apache-2.0"
 
 [[block]]
 name = "crowdin-Break-This-Repo-installer"
+disabled = "a repository that merges any pull request; its fabric-installer is a copy of FabricMC's, which crowdin-fabric-installer-installer imports"
 title = "Break-This-Repo"
 url = "https://github.com/KrisTHL181/Break-This-Repo"
 files = ["fabric-installer/src/main/resources/lang/installer_{lang}.properties"]
@@ -8459,6 +8461,7 @@ files = ["src/locales/{lang}/*.json"]
 sparse = ["src/locales/*/*.json", "src/locales/en/*.json"]
 format = "json"
 template = "src/locales/en/*.json"
+languages = {"ch-CHS" = "zh_CN", "pt-LSB" = "pt_BR", "pt-POR" = "pt_BR"}
 licence = "MIT"
 
 [[block]]
@@ -10035,6 +10038,7 @@ licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-teams-en"
+disabled = "an example app's strings (packages/toolkit/examples/next-boilerplate-ixartz), not Ever Teams'"
 title = "teams"
 url = "https://github.com/ever-co/teams"
 files = ["packages/toolkit/examples/next-boilerplate-ixartz/src/locales/{lang}.json"]
