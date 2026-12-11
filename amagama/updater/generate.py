@@ -326,6 +326,23 @@ def toml(blocks, header, defaults=None):
     return "\n".join(lines) + "\n"
 
 
+def with_added_languages(found, previous):
+    """found with each block's languages mapping merged with the one written
+    for it before (previous: written()). A code the generator didn't map was
+    mapped by hand, and is kept (#4022); for a code both map, the generated
+    mapping wins. So is an entry upstream has dropped since, mapping the
+    code as it did."""
+    merged = []
+    for block in found:
+        before = (previous.get(block["name"]) or {}).get("languages") or {}
+        generated = block.get("languages") or {}
+        added = {code: lang for code, lang in before.items() if code not in generated}
+        if added:
+            block = dict(block, languages=dict(sorted(dict(added, **generated).items())))
+        merged.append(block)
+    return merged
+
+
 def with_disabled(found, disabled):
     """found with the blocks named in disabled marked so again, then those
     of disabled not found again as they were written."""

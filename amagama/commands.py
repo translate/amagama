@@ -1022,11 +1022,13 @@ def generated_repositories(prefix):
 
 
 def write_generated(found, skipped, command, min_age_days, weight, tags, output, disabled=None,
-                    names=None, report=None, note=None, by_name=False):
+                    names=None, report=None, note=None, by_name=False, previous=None):
     """Write found blocks for review, then report them and skipped:
     {(what, reason): count}. A block named in disabled stays disabled, with
     its reason; one not found again is kept as it was, so it doesn't come
-    back enabled when it is. names is the generate.Names of the last run's
+    back enabled when it is. previous is the blocks as written before
+    (generate.written()): a languages entry the generator didn't give, added
+    by hand, is kept. names is the generate.Names of the last run's
     blocks; report a Markdown file to write of what changed since then, with
     note, if given, under its first line. by_name writes the blocks sorted by
     name, the disabled ones too."""
@@ -1042,6 +1044,9 @@ def write_generated(found, skipped, command, min_age_days, weight, tags, output,
     if tags:
         defaults["tags"] = list(tags)
     disabled = disabled or {}
+    if previous or disabled:
+        # A disabled block's hand mapping too, so enabling it later keeps it.
+        found = generate.with_added_languages(found, dict(disabled, **(previous or {})))
     found, missing = generate.with_disabled(found, disabled)
     if by_name:
         found.sort(key=lambda block: block["name"])
@@ -1090,9 +1095,12 @@ def weblate_sources(url, projects, docs, no_verify, prefix, output, min_age_days
                                         names)
     except FetchError as e:
         raise fetch_failed(e)
+    previous = generated_written(prefix)
+    # Before comparing: a mapping added by hand doesn't make a block differ.
+    found = generate.with_added_languages(found, previous)
     if not no_verify:
         # Only what's new or reads differently since the last run is checked.
-        kept, rest = generate.unchanged(found, generated_written(prefix), disabled)
+        kept, rest = generate.unchanged(found, previous, disabled)
         rest, problems = generate.check(rest)
         skipped.update(problems)
         order = {block["name"]: number for number, block in enumerate(found)}
@@ -1101,7 +1109,8 @@ def weblate_sources(url, projects, docs, no_verify, prefix, output, min_age_days
         url, prefix, "".join(" --project %s" % p for p in projects if p != "*"),
         "".join(" --docs %s" % d for d in docs))
     write_generated(found, {("components", reason): count for reason, count in skipped.items()},
-                    command, min_age_days, weight, tags, output, disabled, names, report)
+                    command, min_age_days, weight, tags, output, disabled, names, report,
+                    previous=previous)
 
 
 @click.command('transifex_sources')
@@ -1134,7 +1143,7 @@ def transifex_sources(repositories, from_file, prefix, output, min_age_days, wei
     found = generate.add_mirrors(found)
     found += failed_repositories(prefix, found, failed)
     write_generated(found, skipped, command, min_age_days, weight, tags, output, disabled,
-                    names, report)
+                    names, report, previous=generated_written(prefix))
 
 
 @click.command('discover_sources')
@@ -1274,7 +1283,7 @@ def discover_sources(signal, min_stars, pushed_since, min_units, search_pause, s
                         if forge == "gitlab" else "Code search didn't give all its results this "
                         "run: new candidates may be missing.") if incomplete else None,
                     # Read most stars first, but written by name: stars change every run.
-                    by_name=True)
+                    by_name=True, previous=generated_written(prefix))
 
 @click.command('update')
 @source_language_option

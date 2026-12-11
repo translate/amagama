@@ -475,7 +475,7 @@ def test_command_keeps_disabled(amagama_config, repository, tmp_path, monkeypatc
     output = tmp_path / "linguas.toml"
     output.write_text('[[block]]\nname = "linguas-mine"\ndisabled = "duplicates tool"\n'
                       'title = "repo"\nsource = "git"\nurl = "%s"\nfiles = ["po/{lang}.po"]\n'
-                      'licence = "MIT"\n\n'
+                      'languages = {"pb" = "pt_BR"}\nlicence = "MIT"\n\n'
                       '[[block]]\nname = "linguas-gone"\ndisabled = "duplicates other"\n'
                       'title = "gone"\nsource = "git"\nurl = "https://git.example/o/gone"\n'
                       'files = ["po/{lang}.po"]\n' % repository.as_uri())
@@ -492,11 +492,36 @@ def test_command_keeps_disabled(amagama_config, repository, tmp_path, monkeypatc
     # one the search didn't find again is kept as it was.
     text = output.read_text()
     assert 'name = "linguas-mine"\ndisabled = "duplicates tool"\n' in text
+    # With its hand-added mapping (#4022).
+    assert 'languages = {"pb" = "pt_BR"}' in text
     assert ('name = "linguas-gone"\ndisabled = "duplicates other"\ntitle = "gone"\n'
             'url = "https://git.example/o/gone"\n') in text
     # In name order, as the found blocks are.
     assert text.index('name = "linguas-gone"') < text.index('name = "linguas-mine"')
     assert load_sources(str(sources)) == []
+
+
+def test_command_keeps_added_languages(amagama_config, repository, tmp_path,  # noqa: F811
+                                       monkeypatch):
+    """Regenerated, a block keeps a languages mapping added by hand, which
+    its repository doesn't give (#4022)."""
+    sources = tmp_path / "sources.toml"
+    sources.write_text('include = ["linguas.toml"]\n')
+    output = tmp_path / "linguas.toml"
+    output.write_text('[[block]]\nname = "linguas-repo"\ntitle = "repo"\nsource = "git"\n'
+                      'url = "%s"\nfiles = ["po/{lang}.po"]\nlanguages = {"pb" = "pt_BR"}\n'
+                      'licence = "MIT"\n' % repository.as_uri())
+    amagama_config(UPDATER_SOURCES=str(sources))
+    monkeypatch.setenv("GITHUB_TOKEN", "t")
+    monkeypatch.setattr(discovery, "search", lambda query, token, pause=6, **kwargs: (["org/repo"], False))
+    monkeypatch.setattr(discovery, "stats", lambda names, token: {
+        "org/repo": dict(repo("org/repo"), url=repository.as_uri())})
+    result = CliRunner().invoke(manage, ("discover_sources", "linguas", "--prefix", "linguas",
+                                         "--min-units", "2", "--output", str(output)))
+    assert result.exit_code == 0, result.output
+    [found] = load_sources(str(output))
+    assert found.name == "linguas-repo"
+    assert found.languages == {"pb": "pt_BR"}
 
 
 def test_command_mirror(amagama_config, repository, tmp_path, monkeypatch):  # noqa: F811
