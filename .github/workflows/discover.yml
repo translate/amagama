@@ -117,7 +117,50 @@ jobs:
             echo "Nothing changed."
             exit 0
           fi
-          # The tests check the blocks' titles and how many there are.
+          # One branch: a rerun, or a run with last month's still unmerged,
+          # replaces it and updates the report's issue.
+          branch=discovered-sources
+          for report in "$RUNNER_TEMP"/reports/*.md; do
+            printf '### %s\n\n' "$(basename "$report" .md)"
+            cat "$report"
+            echo
+          done > "$RUNNER_TEMP/body.md"
+          bot=(-c user.name="github-actions[bot]"
+               -c user.email="41898282+github-actions[bot]@users.noreply.github.com")
+          git "${bot[@]}" commit -qam "Regenerate the discovered sources files"
+          gh auth setup-git
+          # A run takes hours: put its files on the base branch as it is now.
+          # On the commit the run started from, the branch would undo what
+          # landed since, and a workflow change is one this token may not
+          # push (#4015). The checkout is shallow, so cherry-pick, not rebase.
+          # A file the base branch changed too stays as it is there, and is
+          # regenerated next run; the others land.
+          generated=$(git rev-parse HEAD)
+          git fetch -q --depth=1 origin "$GITHUB_REF_NAME"
+          git switch -q -c "$branch" FETCH_HEAD
+          dropped=()
+          if ! git cherry-pick --no-commit "$generated" > /dev/null 2>&1; then
+            mapfile -t dropped < <(git diff --name-only --diff-filter=U)
+            if [ ${#dropped[@]} -eq 0 ]; then
+              echo "::error::Couldn't apply the regenerated files to $GITHUB_REF_NAME."
+              exit 1
+            fi
+            for file in "${dropped[@]}"; do
+              if git cat-file -e "HEAD:$file" 2> /dev/null; then
+                git checkout -q HEAD -- "$file"
+              else
+                git rm -q --force -- "$file"
+              fi
+              echo "::warning::$file changed on $GITHUB_REF_NAME during this run; left as it is there."
+            done
+          fi
+          git cherry-pick --quit 2> /dev/null || true
+          if git diff --cached --quiet; then
+            echo "::warning::Every regenerated file changed on $GITHUB_REF_NAME during this run; nothing to push."
+            exit 0
+          fi
+          # The tests check the blocks' titles and how many there are, of
+          # the files that land.
           amagama-manage sources_pot
           python - <<'EOF'
           import pathlib, re
@@ -128,19 +171,18 @@ jobs:
           assert found == 1, found
           test.write_text(text)
           EOF
-          # One branch: a rerun, or a run with last month's still unmerged,
-          # replaces it and updates the report's issue.
-          branch=discovered-sources
-          for report in "$RUNNER_TEMP"/reports/*.md; do
-            printf '### %s\n\n' "$(basename "$report" .md)"
-            cat "$report"
-            echo
-          done > "$RUNNER_TEMP/body.md"
-          git switch -c "$branch"
-          git -c user.name="github-actions[bot]" \
-              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -qam "Regenerate the discovered sources files"
-          gh auth setup-git
+          git add -u
+          git "${bot[@]}" commit -qm "Regenerate the discovered sources files"
+          if [ ${#dropped[@]} -gt 0 ]; then
+            # The backticks are Markdown's.
+            # shellcheck disable=SC2016
+            {
+              printf '**Not regenerated this time**: changed on `%s` during the run, so left as they are there:\n\n' "$GITHUB_REF_NAME"
+              printf -- '- `%s`\n' "${dropped[@]}"
+              echo
+              cat "$RUNNER_TEMP/body.md"
+            } > "$RUNNER_TEMP/body.tmp" && mv "$RUNNER_TEMP/body.tmp" "$RUNNER_TEMP/body.md"
+          fi
           # The push replaces only the branch as it was before the check.
           git fetch -q --depth=1 origin "+refs/heads/$branch:refs/remotes/origin/$branch" || true
           lease=$(git rev-parse -q --verify "refs/remotes/origin/$branch" || true)
