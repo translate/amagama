@@ -9,6 +9,8 @@
 import logging
 import sys
 
+import pytest
+
 from amagama import devserver
 
 
@@ -50,8 +52,9 @@ def test_main_options(monkeypatch):
 
 
 def test_launch_server_cheroot(monkeypatch):
-    import cheroot.wsgi
-    monkeypatch.setattr(cheroot.wsgi, 'Server', FakeServer)
+    # The live server doesn't install cheroot, only the dev server uses it.
+    cheroot_wsgi = pytest.importorskip("cheroot.wsgi")
+    monkeypatch.setattr(cheroot_wsgi, 'Server', FakeServer)
     app = object()
     devserver.launch_server('localhost', 8888, app)
     server = FakeServer.instances[-1]
