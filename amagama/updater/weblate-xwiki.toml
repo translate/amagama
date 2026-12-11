@@ -2194,6 +2194,17 @@ template = "xwiki-platform-core/xwiki-platform-whatsnew/xwiki-platform-whatsnew-
 licence = "LGPL-2.1-only"
 
 [[block]]
+name = "xwiki-platform-xwiki-platform-wysiwyg-ui"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+ref = "master"
+files = ["xwiki-platform-core/xwiki-platform-wysiwyg/xwiki-platform-wysiwyg-ui/src/main/resources/XWiki/WYSIWYG/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-wysiwyg/xwiki-platform-wysiwyg-ui/src/main/resources/XWiki/WYSIWYG/Translations.*.xml", "xwiki-platform-core/xwiki-platform-wysiwyg/xwiki-platform-wysiwyg-ui/src/main/resources/XWiki/WYSIWYG/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-wysiwyg/xwiki-platform-wysiwyg-ui/src/main/resources/XWiki/WYSIWYG/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
 name = "xwiki-platform-xwiki-platform-xclass-ui"
 title = "XWiki Platform"
 url = "https://github.com/xwiki/xwiki-platform"
@@ -4969,6 +4980,18 @@ files = ["xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-ui/xwiki-p
 sparse = ["xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-ui/xwiki-platform-wiki-ui-wiki/src/main/resources/WikiManager/Translations.*.xml", "xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-ui/xwiki-platform-wiki-ui-wiki/src/main/resources/WikiManager/Translations.xml"]
 format = "xwiki-page"
 template = "xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-ui/xwiki-platform-wiki-ui-wiki/src/main/resources/WikiManager/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.4.x-xwiki-platform-wysiwyg-ui-translations-184x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform.git"
+version = "stable-18.4.x"
+ref = "stable-18.4.x"
+files = ["xwiki-platform-core/xwiki-platform-wysiwyg/xwiki-platform-wysiwyg-ui/src/main/resources/XWiki/WYSIWYG/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-wysiwyg/xwiki-platform-wysiwyg-ui/src/main/resources/XWiki/WYSIWYG/Translations.*.xml", "xwiki-platform-core/xwiki-platform-wysiwyg/xwiki-platform-wysiwyg-ui/src/main/resources/XWiki/WYSIWYG/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-wysiwyg/xwiki-platform-wysiwyg-ui/src/main/resources/XWiki/WYSIWYG/Translations.xml"
 licence = "LGPL-2.1-only"
 
 [[block]]
