@@ -457,6 +457,12 @@ def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=prin
         report_failures(failed, out)
         return failed
 
+    # The copy the last swap replaced goes now, not just before this swap:
+    # the build's tables and the compacted copy deploy() writes beside them
+    # are the database's largest moment, and the live data stays as it is
+    # until the swap (#4024).
+    tmdb.use_schemas(OLD_PREFIX)
+    tmdb.drop_db([slang])
     tmdb.use_schemas(BUILD_PREFIX)
     tmdb.drop_db([slang])
     tmdb.init_db([slang])
@@ -581,6 +587,7 @@ def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=prin
             "see plural_conflicts)." % conflicts)
 
     tmdb.deploy(slang, choose_plurals=False)
+    # Dropped when the build started; this only clears one a rollback made since.
     tmdb.use_schemas(OLD_PREFIX)
     tmdb.drop_db([slang])
     tmdb.use_schemas("")

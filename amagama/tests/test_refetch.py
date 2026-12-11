@@ -14,6 +14,7 @@ import time
 import pytest
 from click.testing import CliRunner
 
+from amagama import tmdb
 from amagama.application import amagama_server_factory
 from amagama.cli import manage
 from amagama.tests.test_update import po
@@ -124,6 +125,34 @@ def test_changed_checks_rebuild(update, amagama_config):
     assert CliRunner().invoke(manage, ("update", "-s", "en")).output == "Nothing changed.\n"
     amagama_config(UNIT_CHECKS_LEAVE_OUT=["endpunc"])
     assert "Swapped in 'en'" in CliRunner().invoke(manage, ("update", "-s", "en")).output
+
+
+def test_old_copy_dropped_when_building_starts(update, site, pg_connection, monkeypatch):
+    """The copy the last swap replaced goes when a rebuild starts building,
+    not just before its swap, so it isn't there while deploy() writes the
+    compacted copy beside the build's tables (#4024). After the swap, the
+    data that was live is the old copy, as before."""
+    root, url = site
+    assert update(0).exit_code == 0
+    write_tarball(str(root / "af.tgz"), {"af/bash.af.po": po("af", ("Save file", "Stoor"))})
+    assert update(0).exit_code == 0
+    assert old_copy(pg_connection)
+    seen = []
+    deploy = tmdb.TMDB.deploy
+
+    def deploying(self, *args, **kwargs):
+        seen.append(old_copy(pg_connection))
+        return deploy(self, *args, **kwargs)
+    monkeypatch.setattr(tmdb.TMDB, "deploy", deploying)
+    write_tarball(str(root / "af.tgz"), {"af/bash.af.po": po("af", ("Save file", "Stoor dit"))})
+    result = update(0)
+    assert result.exit_code == 0, result.output
+    assert seen == [False]
+    assert old_copy(pg_connection)
+    assert lookup("Save file") == ["Stoor dit"]
+    # Nothing changed: no build, and the old copy stays.
+    assert update(0).output.endswith("Nothing changed.\n")
+    assert old_copy(pg_connection)
 
 
 def test_force_rebuilds_same_content(update, pg_connection):

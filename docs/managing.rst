@@ -600,7 +600,11 @@ processes. A database error stops it before the swap, leaving the live data
 as it was. So does an import worker dying (killed for lack of memory, say):
 the error names the files being imported, and if the whole update is killed,
 the next one names them. The previous copy is kept as ``_old_<lang>`` until
-the next update (``swap_db --rollback`` restores it). After the swap it
+the next update starts building (``swap_db --rollback`` restores it until
+then): dropping it then, not at the swap, keeps it out of the database's
+largest moment, when the build's tables and their compacted copy are both
+there. So during a rebuild there is no copy to roll back to, though the live
+data stays as it is until the swap. After the swap it
 computes the :ref:`statistics <managing#update-stats>` of the new data; a
 failure there is reported and doesn't fail the update.
 
