@@ -420,6 +420,17 @@ class TestSourcesFile(object):
                 for code in ("ch-CHS", "pt-POR", "pt-LSB", "pt-TPO")} == {
             "ch-CHS": "zh_CN", "pt-POR": "pt_BR", "pt-LSB": "pt_BR", "pt-TPO": "pt"}
 
+    def test_retroarch_languages(self):
+        """RetroArch's store texts name Chinese chs and cht and Valencian val,
+        a retired code and other languages' (#4030); its vn reads as Vietnamese
+        already, a country's code."""
+        blocks = {block.name: block for block in load_sources()}
+        for name in ("crowdin-RetroArch-steam_us", "crowdin-RetroArch-googleplay_us"):
+            assert {code: map_language(code, blocks[name].languages)
+                    for code in ("chs", "cht", "val", "vn", "pt_br")} == {
+                "chs": "zh_CN", "cht": "zh_TW", "val": "ca@valencia", "vn": "vi",
+                "pt_br": "pt_BR"}
+
     def test_legacy_ranks_below_current(self):
         """Legacy OSS ranks just below current blocks: a tie goes to the
         current one, a weaker current match doesn't beat it (#4003)."""

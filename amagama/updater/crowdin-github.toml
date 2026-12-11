@@ -3236,6 +3236,7 @@ files = ["intl/googleplay_{lang}.json"]
 sparse = ["intl/googleplay_*.json", "intl/googleplay_us.json"]
 format = "json"
 template = "intl/googleplay_us.json"
+languages = {"chs" = "zh_CN", "cht" = "zh_TW", "val" = "ca@valencia"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -3246,6 +3247,7 @@ files = ["intl/steam_{lang}.json"]
 sparse = ["intl/steam_*.json", "intl/steam_us.json"]
 format = "json"
 template = "intl/steam_us.json"
+languages = {"chs" = "zh_CN", "cht" = "zh_TW", "val" = "ca@valencia"}
 licence = "GPL-3.0-only"
 
 [[block]]
