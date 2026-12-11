@@ -355,8 +355,13 @@ def _msgcat(source, target, lang):
 _CROWDIN_PLACEHOLDER = re.compile(r"crwdns\d+:\d+crwdne\d+:\d+")
 
 
-def _crowdin(source, target, lang):
+def crowdin_placeholder(source, target):
+    """Whether target has a Crowdin in-context placeholder source hasn't."""
     return bool(_CROWDIN_PLACEHOLDER.search(target)) and not _CROWDIN_PLACEHOLDER.search(source)
+
+
+def _crowdin(source, target, lang):
+    return crowdin_placeholder(source, target)
 
 
 def _unchanged(source, target, lang):
