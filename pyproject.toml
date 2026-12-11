@@ -33,16 +33,15 @@ dependencies = [
 recommended = [
     # For running the "amagama" dev server without a separate WSGI server
     "cheroot",
-    # For better performance
-    "python-Levenshtein>=0.10.2,!=0.11.0",
     # For management commands
     "click",
     "lz4",
     # discover_sources crowdin reads crowdin.yml
     "PyYAML>=6",
     "spdx-license-list>=3.29",
-    # Monolingual sources: PHP, Fluent and YAML readers
-    "translate-toolkit[fluent,php,yaml]>=3.17",
+    # Monolingual sources: PHP, Fluent and YAML readers; RapidFuzz for
+    # faster fuzzy matching
+    "translate-toolkit[fluent,levenshtein,php,yaml]>=3.17",
 ]
 dev = [
     "amagama[recommended]",

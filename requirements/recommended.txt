@@ -3,10 +3,6 @@
 # For running bin/amagama without a WSGI server
 cheroot
 
-# For better performance
-# 0.11.0 is broken using pip, later versions are fixed
-python-Levenshtein>=0.10.2,!=0.11.0
-
 # For management commands
 click
 lz4
@@ -14,5 +10,6 @@ lz4
 PyYAML>=6
 spdx-license-list>=3.29
 
-# Monolingual sources: PHP, Fluent and YAML readers
-translate-toolkit[fluent,php,yaml]>=3.17
+# Monolingual sources: PHP, Fluent and YAML readers; RapidFuzz for
+# faster fuzzy matching
+translate-toolkit[fluent,levenshtein,php,yaml]>=3.17
