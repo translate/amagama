@@ -21,7 +21,7 @@ title = "HydraPaper"
 url = "https://gitlab.com/gabmus/HydraPaper"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "gitlab-linguas-Impression"
@@ -210,7 +210,7 @@ title = "siril"
 url = "https://gitlab.com/free-astro/siril"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "gitlab-linguas-super-star-trek"
@@ -226,4 +226,4 @@ title = "textpieces"
 url = "https://gitlab.com/liferooter/textpieces"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"

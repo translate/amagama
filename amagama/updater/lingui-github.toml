@@ -97,7 +97,17 @@ files = ["src/localization/{lang}/messages.json"]
 sparse = ["src/localization/*/messages.json", "src/localization/en/messages.json"]
 format = "json"
 template = "src/localization/en/messages.json"
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
+
+[[block]]
+name = "lingui-aedifex-locales"
+title = "aedifex"
+url = "https://github.com/TangSY/aedifex"
+files = ["packages/editor/src/i18n/locales/{lang}/messages.po"]
+sparse = ["packages/editor/src/i18n/locales/*/messages.po", "packages/editor/src/i18n/locales/en/messages.po"]
+format = "po-mono"
+template = "packages/editor/src/i18n/locales/en/messages.po"
+licence = "MIT"
 
 [[block]]
 name = "lingui-agent-orchestrator"
@@ -170,7 +180,7 @@ url = "https://github.com/coreply/coreply"
 files = ["coreply-app/locales/{lang}.po", "coreply-server/locales/{lang}.po", "coreply-shared-components/locales/{lang}.po", "libcoreply/locales/{lang}.po"]
 exclude = ["coreply-app/locales/en.po", "coreply-server/locales/en.po", "coreply-shared-components/locales/en.po", "libcoreply/locales/en.po"]
 sparse = ["coreply-app/locales/*.po", "coreply-server/locales/*.po", "coreply-shared-components/locales/*.po", "libcoreply/locales/*.po"]
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "lingui-crosshare"
@@ -255,7 +265,7 @@ url = "https://github.com/fluxerapp/fluxer"
 files = ["fluxer_app/src/features/i18n/locales/{lang}/messages.po"]
 exclude = ["fluxer_app/src/features/i18n/locales/en-US/messages.po"]
 sparse = ["fluxer_app/src/features/i18n/locales/*/messages.po"]
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "lingui-for-web"
@@ -292,6 +302,15 @@ files = ["app/src/locales/{lang}/messages.po"]
 exclude = ["app/src/locales/en/messages.po"]
 sparse = ["app/src/locales/*/messages.po"]
 licence = "AGPL-3.0-only"
+
+[[block]]
+name = "lingui-humla"
+title = "humla"
+url = "https://github.com/michaelwilhelmsen/humla"
+files = ["src/locales/{lang}.po"]
+exclude = ["src/locales/en.po"]
+sparse = ["src/locales/*.po"]
+licence = "MIT"
 
 [[block]]
 name = "lingui-jobseek"
@@ -384,7 +403,7 @@ url = "https://github.com/streetwriters/notesnook"
 files = ["packages/intl/locale/{lang}.po"]
 exclude = ["packages/intl/locale/en.po"]
 sparse = ["packages/intl/locale/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "lingui-nouns-monorepo"
@@ -411,7 +430,7 @@ url = "https://github.com/inkeep/open-knowledge"
 files = ["packages/app/src/locales/{lang}/messages.po"]
 exclude = ["packages/app/src/locales/en/messages.po"]
 sparse = ["packages/app/src/locales/*/messages.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "lingui-ork"

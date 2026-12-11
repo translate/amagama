@@ -72,6 +72,14 @@ sparse = ["po/*.po"]
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "linguas-Bookx"
+title = "Bookx"
+url = "https://github.com/adhadse/Bookx"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-3.0-or-later"
+
+[[block]]
 name = "linguas-CoBang"
 title = "CoBang"
 url = "https://github.com/hongquan/CoBang"
@@ -128,7 +136,7 @@ title = "DistroShelf"
 url = "https://github.com/ranfdev/DistroShelf"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-Errands"
@@ -152,7 +160,7 @@ title = "Flatseal"
 url = "https://github.com/tchx84/Flatseal"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-Flowtime"
@@ -192,7 +200,7 @@ title = "Gameeky"
 url = "https://github.com/tchx84/Gameeky"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-Geopard"
@@ -224,7 +232,7 @@ title = "MAC-Telnet"
 url = "https://github.com/haakonnessjoen/MAC-Telnet"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-Marker"
@@ -243,6 +251,14 @@ sparse = ["po/*.po"]
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "linguas-Mixtapes"
+title = "Mixtapes"
+url = "https://github.com/m-obeid/Mixtapes"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-3.0-or-later"
+
+[[block]]
 name = "linguas-ModemManager"
 disabled = "duplicates Damned Lies module ModemManager"
 title = "ModemManager"
@@ -259,7 +275,7 @@ url = "https://gitlab.freedesktop.org/NetworkManager/NetworkManager"
 mirror = "https://github.com/NetworkManager/NetworkManager"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-NetworkManager-l2tp"
@@ -291,7 +307,7 @@ title = "OpenX6X00"
 url = "https://github.com/Guru-RF/OpenX6X00"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "LGPL-2.1-only"
+licence = "LGPL-2.1-or-later"
 
 [[block]]
 name = "linguas-OpenXMB"
@@ -315,7 +331,7 @@ title = "Portfolio"
 url = "https://github.com/tchx84/Portfolio"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-ProtonPlus"
@@ -323,7 +339,7 @@ title = "ProtonPlus"
 url = "https://github.com/Vysp3r/ProtonPlus"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-Resource_Monitor"
@@ -331,7 +347,7 @@ title = "Resource_Monitor"
 url = "https://github.com/0ry0n/Resource_Monitor"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-Rewaita"
@@ -339,7 +355,7 @@ title = "Rewaita"
 url = "https://github.com/SwordPuffin/Rewaita"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-RustConn"
@@ -347,7 +363,7 @@ title = "RustConn"
 url = "https://github.com/totoshko88/RustConn"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-ThiefMD"
@@ -355,7 +371,7 @@ title = "ThiefMD"
 url = "https://github.com/kmwallio/ThiefMD"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-Whisp"
@@ -372,7 +388,7 @@ title = "Wike"
 url = "https://github.com/hugolabe/Wike"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-Wordbook"
@@ -388,7 +404,7 @@ title = "abrt"
 url = "https://github.com/abrt/abrt"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-addwater"
@@ -445,7 +461,7 @@ title = "apexshot"
 url = "https://github.com/apex-shot/apexshot"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-appcenter"
@@ -477,7 +493,7 @@ title = "aravis"
 url = "https://github.com/AravisProject/aravis"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "LGPL-2.1-only"
+licence = "LGPL-2.1-or-later"
 
 [[block]]
 name = "linguas-ascii-draw"
@@ -510,7 +526,7 @@ title = "axel"
 url = "https://github.com/axel-download-accelerator/axel"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-baobab"
@@ -520,7 +536,7 @@ url = "https://gitlab.gnome.org/GNOME/baobab"
 mirror = "https://github.com/GNOME/baobab"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-blackbox-terminal"
@@ -632,7 +648,7 @@ title = "color-picker"
 url = "https://github.com/tuberry/color-picker"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-cozy"
@@ -657,7 +673,7 @@ title = "cryptsetup"
 url = "https://gitlab.com/cryptsetup/cryptsetup"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-csound"
@@ -665,7 +681,7 @@ title = "csound"
 url = "https://github.com/csound/csound"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "LGPL-2.1-only"
+licence = "LGPL-2.1-or-later"
 
 [[block]]
 name = "linguas-darktable"
@@ -689,7 +705,7 @@ title = "ddccontrol"
 url = "https://github.com/ddccontrol/ddccontrol"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-ddccontrol-db"
@@ -723,7 +739,7 @@ title = "diffuse"
 url = "https://github.com/MightyCreak/diffuse"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-diodon"
@@ -731,7 +747,7 @@ title = "diodon"
 url = "https://github.com/diodon-dev/diodon"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-dnfdragora"
@@ -764,7 +780,7 @@ title = "drum-machine"
 url = "https://github.com/Revisto/drum-machine"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-eix"
@@ -790,7 +806,7 @@ url = "https://gitlab.gnome.org/GNOME/epiphany"
 mirror = "https://github.com/GNOME/epiphany"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-evince"
@@ -800,7 +816,7 @@ url = "https://gitlab.gnome.org/GNOME/evince"
 mirror = "https://github.com/GNOME/evince"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-eyedropper"
@@ -825,7 +841,7 @@ title = "fcitx5-lotus"
 url = "https://github.com/LotusInputMethod/fcitx5-lotus"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-fcitx5-macos"
@@ -875,7 +891,7 @@ title = "flatpak"
 url = "https://github.com/flatpak/flatpak"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "LGPL-2.1-only"
+licence = "LGPL-2.1-or-later"
 
 [[block]]
 name = "linguas-flatsweep"
@@ -891,7 +907,7 @@ title = "foliate"
 url = "https://github.com/johnfactotum/foliate"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-freetuxtv"
@@ -908,7 +924,7 @@ title = "fretboard"
 url = "https://github.com/bragefuglseth/fretboard"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-fswatch"
@@ -916,7 +932,7 @@ title = "fswatch"
 url = "https://github.com/emcrisostomo/fswatch"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-g4music"
@@ -942,7 +958,7 @@ title = "gcolor3"
 url = "https://github.com/Hjdskes/gcolor3"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-gdm"
@@ -952,7 +968,7 @@ url = "https://gitlab.gnome.org/GNOME/gdm"
 mirror = "https://github.com/GNOME/gdm"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-geany"
@@ -960,7 +976,7 @@ title = "geany"
 url = "https://github.com/geany/geany"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-gearlever"
@@ -976,7 +992,7 @@ title = "geeqie"
 url = "https://github.com/BestImageViewer/geeqie"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-gftp"
@@ -994,7 +1010,7 @@ url = "https://gitlab.gnome.org/GNOME/gitg"
 mirror = "https://github.com/GNOME/gitg"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-gnome-builder"
@@ -1004,7 +1020,7 @@ url = "https://gitlab.gnome.org/GNOME/gnome-builder"
 mirror = "https://github.com/GNOME/gnome-builder"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-gnome-calendar"
@@ -1014,7 +1030,7 @@ url = "https://gitlab.gnome.org/GNOME/gnome-calendar"
 mirror = "https://github.com/GNOME/gnome-calendar"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-gnome-desktop"
@@ -1024,7 +1040,7 @@ url = "https://gitlab.gnome.org/GNOME/gnome-desktop"
 mirror = "https://github.com/GNOME/gnome-desktop"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-gnome-shell"
@@ -1034,7 +1050,7 @@ url = "https://gitlab.gnome.org/GNOME/gnome-shell"
 mirror = "https://github.com/GNOME/gnome-shell"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-gnome-shell-extension-gsconnect"
@@ -1042,7 +1058,7 @@ title = "gnome-shell-extension-gsconnect"
 url = "https://github.com/GSConnect/gnome-shell-extension-gsconnect"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-gnome-terminal"
@@ -1069,7 +1085,7 @@ title = "gnutls"
 url = "https://gitlab.com/gnutls/gnutls"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-goaccess"
@@ -1095,7 +1111,7 @@ url = "https://gitlab.gnome.org/GNOME/gparted"
 mirror = "https://github.com/GNOME/gparted"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-gpg4win"
@@ -1103,7 +1119,7 @@ title = "gpg4win"
 url = "https://github.com/gpg/gpg4win"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-gphoto2"
@@ -1136,7 +1152,7 @@ title = "grisbi"
 url = "https://github.com/grisbi/grisbi"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-gtg"
@@ -1154,7 +1170,7 @@ url = "https://gitlab.gnome.org/GNOME/gthumb"
 mirror = "https://github.com/GNOME/gthumb"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-gtk-gnutella"
@@ -1162,7 +1178,7 @@ title = "gtk-gnutella"
 url = "https://github.com/gtk-gnutella/gtk-gnutella"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-gtkterm"
@@ -1170,7 +1186,7 @@ title = "gtkterm"
 url = "https://github.com/wvdakker/gtkterm"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-hamster"
@@ -1186,7 +1202,7 @@ title = "himmelblau"
 url = "https://github.com/himmelblau-idm/himmelblau"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-hylki"
@@ -1194,7 +1210,7 @@ title = "hylki"
 url = "https://github.com/hyprlab/hylki"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "linguas-icons"
@@ -1202,7 +1218,7 @@ title = "icons"
 url = "https://github.com/elementary/icons"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-ignition"
@@ -1218,7 +1234,7 @@ title = "inform7-ide"
 url = "https://github.com/ptomato/inform7-ide"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-installer"
@@ -1242,7 +1258,7 @@ title = "karere"
 url = "https://github.com/tobagin/karere"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-keypunch"
@@ -1251,7 +1267,7 @@ title = "keypunch"
 url = "https://github.com/bragefuglseth/keypunch"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-kupfer"
@@ -1283,7 +1299,7 @@ title = "letter"
 url = "https://github.com/stalvatero/letter"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-libadapta"
@@ -1291,7 +1307,7 @@ title = "libadapta"
 url = "https://github.com/xapp-project/libadapta"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "LGPL-2.1-only"
+licence = "LGPL-2.1-or-later"
 
 [[block]]
 name = "linguas-libadwaita"
@@ -1301,7 +1317,7 @@ url = "https://gitlab.gnome.org/GNOME/libadwaita"
 mirror = "https://github.com/GNOME/libadwaita"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "LGPL-2.1-only"
+licence = "LGPL-2.1-or-later"
 
 [[block]]
 name = "linguas-libconfuse"
@@ -1318,7 +1334,7 @@ title = "libgphoto2"
 url = "https://github.com/gphoto/libgphoto2"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "LGPL-2.1-only"
+licence = "LGPL-2.1-or-later"
 
 [[block]]
 name = "linguas-libgphoto2-libgphoto2_port"
@@ -1327,7 +1343,7 @@ title = "libgphoto2"
 url = "https://github.com/gphoto/libgphoto2"
 files = ["libgphoto2_port/po/{lang}.po"]
 sparse = ["libgphoto2_port/po/*.po"]
-licence = "LGPL-2.1-only"
+licence = "LGPL-2.1-or-later"
 
 [[block]]
 name = "linguas-libqalculate"
@@ -1343,7 +1359,7 @@ title = "libvips"
 url = "https://github.com/libvips/libvips"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "LGPL-2.1-only"
+licence = "LGPL-2.1-or-later"
 
 [[block]]
 name = "linguas-libx52"
@@ -1376,7 +1392,7 @@ title = "linyaps"
 url = "https://github.com/OpenAtom-Linyaps/linyaps"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "LGPL-3.0-only"
+licence = "LGPL-3.0-or-later"
 
 [[block]]
 name = "linguas-lutris"
@@ -1384,7 +1400,7 @@ title = "lutris"
 url = "https://github.com/lutris/lutris"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-mail"
@@ -1418,7 +1434,7 @@ url = "https://gitlab.gnome.org/GNOME/meld"
 mirror = "https://github.com/GNOME/meld"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-monitor"
@@ -1434,7 +1450,7 @@ title = "motion"
 url = "https://github.com/Motion-Project/motion"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-mousam"
@@ -1442,7 +1458,7 @@ title = "mousam"
 url = "https://github.com/amit9838/mousam"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-msmtp"
@@ -1451,7 +1467,7 @@ title = "msmtp"
 url = "https://github.com/marlam/msmtp"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-multi-delogo"
@@ -1459,7 +1475,7 @@ title = "multi-delogo"
 url = "https://github.com/wernerturing/multi-delogo"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-music"
@@ -1477,7 +1493,7 @@ url = "https://gitlab.gnome.org/GNOME/mutter"
 mirror = "https://github.com/GNOME/mutter"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-nagios-plugins"
@@ -1485,7 +1501,7 @@ title = "nagios-plugins"
 url = "https://github.com/nagios-plugins/nagios-plugins"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-nano"
@@ -1495,7 +1511,7 @@ url = "git://git.sv.gnu.org/nano.git"
 mirror = "https://github.com/madnight/nano"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-nautilus"
@@ -1505,7 +1521,7 @@ url = "https://gitlab.gnome.org/GNOME/nautilus"
 mirror = "https://github.com/GNOME/nautilus"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-netease-cloud-music-gtk"
@@ -1516,12 +1532,20 @@ sparse = ["po/*.po"]
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "linguas-ngosen"
+title = "ngosen"
+url = "https://github.com/ngosen/ngosen"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-3.0-or-later"
+
+[[block]]
 name = "linguas-nimf"
 title = "nimf"
 url = "https://github.com/hamonikr/nimf"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "LGPL-3.0-only"
+licence = "LGPL-3.0-or-later"
 
 [[block]]
 name = "linguas-nudoku"
@@ -1537,7 +1561,7 @@ title = "openbox"
 url = "https://github.com/danakj/openbox"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-orca"
@@ -1571,7 +1595,7 @@ title = "packet"
 url = "https://github.com/nozwock/packet"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-pantheon-tweaks"
@@ -1603,7 +1627,7 @@ title = "penguin-mail"
 url = "https://github.com/c9dev/penguin-mail"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-petitboot"
@@ -1621,7 +1645,7 @@ url = "https://gitlab.gnome.org/World/Phosh/phosh"
 mirror = "https://github.com/PhoshMobi/phosh"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-photos"
@@ -1647,7 +1671,7 @@ title = "piper"
 url = "https://github.com/libratbag/piper"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-pix"
@@ -1655,7 +1679,7 @@ title = "pix"
 url = "https://github.com/linuxmint/pix"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-plattenalbum"
@@ -1672,6 +1696,14 @@ url = "https://github.com/fenrus75/powertop"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 licence = "GPL-2.0-only"
+
+[[block]]
+name = "linguas-proton-drive-linux"
+title = "proton-drive-linux"
+url = "https://github.com/narrrl/proton-drive-linux"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "MIT"
 
 [[block]]
 name = "linguas-pwvucontrol"
@@ -1695,7 +1727,7 @@ title = "rapid-photo-downloader"
 url = "https://github.com/damonlynch/rapid-photo-downloader"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-riff"
@@ -1743,7 +1775,7 @@ title = "simple-taskbar"
 url = "https://github.com/Sultech/simple-taskbar"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-slick-greeter"
@@ -1767,7 +1799,7 @@ title = "soundconverter"
 url = "https://github.com/kassoulet/soundconverter"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-spot"
@@ -1783,7 +1815,7 @@ title = "sshpilot"
 url = "https://github.com/mfat/sshpilot"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-steam-online-fix-launcher"
@@ -1872,7 +1904,7 @@ url = "https://gitlab.xfce.org/xfce/thunar"
 mirror = "https://github.com/xfce-mirror/thunar"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-tigervnc"
@@ -1889,7 +1921,7 @@ title = "tilda"
 url = "https://github.com/lanoxx/tilda"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-touche"
@@ -1897,7 +1929,7 @@ title = "touche"
 url = "https://github.com/JoseExposito/touche"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-transmission-remote-gtk"
@@ -1905,7 +1937,7 @@ title = "transmission-remote-gtk"
 url = "https://github.com/transmission-remote-gtk/transmission-remote-gtk"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-util-linux"
@@ -1930,7 +1962,7 @@ title = "vala-panel-appmenu"
 url = "https://gitlab.com/vala-panel-project/vala-panel-appmenu"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "LGPL-3.0-only"
+licence = "LGPL-3.0-or-later"
 
 [[block]]
 name = "linguas-vaults"
@@ -1938,7 +1970,7 @@ title = "vaults"
 url = "https://github.com/mpobaschnig/vaults"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-vertical-workspaces"
@@ -1946,7 +1978,7 @@ title = "vertical-workspaces"
 url = "https://github.com/G-dH/vertical-workspaces"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-viking"
@@ -1962,7 +1994,7 @@ title = "virtaal"
 url = "https://github.com/translate/virtaal"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-vlc"
@@ -2012,7 +2044,7 @@ title = "warzone2100"
 url = "https://github.com/Warzone2100/warzone2100"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-waybox"
@@ -2028,7 +2060,7 @@ title = "waydroid-helper"
 url = "https://github.com/waydroid-helper/waydroid-helper"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-web-archives"
@@ -2036,7 +2068,7 @@ title = "web-archives"
 url = "https://github.com/birros/web-archives"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-whaler"
@@ -2095,7 +2127,7 @@ title = "xdg-desktop-portal-gtk"
 url = "https://github.com/flatpak/xdg-desktop-portal-gtk"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "LGPL-2.1-only"
+licence = "LGPL-2.1-or-later"
 
 [[block]]
 name = "linguas-xed"
@@ -2112,7 +2144,7 @@ url = "https://gitlab.xfce.org/apps/xfce4-terminal"
 mirror = "https://github.com/xfce-mirror/xfce4-terminal"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-xfce4-whiskermenu-plugin"
@@ -2120,7 +2152,7 @@ title = "xfce4-whiskermenu-plugin"
 url = "https://github.com/gottcode/xfce4-whiskermenu-plugin"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-xfwm4"
@@ -2129,7 +2161,7 @@ url = "https://gitlab.xfce.org/xfce/xfwm4"
 mirror = "https://github.com/xfce-mirror/xfwm4"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-xiphos"
@@ -2169,7 +2201,15 @@ title = "yumex-ng"
 url = "https://github.com/timlau/yumex-ng"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
+
+[[block]]
+name = "linguas-zaptide"
+title = "zaptide"
+url = "https://github.com/luminusOS/zaptide"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-zapzap"
@@ -2177,7 +2217,7 @@ title = "zapzap"
 url = "https://github.com/rafatosta/zapzap"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-zathura"
@@ -2195,4 +2235,4 @@ url = "https://gitlab.gnome.org/GNOME/zenity"
 mirror = "https://github.com/GNOME/zenity"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "LGPL-2.1-only"
+licence = "LGPL-2.1-or-later"

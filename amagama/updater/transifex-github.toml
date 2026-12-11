@@ -203,7 +203,7 @@ sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/stri
 format = "android"
 template = "app/src/main/res/values/strings.xml"
 languages = {"ar-rEG" = "ar_EG", "ar-rKW" = "ar_KW", "ar-rMA" = "ar_MA", "ar-rOM" = "ar_OM", "kok-rIN" = "kok_IN", "ms-rMY" = "ms_MY", "sv" = "sv_SE", "uz-rUZ" = "uz_UZ", "zh-rHN" = "zh_CN", "zh-rMO" = "zh_MO", "zh-rTW" = "zh_TW"}
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-Android-Remote-android"
@@ -214,7 +214,7 @@ sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/stri
 format = "android"
 template = "app/src/main/res/values/strings.xml"
 languages = {"ms-rMY" = "ms", "pt" = "pt_PT"}
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-ArrowDL"
@@ -254,7 +254,7 @@ title = "Awesome-Support"
 url = "https://github.com/Awesome-Support/Awesome-Support"
 files = ["languages/awesome-support-{lang}.po"]
 sparse = ["languages/awesome-support-*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "transifex-BlueWallet-loc-en-json--master"
@@ -360,6 +360,16 @@ files = ["public/language/{lang}/admin/advanced/events.json"]
 sparse = ["public/language/*/admin/advanced/events.json", "public/language/en-GB/admin/advanced/events.json"]
 format = "json"
 template = "public/language/en-GB/admin/advanced/events.json"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "transifex-NodeBB-admin-advanced-hooks"
+title = "NodeBB"
+url = "https://github.com/NodeBB/NodeBB"
+files = ["public/language/{lang}/admin/advanced/hooks.json"]
+sparse = ["public/language/*/admin/advanced/hooks.json", "public/language/en-GB/admin/advanced/hooks.json"]
+format = "json"
+template = "public/language/en-GB/admin/advanced/hooks.json"
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -556,10 +566,10 @@ licence = "GPL-3.0-only"
 name = "transifex-NodeBB-admin-manage-user-custom-reasons"
 title = "NodeBB"
 url = "https://github.com/NodeBB/NodeBB"
-files = ["public/language/{lang}/admin/manage/custom-reasons.json"]
-sparse = ["public/language/*/admin/manage/custom-reasons.json", "public/language/en-GB/admin/manage/custom-reasons.json"]
+files = ["public/language/{lang}/admin/manage/user-custom-reasons.json"]
+sparse = ["public/language/*/admin/manage/user-custom-reasons.json", "public/language/en-GB/admin/manage/user-custom-reasons.json"]
 format = "json"
-template = "public/language/en-GB/admin/manage/custom-reasons.json"
+template = "public/language/en-GB/admin/manage/user-custom-reasons.json"
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -660,6 +670,16 @@ files = ["public/language/{lang}/admin/settings/group.json"]
 sparse = ["public/language/*/admin/settings/group.json", "public/language/en-GB/admin/settings/group.json"]
 format = "json"
 template = "public/language/en-GB/admin/settings/group.json"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "transifex-NodeBB-admin-settings-meta-tags"
+title = "NodeBB"
+url = "https://github.com/NodeBB/NodeBB"
+files = ["public/language/{lang}/admin/settings/meta-tags.json"]
+sparse = ["public/language/*/admin/settings/meta-tags.json", "public/language/en-GB/admin/settings/meta-tags.json"]
+format = "json"
+template = "public/language/en-GB/admin/settings/meta-tags.json"
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -820,6 +840,16 @@ files = ["public/language/{lang}/flags.json"]
 sparse = ["public/language/*/flags.json", "public/language/en-GB/flags.json"]
 format = "json"
 template = "public/language/en-GB/flags.json"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "transifex-NodeBB-fontawesome"
+title = "NodeBB"
+url = "https://github.com/NodeBB/NodeBB"
+files = ["public/language/{lang}/fontawesome.json"]
+sparse = ["public/language/*/fontawesome.json", "public/language/en-GB/fontawesome.json"]
+format = "json"
+template = "public/language/en-GB/fontawesome.json"
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -1178,7 +1208,7 @@ files = ["app/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
 format = "android"
 template = "app/src/main/res/values/strings.xml"
-languages = {"gug-rPY" = "gn_PY", "zh-rTW" = "zh_TW"}
+languages = {"zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -1188,7 +1218,7 @@ url = "https://github.com/RareDevs/Rare"
 files = ["rare/resources/languages/rare_{lang}.ts"]
 sparse = ["rare/resources/languages/rare_*.ts"]
 format = "ts"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-Ravencoin"
@@ -1226,7 +1256,7 @@ sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/stri
 format = "android"
 template = "app/src/main/res/values/strings.xml"
 languages = {"zh-rTW" = "zh_TW"}
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-Zero-K-campaign-units-en-json--master"
@@ -1301,7 +1331,7 @@ url = "https://github.com/liqd/adhocracy-plus"
 files = ["locale-source/locale/{lang}/LC_MESSAGES/django.po", "locale-source/locale/{lang}/LC_MESSAGES/djangojs.po"]
 exclude = ["locale-source/locale/en/LC_MESSAGES/django.po", "locale-source/locale/en/LC_MESSAGES/djangojs.po"]
 sparse = ["locale-source/locale/*/LC_MESSAGES/django.po", "locale-source/locale/*/LC_MESSAGES/djangojs.po"]
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "transifex-ai-admin-jqadm"
@@ -1404,7 +1434,7 @@ files = ["locale/{lang}/LC_MESSAGES/django.po"]
 exclude = ["locale/en/LC_MESSAGES/django.po"]
 sparse = ["locale/*/LC_MESSAGES/django.po"]
 languages = {"bg" = "bg_BG", "cs" = "cs_CZ", "fi" = "fi_FI", "hu" = "hu_HU", "ja" = "ja_JP", "nb" = "nb_NO", "sk" = "sk_SK", "th" = "th_TH"}
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "transifex-bibletime"
@@ -1442,7 +1472,7 @@ title = "boinc"
 url = "https://github.com/BOINC/boinc"
 files = ["html/languages/translations/{lang}.po", "locale/{lang}/BOINC-Client.po", "locale/{lang}/BOINC-Manager.po", "locale/{lang}/BOINC-Setup.po"]
 sparse = ["html/languages/translations/*.po", "locale/*/BOINC-Client.po", "locale/*/BOINC-Manager.po", "locale/*/BOINC-Setup.po"]
-licence = "LGPL-3.0-only"
+licence = "LGPL-3.0-or-later"
 
 [[block]]
 name = "transifex-boinc-android"
@@ -1453,7 +1483,7 @@ sparse = ["android/BOINC/app/src/main/res/values-*/strings.xml", "android/BOINC/
 format = "android"
 template = "android/BOINC/app/src/main/res/values/strings.xml"
 languages = {"zh-rTW" = "zh_TW"}
-licence = "LGPL-3.0-only"
+licence = "LGPL-3.0-or-later"
 
 [[block]]
 name = "transifex-briar-desktop-briar-desktop"
@@ -1464,7 +1494,7 @@ sparse = ["briar-desktop/src/main/resources/strings/BriarDesktop.properties", "b
 format = "properties-utf8"
 template = "briar-desktop/src/main/resources/strings/BriarDesktop.properties"
 languages = {"nb" = "nb_NO"}
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "transifex-client"
@@ -1475,7 +1505,7 @@ exclude = ["translations/client_en.ts"]
 sparse = ["translations/client_*.ts"]
 format = "ts"
 languages = {"client_sk" = "sk_SK", "cs" = "cs_CZ", "de" = "de_DE", "et" = "et_EE", "fi" = "fi_FI", "hu" = "hu_HU", "ja" = "ja_JP", "pt" = "pt_PT", "th" = "th_TH"}
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "transifex-commcare-hq"
@@ -1495,7 +1525,7 @@ exclude = ["contao/languages/en/default.xlf", "contao/languages/en/exception.xlf
 sparse = ["contao/languages/*/default.xlf", "contao/languages/*/exception.xlf", "contao/languages/*/explain.xlf", "contao/languages/*/modules.xlf", "contao/languages/*/nc_tokens.xlf", "contao/languages/*/template_studio.xlf", "contao/languages/*/tl_content.xlf", "contao/languages/*/tl_iso_address.xlf", "contao/languages/*/tl_iso_attribute.xlf", "contao/languages/*/tl_iso_attribute_option.xlf", "contao/languages/*/tl_iso_baseprice.xlf", "contao/languages/*/tl_iso_config.xlf", "contao/languages/*/tl_iso_document.xlf", "contao/languages/*/tl_iso_gallery.xlf", "contao/languages/*/tl_iso_order_document.xlf", "contao/languages/*/tl_iso_order_transaction.xlf", "contao/languages/*/tl_iso_order_transaction_event.xlf", "contao/languages/*/tl_iso_orderstatus.xlf", "contao/languages/*/tl_iso_payment.xlf", "contao/languages/*/tl_iso_product.xlf", "contao/languages/*/tl_iso_product_category.xlf", "contao/languages/*/tl_iso_product_collection.xlf", "contao/languages/*/tl_iso_product_collection_log.xlf", "contao/languages/*/tl_iso_producttype.xlf", "contao/languages/*/tl_iso_related_category.xlf", "contao/languages/*/tl_iso_related_product.xlf", "contao/languages/*/tl_iso_rule.xlf", "contao/languages/*/tl_iso_rule_condition.xlf", "contao/languages/*/tl_iso_shipping.xlf", "contao/languages/*/tl_iso_tax_class.xlf", "contao/languages/*/tl_iso_tax_rate.xlf", "contao/languages/*/tl_member.xlf", "contao/languages/*/tl_member_group.xlf", "contao/languages/*/tl_nc_notification.xlf", "contao/languages/*/tl_page.xlf", "contao/languages/*/tl_user.xlf", "contao/languages/*/tl_user_group.xlf"]
 format = "xliff"
 xliff_states = ["none", "translated", "final", "signed-off"]
-licence = "LGPL-3.0-only"
+licence = "LGPL-3.0-or-later"
 
 [[block]]
 name = "transifex-core-bundle"
@@ -1536,7 +1566,7 @@ files = ["translations/dde-control-center_{lang}.ts", "translations/desktop/desk
 exclude = ["translations/dde-control-center_en.ts"]
 sparse = ["translations/dde-control-center_*.ts", "translations/desktop/desktop_*.ts"]
 format = "ts"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-dde-dock"
@@ -1545,7 +1575,7 @@ url = "https://github.com/linuxdeepin/dde-dock"
 files = ["translations/dde-dock_{lang}.ts"]
 sparse = ["translations/dde-dock_*.ts"]
 format = "ts"
-licence = "LGPL-3.0-only"
+licence = "LGPL-3.0-or-later"
 
 [[block]]
 name = "transifex-dde-file-manager"
@@ -1554,7 +1584,7 @@ url = "https://github.com/linuxdeepin/dde-file-manager"
 files = ["translations/dde-computer-desktop/desktop_{lang}.ts", "translations/dde-file-manager-desktop/desktop_{lang}.ts", "translations/dde-file-manager_{lang}.ts", "translations/dde-home-desktop/desktop_{lang}.ts", "translations/dde-trash-desktop/desktop_{lang}.ts"]
 sparse = ["translations/dde-computer-desktop/desktop_*.ts", "translations/dde-file-manager-desktop/desktop_*.ts", "translations/dde-file-manager_*.ts", "translations/dde-home-desktop/desktop_*.ts", "translations/dde-trash-desktop/desktop_*.ts"]
 format = "ts"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-deepin-boot-maker"
@@ -1572,7 +1602,7 @@ url = "https://github.com/linuxdeepin/deepin-editor"
 files = ["translations/deepin-editor_{lang}.ts", "translations/desktop/desktop_{lang}.ts"]
 sparse = ["translations/deepin-editor_*.ts", "translations/desktop/desktop_*.ts"]
 format = "ts"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-deepin-music"
@@ -1582,7 +1612,7 @@ files = ["translations/deepin-music_{lang}.ts", "translations/desktop/desktop_{l
 exclude = ["translations/deepin-music_en_US.ts"]
 sparse = ["translations/deepin-music_*.ts", "translations/desktop/desktop_*.ts"]
 format = "ts"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-deepin-screen-recorder"
@@ -1592,7 +1622,7 @@ files = ["translations/deepin-screen-recorder_{lang}.ts", "translations/desktop/
 exclude = ["translations/deepin-screen-recorder_en_US.ts"]
 sparse = ["translations/deepin-screen-recorder_*.ts", "translations/desktop/desktop_*.ts"]
 format = "ts"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-deepin-system-monitor"
@@ -1601,7 +1631,7 @@ url = "https://github.com/linuxdeepin/deepin-system-monitor"
 files = ["deepin-system-monitor-dde-shell-plugin/translations/deepin-system-monitor-dde-shell-plugin_{lang}.ts", "deepin-system-monitor-main/translations/deepin-system-monitor_{lang}.ts", "deepin-system-monitor-main/translations/desktop/desktop_{lang}.ts", "deepin-system-monitor-main/translations/policy/policy_{lang}.ts", "deepin-system-monitor-plugin-popup/translations/deepin-system-monitor-plugin-popup_{lang}.ts", "deepin-system-monitor-plugin/translations/deepin-system-monitor-plugin_{lang}.ts", "deepin-system-monitor-system-server/translations/policy/policy_{lang}.ts"]
 sparse = ["deepin-system-monitor-dde-shell-plugin/translations/deepin-system-monitor-dde-shell-plugin_*.ts", "deepin-system-monitor-main/translations/deepin-system-monitor_*.ts", "deepin-system-monitor-main/translations/desktop/desktop_*.ts", "deepin-system-monitor-main/translations/policy/policy_*.ts", "deepin-system-monitor-plugin-popup/translations/deepin-system-monitor-plugin-popup_*.ts", "deepin-system-monitor-plugin/translations/deepin-system-monitor-plugin_*.ts", "deepin-system-monitor-system-server/translations/policy/policy_*.ts"]
 format = "ts"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-deltachat-android-stringsxml"
@@ -1612,7 +1642,7 @@ sparse = ["src/main/res/values-*/strings.xml", "src/main/res/values/strings.xml"
 format = "android"
 template = "src/main/res/values/strings.xml"
 languages = {"ja" = "ja_JP", "nl" = "nl_NL", "zh-rTW" = "zh_TW"}
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-desktop"
@@ -1623,7 +1653,7 @@ exclude = ["translations/client_en.ts"]
 sparse = ["translations/client_*.ts"]
 format = "ts"
 languages = {"bg" = "bg_BG", "cs" = "cs_CZ", "et" = "et_EE", "fi" = "fi_FI", "hu" = "hu_HU", "ja" = "ja_JP", "nb" = "nb_NO", "pt" = "pt_PT", "sk" = "sk_SK", "th" = "th_TH"}
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "transifex-deviation"
@@ -1677,7 +1707,7 @@ url = "https://github.com/jazzband/django-newsletter"
 files = ["newsletter/locale/{lang}/LC_MESSAGES/django.po", "newsletter/locale/{lang}/LC_MESSAGES/djangojs.po"]
 exclude = ["newsletter/locale/en/LC_MESSAGES/django.po", "newsletter/locale/en/LC_MESSAGES/djangojs.po"]
 sparse = ["newsletter/locale/*/LC_MESSAGES/django.po", "newsletter/locale/*/LC_MESSAGES/djangojs.po"]
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "transifex-django-selectable"
@@ -1850,7 +1880,7 @@ title = "gaupol"
 url = "https://github.com/otsaloma/gaupol"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-ghostery-extension-781c0a91592c8c4001fa2107414c04db"
@@ -1868,7 +1898,7 @@ title = "glpi"
 url = "https://github.com/glpi-project/glpi"
 files = ["locales/{lang}.po"]
 sparse = ["locales/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-godot-block-coding"
@@ -2290,7 +2320,7 @@ files = ["src/_locales/{lang}/messages.json"]
 sparse = ["src/_locales/*/messages.json", "src/_locales/en/messages.json"]
 format = "webextension"
 template = "src/_locales/en/messages.json"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-notes-android-android-notes"
@@ -2301,7 +2331,7 @@ sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/stri
 format = "android"
 template = "app/src/main/res/values/strings.xml"
 languages = {"ar-rEG" = "ar_EG", "ar-rKW" = "ar_KW", "ar-rMA" = "ar_MA", "ar-rOM" = "ar_OM", "b+en+001" = "en_GB", "en-rpirate" = "en@pirate", "kok-rIN" = "kok_IN", "ms-rMY" = "ms_MY", "my" = "my_MM", "sr-rSP" = "sr@latin", "uz-rUZ" = "uz_UZ", "zh-rBG" = "zh_CN", "zh-rMO" = "zh_MO", "zh-rTW" = "zh_TW"}
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-octopi"
@@ -2594,7 +2624,7 @@ files = ["i18n/tagainijisho_{lang}.ts"]
 exclude = ["i18n/tagainijisho_en.ts"]
 sparse = ["i18n/tagainijisho_*.ts"]
 format = "ts"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-tagspaces-corejson"
@@ -2615,7 +2645,7 @@ sparse = ["NextcloudTalk/*.lproj/Localizable.strings", "NextcloudTalk/en.lproj/L
 format = "strings"
 template = "NextcloudTalk/en.lproj/Localizable.strings"
 languages = {"cs" = "cs_CZ", "hu" = "hu_HU", "ja" = "ja_JP"}
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-talk-ios-talk-ios-info"
@@ -2626,7 +2656,7 @@ sparse = ["NextcloudTalk/*.lproj/InfoPlist.strings", "NextcloudTalk/en.lproj/Inf
 format = "strings"
 template = "NextcloudTalk/en.lproj/InfoPlist.strings"
 languages = {"cs" = "cs_CZ", "hu" = "hu_HU", "ja" = "ja_JP"}
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-tasking-manager-version-4"
@@ -2663,7 +2693,7 @@ files = ["public/i18n/{lang}.json"]
 sparse = ["public/i18n/*.json", "public/i18n/en.json"]
 format = "json"
 template = "public/i18n/en.json"
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "transifex-trends.earth"
@@ -2671,7 +2701,7 @@ title = "trends.earth"
 url = "https://github.com/ConservationInternational/trends.earth"
 files = ["docs/i18n/{lang}/LC_MESSAGES/for_developers/changelog.po", "docs/i18n/{lang}/LC_MESSAGES/for_developers/development.po", "docs/i18n/{lang}/LC_MESSAGES/for_developers/index.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/datasets/index.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/datasets/input_data.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/datasets/output_data.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/datasets/sen2svis.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/designingreports/index.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/downloads/index.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/faq/index.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/features/carbonemissions.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/features/carbonsequestration.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/features/index.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/features/landconsumption.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/features/unccdreporting.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/gettingstarted/browser_version.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/gettingstarted/index.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/gettingstarted/qgis_version.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/index.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/preamble/index.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/training/basemap.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/training/carbon.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/training/drought.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/training/errorrecode.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/training/index.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/training/landconsumption.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/training/landdegradation.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/training/metadata.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/training/pyramids.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/training/reports.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/training/restoration.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/training/settings.po", "docs/i18n/{lang}/LC_MESSAGES/for_users/training/unccdreporting.po", "docs/i18n/{lang}/LC_MESSAGES/general/index.po", "docs/i18n/{lang}/LC_MESSAGES/index.po", "docs/i18n/{lang}/LC_MESSAGES/privacy.po", "docs/i18n/{lang}/LC_MESSAGES/terms.po"]
 sparse = ["docs/i18n/*/LC_MESSAGES/for_developers/changelog.po", "docs/i18n/*/LC_MESSAGES/for_developers/development.po", "docs/i18n/*/LC_MESSAGES/for_developers/index.po", "docs/i18n/*/LC_MESSAGES/for_users/datasets/index.po", "docs/i18n/*/LC_MESSAGES/for_users/datasets/input_data.po", "docs/i18n/*/LC_MESSAGES/for_users/datasets/output_data.po", "docs/i18n/*/LC_MESSAGES/for_users/datasets/sen2svis.po", "docs/i18n/*/LC_MESSAGES/for_users/designingreports/index.po", "docs/i18n/*/LC_MESSAGES/for_users/downloads/index.po", "docs/i18n/*/LC_MESSAGES/for_users/faq/index.po", "docs/i18n/*/LC_MESSAGES/for_users/features/carbonemissions.po", "docs/i18n/*/LC_MESSAGES/for_users/features/carbonsequestration.po", "docs/i18n/*/LC_MESSAGES/for_users/features/index.po", "docs/i18n/*/LC_MESSAGES/for_users/features/landconsumption.po", "docs/i18n/*/LC_MESSAGES/for_users/features/unccdreporting.po", "docs/i18n/*/LC_MESSAGES/for_users/gettingstarted/browser_version.po", "docs/i18n/*/LC_MESSAGES/for_users/gettingstarted/index.po", "docs/i18n/*/LC_MESSAGES/for_users/gettingstarted/qgis_version.po", "docs/i18n/*/LC_MESSAGES/for_users/index.po", "docs/i18n/*/LC_MESSAGES/for_users/preamble/index.po", "docs/i18n/*/LC_MESSAGES/for_users/training/basemap.po", "docs/i18n/*/LC_MESSAGES/for_users/training/carbon.po", "docs/i18n/*/LC_MESSAGES/for_users/training/drought.po", "docs/i18n/*/LC_MESSAGES/for_users/training/errorrecode.po", "docs/i18n/*/LC_MESSAGES/for_users/training/index.po", "docs/i18n/*/LC_MESSAGES/for_users/training/landconsumption.po", "docs/i18n/*/LC_MESSAGES/for_users/training/landdegradation.po", "docs/i18n/*/LC_MESSAGES/for_users/training/metadata.po", "docs/i18n/*/LC_MESSAGES/for_users/training/pyramids.po", "docs/i18n/*/LC_MESSAGES/for_users/training/reports.po", "docs/i18n/*/LC_MESSAGES/for_users/training/restoration.po", "docs/i18n/*/LC_MESSAGES/for_users/training/settings.po", "docs/i18n/*/LC_MESSAGES/for_users/training/unccdreporting.po", "docs/i18n/*/LC_MESSAGES/general/index.po", "docs/i18n/*/LC_MESSAGES/index.po", "docs/i18n/*/LC_MESSAGES/privacy.po", "docs/i18n/*/LC_MESSAGES/terms.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "transifex-trends.earth-2"
@@ -2680,7 +2710,7 @@ url = "https://github.com/ConservationInternational/trends.earth"
 files = ["LDMP/i18n/LDMP_{lang}.ts"]
 sparse = ["LDMP/i18n/LDMP_*.ts"]
 format = "ts"
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "transifex-tvheadend"
@@ -2731,7 +2761,7 @@ sparse = ["lang/*.php", "lang/en.php"]
 format = "php"
 template = "lang/en.php"
 languages = {"fi" = "fi_FI"}
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-variety"
@@ -2766,7 +2796,7 @@ files = ["imports/i18n/data/{lang}.i18n.json"]
 sparse = ["imports/i18n/data/*.i18n.json", "imports/i18n/data/en.i18n.json"]
 format = "json"
 template = "imports/i18n/data/en.i18n.json"
-languages = {"az-LA" = "az", "bg" = "bg_BG", "en-YS" = "en@ysv", "es-LA" = "es_419", "fi" = "fi_FI", "gn" = "gug_PY", "hu" = "hu_HU", "id" = "id_ID", "ja-HI" = "ja@hira", "lv" = "lv_LV", "mn" = "mn_MN", "uz-AR" = "uz@arabic", "uz-LA" = "uz", "ve-CC" = "vec", "ve-PP" = "vep", "vl-SS" = "vls", "wa-RR" = "war", "zh-GB" = "zh_CN"}
+languages = {"az-LA" = "az", "bg" = "bg_BG", "en-YS" = "en@ysv", "es-LA" = "es_419", "fi" = "fi_FI", "gn" = "gn_PY", "hu" = "hu_HU", "id" = "id_ID", "ja-HI" = "ja@hira", "lv" = "lv_LV", "mn" = "mn_MN", "uz-AR" = "uz@arabic", "uz-LA" = "uz", "ve-CC" = "vec", "ve-PP" = "vep", "vl-SS" = "vls", "wa-RR" = "war", "zh-GB" = "zh_CN"}
 licence = "MIT"
 
 [[block]]
@@ -2803,7 +2833,7 @@ title = "wireshark"
 url = "https://gitlab.com/wireshark/wireshark"
 files = ["packaging/debian/po/{lang}.po"]
 sparse = ["packaging/debian/po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "transifex-wireshark-2"
@@ -2813,7 +2843,7 @@ files = ["ui/qt/wireshark_{lang}.ts"]
 exclude = ["ui/qt/wireshark_en.ts"]
 sparse = ["ui/qt/wireshark_*.ts"]
 format = "ts"
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "transifex-wp-rocket"

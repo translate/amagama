@@ -55,7 +55,7 @@ files = ["messages/{lang}.json"]
 sparse = ["messages/*.json", "messages/en.json"]
 format = "json"
 template = "messages/en.json"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "inlang-QuickOutline-messages"
@@ -75,7 +75,7 @@ files = ["messages/{lang}.json"]
 sparse = ["messages/*.json", "messages/en.json"]
 format = "json"
 template = "messages/en.json"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "inlang-VERT-messages"
@@ -185,7 +185,7 @@ files = ["messages/{lang}.json"]
 sparse = ["messages/*.json", "messages/en.json"]
 format = "json"
 template = "messages/en.json"
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "inlang-gale-messages"
@@ -256,6 +256,16 @@ sparse = ["messages/*.json", "messages/en.json"]
 format = "json"
 template = "messages/en.json"
 licence = "MIT"
+
+[[block]]
+name = "inlang-office-website-messages"
+title = "office-website"
+url = "https://github.com/baotlake/office-website"
+files = ["messages/{lang}.json"]
+sparse = ["messages/*.json", "messages/en.json"]
+format = "json"
+template = "messages/en.json"
+licence = "AGPL-3.0-only"
 
 [[block]]
 name = "inlang-osmosis-frontend-localizations"
@@ -375,7 +385,7 @@ files = ["messages/{lang}.json"]
 sparse = ["messages/*.json", "messages/en.json"]
 format = "json"
 template = "messages/en.json"
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "inlang-whats-reader-messages"
@@ -395,4 +405,4 @@ files = ["messages/{lang}.json"]
 sparse = ["messages/*.json", "messages/en.json"]
 format = "json"
 template = "messages/en.json"
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"

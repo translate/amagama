@@ -22,7 +22,7 @@ title = "hagrid"
 url = "https://gitlab.com/keys.openpgp.org/hagrid"
 files = ["po/hagrid/{lang}.po"]
 sparse = ["po/hagrid/*.po"]
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "gitlab-transifex-valentina"
@@ -32,4 +32,4 @@ files = ["share/translations/valentina_{lang}.ts"]
 sparse = ["share/translations/valentina_*.ts"]
 format = "ts"
 languages = {"cs_CZ" = "cs", "es_ES" = "es", "fi_FI" = "fi", "id_ID" = "id", "ja_JP" = "ja", "nl_NL" = "nl", "uk_UA" = "uk"}
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"

@@ -871,7 +871,7 @@ files = ["launcher/src/qt_gui/translations/{lang}.ts"]
 exclude = ["launcher/src/qt_gui/translations/en_US.ts"]
 sparse = ["launcher/src/qt_gui/translations/*.ts"]
 format = "ts"
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "crowdin-Battery-Health-Charging"
@@ -932,6 +932,26 @@ template = "BililiveRecorder.WPF/Properties/Strings.resx"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "crowdin-Break-This-Repo-en_us"
+title = "Break-This-Repo"
+url = "https://github.com/KrisTHL181/Break-This-Repo"
+files = ["fabric-api/*/src/*/resources/assets/*/lang/{lang}.json"]
+sparse = ["fabric-api/*/src/*/resources/assets/*/lang/*.json", "fabric-api/*/src/*/resources/assets/*/lang/en_us.json"]
+format = "json"
+template = "fabric-api/*/src/*/resources/assets/*/lang/en_us.json"
+licence = "Apache-2.0"
+
+[[block]]
+name = "crowdin-Break-This-Repo-installer"
+title = "Break-This-Repo"
+url = "https://github.com/KrisTHL181/Break-This-Repo"
+files = ["fabric-installer/src/main/resources/lang/installer_{lang}.properties"]
+sparse = ["fabric-installer/src/main/resources/lang/installer.properties", "fabric-installer/src/main/resources/lang/installer_*.properties"]
+format = "properties"
+template = "fabric-installer/src/main/resources/lang/installer.properties"
+licence = "Apache-2.0"
+
+[[block]]
 name = "crowdin-BrowserExtension-messages"
 title = "BrowserExtension"
 url = "https://github.com/SteamDatabase/BrowserExtension"
@@ -961,6 +981,14 @@ format = "json"
 template = "docs/src/content/i18n/en.json"
 languages = {"zh" = "zh_CN"}
 licence = "AGPL-3.0-only"
+
+[[block]]
+name = "crowdin-CTFd"
+title = "CTFd"
+url = "https://github.com/CTFd/CTFd"
+files = ["CTFd/translations/{lang}/LC_MESSAGES/messages.po"]
+sparse = ["CTFd/translations/*/LC_MESSAGES/messages.po"]
+licence = "Apache-2.0"
 
 [[block]]
 name = "crowdin-Caffeinate-strings"
@@ -1289,6 +1317,15 @@ template = "src/main/generated/assets/deeperdarker/lang/en_us.json"
 licence = "AGPL-3.0-only"
 
 [[block]]
+name = "crowdin-DragonFruit"
+title = "DragonFruit"
+url = "https://github.com/Open-Resin-Alliance/DragonFruit"
+files = ["src/locales/{lang}.po"]
+exclude = ["src/locales/en.po"]
+sparse = ["src/locales/*.po"]
+licence = "AGPL-3.0-or-later"
+
+[[block]]
 name = "crowdin-Driftly-strings"
 title = "Driftly"
 url = "https://github.com/DP-Hridayan/Driftly"
@@ -1364,7 +1401,7 @@ files = ["app/src/main/cpp/pcsx2/pcsx2-qt/Translations/pcsx2-qt_{lang}.ts"]
 exclude = ["app/src/main/cpp/pcsx2/pcsx2-qt/Translations/pcsx2-qt_en.ts"]
 sparse = ["app/src/main/cpp/pcsx2/pcsx2-qt/Translations/pcsx2-qt_*.ts"]
 format = "ts"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-EnderIO-en_us"
@@ -1437,7 +1474,7 @@ files = ["src/i18n/locales/{lang}/messages.json"]
 sparse = ["src/i18n/locales/*/messages.json", "src/i18n/locales/en/messages.json"]
 format = "json"
 template = "src/i18n/locales/en/messages.json"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-FGA-localized"
@@ -1611,24 +1648,14 @@ template = "**/src/_locales/en/messages.json"
 licence = "GPL-3.0-only"
 
 [[block]]
-name = "crowdin-Ghost-Downloader-3"
-title = "Ghost-Downloader-3"
-url = "https://github.com/XiaoYouChR/Ghost-Downloader-3"
-files = ["app/assets/i18n/gd3.{lang}.ts"]
-exclude = ["app/assets/i18n/gd3.zh_CN.ts"]
-sparse = ["app/assets/i18n/gd3.*.ts"]
-format = "ts"
-licence = "GPL-3.0-only"
-
-[[block]]
 name = "crowdin-Ghost-Downloader-3-messages"
 disabled = "its Crowdin source is Chinese, not English (#3935)"
 title = "Ghost-Downloader-3"
 url = "https://github.com/XiaoYouChR/Ghost-Downloader-3"
 files = ["browser_extension/app/public/_locales/{lang}/messages.json"]
-sparse = ["browser_extension/app/public/_locales/*/messages.json", "browser_extension/app/public/_locales/zh_CN/messages.json"]
+sparse = ["browser_extension/app/public/_locales/*/messages.json", "browser_extension/app/public/_locales/en/messages.json"]
 format = "webextension"
-template = "browser_extension/app/public/_locales/zh_CN/messages.json"
+template = "browser_extension/app/public/_locales/en/messages.json"
 languages = {"en" = "en_US"}
 licence = "GPL-3.0-only"
 
@@ -1978,7 +2005,7 @@ sparse = ["core/i18n/src/main/res/values-*/strings.xml", "core/i18n/src/main/res
 format = "android"
 template = "core/i18n/src/main/res/values/strings.xml"
 languages = {"be-masculine" = "be@masc", "ca-masculine" = "ca@masc", "cs-masculine" = "cs@masc", "el-masculine" = "el@masc", "es" = "es_MX", "es-feminine" = "es_MX", "es-masculine" = "es_MX", "fr-masculine" = "fr@masc", "he-masculine" = "he@masc", "hi-masculine" = "hi@masc", "it-masculine" = "it@masc", "pl-masculine" = "pl@masc", "pt" = "pt_BR", "pt-feminine" = "pt_PT", "pt-masculine" = "pt_PT", "ro-masculine" = "ro@masc", "ru-masculine" = "ru@masc", "sv" = "sv_SE", "uk-masculine" = "uk@masc", "zh-rTW" = "zh_TW"}
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-Kvaesitso-units"
@@ -1988,7 +2015,7 @@ files = ["core/i18n/src/main/res/values-{lang}/units.xml"]
 sparse = ["core/i18n/src/main/res/values-*/units.xml", "core/i18n/src/main/res/values/units.xml"]
 format = "android"
 template = "core/i18n/src/main/res/values/units.xml"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-LSPatch-strings"
@@ -1998,6 +2025,17 @@ files = ["manager/src/main/res/values-{lang}/strings.xml"]
 sparse = ["manager/src/main/res/values-*/strings.xml", "manager/src/main/res/values/strings.xml"]
 format = "android"
 template = "manager/src/main/res/values/strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-LastWave-Native-strings"
+title = "LastWave-Native"
+url = "https://github.com/Clash-Projects/LastWave-Native"
+files = ["app/src/main/res/values-{lang}/*strings*.xml"]
+sparse = ["app/src/main/res/values-*/*strings*.xml", "app/src/main/res/values/*strings*.xml"]
+format = "android"
+template = "app/src/main/res/values/*strings*.xml"
+languages = {"es" = "es_ES", "nb" = "no", "pt" = "pt_PT", "sv" = "sv_SE", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -2076,7 +2114,7 @@ files = ["src/app/resources/i18n/{lang}/resource.json"]
 sparse = ["src/app/resources/i18n/*/resource.json", "src/app/resources/i18n/en/resource.json"]
 format = "json"
 template = "src/app/resources/i18n/en/resource.json"
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-Lumafly-Resources"
@@ -2109,6 +2147,16 @@ template = "app/src/main/res/values/strings.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "crowdin-Mammotion-HA-en"
+title = "Mammotion-HA"
+url = "https://github.com/mikey0000/Mammotion-HA"
+files = ["custom_components/mammotion/translations/{lang}.json"]
+sparse = ["custom_components/mammotion/translations/*.json", "custom_components/mammotion/translations/en.json"]
+format = "json"
+template = "custom_components/mammotion/translations/en.json"
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "crowdin-Manager-strings"
 title = "Manager"
 url = "https://github.com/Aliucord/Manager"
@@ -2136,7 +2184,7 @@ files = ["packages/shared-base-ui/src/locale/{lang}.json"]
 sparse = ["packages/shared-base-ui/src/locale/*.json", "packages/shared-base-ui/src/locale/en-US.json"]
 format = "json"
 template = "packages/shared-base-ui/src/locale/en-US.json"
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-MediTrak-strings"
@@ -2176,7 +2224,7 @@ files = ["src/main/resources/assets/mekanism/lang/{lang}.json"]
 sparse = ["src/datagen/generated/mekanism/assets/mekanism/lang/en_us.json", "src/main/resources/assets/mekanism/lang/*.json"]
 format = "json"
 template = "src/datagen/generated/mekanism/assets/mekanism/lang/en_us.json"
-languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "br_fr" = "br", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "es_es" = "es", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "fra_de" = "fr", "fur_it" = "fur", "fy_nl" = "fy", "ga_ie" = "ga", "gd_gb" = "gd", "gl_es" = "gl", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "hy_am" = "hy", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la", "lb_lu" = "lb", "li_li" = "li", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "pt_pt" = "pt", "ro_ro" = "ro", "ru_ru" = "ru", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_cs" = "sr@latin", "sr_sp" = "sr", "sv_se" = "sv", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "tt_ru" = "tt", "uk_ua" = "uk", "val_es" = "val", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
+languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "br_fr" = "br", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "es_es" = "es", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "fra_de" = "fr", "fur_it" = "fur", "fy_nl" = "fy", "ga_ie" = "ga", "gd_gb" = "gd", "gl_es" = "gl", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "hy_am" = "hy", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la", "lb_lu" = "lb", "li_li" = "li", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "pt_pt" = "pt", "ro_ro" = "ro", "ru_ru" = "ru", "ry_ua" = "rue", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_cs" = "sr@latin", "sr_sp" = "sr", "sv_se" = "sv", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "tt_ru" = "tt", "uk_ua" = "uk", "val_es" = "val", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
 licence = "MIT"
 
 [[block]]
@@ -2187,7 +2235,7 @@ files = ["src/additions/resources/assets/mekanismadditions/lang/{lang}.json"]
 sparse = ["src/additions/resources/assets/mekanismadditions/lang/*.json", "src/datagen/generated/mekanismadditions/assets/mekanismadditions/lang/en_us.json"]
 format = "json"
 template = "src/datagen/generated/mekanismadditions/assets/mekanismadditions/lang/en_us.json"
-languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "br_fr" = "br", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "es_es" = "es", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "fra_de" = "fr", "fur_it" = "fur", "fy_nl" = "fy", "ga_ie" = "ga", "gd_gb" = "gd", "gl_es" = "gl", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "hy_am" = "hy", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la", "lb_lu" = "lb", "li_li" = "li", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "pt_pt" = "pt", "ro_ro" = "ro", "ru_ru" = "ru", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_cs" = "sr@latin", "sr_sp" = "sr", "sv_se" = "sv", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "tt_ru" = "tt", "uk_ua" = "uk", "val_es" = "val", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
+languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "br_fr" = "br", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "es_es" = "es", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "fra_de" = "fr", "fur_it" = "fur", "fy_nl" = "fy", "ga_ie" = "ga", "gd_gb" = "gd", "gl_es" = "gl", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "hy_am" = "hy", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la", "lb_lu" = "lb", "li_li" = "li", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "pt_pt" = "pt", "ro_ro" = "ro", "ru_ru" = "ru", "ry_ua" = "rue", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_cs" = "sr@latin", "sr_sp" = "sr", "sv_se" = "sv", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "tt_ru" = "tt", "uk_ua" = "uk", "val_es" = "val", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
 licence = "MIT"
 
 [[block]]
@@ -2198,7 +2246,7 @@ files = ["src/generators/resources/assets/mekanismgenerators/lang/{lang}.json"]
 sparse = ["src/datagen/generated/mekanismgenerators/assets/mekanismgenerators/lang/en_us.json", "src/generators/resources/assets/mekanismgenerators/lang/*.json"]
 format = "json"
 template = "src/datagen/generated/mekanismgenerators/assets/mekanismgenerators/lang/en_us.json"
-languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "br_fr" = "br", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "es_es" = "es", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "fra_de" = "fr", "fur_it" = "fur", "fy_nl" = "fy", "ga_ie" = "ga", "gd_gb" = "gd", "gl_es" = "gl", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "hy_am" = "hy", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la", "lb_lu" = "lb", "li_li" = "li", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "pt_pt" = "pt", "ro_ro" = "ro", "ru_ru" = "ru", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_cs" = "sr@latin", "sr_sp" = "sr", "sv_se" = "sv", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "tt_ru" = "tt", "uk_ua" = "uk", "val_es" = "val", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
+languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "br_fr" = "br", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "es_es" = "es", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "fra_de" = "fr", "fur_it" = "fur", "fy_nl" = "fy", "ga_ie" = "ga", "gd_gb" = "gd", "gl_es" = "gl", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "hy_am" = "hy", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la", "lb_lu" = "lb", "li_li" = "li", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "pt_pt" = "pt", "ro_ro" = "ro", "ru_ru" = "ru", "ry_ua" = "rue", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_cs" = "sr@latin", "sr_sp" = "sr", "sv_se" = "sv", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "tt_ru" = "tt", "uk_ua" = "uk", "val_es" = "val", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
 licence = "MIT"
 
 [[block]]
@@ -2209,7 +2257,7 @@ files = ["src/tools/resources/assets/mekanismtools/lang/{lang}.json"]
 sparse = ["src/datagen/generated/mekanismtools/assets/mekanismtools/lang/en_us.json", "src/tools/resources/assets/mekanismtools/lang/*.json"]
 format = "json"
 template = "src/datagen/generated/mekanismtools/assets/mekanismtools/lang/en_us.json"
-languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "br_fr" = "br", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "es_es" = "es", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "fra_de" = "fr", "fur_it" = "fur", "fy_nl" = "fy", "ga_ie" = "ga", "gd_gb" = "gd", "gl_es" = "gl", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "hy_am" = "hy", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la", "lb_lu" = "lb", "li_li" = "li", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "pt_pt" = "pt", "ro_ro" = "ro", "ru_ru" = "ru", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_cs" = "sr@latin", "sr_sp" = "sr", "sv_se" = "sv", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "tt_ru" = "tt", "uk_ua" = "uk", "val_es" = "val", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
+languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "br_fr" = "br", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "es_es" = "es", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "fra_de" = "fr", "fur_it" = "fur", "fy_nl" = "fy", "ga_ie" = "ga", "gd_gb" = "gd", "gl_es" = "gl", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "hy_am" = "hy", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la", "lb_lu" = "lb", "li_li" = "li", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "pt_pt" = "pt", "ro_ro" = "ro", "ru_ru" = "ru", "ry_ua" = "rue", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_cs" = "sr@latin", "sr_sp" = "sr", "sv_se" = "sv", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "tt_ru" = "tt", "uk_ua" = "uk", "val_es" = "val", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
 licence = "MIT"
 
 [[block]]
@@ -2313,7 +2361,7 @@ files = ["src/main/resources/assets/modern_industrialization/lang/{lang}.json"]
 sparse = ["src/generated/resources/assets/modern_industrialization/lang/en_us.json", "src/main/resources/assets/modern_industrialization/lang/*.json"]
 format = "json"
 template = "src/generated/resources/assets/modern_industrialization/lang/en_us.json"
-languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "gd_gb" = "gd", "gl_es" = "gl", "got_de" = "got", "gv_im" = "gv", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "jbo_en" = "jbo", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la_LA", "lb_lu" = "lb", "li_li" = "li", "lol_us" = "lol", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "moh_ca" = "moh", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "ro_ro" = "ro", "ru_ru" = "ru", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_sp" = "sr", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "uk_ua" = "uk", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
+languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "gd_gb" = "gd", "gl_es" = "gl", "got_de" = "got", "gv_im" = "gv", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "jbo_en" = "jbo", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la_LA", "lb_lu" = "lb", "li_li" = "li", "lol_us" = "lol", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "moh_ca" = "moh", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "ro_ro" = "ro", "ru_ru" = "ru", "ry_ua" = "rue", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_sp" = "sr", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "uk_ua" = "uk", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
 licence = "MIT"
 
 [[block]]
@@ -2372,7 +2420,7 @@ files = ["mobile/src/modules/i18n/translations/{lang}.json"]
 sparse = ["mobile/src/modules/i18n/translations/*.json", "mobile/src/modules/i18n/translations/en.json"]
 format = "json"
 template = "mobile/src/modules/i18n/translations/en.json"
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-Musicdex-locales"
@@ -2743,6 +2791,17 @@ languages = {"zh-rTW" = "zh_TW"}
 licence = "MIT"
 
 [[block]]
+name = "crowdin-Overdrive-release-strings-2"
+title = "Overdrive-release"
+url = "https://github.com/yash-srivastava/Overdrive-release"
+files = ["glasskit/src/main/res/values-{lang}/strings_*.xml"]
+sparse = ["glasskit/src/main/res/values-*/strings_*.xml", "glasskit/src/main/res/values/strings_*.xml"]
+format = "android"
+template = "glasskit/src/main/res/values/strings_*.xml"
+languages = {"zh-rTW" = "zh_TW"}
+licence = "MIT"
+
+[[block]]
 name = "crowdin-Overdrive-release-strings_"
 title = "Overdrive-release"
 url = "https://github.com/yash-srivastava/Overdrive-release"
@@ -2823,6 +2882,16 @@ template = "app/src/main/res/values/strings.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "crowdin-Papillon-en"
+title = "Papillon"
+url = "https://github.com/PapillonApp/Papillon"
+files = ["locales/{lang}.json"]
+sparse = ["locales/*.json", "locales/en.json"]
+format = "json"
+template = "locales/en.json"
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "crowdin-Papillon-fr"
 disabled = "its Crowdin source is French, not English (#3935)"
 title = "Papillon"
@@ -2892,7 +2961,7 @@ files = ["app/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
 format = "android"
 template = "app/src/main/res/values/strings.xml"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-Penio-en"
@@ -3017,7 +3086,7 @@ title = "Pyfa"
 url = "https://github.com/pyfa-org/Pyfa"
 files = ["locale/{lang}/LC_MESSAGES/lang.po"]
 sparse = ["locale/*/LC_MESSAGES/lang.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-QDiskInfo"
@@ -3067,7 +3136,7 @@ files = ["translations/{lang}.ts"]
 exclude = ["translations/en_US.ts"]
 sparse = ["translations/*.ts"]
 format = "ts"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-RIDE"
@@ -3156,6 +3225,26 @@ sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/stri
 format = "android"
 template = "app/src/main/res/values/strings.xml"
 licence = "Apache-2.0"
+
+[[block]]
+name = "crowdin-RetroArch-googleplay_us"
+title = "RetroArch"
+url = "https://github.com/libretro/RetroArch"
+files = ["intl/googleplay_{lang}.json"]
+sparse = ["intl/googleplay_*.json", "intl/googleplay_us.json"]
+format = "json"
+template = "intl/googleplay_us.json"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-RetroArch-steam_us"
+title = "RetroArch"
+url = "https://github.com/libretro/RetroArch"
+files = ["intl/steam_{lang}.json"]
+sparse = ["intl/steam_*.json", "intl/steam_us.json"]
+format = "json"
+template = "intl/steam_us.json"
+licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-RiPlay-strings"
@@ -3336,9 +3425,9 @@ disabled = "its Crowdin source is Thai, not English (#3935)"
 title = "Shioru"
 url = "https://github.com/Maseshi/Shioru"
 files = ["source/locales/{lang}/translation.json"]
-sparse = ["source/locales/*/translation.json", "source/locales/th/translation.json"]
+sparse = ["source/locales/*/translation.json", "source/locales/en-ES/translation.json"]
 format = "json"
-template = "source/locales/th/translation.json"
+template = "source/locales/en-ES/translation.json"
 licence = "MIT"
 
 [[block]]
@@ -3452,7 +3541,7 @@ files = ["app/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
 format = "android"
 template = "app/src/main/res/values/strings.xml"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-Sine-sine-cmdpalette"
@@ -3673,7 +3762,7 @@ files = ["app/src/debug/res/values-{lang}/strings.xml"]
 sparse = ["app/src/debug/res/values-*/strings.xml", "app/src/debug/res/values/strings.xml"]
 format = "android"
 template = "app/src/debug/res/values/strings.xml"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-Stash-strings-2"
@@ -3683,7 +3772,7 @@ files = ["app/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
 format = "android"
 template = "app/src/main/res/values/strings.xml"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-Stash-strings-3"
@@ -3693,7 +3782,7 @@ files = ["core/media/src/main/res/values-{lang}/strings.xml"]
 sparse = ["core/media/src/main/res/values-*/strings.xml", "core/media/src/main/res/values/strings.xml"]
 format = "android"
 template = "core/media/src/main/res/values/strings.xml"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-Stash-strings-4"
@@ -3703,7 +3792,7 @@ files = ["feature/record/src/main/res/values-{lang}/strings.xml"]
 sparse = ["feature/record/src/main/res/values-*/strings.xml", "feature/record/src/main/res/values/strings.xml"]
 format = "android"
 template = "feature/record/src/main/res/values/strings.xml"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-Stash-strings-5"
@@ -3713,7 +3802,7 @@ files = ["feature/settings/src/main/res/values-{lang}/strings.xml"]
 sparse = ["feature/settings/src/main/res/values-*/strings.xml", "feature/settings/src/main/res/values/strings.xml"]
 format = "android"
 template = "feature/settings/src/main/res/values/strings.xml"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-Stash-strings-6"
@@ -3723,7 +3812,7 @@ files = ["feature/sync/src/main/res/values-{lang}/strings.xml"]
 sparse = ["feature/sync/src/main/res/values-*/strings.xml", "feature/sync/src/main/res/values/strings.xml"]
 format = "android"
 template = "feature/sync/src/main/res/values/strings.xml"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-Steam-Library-Manager-Resources"
@@ -3939,7 +4028,7 @@ files = ["src/main/resources/assets/aether/lang/{lang}.json"]
 sparse = ["src/generated/resources/assets/aether/lang/en_us.json", "src/main/resources/assets/aether/lang/*.json"]
 format = "json"
 template = "src/generated/resources/assets/aether/lang/en_us.json"
-languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "gd_gb" = "gd", "gl_es" = "gl", "got_de" = "got", "gv_im" = "gv", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "jbo_en" = "jbo", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la_LA", "lb_lu" = "lb", "li_li" = "li", "lol_us" = "lol", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "moh_ca" = "moh", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "ro_ro" = "ro", "ru_ru" = "ru", "se_no" = "se", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_sp" = "sr", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "uk_ua" = "uk", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
+languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "gd_gb" = "gd", "gl_es" = "gl", "got_de" = "got", "gv_im" = "gv", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "jbo_en" = "jbo", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la_LA", "lb_lu" = "lb", "li_li" = "li", "lol_us" = "lol", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "moh_ca" = "moh", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "ro_ro" = "ro", "ru_ru" = "ru", "ry_ua" = "rue", "se_no" = "se", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_sp" = "sr", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "uk_ua" = "uk", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
 licence = "LGPL-3.0-only"
 
 [[block]]
@@ -3950,7 +4039,7 @@ files = ["src/main/resources/packs/classic_b173/assets/aether/lang/{lang}.json"]
 sparse = ["src/main/resources/packs/classic_b173/assets/aether/lang/*.json", "src/main/resources/packs/classic_b173/assets/aether/lang/en_us.json"]
 format = "json"
 template = "src/main/resources/packs/classic_b173/assets/aether/lang/en_us.json"
-languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "gd_gb" = "gd", "gl_es" = "gl", "got_de" = "got", "gv_im" = "gv", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "jbo_en" = "jbo", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la_LA", "lb_lu" = "lb", "li_li" = "li", "lol_us" = "lol", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "moh_ca" = "moh", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "ro_ro" = "ro", "ru_ru" = "ru", "se_no" = "se", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_sp" = "sr", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "uk_ua" = "uk", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
+languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "gd_gb" = "gd", "gl_es" = "gl", "got_de" = "got", "gv_im" = "gv", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "jbo_en" = "jbo", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la_LA", "lb_lu" = "lb", "li_li" = "li", "lol_us" = "lol", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "moh_ca" = "moh", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "ro_ro" = "ro", "ru_ru" = "ru", "ry_ua" = "rue", "se_no" = "se", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_sp" = "sr", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "uk_ua" = "uk", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
 licence = "LGPL-3.0-only"
 
 [[block]]
@@ -4050,6 +4139,16 @@ template = "app/src/main/res/values/strings.xml"
 licence = "MIT"
 
 [[block]]
+name = "crowdin-Twitter-UI-Customizer-en"
+title = "Twitter-UI-Customizer"
+url = "https://github.com/Ablaze-MIRAI/Twitter-UI-Customizer"
+files = ["i18n/{lang}.json"]
+sparse = ["i18n/*.json", "i18n/en.json"]
+format = "json"
+template = "i18n/en.json"
+licence = "MIT"
+
+[[block]]
 name = "crowdin-Twitter-UI-Customizer-ja"
 disabled = "its Crowdin source is Japanese, not English (#3935)"
 title = "Twitter-UI-Customizer"
@@ -4066,9 +4165,9 @@ disabled = "its Crowdin source is Japanese, not English (#3935)"
 title = "Twitter-UI-Customizer"
 url = "https://github.com/Ablaze-MIRAI/Twitter-UI-Customizer"
 files = ["_locales/{lang}/messages.json"]
-sparse = ["_locales/*/messages.json", "_locales/ja/messages.json"]
+sparse = ["_locales/*/messages.json", "_locales/en/messages.json"]
 format = "webextension"
-template = "_locales/ja/messages.json"
+template = "_locales/en/messages.json"
 licence = "MIT"
 
 [[block]]
@@ -4101,6 +4200,16 @@ sparse = ["romfs/lang/*/app.json", "romfs/lang/en/app.json"]
 format = "json"
 template = "romfs/lang/en/app.json"
 licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-VRCAA-strings"
+title = "VRCAA"
+url = "https://github.com/Nyabsi/VRCAA"
+files = ["app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
+format = "android"
+template = "app/src/main/res/values/strings.xml"
+licence = "Apache-2.0"
 
 [[block]]
 name = "crowdin-VRCFaceTracking-Resources"
@@ -4258,7 +4367,7 @@ url = "https://github.com/Villagers654/Venture"
 files = ["i18n/{lang}.po"]
 sparse = ["i18n/*.po"]
 languages = {"es" = "es_ES", "pt" = "pt_PT", "sr_Latn" = "sr_CS", "sv" = "sv_SE"}
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-VerveDo-strings"
@@ -4350,7 +4459,7 @@ files = ["texts/{lang}.po"]
 sparse = ["texts/*.po", "texts/en_US.po"]
 format = "po-mono"
 template = "texts/en_US.po"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-Wynntils-en_us"
@@ -4478,7 +4587,7 @@ files = ["lib/l10n/app_{lang}.arb"]
 sparse = ["lib/l10n/app_*.arb", "lib/l10n/app_en.arb"]
 format = "arb"
 template = "lib/l10n/app_en.arb"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-alfresco-content-app-en"
@@ -4526,9 +4635,9 @@ disabled = "its Crowdin source is Chinese, not English (#3935)"
 title = "amll-player"
 url = "https://github.com/amll-dev/amll-player"
 files = ["packages/player/locales/{lang}/translation.json"]
-sparse = ["packages/player/locales/*/translation.json", "packages/player/locales/zh-CN/translation.json"]
+sparse = ["packages/player/locales/*/translation.json", "packages/player/locales/en-US/translation.json"]
 format = "json"
-template = "packages/player/locales/zh-CN/translation.json"
+template = "packages/player/locales/en-US/translation.json"
 licence = "AGPL-3.0-only"
 
 [[block]]
@@ -4661,7 +4770,7 @@ sparse = ["Stratum.Droid/Resources/values-*/strings.xml", "Stratum.Droid/Resourc
 format = "android"
 template = "Stratum.Droid/Resources/values/strings.xml"
 languages = {"zh-rTW" = "zh_TW"}
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-app-strings-2"
@@ -4672,7 +4781,7 @@ sparse = ["Stratum.WearOS/Resources/values-*/strings.xml", "Stratum.WearOS/Resou
 format = "android"
 template = "Stratum.WearOS/Resources/values/strings.xml"
 languages = {"zh-rTW" = "zh_TW"}
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-appcoins-wallet-android"
@@ -4844,19 +4953,9 @@ format = "xliff"
 licence = "AFL-3.0"
 
 [[block]]
-name = "crowdin-avatar-compressor"
-title = "avatar-compressor"
-url = "https://github.com/Limitex/avatar-compressor"
-files = ["Editor/Common/Localization/{lang}.po"]
-sparse = ["Editor/Common/Localization/*.po", "Editor/Common/Localization/en-US.po"]
-format = "po-mono"
-template = "Editor/Common/Localization/en-US.po"
-licence = "MIT"
-
-[[block]]
-name = "crowdin-betaflight-configurator-messages"
-title = "betaflight-configurator"
-url = "https://github.com/betaflight/betaflight-configurator"
+name = "crowdin-betaflight-app-messages"
+title = "betaflight-app"
+url = "https://github.com/betaflight/betaflight-app"
 files = ["locales/{lang}/messages.json"]
 sparse = ["locales/*/messages.json", "locales/en/messages.json"]
 format = "json"
@@ -5416,7 +5515,7 @@ title = "clapper"
 url = "https://github.com/Rafostar/clapper"
 files = ["src/bin/clapper-app/po/{lang}.po", "src/lib/clapper-gtk/po/{lang}.po"]
 sparse = ["src/bin/clapper-app/po/*.po", "src/lib/clapper-gtk/po/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-clock-panel-grafana-clock-panel"
@@ -5505,8 +5604,8 @@ licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-cs-demo-manager"
-title = "cs-demo-manager"
 disabled = "only English is committed (#3971)"
+title = "cs-demo-manager"
 url = "https://github.com/akiver/cs-demo-manager"
 files = ["src/ui/translations/{lang}/*.po"]
 exclude = ["src/ui/translations/en/*.po"]
@@ -5551,7 +5650,7 @@ files = ["app/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
 format = "android"
 template = "app/src/main/res/values/strings.xml"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-db-en-US"
@@ -5594,6 +5693,16 @@ template = "app/src/main/res/values/strings.xml"
 licence = "BSD-3-Clause"
 
 [[block]]
+name = "crowdin-demand-en"
+title = "demand"
+url = "https://github.com/ever-co/demand"
+files = ["packages/admin-web-angular/src/assets/i18n/{lang}.json"]
+sparse = ["packages/admin-web-angular/src/assets/i18n/*.json", "packages/admin-web-angular/src/assets/i18n/en.json"]
+format = "json"
+template = "packages/admin-web-angular/src/assets/i18n/en.json"
+licence = "AGPL-3.0-only"
+
+[[block]]
 name = "crowdin-desktop-strings"
 title = "desktop"
 url = "https://github.com/wgtunnel/desktop"
@@ -5612,6 +5721,14 @@ files = ["apps/client/public/locales/{lang}/translation.json"]
 sparse = ["apps/client/public/locales/*/translation.json", "apps/client/public/locales/en-US/translation.json"]
 format = "json"
 template = "apps/client/public/locales/en-US/translation.json"
+licence = "AGPL-3.0-only"
+
+[[block]]
+name = "crowdin-drive"
+title = "drive"
+url = "https://github.com/frappe/drive"
+files = ["drive/locale/{lang}.po"]
+sparse = ["drive/locale/*.po"]
 licence = "AGPL-3.0-only"
 
 [[block]]
@@ -5858,44 +5975,14 @@ template = "launcher/src/languages/en.json"
 licence = "MIT"
 
 [[block]]
-name = "crowdin-ever-demand-en"
-title = "ever-demand"
-url = "https://github.com/ever-co/ever-demand"
-files = ["packages/admin-web-angular/src/assets/i18n/{lang}.json"]
-sparse = ["packages/admin-web-angular/src/assets/i18n/*.json", "packages/admin-web-angular/src/assets/i18n/en.json"]
-format = "json"
-template = "packages/admin-web-angular/src/assets/i18n/en.json"
-licence = "AGPL-3.0-only"
-
-[[block]]
-name = "crowdin-ever-gauzy-en"
-title = "ever-gauzy"
-url = "https://github.com/ever-co/ever-gauzy"
-files = ["packages/ui-core/i18n/assets/i18n/{lang}.json"]
-sparse = ["packages/ui-core/i18n/assets/i18n/*.json", "packages/ui-core/i18n/assets/i18n/en.json"]
-format = "json"
-template = "packages/ui-core/i18n/assets/i18n/en.json"
-licence = "AGPL-3.0-only"
-
-[[block]]
-name = "crowdin-ever-teams-en"
-title = "ever-teams"
-url = "https://github.com/ever-co/ever-teams"
-files = ["packages/toolkit/examples/next-boilerplate-ixartz/src/locales/{lang}.json"]
-sparse = ["packages/toolkit/examples/next-boilerplate-ixartz/src/locales/*.json", "packages/toolkit/examples/next-boilerplate-ixartz/src/locales/en.json"]
-format = "json"
-template = "packages/toolkit/examples/next-boilerplate-ixartz/src/locales/en.json"
-licence = "AGPL-3.0-only"
-
-[[block]]
 name = "crowdin-explorer-xiaoshu-messages"
 disabled = "its Crowdin source is Chinese, not English (#3935)"
 title = "explorer-xiaoshu"
 url = "https://github.com/xiaoshuapp/explorer-xiaoshu"
 files = ["extension/_locales/{lang}/messages.json"]
-sparse = ["extension/_locales/*/messages.json", "extension/_locales/zh_CN/messages.json"]
+sparse = ["extension/_locales/*/messages.json", "extension/_locales/en/messages.json"]
 format = "webextension"
-template = "extension/_locales/zh_CN/messages.json"
+template = "extension/_locales/en/messages.json"
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -6014,7 +6101,7 @@ url = "https://github.com/Fank1/foot-cream"
 files = ["l10n/{lang}/help.po", "l10n/{lang}/labels.po"]
 sparse = ["l10n/*/help.po", "l10n/*/labels.po"]
 languages = {"af_ZA" = "af", "bg_BG" = "bg", "es" = "es_ES", "ga" = "ga_IE", "it_IT" = "it", "ko_KR" = "ko", "lt_LT" = "lt", "nb_NO" = "nb", "nl_NL" = "nl", "nn" = "nn_NO", "si" = "si_LK", "sv" = "sv_SE", "ur" = "ur_IN"}
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-frappe"
@@ -6115,6 +6202,27 @@ template = "app/Properties/Strings.resx"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "crowdin-gauzy-en"
+title = "gauzy"
+url = "https://github.com/ever-co/gauzy"
+files = ["packages/ui-core/i18n/assets/i18n/{lang}.json"]
+sparse = ["packages/ui-core/i18n/assets/i18n/*.json", "packages/ui-core/i18n/assets/i18n/en.json"]
+format = "json"
+template = "packages/ui-core/i18n/assets/i18n/en.json"
+licence = "AGPL-3.0-only"
+
+[[block]]
+name = "crowdin-genshin-impact-wish-gacha-analyzer-app_en"
+title = "genshin-impact-wish-gacha-analyzer"
+url = "https://github.com/GoneTone/genshin-impact-wish-gacha-analyzer"
+files = ["lib/l10n/app_{lang}.arb"]
+sparse = ["lib/l10n/app_*.arb", "lib/l10n/app_en.arb"]
+format = "arb"
+template = "lib/l10n/app_en.arb"
+languages = {"zh" = "zh_TW"}
+licence = "MIT"
+
+[[block]]
 name = "crowdin-genshin-impact-wish-gacha-analyzer-app_zh"
 disabled = "its Crowdin source is Chinese, not English (#3935)"
 title = "genshin-impact-wish-gacha-analyzer"
@@ -6132,9 +6240,9 @@ disabled = "its Crowdin source is Chinese, not English (#3935)"
 title = "genshin-impact-wish-gacha-analyzer"
 url = "https://github.com/GoneTone/genshin-impact-wish-gacha-analyzer"
 files = ["android/app/src/main/res/values-{lang}/strings.xml"]
-sparse = ["android/app/src/main/res/values-*/strings.xml", "android/app/src/main/res/values-zh-rTW/strings.xml"]
+sparse = ["android/app/src/main/res/values-*/strings.xml", "android/app/src/main/res/values-en/strings.xml"]
 format = "android"
-template = "android/app/src/main/res/values-zh-rTW/strings.xml"
+template = "android/app/src/main/res/values-en/strings.xml"
 languages = {"nb" = "no"}
 licence = "MIT"
 
@@ -6185,7 +6293,7 @@ url = "https://github.com/Fank1/glimpse"
 files = ["plugin/l10n/{lang}/help.po", "plugin/l10n/{lang}/labels.po"]
 sparse = ["plugin/l10n/*/help.po", "plugin/l10n/*/labels.po"]
 languages = {"af_ZA" = "af", "bg_BG" = "bg", "es" = "es_ES", "ga" = "ga_IE", "it_IT" = "it", "ko_KR" = "ko", "lt_LT" = "lt", "nb_NO" = "nb", "nl_NL" = "nl", "nn" = "nn_NO", "si" = "si_LK", "sv" = "sv_SE", "ur" = "ur_IN"}
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-goodtime-strings_about"
@@ -6354,7 +6462,7 @@ files = ["resources/translations/{lang}.ts"]
 exclude = ["resources/translations/en_US.ts"]
 sparse = ["resources/translations/*.ts"]
 format = "ts"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-grimmory-en"
@@ -6384,6 +6492,16 @@ files = ["common/src/commonMain/composeResources/values-{lang}/*.xml"]
 sparse = ["common/src/commonMain/composeResources/values-*/*.xml", "common/src/commonMain/composeResources/values/*.xml"]
 format = "compose"
 template = "common/src/commonMain/composeResources/values/*.xml"
+licence = "MIT"
+
+[[block]]
+name = "crowdin-hammer-editor-composeResources-2"
+title = "hammer-editor"
+url = "https://github.com/Darkrock-Studios/hammer-editor"
+files = ["composeUi/src/commonMain/composeResources/values-{lang}/*.xml"]
+sparse = ["composeUi/src/commonMain/composeResources/values-*/*.xml", "composeUi/src/commonMain/composeResources/values/*.xml"]
+format = "compose"
+template = "composeUi/src/commonMain/composeResources/values/*.xml"
 licence = "MIT"
 
 [[block]]
@@ -6542,7 +6660,7 @@ url = "https://github.com/iDescriptor/iDescriptor"
 files = ["translations/{lang}.ts"]
 sparse = ["translations/*.ts"]
 format = "ts"
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-iMast-Strings"
@@ -6550,9 +6668,9 @@ disabled = "its Crowdin source is Japanese, not English (#3935)"
 title = "iMast"
 url = "https://github.com/cinderella-project/iMast"
 files = ["Sources/Core/Assets/Strings/{lang}.lproj/*.strings"]
-sparse = ["Sources/Core/Assets/Strings/*.lproj/*.strings", "Sources/Core/Assets/Strings/ja.lproj/*.strings"]
+sparse = ["Sources/Core/Assets/Strings/*.lproj/*.strings", "Sources/Core/Assets/Strings/en.lproj/*.strings"]
 format = "strings"
-template = "Sources/Core/Assets/Strings/ja.lproj/*.strings"
+template = "Sources/Core/Assets/Strings/en.lproj/*.strings"
 licence = "Apache-2.0"
 
 [[block]]
@@ -6561,9 +6679,9 @@ disabled = "its Crowdin source is Japanese, not English (#3935)"
 title = "iMast"
 url = "https://github.com/cinderella-project/iMast"
 files = ["Sources/iOS/Core/Strings/{lang}.lproj/*.strings"]
-sparse = ["Sources/iOS/Core/Strings/*.lproj/*.strings", "Sources/iOS/Core/Strings/ja.lproj/*.strings"]
+sparse = ["Sources/iOS/Core/Strings/*.lproj/*.strings", "Sources/iOS/Core/Strings/en.lproj/*.strings"]
 format = "strings"
-template = "Sources/iOS/Core/Strings/ja.lproj/*.strings"
+template = "Sources/iOS/Core/Strings/en.lproj/*.strings"
 licence = "Apache-2.0"
 
 [[block]]
@@ -7112,16 +7230,6 @@ template = "_data/trans/en-GB.json"
 licence = "MIT"
 
 [[block]]
-name = "crowdin-jitsi-admin"
-title = "jitsi-admin"
-url = "https://github.com/H2-invent/jitsi-admin"
-files = ["translations/messages+intl-icu.{lang}.xlf"]
-exclude = ["translations/messages+intl-icu.de.xlf"]
-sparse = ["translations/messages+intl-icu.*.xlf"]
-format = "xliff"
-licence = "AGPL-3.0-only"
-
-[[block]]
 name = "crowdin-jsonschema2md-en_US"
 title = "jsonschema2md"
 url = "https://github.com/adobe/jsonschema2md"
@@ -7241,7 +7349,7 @@ url = "https://github.com/kiwitcms/kiwitcms"
 files = ["tcms/locale/{lang}/LC_MESSAGES/django.po"]
 exclude = ["tcms/locale/en/LC_MESSAGES/django.po"]
 sparse = ["tcms/locale/*/LC_MESSAGES/django.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "crowdin-kolibri"
@@ -7277,10 +7385,20 @@ licence = "GPL-3.0-only"
 name = "crowdin-lagrange-reader-strings"
 title = "lagrange-reader"
 url = "https://github.com/van-geaux/lagrange-reader"
-files = ["app/src/main/res/values-{lang}/strings*.xml"]
-sparse = ["app/src/main/res/values-*/strings*.xml", "app/src/main/res/values/strings*.xml"]
+files = ["app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
 format = "android"
-template = "app/src/main/res/values/strings*.xml"
+template = "app/src/main/res/values/strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-lagrange-reader-strings-2"
+title = "lagrange-reader"
+url = "https://github.com/van-geaux/lagrange-reader"
+files = ["app/src/main/res/values-{lang}/strings_*.xml"]
+sparse = ["app/src/main/res/values-*/strings_*.xml", "app/src/main/res/values/strings_*.xml"]
+format = "android"
+template = "app/src/main/res/values/strings_*.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -7357,7 +7475,7 @@ title = "lms"
 url = "https://github.com/frappe/lms"
 files = ["lms/locale/{lang}.po"]
 sparse = ["lms/locale/*.po"]
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-lnreader-strings"
@@ -7598,7 +7716,7 @@ files = ["docs/locales/{lang}.json"]
 sparse = ["docs/locales/*.json", "docs/locales/en.json"]
 format = "json"
 template = "docs/locales/en.json"
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-meeting-media-manager-en-2"
@@ -7608,7 +7726,7 @@ files = ["src/i18n/{lang}.json"]
 sparse = ["src/i18n/*.json", "src/i18n/en.json"]
 format = "json"
 template = "src/i18n/en.json"
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-memospot-en"
@@ -7660,6 +7778,16 @@ files = ["core/components/minishop2/lexicon/{lang}/*.inc.php"]
 sparse = ["core/components/minishop2/lexicon/*/*.inc.php", "core/components/minishop2/lexicon/ru/*.inc.php"]
 format = "php"
 template = "core/components/minishop2/lexicon/ru/*.inc.php"
+licence = "GPL-2.0-only"
+
+[[block]]
+name = "crowdin-miniShop2-inc"
+title = "miniShop2"
+url = "https://github.com/modx-pro/miniShop2"
+files = ["core/components/minishop2/lexicon/{lang}/*.inc.php"]
+sparse = ["core/components/minishop2/lexicon/*/*.inc.php", "core/components/minishop2/lexicon/en/*.inc.php"]
+format = "php"
+template = "core/components/minishop2/lexicon/en/*.inc.php"
 licence = "GPL-2.0-only"
 
 [[block]]
@@ -7802,8 +7930,8 @@ licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-mtasa-blue"
-title = "mtasa-blue"
 disabled = "translations are named <lang>.pot, which are templates to amaGama (#3971)"
+title = "mtasa-blue"
 url = "https://github.com/multitheftauto/mtasa-blue"
 files = ["Shared/installer/locale/{lang}.pot"]
 exclude = ["Shared/installer/locale/en_US.pot"]
@@ -7816,7 +7944,7 @@ title = "mullvadvpn-app"
 url = "https://github.com/mullvad/mullvadvpn-app"
 files = ["desktop/packages/mullvad-vpn/locales/{lang}/*.po"]
 sparse = ["desktop/packages/mullvad-vpn/locales/*/*.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-mullvadvpn-app-2"
@@ -7826,7 +7954,7 @@ files = ["ios/translation/locales/{lang}.xliff"]
 exclude = ["ios/translation/locales/en.xliff"]
 sparse = ["ios/translation/locales/*.xliff"]
 format = "xliff"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-music-player-strings"
@@ -7836,7 +7964,7 @@ files = ["app/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
 format = "android"
 template = "app/src/main/res/values/strings.xml"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-muzei-strings"
@@ -7867,6 +7995,17 @@ sparse = ["public/locales/*/*.json", "public/locales/en/*.json"]
 format = "json"
 template = "public/locales/en/*.json"
 licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-nekodrop-en"
+title = "nekodrop"
+url = "https://github.com/zheznanohana/nekodrop"
+files = ["app/client/Locales/{lang}.json"]
+sparse = ["app/client/Locales/*.json", "app/client/Locales/en.json"]
+format = "json"
+template = "app/client/Locales/en.json"
+languages = {"es" = "es_ES"}
+licence = "GPL-2.0-only"
 
 [[block]]
 name = "crowdin-nina-Locale"
@@ -8320,7 +8459,6 @@ files = ["src/locales/{lang}/*.json"]
 sparse = ["src/locales/*/*.json", "src/locales/en/*.json"]
 format = "json"
 template = "src/locales/en/*.json"
-languages = {"ch-CHS" = "zh_CN", "pt-LSB" = "pt_BR", "pt-POR" = "pt_BR"}
 licence = "MIT"
 
 [[block]]
@@ -8352,7 +8490,7 @@ sparse = ["resources/lang/*/**/*.php", "resources/lang/en/**/*.php"]
 format = "php"
 template = "resources/lang/en/**/*.php"
 languages = {"es" = "es_ES", "pt" = "pt_PT", "sv" = "sv_SE", "zh" = "zh_CN"}
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-owncast-translation"
@@ -8390,7 +8528,7 @@ files = ["composeApp/src/commonMain/composeResources/values-{lang}/strings.xml"]
 sparse = ["composeApp/src/commonMain/composeResources/values-*/strings.xml", "composeApp/src/commonMain/composeResources/values/strings.xml"]
 format = "compose"
 template = "composeApp/src/commonMain/composeResources/values/strings.xml"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-paperless-mobile-intl_en"
@@ -8574,6 +8712,16 @@ licence = "GPL-3.0-only"
 name = "crowdin-piko-strings-2"
 title = "piko"
 url = "https://github.com/crimera/piko"
+files = ["patches/src/main/resources/addresources/values-{lang}/newx/strings.xml"]
+sparse = ["patches/src/main/resources/addresources/values-*/newx/strings.xml", "patches/src/main/resources/addresources/values/newx/strings.xml"]
+format = "android"
+template = "patches/src/main/resources/addresources/values/newx/strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-piko-strings-3"
+title = "piko"
+url = "https://github.com/crimera/piko"
 files = ["patches/src/main/resources/addresources/values-{lang}/shared/strings.xml"]
 sparse = ["patches/src/main/resources/addresources/values-*/shared/strings.xml", "patches/src/main/resources/addresources/values/shared/strings.xml"]
 format = "android"
@@ -8581,7 +8729,7 @@ template = "patches/src/main/resources/addresources/values/shared/strings.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
-name = "crowdin-piko-strings-3"
+name = "crowdin-piko-strings-4"
 title = "piko"
 url = "https://github.com/crimera/piko"
 files = ["patches/src/main/resources/addresources/values-{lang}/twitter/strings.xml"]
@@ -8773,6 +8921,16 @@ format = "strings"
 template = "Source/Localization/en.lproj/Generated.strings"
 languages = {"ca" = "ca_ES", "de.proj" = "de_DE", "es" = "es_ES", "es.proj" = "es", "pl" = "pl_PL"}
 licence = "MPL-2.0"
+
+[[block]]
+name = "crowdin-plaza-en-US"
+title = "plaza"
+url = "https://github.com/nightwaveplaza/plaza"
+files = ["src/locales/{lang}.json"]
+sparse = ["src/locales/*.json", "src/locales/en-US.json"]
+format = "json"
+template = "src/locales/en-US.json"
+licence = "MIT"
 
 [[block]]
 name = "crowdin-pocket-id-en"
@@ -9005,7 +9163,7 @@ url = "https://github.com/pressbooks/pressbooks"
 files = ["languages/pressbooks-{lang}.po"]
 sparse = ["languages/pressbooks-*.po"]
 languages = {"bg_BG" = "bg", "de_DE" = "de", "fr_FR" = "fr", "gl_ES" = "gl", "hu_HU" = "hu", "it_IT" = "it", "ka_GE" = "ka", "lt_LT" = "lt", "nb_NO" = "nb", "nl_NL" = "nl", "ru_RU" = "ru", "ta_LK" = "ta", "tr_TR" = "tr"}
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-proxmoxve-en"
@@ -9114,7 +9272,7 @@ files = ["refinedstorage-common/src/main/resources/assets/refinedstorage/lang/{l
 sparse = ["refinedstorage-common/src/main/resources/assets/refinedstorage/lang/*.json", "refinedstorage-common/src/main/resources/assets/refinedstorage/lang/en_us.json"]
 format = "json"
 template = "refinedstorage-common/src/main/resources/assets/refinedstorage/lang/en_us.json"
-languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "gd_gb" = "gd", "gl_es" = "gl", "got_de" = "got", "gv_im" = "gv", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "jbo_en" = "jbo", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la_LA", "lb_lu" = "lb", "li_li" = "li", "lol_us" = "lol", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "moh_ca" = "moh", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "ro_ro" = "ro", "ru_ru" = "ru", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_sp" = "sr", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "uk_ua" = "uk", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
+languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "gd_gb" = "gd", "gl_es" = "gl", "got_de" = "got", "gv_im" = "gv", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "jbo_en" = "jbo", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la_LA", "lb_lu" = "lb", "li_li" = "li", "lol_us" = "lol", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "moh_ca" = "moh", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "ro_ro" = "ro", "ru_ru" = "ru", "ry_ua" = "rue", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_sp" = "sr", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "uk_ua" = "uk", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
 licence = "MIT"
 
 [[block]]
@@ -9166,6 +9324,16 @@ template = "lib/l10n/app_en.arb"
 licence = "MIT"
 
 [[block]]
+name = "crowdin-reviactyl-panel-lang"
+title = "panel"
+url = "https://github.com/reviactyl/panel"
+files = ["lang/{lang}/**/*.php"]
+sparse = ["lang/*/**/*.php", "lang/en/**/*.php"]
+format = "php"
+template = "lang/en/**/*.php"
+licence = "MIT"
+
+[[block]]
 name = "crowdin-revolution-.inc"
 title = "revolution"
 url = "https://github.com/modxcms/revolution"
@@ -9173,7 +9341,7 @@ files = ["core/lexicon/{lang}/*.inc.php"]
 sparse = ["core/lexicon/*/*.inc.php", "core/lexicon/en/*.inc.php"]
 format = "php"
 template = "core/lexicon/en/*.inc.php"
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "crowdin-revolution-.inc-2"
@@ -9183,7 +9351,7 @@ files = ["setup/lang/{lang}/*.inc.php"]
 sparse = ["setup/lang/*/*.inc.php", "setup/lang/en/*.inc.php"]
 format = "php"
 template = "setup/lang/en/*.inc.php"
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "crowdin-revolution-en.inc"
@@ -9193,7 +9361,7 @@ files = ["core/lexicon/country/{lang}.inc.php"]
 sparse = ["core/lexicon/country/*.inc.php", "core/lexicon/country/en.inc.php"]
 format = "php"
 template = "core/lexicon/country/en.inc.php"
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "crowdin-robotoff"
@@ -9221,7 +9389,7 @@ title = "rom-properties"
 url = "https://github.com/GerbilSoft/rom-properties"
 files = ["locale/{lang}.po"]
 sparse = ["locale/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "crowdin-rssguard"
@@ -9281,7 +9449,7 @@ files = ["app-common-automation/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app-common-automation/src/main/res/values-*/strings.xml", "app-common-automation/src/main/res/values/strings.xml"]
 format = "android"
 template = "app-common-automation/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9292,7 +9460,7 @@ files = ["app-tool-appcontrol/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app-tool-appcontrol/src/main/res/values-*/strings.xml", "app-tool-appcontrol/src/main/res/values/strings.xml"]
 format = "android"
 template = "app-tool-appcontrol/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9303,7 +9471,7 @@ files = ["app-tool-corpsefinder/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app-tool-corpsefinder/src/main/res/values-*/strings.xml", "app-tool-corpsefinder/src/main/res/values/strings.xml"]
 format = "android"
 template = "app-tool-corpsefinder/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9314,7 +9482,7 @@ files = ["app-tool-deduplicator/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app-tool-deduplicator/src/main/res/values-*/strings.xml", "app-tool-deduplicator/src/main/res/values/strings.xml"]
 format = "android"
 template = "app-tool-deduplicator/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9325,7 +9493,7 @@ files = ["app-tool-scheduler/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app-tool-scheduler/src/main/res/values-*/strings.xml", "app-tool-scheduler/src/main/res/values/strings.xml"]
 format = "android"
 template = "app-tool-scheduler/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9336,7 +9504,7 @@ files = ["app-tool-squeezer/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app-tool-squeezer/src/main/res/values-*/strings.xml", "app-tool-squeezer/src/main/res/values/strings.xml"]
 format = "android"
 template = "app-tool-squeezer/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9347,7 +9515,7 @@ files = ["app-tool-swiper/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app-tool-swiper/src/main/res/values-*/strings.xml", "app-tool-swiper/src/main/res/values/strings.xml"]
 format = "android"
 template = "app-tool-swiper/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9358,7 +9526,7 @@ files = ["app-tool-systemcleaner/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app-tool-systemcleaner/src/main/res/values-*/strings.xml", "app-tool-systemcleaner/src/main/res/values/strings.xml"]
 format = "android"
 template = "app-tool-systemcleaner/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9369,7 +9537,7 @@ files = ["app/src/foss/res/values-{lang}/strings.xml"]
 sparse = ["app/src/foss/res/values-*/strings.xml", "app/src/foss/res/values/strings.xml"]
 format = "android"
 template = "app/src/foss/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9380,7 +9548,7 @@ files = ["app/src/gplay/res/values-{lang}/strings.xml"]
 sparse = ["app/src/gplay/res/values-*/strings.xml", "app/src/gplay/res/values/strings.xml"]
 format = "android"
 template = "app/src/gplay/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9391,7 +9559,7 @@ files = ["app/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
 format = "android"
 template = "app/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9402,7 +9570,7 @@ files = ["app-common-data/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app-common-data/src/main/res/values-*/strings.xml", "app-common-data/src/main/res/values/strings.xml"]
 format = "android"
 template = "app-common-data/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9413,7 +9581,7 @@ files = ["app-common-exclusion/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app-common-exclusion/src/main/res/values-*/strings.xml", "app-common-exclusion/src/main/res/values/strings.xml"]
 format = "android"
 template = "app-common-exclusion/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9424,7 +9592,7 @@ files = ["app-common-pkgs/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app-common-pkgs/src/main/res/values-*/strings.xml", "app-common-pkgs/src/main/res/values/strings.xml"]
 format = "android"
 template = "app-common-pkgs/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9435,7 +9603,7 @@ files = ["app-common-stats/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app-common-stats/src/main/res/values-*/strings.xml", "app-common-stats/src/main/res/values/strings.xml"]
 format = "android"
 template = "app-common-stats/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9446,7 +9614,7 @@ files = ["app-common-ui/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app-common-ui/src/main/res/values-*/strings.xml", "app-common-ui/src/main/res/values/strings.xml"]
 format = "android"
 template = "app-common-ui/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9457,7 +9625,7 @@ files = ["app-common/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app-common/src/main/res/values-*/strings.xml", "app-common/src/main/res/values/strings.xml"]
 format = "android"
 template = "app-common/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9468,7 +9636,7 @@ files = ["app-tool-analyzer/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app-tool-analyzer/src/main/res/values-*/strings.xml", "app-tool-analyzer/src/main/res/values/strings.xml"]
 format = "android"
 template = "app-tool-analyzer/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9479,7 +9647,7 @@ files = ["app-tool-appcleaner/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app-tool-appcleaner/src/main/res/values-*/strings.xml", "app-tool-appcleaner/src/main/res/values/strings.xml"]
 format = "android"
 template = "app-tool-appcleaner/src/main/res/values/strings.xml"
-languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "kmr", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
+languages = {"af-rZA" = "af", "bn-rBD" = "bn", "ckb-rIR" = "ckb", "es" = "es_ES", "et-rEE" = "et", "eu-rES" = "eu", "gl-rES" = "gl", "hi-rIN" = "hi", "ka-rGE" = "ka", "km-rKH" = "km", "kmr-rTR" = "ku", "kn-rIN" = "kn", "ku-rTR" = "ku", "ky-rKG" = "ky", "lo-rLA" = "lo", "mk-rMK" = "mk", "mn-rMN" = "mn", "mr-rIN" = "mr", "my-rMM" = "my", "nb" = "no", "or-rIN" = "or", "pt" = "pt_PT", "rm" = "rm_CH", "sc-rIT" = "sc", "sq-rAL" = "sq", "sv" = "sv_SE", "ta-rIN" = "ta", "te-rIN" = "te", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -9530,7 +9698,7 @@ files = ["src/qt_gui/translations/{lang}.ts"]
 exclude = ["src/qt_gui/translations/en_US.ts"]
 sparse = ["src/qt_gui/translations/*.ts"]
 format = "ts"
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "crowdin-showly-strings"
@@ -9598,7 +9766,7 @@ title = "skytemple"
 url = "https://github.com/SkyTemple/skytemple"
 files = ["skytemple/data/locale/{lang}/LC_MESSAGES/skytemple.po"]
 sparse = ["skytemple/data/locale/*/LC_MESSAGES/skytemple.po"]
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-slicer-en"
@@ -9608,6 +9776,28 @@ files = ["src/locale/{lang}.json"]
 sparse = ["src/locale/*.json", "src/locale/en.json"]
 format = "json"
 template = "src/locale/en.json"
+licence = "MIT"
+
+[[block]]
+name = "crowdin-smarthr-ui-en_us"
+title = "smarthr-ui"
+url = "https://github.com/kufu/smarthr-ui"
+files = ["packages/rich-text-editor/src/intl/locales/{lang}.json"]
+sparse = ["packages/rich-text-editor/src/intl/locales/*.json", "packages/rich-text-editor/src/intl/locales/en_us.json"]
+format = "json"
+template = "packages/rich-text-editor/src/intl/locales/en_us.json"
+languages = {"id_id" = "id", "ko_kr" = "ko", "vi_vn" = "vi"}
+licence = "MIT"
+
+[[block]]
+name = "crowdin-smarthr-ui-en_us-2"
+title = "smarthr-ui"
+url = "https://github.com/kufu/smarthr-ui"
+files = ["packages/smarthr-ui/src/intl/locales/{lang}.json"]
+sparse = ["packages/smarthr-ui/src/intl/locales/*.json", "packages/smarthr-ui/src/intl/locales/en_us.json"]
+format = "json"
+template = "packages/smarthr-ui/src/intl/locales/en_us.json"
+languages = {"id_id" = "id", "ko_kr" = "ko", "vi_vn" = "vi"}
 licence = "MIT"
 
 [[block]]
@@ -9753,7 +9943,7 @@ files = ["src/lang/{lang}/langStrings.json"]
 sparse = ["src/lang/*/langStrings.json", "src/lang/en-US/langStrings.json"]
 format = "json"
 template = "src/lang/en-US/langStrings.json"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-strawberry"
@@ -9813,7 +10003,7 @@ files = ["src/i18n/locales/{lang}.json"]
 sparse = ["src/i18n/locales/*.json", "src/i18n/locales/en.json"]
 format = "json"
 template = "src/i18n/locales/en.json"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-suite"
@@ -9841,7 +10031,17 @@ files = ["tango/locales/{lang}/**/*.ftl"]
 sparse = ["tango/locales/*/**/*.ftl", "tango/locales/en-US/**/*.ftl"]
 format = "fluent"
 template = "tango/locales/en-US/**/*.ftl"
-licence = "GPL-3.0-only"
+licence = "GPL-3.0-or-later"
+
+[[block]]
+name = "crowdin-teams-en"
+title = "teams"
+url = "https://github.com/ever-co/teams"
+files = ["packages/toolkit/examples/next-boilerplate-ixartz/src/locales/{lang}.json"]
+sparse = ["packages/toolkit/examples/next-boilerplate-ixartz/src/locales/*.json", "packages/toolkit/examples/next-boilerplate-ixartz/src/locales/en.json"]
+format = "json"
+template = "packages/toolkit/examples/next-boilerplate-ixartz/src/locales/en.json"
+licence = "AGPL-3.0-only"
 
 [[block]]
 name = "crowdin-tinyauth-en"
@@ -9940,7 +10140,7 @@ title = "udata"
 url = "https://github.com/opendatateam/udata"
 files = ["udata/translations/{lang}/LC_MESSAGES/udata.po"]
 sparse = ["udata/translations/*/LC_MESSAGES/udata.po"]
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-umihi-music-strings"
@@ -10487,6 +10687,16 @@ licence = "GPL-3.0-only"
 name = "crowdin-wire-ios-Localizable-7"
 title = "wire-ios"
 url = "https://github.com/wireapp/wire-ios"
+files = ["wire-ios/Wire Live Activity/Resources/Localization/{lang}.lproj/Localizable.strings"]
+sparse = ["wire-ios/Wire Live Activity/Resources/Localization/*.lproj/Localizable.strings", "wire-ios/Wire Live Activity/Resources/Localization/Base.lproj/Localizable.strings"]
+format = "strings"
+template = "wire-ios/Wire Live Activity/Resources/Localization/Base.lproj/Localizable.strings"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-wire-ios-Localizable-8"
+title = "wire-ios"
+url = "https://github.com/wireapp/wire-ios"
 files = ["wire-ios/Wire-iOS Share Extension/Resources/Localization/{lang}.lproj/Localizable.strings"]
 sparse = ["wire-ios/Wire-iOS Share Extension/Resources/Localization/*.lproj/Localizable.strings", "wire-ios/Wire-iOS Share Extension/Resources/Localization/Base.lproj/Localizable.strings"]
 format = "strings"
@@ -10494,7 +10704,7 @@ template = "wire-ios/Wire-iOS Share Extension/Resources/Localization/Base.lproj/
 licence = "GPL-3.0-only"
 
 [[block]]
-name = "crowdin-wire-ios-Localizable-8"
+name = "crowdin-wire-ios-Localizable-9"
 title = "wire-ios"
 url = "https://github.com/wireapp/wire-ios"
 files = ["wire-ios/Wire-iOS/Resources/Localization/{lang}.lproj/Localizable.strings"]
