@@ -68,19 +68,20 @@ jobs:
           python-version: "3.14"
           cache: pip
           cache-dependency-path: deploy/requirements.txt
+      - name: Install psycopg2's build packages
+        # The server builds psycopg2 against the system's libpq.
+        run: command -v pg_config || (sudo apt-get update && sudo apt-get install -y libpq-dev)
       - name: Install as the server does
         env:
           PIP_ONLY_BINARY: lxml
         run: |
           pip install -r deploy/requirements.txt
-          # The pins agree with each other. Not after amaGama itself: it
-          # declares psycopg2, which the server has as psycopg2-binary.
-          pip check
           pip install --no-deps -e .
           # As the server does: phply writes its parser tables into the venv.
           python -c "from phply import phpparse; phpparse.make_parser()"
           # The test tools may not move a pin: a conflict fails here.
           pip install -c deploy/requirements.txt pytest pytest-postgresql hypothesis numpy
+          pip check
       - name: Install Subversion
         run: command -v svn || (sudo apt-get update && sudo apt-get install -y subversion)
       - name: pytest

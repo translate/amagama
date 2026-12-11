@@ -14,7 +14,7 @@ lz4==4.4.5
 MarkupSafe==3.0.4
 phply==1.2.6
 ply==3.11
-psycopg2-binary==2.9.13
+psycopg2==2.9.13
 pycountry==26.2.16
 PyYAML==6.0.4
 RapidFuzz==3.14.7
