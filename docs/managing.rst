@@ -374,8 +374,9 @@ others only flag a translation.
 
 With ``--ttk`` it also runs `translate-toolkit's checks
 <https://docs.translatehouse.org/projects/translate-toolkit/en/latest/commands/pofilter_tests.html>`_
-(``accelerators``, ``endpunc``, ``variables``, ``sentencecount`` and the
-others :setting:`UNIT_CHECKS_TTK` lists), each with the checker of the
+(``endpunc``, ``variables``, ``sentencecount`` and the others
+:setting:`UNIT_CHECKS_TTK` lists; ``accelerators`` only if listed there, as
+targets are stored without them), each with the checker of the
 :ref:`blocks <sources>` a target came from (their ``checker``; blocks without
 one don't count), else the standard one, and the target language's rules. A
 target from blocks with different checkers gets the standard one.
@@ -402,10 +403,10 @@ same sample again):
 
 .. code-block:: console
 
-    $ amagama-manage check_units -s en --sample accelerators --examples 20
+    $ amagama-manage check_units -s en --sample endpunc --examples 20
     Checked 'en': 5000 targets in 2 languages.
-    accelerators: 40 (0.80%)
-      [af] '_Open the file' -> 'Maak die lêer oop' (gnome-51)
+    endpunc: 40 (0.80%)
+      [af] 'Open the file.' -> 'Maak die lêer oop' (gnome-51)
     ...
 
 ``--by-source FILE`` writes each block's targets in each language and their
@@ -590,7 +591,15 @@ that its source hasn't (a Turkish one with Crimean Tatar's ``ñ`` or
 Azerbaijani's ``ə``). A KDE translation's scripted alternative after
 ``|/|`` (a transcript, which only KDE reads) is dropped when the source has no
 ``|/|``, keeping the translation before it; a target with nothing before it is
-left out. Before the swap, targets failing the ``printf``, ``braces``,
+left out. A target is stored without its accelerator, as where it goes is one
+program's choice and lookups match without it: one in brackets (``(&F)``,
+``（_F）``) goes whole; otherwise the target's one ``_``, ``&`` or ``~`` before
+a letter or digit, outside placeables, goes if its source has an accelerator,
+and a ``~`` before a letter goes even if it hasn't (LibreOffice's). A source
+whose marker is text leaves its target as it is: an ``&`` or ``_`` between
+two capitals (R&D, ``USER_STATUS``), or an ``_`` inside a lowercase word
+(``create_makefiles``). A snapshot's targets are loaded the same way, the
+snapshot keeping them as they were. Before the swap, targets failing the ``printf``, ``braces``,
 ``msgcat``, ``crowdin`` or ``script`` checks of :ref:`check_units <managing#check-units>`, and those
 :setting:`UNIT_CHECKS_LEAVE_OUT` adds, are left out,
 and listed by check, language and block. The other checks, amaGama's and

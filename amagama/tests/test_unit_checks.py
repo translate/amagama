@@ -309,11 +309,11 @@ def test_deployed(imported):
 
 
 def test_deployed_ttk(imported, styled):
-    imported('gnome', 'af', ('_Open the file', 'Maak lêer oop'), ('Save the file', 'Stoor'))
+    imported('gnome', 'af', ('Open the file.', 'Maak lêer oop'), ('Save the file', 'Stoor'))
     result = CliRunner().invoke(manage, ('deploy_db',), input='y\n')
     assert result.exit_code == 0, result.output
     output = check('--ttk')
-    assert "  [af] '_Open the file' -> 'Maak lêer oop' (gnome)" in output
+    assert "  [af] 'Open the file.' -> 'Maak lêer oop' (gnome)" in output
 
 
 def test_script_judged_in_larger_languages(imported, monkeypatch):
@@ -581,21 +581,22 @@ update = test_pairing.update
 def test_update_leaves_out(update, tmp_path, pg_connection):
     url = test_pairing.git_repo(tmp_path / "repo", {"po/af.po": po(
         ('Open the %s file now', 'Maak die lêer oop'), ('Save the file', 'Stoor die lêer'),
-        ('_Close the window', 'Maak die venster toe'))})
+        ('Close the window.', 'Maak die venster toe'))})
     result = update(block("x", "git", url=url, files=["po/{lang}.po"], checker="gnome"))
     assert result.exit_code == 0, result.output
     assert "Left out 1 targets that look broken." in result.output
     assert "  printf: 1 (33.33%)" in result.output
     assert "Flagged 1 targets." in result.output
-    assert "  accelerators: 1 (33.33%)" in result.output
-    assert "  endpunc: 0 (0.00%)" in result.output
+    assert "  endpunc: 1 (33.33%)" in result.output
+    # Targets are stored without accelerators: that check isn't run (#4009).
+    assert "accelerators" not in result.output
     assert test_pairing.lookup("af", "Open the %s file now") == []
     assert test_pairing.lookup("af", "Save the file") == ["Stoor die lêer"]
     # Deployed and swapped in, with the flags.
     with pg_connection.cursor() as cursor:
         cursor.execute("""SELECT t.text, n.name FROM en.targets t
             JOIN en.check_names n ON t.checks & (1::BIGINT << n.bit) <> 0""")
-        assert cursor.fetchall() == [('Maak die venster toe', 'accelerators')]
+        assert cursor.fetchall() == [('Maak die venster toe', 'endpunc')]
         cursor.execute("SELECT to_regclass('en.targets_lang_sid_idx') IS NOT NULL")
         assert cursor.fetchone()[0]
     pg_connection.commit()
@@ -694,20 +695,19 @@ def styled(amagama_config, tmp_path):
 
 
 def test_command_ttk(imported, styled):
-    imported('gnome', 'af', ('_Open the file', 'Maak die lêer oop'),
+    imported('gnome', 'af', ('Open the file.', 'Maak die lêer oop'),
              ('Save the file.', 'Stoor die lêer.'))
-    imported('odd', 'af', ('_Close the file', 'Maak die lêer toe'),
+    imported('odd', 'af', ('Close the file', 'Maak die lêer toe'),
              ('Save the file.', 'Stoor die lêer'))
     output = check('--ttk', '--examples', '1')
     assert "printf: 0 (0.00%)" in output
-    # Only GNOME marks accelerators with _.
-    assert "accelerators: 1 (25.00%)" in output
-    assert "  [af] '_Open the file' -> 'Maak die lêer oop' (gnome)" in output
-    assert "endpunc: 1 (25.00%)" in output
+    assert "endpunc: 2 (50.00%)" in output
     assert "sentencecount: 0 (0.00%)" in output
-    imported('gnome', 'de', ('_Save', 'Speichern'))
-    assert "accelerators: 2 (40.00%)" in check('--ttk')
-    assert "accelerators: 1 (25.00%)" in check('--ttk', '-t', 'af')
+    # Targets are stored without accelerators: that check isn't run (#4009).
+    assert "accelerators" not in output
+    imported('gnome', 'de', ('Save.', 'Speichern'))
+    assert "endpunc: 3 (60.00%)" in check('--ttk')
+    assert "endpunc: 2 (50.00%)" in check('--ttk', '-t', 'af')
 
 
 def test_command_chosen_checks(imported, styled):
@@ -948,23 +948,23 @@ def suggestions(lang, source, query=""):
 
 def test_lookup_checks(update, tmp_path):
     url = test_pairing.git_repo(tmp_path / "repo", {"po/af.po": po(
-        ('_Close the window', 'Maak die venster toe'),
+        ('Close the window.', 'Maak die venster toe'),
         ('Close the windows', 'Maak die vensters toe'))})
     result = update(block("x", "git", url=url, files=["po/{lang}.po"], checker="gnome"))
     assert result.exit_code == 0, result.output
     assert suggestions("af", "Close the window") == [
-        ("Maak die venster toe", ["accelerators"]), ("Maak die vensters toe", [])]
+        ("Maak die venster toe", ["endpunc"]), ("Maak die vensters toe", [])]
     assert suggestions("af", "Close the window", "?exclude_checks=*") == [
         ("Maak die vensters toe", [])]
-    assert suggestions("af", "Close the window", "?exclude_checks=endpunc,tags") == [
-        ("Maak die venster toe", ["accelerators"]), ("Maak die vensters toe", [])]
-    assert suggestions("af", "Close the window", "?exclude_checks=accel*") == [
+    assert suggestions("af", "Close the window", "?exclude_checks=printf,tags") == [
+        ("Maak die venster toe", ["endpunc"]), ("Maak die vensters toe", [])]
+    assert suggestions("af", "Close the window", "?exclude_checks=end*") == [
         ("Maak die vensters toe", [])]
     # The old API too.
     app = test_pairing.amagama_server_factory()
     with app.test_client() as client:
-        response = client.get("/tmserver/en/af/unit/_Close the window")
-    assert sorted(c["checks"] for c in response.get_json()) == [[], ["accelerators"]]
+        response = client.get("/tmserver/en/af/unit/Close the window.")
+    assert sorted(c["checks"] for c in response.get_json()) == [[], ["endpunc"]]
 
 
 def test_lookup_checks_old_schema(imported, pg_connection):

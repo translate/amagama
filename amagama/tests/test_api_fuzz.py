@@ -20,6 +20,7 @@ import pytest
 from flask_caching import Cache
 from hypothesis import HealthCheck, given, settings, strategies as st
 
+from amagama.tmdb import stored_target
 from amagama.application import amagama_server_factory
 from amagama.tests.conftest import TempTMDB
 
@@ -123,7 +124,8 @@ def test_stored_text_found(get, stored, min_similarity, max_candidates):
     if max(integer(min_similarity or "") or 70, 70) > 100:
         assert found == []
     else:
-        assert (source, target) in found
+        # As stored: without its accelerator (#4009).
+        assert (source, stored_target(source, target)) in found
 
 
 @examples
