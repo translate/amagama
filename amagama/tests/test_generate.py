@@ -111,6 +111,18 @@ def test_with_disabled():
     assert missing == 1
 
 
+def test_with_added_languages():
+    """A languages entry written before that the generator didn't give,
+    added by hand, is kept; for a code both map, the generated wins (#4022)."""
+    found = [{"name": "a", "languages": {"zh": "zh_TW"}}, {"name": "b"}, {"name": "c"}]
+    previous = {"a": {"name": "a", "languages": {"ch-CHS": "zh_CN", "zh": "zh_CN"}},
+                "b": {"name": "b", "languages": {"pt-POR": "pt_BR"}}}
+    assert generate.with_added_languages(found, previous) == [
+        {"name": "a", "languages": {"ch-CHS": "zh_CN", "zh": "zh_TW"}},
+        {"name": "b", "languages": {"pt-POR": "pt_BR"}},
+        {"name": "c"}]
+
+
 def test_changes():
     found = [{"name": "tx-new"}, {"name": "tx-kept"}, {"name": "tx-off", "disabled": "duplicate"}]
     new, gone = generate.changes(found, {"tx-kept", "tx-off", "tx-gone", "tx-off2"},

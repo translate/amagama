@@ -783,7 +783,10 @@ pause of 2 to 6 seconds, so no forge or Weblate gets a burst.
 A block of the file being regenerated that is ``disabled`` (see
 :ref:`sources file <sources>`) stays disabled with its reason, and one not
 found again is kept as it was, so a block left out for a reason doesn't come
-back. This holds for every command that writes blocks.
+back. A ``languages`` entry added by hand, for a code the block's repository
+doesn't map, is kept too; for a code both map, the regenerated mapping wins,
+and an entry upstream has dropped since stays until taken out by hand. This
+holds for every command that writes blocks.
 
 To review a rerun, every command that writes blocks takes ``--report``, a
 Markdown file of the blocks new since the file was last written, those gone,
