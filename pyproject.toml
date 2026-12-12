@@ -22,7 +22,7 @@ dependencies = [
     "Flask-Caching>=2.0",
     # Lookups' licence filter
     "license-expression>=30",
-    "psycopg2>=2.9",
+    "psycopg>=3.2",
     "pycountry>=22.3",
     "translate-toolkit>=3.17",
     # The standard library has zstd from Python 3.14.

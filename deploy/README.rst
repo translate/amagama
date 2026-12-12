@@ -54,10 +54,10 @@ The checkout and its virtualenv::
     sudo /srv/amagama/venv/bin/pip install --no-deps -e /srv/amagama/amagama
     sudo /srv/amagama/venv/bin/python -c "from phply import phpparse; phpparse.make_parser()"
 
-pip builds psycopg2 against Ubuntu's libpq, as psycopg advises for production
-(``psycopg2-binary`` bundles its own libpq and OpenSSL), so their security
-fixes come with Ubuntu's updates; ``libpq-dev``, ``python3-dev`` and
-``build-essential`` are for that build.
+pip builds ``psycopg-c``, psycopg's C implementation, against Ubuntu's libpq,
+as psycopg advises for production (``psycopg[binary]`` bundles its own libpq and
+OpenSSL), so their security fixes come with Ubuntu's updates; ``libpq-dev``,
+``python3-dev`` and ``build-essential`` are for that build.
 
 The last line writes the PHP reader's parser tables into the virtualenv, which
 the updater can't write to; without them it builds them on every run and warns
@@ -277,15 +277,16 @@ copy would undo, so move it into ``deploy/`` first::
     diff -u logrotate-amagama /etc/logrotate.d/amagama-srv
 
 ``pip install -r`` doesn't remove a package taken out of ``requirements.txt``:
-uninstall it after the upgrade. A server set up with ``psycopg2-binary``,
-before ``psycopg2`` was built from source, first needs the build packages::
+uninstall it, as the upgrade does ``psycopg2`` (or ``psycopg2-binary``, on a
+server set up before ``psycopg2`` was built from source). psycopg's C
+implementation needs the build packages; a server without them first runs::
 
     sudo apt install libpq-dev python3-dev build-essential
 
 Then::
 
     sudo git -C /srv/amagama/amagama pull --ff-only
-    sudo /srv/amagama/venv/bin/pip uninstall -y psycopg2-binary
+    sudo /srv/amagama/venv/bin/pip uninstall -y psycopg2 psycopg2-binary
     sudo /srv/amagama/venv/bin/pip install -r /srv/amagama/amagama/deploy/requirements.txt
     sudo /srv/amagama/venv/bin/python -c "from phply import phpparse; phpparse.make_parser()"
     cd /srv/amagama/amagama/deploy
@@ -297,7 +298,7 @@ Then::
     sudo nginx -t && sudo systemctl reload nginx
     sudo systemctl restart amagama.uwsgi
 
-``psycopg2-binary`` installs the same module as ``psycopg2``, so it goes just
-before the ``pip install``; where it isn't installed pip only says so.
+``psycopg2`` was replaced by psycopg 3, built the same way; where neither old
+package is installed pip only says so.
 
 A new timer also needs ``systemctl enable --now``, as the notes above say.
