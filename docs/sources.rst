@@ -299,7 +299,7 @@ files it includes); a block's own settings take precedence. ``name`` and
 
   ``max_age_days`` (default 30): a copy this old is fetched again, though
   nothing says it changed. For a source with one download per language
-  (``damned-lies``, ``translationproject``, ``ubuntu-langpacks``, ``http``,
+  (``damned-lies``, ``tarballs``, ``translationproject``, ``ubuntu-langpacks``, ``http``,
   ``pontoon``, ``wordpress``, ``drupal``, ``moodle``, ``joomla``, ``svn``) it
   applies to each language, and the downloads are spread out: a run takes its share of
   the languages for the days since the last fetch (rounded up; a day's share
@@ -407,6 +407,29 @@ Source types
   server's; a language with no file for a project is skipped. ``base_url``
   and ``releases_url`` can name mirrors of the files and the release
   history; ``pause`` (default 1) is the seconds between downloads.
+
+``tarballs``
+  A release's tarballs at fixed addresses, one per language, such as
+  Translate.org.za's old releases on SourceForge: ``url`` (required) has
+  ``{name}``, and ``names`` (required) gives each language's name in it, or
+  is a list of the languages where the name is the code.
+  ``files`` picks what to import from each tarball; ``pause`` (default 1) is
+  the seconds between downloads. A release that no longer changes takes
+  ``max_age_days = 0``, so it's fetched again only if its fingerprint changes,
+  where the server sends an ETag or Last-Modified header (without either,
+  every run fetches it):
+
+  .. code-block:: toml
+
+      [[block]]
+      name = "translate-org-za-kde-3.2.0"
+      title = "KDE"
+      version = "3.2.0"
+      source = "tarballs"
+      url = "https://downloads.sourceforge.net/project/translate/OldFiles/kde-i18n-{name}-3.2.0.tar.bz2"
+      names = {"af" = "af", "ve" = "ven", "zu" = "zu"}
+      files = ["**/*.po"]
+      max_age_days = 0
 
 ``translationproject``
   The `Translation Project <https://translationproject.org>`_'s monthly backup
@@ -567,8 +590,8 @@ for ``moodle`` the pack index with its MD5s, for ``ubuntu-langpacks`` the
 packs' SHA512s in the package indexes, for ``joomla`` the packs'
 versions and the English ref's commit, for ``drupal`` the projects' releases
 (the files are rebuilt daily), for ``pontoon`` none (its files are generated
-on request), for ``translationproject`` the ETag or Last-Modified header of
-every tarball, for ``git`` and ``vscode`` the commit of the ref (from Gitiles'
+on request), for ``tarballs`` and ``translationproject`` the ETag or
+Last-Modified header of every tarball, for ``git`` and ``vscode`` the commit of the ref (from Gitiles'
 JSON on ``googlesource.com``, where ``ls-remote`` is too costly).
 ``fetch_sources --check`` recomputes it without downloading and lists the
 blocks whose fingerprint changed.
