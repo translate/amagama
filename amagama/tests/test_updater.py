@@ -449,14 +449,22 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 4759
+        assert len(blocks) == 4763
         assert (blocks[0].name, blocks[0].title, blocks[0].source) == \
             ("legacy-2019", "Legacy OSS", "snapshot")
         assert (blocks[1].name, blocks[1].display_title, blocks[1].source, blocks[1].weight) == \
             ("legacy-2012", "Legacy OSS 2012", "git", 0.8)
-        assert [block.name for block in blocks[2:10]] == ["gnome-%d" % n for n in range(44, 52)]
-        assert {block.title for block in blocks[2:10]} == {"GNOME"}
-        assert blocks[9].display_title == "GNOME 51"
+        assert [(block.name, block.source, block.weight, block.licence) for block in blocks[2:6]] == [
+            ("translate-org-za-ooo-1.1.0", "tarballs", 0.8, "LGPL-2.1-only"),
+            ("translate-org-za-kde-3.2.0", "tarballs", 0.8, "GPL-2.0-or-later"),
+            ("translate-org-za-mozilla-1.7.3", "tarballs", 0.8,
+             "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later"),
+            ("translate-org-za-firefox-1.0", "tarballs", 0.8,
+             "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later")]
+        assert blocks[3].display_title == "KDE 3.2.0"
+        assert [block.name for block in blocks[6:14]] == ["gnome-%d" % n for n in range(44, 52)]
+        assert {block.title for block in blocks[6:14]} == {"GNOME"}
+        assert blocks[13].display_title == "GNOME 51"
         assert blocks[0].display_title == "Legacy OSS"
 
     @pytest.mark.parametrize("text, error", [
@@ -515,6 +523,12 @@ class TestSourcesFile(object):
         (block("a", "git", url="x", files=["{lang}.po"], sparse="*.po"),
          "sparse must be a list of patterns"),
         (block("a", "http", base_url="x", path="all.po"), "path must contain {lang}"),
+        (block("a", "tarballs", url="x/all.tgz", names={"af": "af"}), "url must contain {name}"),
+        (block("a", "tarballs", url="x/{name}.tgz", names={}), "names must map languages"),
+        (block("a", "tarballs", url="x/{name}.tgz", names={"af": ""}), "names must map languages"),
+        (block("a", "tarballs", url="x/{name}.tgz", names=["af", ""]), "names must map languages"),
+        (block("a", "tarballs", url="x/{name}.tgz", names=[["af"]]), "names must map languages"),
+        (block("a", "tarballs", url="x/{name}.tgz"), "missing names"),
         (block("a", "http", base_url="x", path="{lang}.po", fallback="*.po"),
          "fallback must contain {lang}"),
         (block("a", "translationproject", licence="GPL2"), "not a current SPDX licence expression"),
@@ -671,6 +685,30 @@ class TestFetch(object):
                            max_age_days=0))
         assert result.exit_code == 0, result.output
         assert fetched(run.cache, "tp") == [("af/bash-5.2.af.po", "af"), ("zu/bash-5.2.zu.po", "zu")]
+
+    def test_tarballs(self, run, site):
+        """A release's tarballs at fixed addresses: each language's name in the
+        address may differ from its code, and files picks what to keep (#4032)."""
+        root, url = site
+        for name in ("ven", "zu"):
+            write_tarball(str(root / ("old/kde-i18n-%s-3.2.0.tar.bz2" % name)), {
+                "kde-i18n-%s/messages/kdelibs.po" % name: "msgid \"\"\nmsgstr \"\"\n",
+                "kde-i18n-%s/Makefile.am" % name: "SUBDIRS = messages\n"})
+        text = block("kde", "tarballs", url=url + "/old/kde-i18n-{name}-3.2.0.tar.bz2",
+                     names={"ve": "ven", "zu": "zu"}, files=["**/*.po"], max_age_days=0,
+                     pause=0)
+        result = run(text)
+        assert result.exit_code == 0, result.output
+        assert fetched(run.cache, "kde") == [
+            ("ve/kde-i18n-ven/messages/kdelibs.po", "ve"),
+            ("zu/kde-i18n-zu/messages/kdelibs.po", "zu")]
+        # Unchanged tarballs aren't fetched again.
+        assert run(text, "--check").output == ""
+        # Listed, the name is the code.
+        result = run(block("zu", "tarballs", url=url + "/old/kde-i18n-{name}-3.2.0.tar.bz2",
+                           names=["zu"], files=["**/*.po"], max_age_days=0, pause=0))
+        assert result.exit_code == 0, result.output
+        assert fetched(run.cache, "zu") == [("zu/kde-i18n-zu/messages/kdelibs.po", "zu")]
 
     def test_languages_normalised(self, run, git_repo):
         repo, git = git_repo

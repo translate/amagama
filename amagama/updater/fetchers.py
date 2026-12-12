@@ -379,6 +379,34 @@ class TranslationProject(TarballPerLanguage):
         return [self.base_url + urllib.parse.quote(lang) + ".tgz"]
 
 
+class Tarballs(TarballPerLanguage):
+    """A release's tarballs at fixed addresses, one per language: url with
+    {name}, names giving each language's name in it, or listing the
+    languages where the name is the code (old releases kept as downloads,
+    such as Translate.org.za's on SourceForge)."""
+
+    required = ("url", "names")
+    optional = ("pause",)
+
+    def __init__(self, settings):
+        super(Tarballs, self).__init__(settings)
+        if not isinstance(settings["url"], str) or "{name}" not in settings["url"]:
+            raise ValueError("url must contain {name}")
+        names = settings["names"]
+        if isinstance(names, list) and all(isinstance(name, str) for name in names):
+            names = {name: name for name in names}
+        if not isinstance(names, dict) or not names or not all(
+                isinstance(name, str) and name for name in list(names) + list(names.values())):
+            raise ValueError("names must map languages to their names in url, or list them")
+        self.names = names
+
+    def languages(self):
+        return sorted(self.names)
+
+    def urls(self, lang):
+        return [self.settings["url"].replace("{name}", urllib.parse.quote(self.names[lang], safe="@"))]
+
+
 def run_tool(tool, *args, trusted=None, host=None):
     """A version-control command's output, run outside any repository.
 
@@ -1433,6 +1461,7 @@ FETCHERS = {
     "damned-lies": DamnedLies,
     "drupal": Drupal,
     "translationproject": TranslationProject,
+    "tarballs": Tarballs,
     "ubuntu-langpacks": UbuntuLanguagePacks,
     "vscode": VSCode,
     "git": Git,
