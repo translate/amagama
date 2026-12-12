@@ -52,6 +52,7 @@ name = "translate-org-za-ooo-1.1.0"
 title = "OpenOffice.org"
 version = "1.1.0"
 source = "tarballs"
+checker = "libreoffice"
 url = "https://downloads.sourceforge.net/project/translate/OldFiles/OOo-{name}-po-1.1.0-1.tgz"
 names = {"af" = "af", "nso" = "nso", "zu" = "zu"}
 files = ["**/*.po"]
@@ -64,6 +65,7 @@ name = "translate-org-za-kde-3.2.0"
 title = "KDE"
 version = "3.2.0"
 source = "tarballs"
+checker = "kde"
 url = "https://downloads.sourceforge.net/project/translate/OldFiles/kde-i18n-{name}-3.2.0.tar.bz2"
 names = {"af" = "af", "nso" = "nso", "ss" = "ss", "ve" = "ven", "xh" = "xh", "zu" = "zu"}
 files = ["**/*.po"]
@@ -76,6 +78,7 @@ name = "translate-org-za-mozilla-1.7.3"
 title = "Mozilla"
 version = "1.7.3"
 source = "tarballs"
+checker = "mozilla"
 url = "https://downloads.sourceforge.net/project/translate/OldFiles/mozilla-1.7.3-po-{name}.tar.bz2"
 names = {"af" = "afrikaans", "nso" = "northern-sotho", "ss" = "siswati", "st" = "southern-sotho", "tn" = "tswana", "ve" = "venda", "xh" = "xhosa", "zu" = "zulu"}
 files = ["**/*.po"]
@@ -88,6 +91,7 @@ name = "translate-org-za-firefox-1.0"
 title = "Firefox"
 version = "1.0"
 source = "tarballs"
+checker = "mozilla"
 url = "https://downloads.sourceforge.net/project/translate/OldFiles/firefox-1.0-po-{name}.tar.gz"
 names = {"af" = "afrikaans"}
 files = ["**/*.po"]
@@ -142,6 +146,57 @@ dirs = ["messages"]
 # Catalogs only: messages also holds build files and Lokalize projects (#3948).
 files = ["*/messages/**/*.po"]
 # Paced: KDE's anonymous svn is shared.
+pause = 1.5
+
+# KDE's old translations, which Legacy OSS holds without a source (#4034):
+# the release it was harvested beside, then the final KDE 3 and KDE 4
+# translations of the South African languages, which the release tarballs
+# stopped shipping. All frozen, so fetched once.
+[[block]]
+name = "kde-4.12.5"
+title = "KDE"
+version = "4.12.5"
+source = "tarballs"
+checker = "kde"
+url = "https://download.kde.org/Attic/4.12.5/src/kde-l10n/kde-l10n-{name}-4.12.5.tar.xz"
+names = ["ar", "bg", "bs", "ca", "ca@valencia", "cs", "da", "de", "el", "en_GB", "es", "et", "eu", "fi", "fr", "ga", "gl", "he", "hi", "hr", "hu", "ia", "is", "it", "ja", "kk", "km", "ko", "lt", "lv", "mr", "nb", "nds", "nl", "nn", "pa", "pl", "pt_BR", "pt", "ro", "ru", "sk", "sl", "sr", "sv", "tr", "ug", "uk", "vi", "wa", "zh_CN", "zh_TW"]
+files = ["**/*.po"]
+# Serbian's tarball also holds its Latin and ijekavian variants.
+exclude = ["sr/*/sr@*/**"]
+licence = "GPL-2.0-or-later"
+max_age_days = 0
+weight = 0.8
+pause = 1.5
+
+[[block]]
+name = "kde-3.5"
+title = "KDE"
+version = "3.5"
+source = "svn"
+checker = "kde"
+url = "svn://anonsvn.kde.org/home/kde/branches/stable/l10n"
+only = ["af", "nso", "ss", "ven", "xh", "zu"]
+languages = {"ven" = "ve"}
+dirs = ["messages", "docmessages"]
+files = ["*/messages/**/*.po", "*/docmessages/**/*.po"]
+licence = "GPL-2.0-or-later"
+max_age_days = 0
+weight = 0.8
+pause = 1.5
+
+[[block]]
+name = "kde-4.14"
+title = "KDE"
+version = "4.14"
+source = "svn"
+checker = "kde"
+url = "svn://anonsvn.kde.org/home/kde/branches/stable/l10n-kde4"
+only = ["af", "nso", "xh"]
+dirs = ["messages", "docmessages"]
+files = ["*/messages/**/*.po", "*/docmessages/**/*.po"]
+licence = "GPL-2.0-or-later"
+max_age_days = 0
+weight = 0.8
 pause = 1.5
 
 [[block]]

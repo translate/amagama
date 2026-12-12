@@ -12,6 +12,7 @@ import pytest
 
 from amagama.updater import fetchers
 from amagama.updater.fetchers import FetchError, Svn
+from amagama.updater.sources import Block
 
 
 def svn(*args):
@@ -42,6 +43,38 @@ def repo(tmp_path):
 def test_languages_are_directories(repo):
     url, tmp_path = repo
     assert Svn({"url": url}).languages() == ["af", "de", "zu"]
+
+
+def test_only_some_languages(repo):
+    """only takes just those languages, whatever else the tree has (#4034)."""
+    url, tmp_path = repo
+    fetcher = Svn({"url": url, "only": ["af", "zu", "xh"], "pause": 0})
+    assert fetcher.languages() == ["af", "zu"]
+    assert sorted(fetcher.fetch(str(tmp_path / "dest"))) == [
+        ("af/docmessages/app/app.po", "af"), ("af/messages/app/app.po", "af"),
+        ("zu/docmessages/app/app.po", "zu")]
+    assert not (tmp_path / "dest/de").exists()
+
+
+def test_only_changed_refetches(repo):
+    """Changing only takes effect at the next fetch, for every language,
+    though the tree's revision is the same (#4039)."""
+    url, tmp_path = repo
+    block = Block("k", "K", "svn", url=url, only=["zu", "af"])
+    state = {"selection": block.selection.recorded(), "fetcher_selection": block.fetcher.selected()}
+    assert state["fetcher_selection"] == ["af", "zu"]
+    assert not block.reselected(state)
+    assert not Block("k", "K", "svn", url=url, only=["af", "zu"]).reselected(state)
+    assert Block("k", "K", "svn", url=url, only=["af"]).reselected(state)
+    assert Block("k", "K", "svn", url=url).reselected(state)
+    # A fetcher that selects nothing, fetched before this was recorded.
+    assert not Block("k", "K", "svn", url=url).reselected({"selection": state["selection"]})
+
+
+@pytest.mark.parametrize("only", [[], "af", ["af", ""], [1]])
+def test_only_checked(only):
+    with pytest.raises(ValueError, match="only must be a list"):
+        Svn({"url": "svn://x", "only": only})
 
 
 def test_fetch_dirs(repo):

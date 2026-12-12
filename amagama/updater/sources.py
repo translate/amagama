@@ -338,7 +338,10 @@ class Block(object):
         (state) did: files or exclude changed since, which only a fetch applies,
         and a rotating block's carried languages wouldn't get until due
         (#3995). A fetch from before selections were recorded counts only when
-        a file it took isn't selected now: a widened selection isn't seen."""
+        a file it took isn't selected now: a widened selection isn't seen.
+        So does a change in what the fetcher's settings select (svn's only)."""
+        if state.get("fetcher_selection") != self.fetcher.selected():
+            return True
         recorded = state.get("selection")
         if recorded is not None:
             return recorded != self.selection.recorded()
@@ -561,6 +564,7 @@ class Block(object):
             "fetched": now,
             "files": sorted(files),
             "selection": self.selection.recorded(),
+            "fetcher_selection": self.fetcher.selected(),
             "hashes": hashes,
             "unknown_languages": sorted(unknown),
             "skipped_languages": sorted(skipped),
