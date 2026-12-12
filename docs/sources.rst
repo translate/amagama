@@ -499,8 +499,10 @@ Source types
   A Subversion tree with one directory per language, such as KDE's
   ``l10n-kf6``. ``url`` (required) is the tree; ``dirs`` lists what to export
   from each language's directory (default: all of it), such as
-  ``["messages"]``; ``pause`` (default 1) is the seconds between exports, to
-  go easy on a shared server. Needs the ``svn`` command.
+  ``["messages"]``; ``only`` lists the language directories to take (default:
+  all), such as the few a frozen branch has that no other block does;
+  ``pause`` (default 1) is the seconds between exports, to go easy on a
+  shared server. Needs the ``svn`` command.
 
 ``joomla``
   `Joomla <https://www.joomla.org>`_'s accredited language packs for a major

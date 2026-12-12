@@ -464,7 +464,7 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 4765
+        assert len(blocks) == 4768
         assert (blocks[0].name, blocks[0].title, blocks[0].source) == \
             ("legacy-2019", "Legacy OSS", "snapshot")
         assert (blocks[1].name, blocks[1].display_title, blocks[1].source, blocks[1].weight) == \
@@ -724,6 +724,21 @@ class TestFetch(object):
                            names=["zu"], files=["**/*.po"], max_age_days=0, pause=0))
         assert result.exit_code == 0, result.output
         assert fetched(run.cache, "zu") == [("zu/kde-i18n-zu/messages/kdelibs.po", "zu")]
+
+    def test_old_kde(self):
+        """KDE 4.12.5's tarballs and the final KDE 3 and 4 translations of the
+        South African languages, frozen and weighted like legacy (#4034)."""
+        blocks = {block.name: block for block in load_sources()}
+        tarballs, kde3, kde4 = blocks["kde-4.12.5"], blocks["kde-3.5"], blocks["kde-4.14"]
+        assert len(tarballs.fetcher.languages()) == 52
+        assert tarballs.fetcher.urls("ca@valencia") == [
+            "https://download.kde.org/Attic/4.12.5/src/kde-l10n/kde-l10n-ca@valencia-4.12.5.tar.xz"]
+        assert kde3.fetcher.settings["only"] == ["af", "nso", "ss", "ven", "xh", "zu"]
+        assert kde3.languages == {"ven": "ve"}
+        assert kde4.fetcher.settings["only"] == ["af", "nso", "xh"]
+        assert {(b.weight, b.max_age_days, b.licence, b.checker)
+                for b in (tarballs, kde3, kde4, blocks["translate-org-za-kde-3.2.0"])} == {
+            (0.8, 0, "GPL-2.0-or-later", "kde")}
 
     def test_languages_normalised(self, run, git_repo):
         repo, git = git_repo

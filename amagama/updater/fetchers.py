@@ -269,6 +269,12 @@ class Fetcher(object):
     def fingerprint(self):
         raise NotImplementedError
 
+    def selected(self):
+        """What the fetcher's own settings select, recorded with each fetch:
+        when it changes, the next fetch takes every language. None if they
+        select nothing."""
+        return None
+
     # Whether languages() lists the languages fetch() can take one at a time,
     # so a block can refresh a share of them per run.
     rotates = False
@@ -755,12 +761,24 @@ class Svn(Fetcher):
     """A Subversion tree with one directory per language (KDE's l10n-kf6).
 
     dirs lists what to export from each language's directory (default: all
-    of it). Exports are paced, pause seconds apart, to go easy on the server.
+    of it); only, the languages to take (default: all). Exports are paced,
+    pause seconds apart, to go easy on the server.
     """
 
     required = ("url",)
-    optional = ("dirs", "pause")
+    optional = ("dirs", "only", "pause")
     rotates = True
+
+    def __init__(self, settings):
+        super(Svn, self).__init__(settings)
+        only = settings.get("only")
+        if only is not None and (not isinstance(only, list) or not only or not all(
+                isinstance(lang, str) and lang for lang in only)):
+            raise ValueError("only must be a list of language directories")
+
+    def selected(self):
+        only = self.settings.get("only")
+        return sorted(only) if only else None
 
     @property
     def url(self):
@@ -769,8 +787,10 @@ class Svn(Fetcher):
     def languages(self):
         """The top-level directories; files there (KDE's teamnames) aren't languages."""
         if not hasattr(self, "_languages"):
+            only = self.settings.get("only")
             self._languages = sorted(name[:-1] for name in run_tool(
-                "svn", "ls", "--non-interactive", self.url).split() if name.endswith("/"))
+                "svn", "ls", "--non-interactive", self.url).split()
+                if name.endswith("/") and (only is None or name[:-1] in only))
         return self._languages
 
     def fingerprint(self):
