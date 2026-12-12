@@ -189,6 +189,8 @@ name = "kde-4.14"
 title = "KDE"
 version = "4.14"
 source = "svn"
+# KDE 4's branch keeps these languages' directories, but no catalogs (#4041).
+disabled = "no catalogs for af, nso or xh in l10n-kde4"
 checker = "kde"
 url = "svn://anonsvn.kde.org/home/kde/branches/stable/l10n-kde4"
 only = ["af", "nso", "xh"]
