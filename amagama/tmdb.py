@@ -27,16 +27,16 @@ import math
 import re
 import weakref
 
-import psycopg2
+import psycopg
 from flask import abort, current_app
-from psycopg2 import errors, sql
-from psycopg2.extras import execute_values
+from psycopg import errors, sql
 from translate.lang import data
 from translate.search.lshtein import LevenshteinComparer
 from translate.storage import xliff
 from translate.storage.base import TranslationUnit
 
 from amagama import postgres
+from amagama.postgres import execute_values
 from amagama.mojibake import CANDIDATE_REGEX, unmangle
 from amagama.source_options import SourceOptions
 from amagama import plurals, pruning
@@ -1347,15 +1347,16 @@ ORDER BY rank DESC{order};
         # that reading them costs more than it saves.
         banded = "length, vector" if self._btree_gin(cursor) else "vector"
         (_, shortest), middle, (longest, _) = source_bands(similarity, max_length)
-        cursor.execute("""
+        # (A utility statement takes no parameters: values are written in.)
+        cursor.execute(sql.SQL("""
             CREATE INDEX sources_up_to_28_text_idx ON sources USING gin(vector)
-            WHERE length <= %s""", (shortest,))
-        cursor.execute("""
+            WHERE length <= {}""").format(sql.Literal(shortest)))
+        cursor.execute(sql.SQL("""
             CREATE INDEX sources_up_to_93_text_idx ON sources USING gin(%s)
-            WHERE length BETWEEN %%s AND %%s""" % banded, middle)
-        cursor.execute("""
+            WHERE length BETWEEN {} AND {}""" % banded).format(*map(sql.Literal, middle)))
+        cursor.execute(sql.SQL("""
             CREATE INDEX sources_long_idx ON sources USING gin(%s)
-            WHERE length >= %%s""" % banded, (longest,))
+            WHERE length >= {}""" % banded).format(sql.Literal(longest)))
         # Concordance search for part of a word (#3227) reads the sources with
         # their accelerator markers taken out: their trigrams find the few
         # that may hold a phrase without reading them all. Without pg_trgm,
@@ -1365,12 +1366,12 @@ ORDER BY rank DESC{order};
                            "USING gin ((%s) public.gin_trgm_ops)" % (WITHOUT_ACCELERATORS % "text"))
         # How many sources have each word, for lookups to match fewer of a
         # query's words (amagama.pruning); a word in fewer is rare.
-        cursor.execute("""
+        cursor.execute(sql.SQL("""
             DROP TABLE IF EXISTS word_counts;
             CREATE TABLE word_counts (word text PRIMARY KEY, sources integer NOT NULL);
             INSERT INTO word_counts
                 SELECT word, COUNT(*) FROM sources, UNNEST(TSVECTOR_TO_ARRAY(vector)) word
-                GROUP BY word HAVING COUNT(*) >= %s""", (WORD_COUNT_MIN,))
+                GROUP BY word HAVING COUNT(*) >= {}""").format(sql.Literal(WORD_COUNT_MIN)))
         # The languages page reads these; finding them takes a scan of targets.
         cursor.execute("""
             DROP TABLE IF EXISTS target_languages;
@@ -1396,9 +1397,9 @@ ORDER BY rank DESC{order};
         cursor.execute(sql.SQL("ALTER SEQUENCE {} OWNED BY NONE").format(sql.SQL(sequence)))
         cursor.execute("DROP TABLE targets")
         cursor.execute("ALTER TABLE targets_collapsed RENAME TO targets")
-        cursor.execute("""ALTER TABLE targets ALTER tid SET DEFAULT nextval(%s::regclass),
+        cursor.execute(sql.SQL("""ALTER TABLE targets ALTER tid SET DEFAULT nextval({}::regclass),
             ALTER tid SET NOT NULL, ALTER sid SET NOT NULL, ALTER text SET NOT NULL,
-            ALTER lang SET NOT NULL""", (sequence,))
+            ALTER lang SET NOT NULL""").format(sql.Literal(sequence)))
         cursor.execute(sql.SQL("ALTER SEQUENCE {} OWNED BY targets.tid").format(sql.SQL(sequence)))
         cursor.execute("DROP TABLE target_imports")
         # Read-only: links are added to provenance (_add_provenance()).
@@ -1428,7 +1429,7 @@ ORDER BY rank DESC{order};
             # take the extension, and every index using it, with it.
             cursor.execute(sql.SQL("CREATE EXTENSION IF NOT EXISTS {} SCHEMA public").format(
                 sql.Identifier(name)))
-        except psycopg2.Error:
+        except psycopg.Error:
             cursor.execute("ROLLBACK TO SAVEPOINT extension")
             return False
         cursor.execute("RELEASE SAVEPOINT extension")
@@ -1688,7 +1689,7 @@ ORDER BY rank DESC{order};
             # ON CONFLICT covers a parallel import adding the same target; NOT
             # EXISTS a deployed schema, which has no unique index.
             stored = _insert_indexable(cursor, """INSERT INTO targets (sid, text, lang%s)
-                SELECT %%(sid)s, %%(target)s, %%(target_lang)s%s
+                SELECT %%(sid)s, %%(target)s, %%(target_lang)s::varchar%s
                 WHERE NOT EXISTS (SELECT 1 FROM targets
                     WHERE sid = %%(sid)s AND lang = %%(target_lang)s AND text = %%(target)s)
                 ON CONFLICT DO NOTHING""" % (columns, values), unit, unit['target'])
@@ -1962,9 +1963,9 @@ ORDER BY rank DESC{order};
         cache, and the rest in one query."""
         cached = current_app.cache.get_dict(*(build_cache_key(s, schema) for s in sources))
         sids = {split_cache_key(key): sid for key, sid in cached.items() if sid}
-        missing = tuple(sources - set(sids))
+        missing = list(sources - set(sids))
         if missing:
-            cursor.execute("SELECT text, sid FROM sources WHERE text IN %s", (missing,))
+            cursor.execute("SELECT text, sid FROM sources WHERE text = ANY(%s)", (missing,))
             sids.update(cursor.fetchall())
         if len(sids) < len(sources):
             raise Exception("sid not found although it should have existed")
@@ -1987,7 +1988,7 @@ ORDER BY rank DESC{order};
         # TODO: update for memcached
         already_cached = set(split_cache_key(k) for k in already_cached)
 
-        uncached = tuple(all_sources - already_cached)
+        uncached = list(all_sources - already_cached)
         if not uncached:
             # Everything is already cached.
             return set()
@@ -1995,7 +1996,7 @@ ORDER BY rank DESC{order};
 
         cursor = self.get_cursor(schema)
         select_query = """SELECT text, sid FROM sources WHERE
-        text IN %(list)s"""
+        text = ANY(%(list)s)"""
 
         cursor.execute(select_query, {"list": uncached})
         already_stored = dict(cursor.fetchall())
@@ -2017,7 +2018,7 @@ ORDER BY rank DESC{order};
                 page_size=INSERT_PAGE)
             rejected = {p["source"] for p in params if _long(p["source"])
                         and not _insert_indexable(cursor, insert, p, p["source"])}
-            cursor.execute(select_query, {"list": tuple(to_store)})
+            cursor.execute(select_query, {"list": list(to_store)})
             already_stored.update(cursor.fetchall())
         else:
             rejected = set()
@@ -2240,14 +2241,13 @@ ORDER BY rank DESC{order};
             text, counts = cursor.fetchone()
             if text:
                 pruned = pruning.lookup_filter(text, counts, min_rank)
+        # EXECUTE takes no parameters: its values are written in.
+        params = [lang_config, query, tlang, min_len, max_len, min_rank]
         if pruned:
-            cursor.execute(sql.SQL("EXECUTE {} (%s, %s, %s, %s, %s, %s, %s)").format(
-                           sql.Identifier(names[1])),
-                           (lang_config, query, tlang, min_len, max_len, min_rank, pruned))
-        else:
-            cursor.execute(sql.SQL("EXECUTE {} (%s, %s, %s, %s, %s, %s)").format(
-                           sql.Identifier(names[0])),
-                           (lang_config, query, tlang, min_len, max_len, min_rank))
+            params.append(pruned)
+        cursor.execute(sql.SQL("EXECUTE {} ({})").format(
+            sql.Identifier(names[1] if pruned else names[0]),
+            sql.SQL(", ").join(map(sql.Literal, params))))
 
     def translate_unit(self, unit_source, source_lang, target_lang,
                        project_style=None, min_similarity=None,
@@ -2401,8 +2401,8 @@ ORDER BY rank DESC{order};
         else:
             found = "SELECT s.sid, s.text, s.length FROM sources s WHERE %s" % holds
         cursor.execute("SAVEPOINT concordance")
-        cursor.execute("SET LOCAL statement_timeout = %s",
-                       (current_app.config.get("CONCORDANCE_TIMEOUT", 5000),))
+        cursor.execute(sql.SQL("SET LOCAL statement_timeout = {}").format(
+            sql.Literal(current_app.config.get("CONCORDANCE_TIMEOUT", 5000))))
         try:
             cursor.execute("""WITH found AS (%s)
                 SELECT f.sid, f.text, t.text FROM found f

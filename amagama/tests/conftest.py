@@ -11,7 +11,7 @@
 import time
 import types
 
-import psycopg2
+import psycopg
 import pytest
 
 from pytest_postgresql import factories
@@ -49,12 +49,8 @@ pg_server = factories.postgresql_proc(port=None)
 
 @pytest.fixture
 def pg_connection(pg_server):
-    """A psycopg2 connection to a freshly created, empty test database.
-
-    amaGama's postgres.py is built on psycopg2, so unlike
-    pytest_postgresql's own `factories.postgresql()` client fixture (which
-    connects with psycopg3), this connects with psycopg2 to match.
-    """
+    """A connection to a freshly created, empty test database, made as
+    postgres.py makes the server's."""
     janitor = DatabaseJanitor(
         user=pg_server.user,
         host=pg_server.host,
@@ -63,7 +59,8 @@ def pg_connection(pg_server):
         password=pg_server.password,
     )
     with janitor:
-        connection = psycopg2.connect(
+        connection = psycopg.connect(
+            prepare_threshold=None,
             dbname="amagama_test",
             user=pg_server.user,
             password=pg_server.password,

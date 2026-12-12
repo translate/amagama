@@ -21,7 +21,7 @@ import json
 import os
 import tempfile
 
-from psycopg2 import sql
+from psycopg import sql
 
 from amagama import logsummary, unit_checks
 from amagama.tmdb import BUILD_PREFIX, OLD_PREFIX

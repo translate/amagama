@@ -35,7 +35,7 @@ import random
 import re
 import unicodedata
 
-from psycopg2 import sql
+from psycopg import sql
 from translate.filters import checks
 from translate.filters.checks import CheckerConfig, projectcheckers
 from translate.filters.decorators import Category
@@ -708,9 +708,10 @@ def _move(cursor, schema, moving):
     table = sql.Identifier(schema)
     cursor.execute("CREATE TEMPORARY TABLE moving (tid INTEGER PRIMARY KEY, lang TEXT NOT NULL)"
                    " ON COMMIT DROP")
-    rows = io.StringIO("".join("%d\t%s\n" % (tid, lang) for lang, tids in moving.items()
-                               for tid in tids))
-    cursor.copy_from(rows, "moving", columns=("tid", "lang"))
+    with cursor.copy("COPY moving (tid, lang) FROM STDIN") as copy:
+        for lang, tids in moving.items():
+            for tid in tids:
+                copy.write_row((tid, lang))
     # A moved target whose text its new language has (or another moved
     # target has first) is merged into that one: its imports and plural
     # conflicts go to it.
@@ -989,7 +990,7 @@ def _style_targets(cursor, schema, styles, langs):
     cursor.execute(sql.SQL("""CREATE TEMPORARY TABLE target_styles ON COMMIT DROP AS
         SELECT l.tid, MIN(b.style) AS style FROM {0}.target_imports l
         JOIN {0}.imports i ON i.iid = l.iid JOIN block_styles b ON b.block = i.block
-        WHERE %s IS NULL OR i.lang = ANY(%s)
+        WHERE %s::text[] IS NULL OR i.lang = ANY(%s)
         GROUP BY l.tid HAVING COUNT(DISTINCT b.style) = 1""").format(sql.Identifier(schema)),
         (list(langs) or None, list(langs)))
     cursor.execute("ANALYZE target_styles")
@@ -1148,7 +1149,8 @@ def _check(connection, schema, langs=(), examples=3, names=None, styles=None, wo
 
         def write():
             failed.seek(0)
-            cursor.copy_from(failed, "checked", columns=("tid", "mask"))
+            with cursor.copy("COPY checked (tid, mask) FROM STDIN") as copy:
+                copy.write(failed.read())
             failed.seek(0)
             failed.truncate()
         written = 0

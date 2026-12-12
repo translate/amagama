@@ -7,12 +7,14 @@
 
 
 import gc
+import pickle
 import weakref
 
-import psycopg2.extensions
+import psycopg
 import pytest
 
 from amagama.application import amagama_server_factory
+from amagama.postgres import _make_row
 from amagama.tests.test_write_api import PO_FILE
 
 
@@ -89,7 +91,7 @@ class TestClosedConnections(object):
         gc.collect()
         assert closed() is None
         remembered = list(tmdb._prepared_statements) + list(tmdb._last_schema)
-        assert all(isinstance(conn, psycopg2.extensions.connection) and not conn.closed
+        assert all(isinstance(conn, psycopg.Connection) and not conn.closed
                    for conn in remembered)
         assert lookup(client) == [('Open file', 'Maak lêer oop')]
 
@@ -113,3 +115,22 @@ def test_a_debug_request_ended_by_an_exception_sets_the_schema_again(app):
         conn = cursor.connection
         app.tmdb.bailout(app, RuntimeError())
         assert conn not in app.tmdb._last_schema
+
+
+def test_row_by_position_and_name():
+    row = _make_row(("sid", "text"), (1, "file"))
+    assert row[0] == row["sid"] == 1 and row[1] == row["text"] == "file"
+    sid, text = row
+    assert (sid, text) == (1, "file")
+    assert dict(row) == {"sid": 1, "text": "file"}
+    assert "text" in row and "file" not in row
+    assert row.get("lang") is None
+
+
+def test_row_pickles_with_a_repeated_name():
+    """A repeated column name is the last column's, after pickling too."""
+    row = _make_row(("a", "b", "a"), (1, 2, 3))
+    assert row["a"] == 3
+    again = pickle.loads(pickle.dumps(row))
+    assert tuple(again) == (1, 2, 3)
+    assert (again["a"], again["b"]) == (3, 2)
