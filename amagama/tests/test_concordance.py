@@ -7,6 +7,7 @@
 
 """Concordance search: the translations whose English holds a phrase (#3227)."""
 
+import psycopg
 import pytest
 from click.testing import CliRunner
 
@@ -247,24 +248,17 @@ def plans(monkeypatch, *args, **options):
     way."""
     app = amagama_server_factory()
     seen = []
-    with app.test_request_context():
-        db = app.tmdb
-        original = db.get_cursor
+    execute = psycopg.Cursor.execute
 
-        def get_cursor(schema=None):
-            cursor = original(schema)
-            execute = cursor.execute
-
-            def explained(statement, params=None):
-                if isinstance(statement, str) and statement.lstrip().startswith("WITH found"):
-                    execute("SET LOCAL enable_seqscan = off")
-                    execute("EXPLAIN " + statement, params)
-                    seen.extend(row[0] for row in cursor.fetchall())
-                return execute(statement, params)
-            cursor.execute = explained
-            return cursor
-        monkeypatch.setattr(db, "get_cursor", get_cursor)
-        db.concordance(*args, **options)
+    def explained(cursor, statement, params=None, **kwargs):
+        if isinstance(statement, str) and statement.lstrip().startswith("WITH found"):
+            execute(cursor, "SET LOCAL enable_seqscan = off")
+            execute(cursor, "EXPLAIN " + statement, params)
+            seen.extend(row[0] for row in cursor.fetchall())
+        return execute(cursor, statement, params, **kwargs)
+    with app.test_request_context(), monkeypatch.context() as patch:
+        patch.setattr(psycopg.Cursor, "execute", explained)
+        app.tmdb.concordance(*args, **options)
     return "\n".join(seen)
 
 

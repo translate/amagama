@@ -18,7 +18,7 @@ import multiprocessing
 import os
 import tempfile
 
-import psycopg2
+import psycopg
 from flask import current_app
 
 from amagama import measure, stats
@@ -165,9 +165,10 @@ def _ordinary_po(path, format):
 
 
 # Errors storing a file's units that come from its text, not the database:
-# psycopg2 refuses a NUL with ValueError, and DataError covers values
-# PostgreSQL won't take. A lost connection still stops the update.
-STORE_ERRORS = (ValueError, psycopg2.DataError)
+# psycopg refuses a NUL with DataError and an unpaired surrogate with
+# ValueError (UnicodeEncodeError), and DataError covers values PostgreSQL
+# won't take. A lost connection still stops the update.
+STORE_ERRORS = (ValueError, psycopg.DataError)
 
 
 def _store_file(tmdb, path, slang, tlang, iid, stores, segment, in_pieces):
@@ -648,8 +649,8 @@ def measured(slang, out=print):
     tmdb = current_app.tmdb
     try:
         found = measure.measure(tmdb, slang)
-    except (psycopg2.Error, OSError) as e:
-        with contextlib.suppress(psycopg2.Error):
+    except (psycopg.Error, OSError) as e:
+        with contextlib.suppress(psycopg.Error):
             tmdb.rollback(tmdb.connection)
         out("Couldn't measure the lookups: %s" % e)
         return {}
@@ -666,9 +667,9 @@ def update_stats(slang, cache_dir, left_out, out=print, rebuild=None):
     try:
         stats.update_tm(filename, current_app.tmdb, [slang], {slang: left_out},
                         {slang: rebuild} if rebuild else None)
-    except (OSError, psycopg2.Error) as e:
+    except (OSError, psycopg.Error) as e:
         # Not get_cursor(): its check fails in an aborted transaction.
-        with contextlib.suppress(psycopg2.Error):
+        with contextlib.suppress(psycopg.Error):
             current_app.tmdb.rollback(current_app.tmdb.connection)
         out("Couldn't update the statistics in %s: %s" % (filename, e))
         return
