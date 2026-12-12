@@ -211,6 +211,14 @@ files = ["source/{lang}/**/*.po"]
 exclude = ["source/*/helpcontent2/**"]
 licence = "MPL-2.0"
 versions = [
+  # The OpenOffice.org translations LibreOffice started from, many of whose
+  # strings it has since dropped (Kilinux's Swahili, the South African
+  # languages'): a tag that no longer changes, files then under
+  # translations/, OpenOffice.org's licence, weighted like the legacy
+  # snapshots (#4033).
+  { version = "3.4", ref = "libreoffice-3.4.0.2", files = ["translations/source/{lang}/**/*.po"], exclude = ["translations/source/*/helpcontent2/**"], licence = "LGPL-3.0-only", weight = 0.8 },
+  # What LibreOffice had when Legacy OSS was harvested (early 2014).
+  { version = "4.2", ref = "libreoffice-4.2.8.2", weight = 0.8 },
   { version = "24.2", ref = "libreoffice-24-2" },
   { version = "24.8", ref = "libreoffice-24-8" },
   { version = "25.2", ref = "libreoffice-25-2" },
