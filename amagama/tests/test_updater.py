@@ -480,7 +480,7 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 4773
+        assert len(blocks) == 4772
         assert (blocks[0].name, blocks[0].title, blocks[0].source) == \
             ("legacy-2019", "Legacy OSS", "snapshot")
         assert (blocks[1].name, blocks[1].display_title, blocks[1].source, blocks[1].weight) == \
@@ -743,9 +743,11 @@ class TestFetch(object):
 
     def test_old_kde(self):
         """KDE 4.12.5's tarballs and the final KDE 3 and 4 translations of the
-        South African languages, frozen and weighted like legacy (#4034)."""
-        blocks = {block.name: block for block in load_sources()}
+        South African languages, frozen and weighted like legacy (#4034). KDE
+        4's branch has no catalogs for them: disabled (#4041)."""
+        blocks = {block.name: block for block in load_sources(disabled=True)}
         tarballs, kde3, kde4 = blocks["kde-4.12.5"], blocks["kde-3.5"], blocks["kde-4.14"]
+        assert (tarballs.enabled, kde3.enabled, kde4.enabled) == (True, True, False)
         assert len(tarballs.fetcher.languages()) == 52
         assert tarballs.fetcher.urls("ca@valencia") == [
             "https://download.kde.org/Attic/4.12.5/src/kde-l10n/kde-l10n-ca@valencia-4.12.5.tar.xz"]
