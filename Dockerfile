@@ -8,7 +8,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /build
 COPY pyproject.toml README.rst ./
 COPY amagama amagama
-RUN pip wheel --wheel-dir /wheels ".[recommended]" gunicorn
+# psycopg's C implementation, built against Debian's libpq, as on the server.
+RUN pip wheel --wheel-dir /wheels ".[recommended]" "psycopg[c]" gunicorn
 
 
 FROM python:3.14-slim

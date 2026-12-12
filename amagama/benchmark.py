@@ -89,8 +89,7 @@ class BenchmarkTMDB(object):
             for unit in store.units:
                 if unit.istranslatable():
                     before = time.monotonic()
-                    # We need an explicit str (not multistring), otherwise
-                    # psycopg2 can't adapt it:
+                    # A plain str, not a multistring, as a lookup passes:
                     translate_unit(str(unit.source), source_lang,
                                    target_lang, project_style, min_similarity,
                                    max_candidates)
