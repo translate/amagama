@@ -435,6 +435,22 @@ class TestSourcesFile(object):
                 early_2014.weight, early_2014.licence) == (
             "libreoffice-4.2.8.2", ["source/*/**/*.po"], 0.8, "MPL-2.0")
 
+    def test_collabora_online(self):
+        """Collabora Online's own components, from its Gerrit (#4037)."""
+        blocks = {block.name: block for block in load_sources()
+                  if block.name.startswith("collabora-online")}
+        assert sorted(blocks) == ["collabora-online", "collabora-online-android-app",
+                                  "collabora-online-android-lib", "collabora-online-ios",
+                                  "collabora-online-qt"]
+        assert {(b.fetcher.settings["url"], b.weight, b.licence) for b in blocks.values()} == {
+            ("https://gerrit.collaboraoffice.com/online", 0.8, "MPL-2.0")}
+        # Only the files Weblate reads, the Android and iOS English with them.
+        assert "browser/po/ui-*.po" in blocks["collabora-online"].fetcher.settings["sparse"]
+        assert "android/app/src/main/res/values/strings.xml" in \
+            blocks["collabora-online-android-app"].fetcher.settings["sparse"]
+        assert not any("demo" in pattern for b in blocks.values()
+                       for pattern in b.fetcher.settings["sparse"])
+
     def test_retroarch_languages(self):
         """RetroArch's store texts name Chinese chs and cht and Valencian val,
         a retired code and other languages' (#4030); its vn reads as Vietnamese
@@ -464,7 +480,7 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 4768
+        assert len(blocks) == 4773
         assert (blocks[0].name, blocks[0].title, blocks[0].source) == \
             ("legacy-2019", "Legacy OSS", "snapshot")
         assert (blocks[1].name, blocks[1].display_title, blocks[1].source, blocks[1].weight) == \

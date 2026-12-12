@@ -296,6 +296,78 @@ versions = [
   { version = "26.8", ref = "libreoffice-26-8" },
 ]
 
+# Collabora Online's own components on Hosted Weblate, from Collabora's
+# Gerrit (its GitHub repository is a stub), as Weblate reads them; not the
+# demo-* extensions, nor its copy of LibreOffice's translations (#4037).
+[[block]]
+name = "collabora-online"
+title = "Collabora Online"
+source = "git"
+url = "https://gerrit.collaboraoffice.com/online"
+ref = "main"
+licence = "MPL-2.0"
+min_age_days = 60
+weight = 0.8
+files = ["browser/po/ui-{lang}.po", "browser/po/help-{lang}.po",
+         "browser/po/descriptions-{lang}.po",
+         "browser/welcome-slideshow/po/welcome-slideshow-{lang}.po",
+         "browser/introdocs/po/Writer-Intro-Template-{lang}.po",
+         "browser/introdocs/po/Calc-Intro-Template-{lang}.po",
+         "browser/introdocs/po/Impress-Intro-Template-{lang}.po",
+         "browser/extensions/com.collaboraoffice.librelogo/po/{lang}.po",
+         "macos/coda/coda/po/{lang}.po"]
+
+[[block]]
+name = "collabora-online-qt"
+title = "Collabora Online"
+source = "git"
+url = "https://gerrit.collaboraoffice.com/online"
+ref = "main"
+licence = "MPL-2.0"
+min_age_days = 60
+weight = 0.8
+files = ["qt/translations/coda_{lang}.ts"]
+format = "ts"
+
+[[block]]
+name = "collabora-online-android-app"
+title = "Collabora Online"
+source = "git"
+url = "https://gerrit.collaboraoffice.com/online"
+ref = "main"
+licence = "MPL-2.0"
+min_age_days = 60
+weight = 0.8
+files = ["android/app/src/main/res/values-{lang}/strings.xml"]
+format = "android"
+template = "android/app/src/main/res/values/strings.xml"
+
+[[block]]
+name = "collabora-online-android-lib"
+title = "Collabora Online"
+source = "git"
+url = "https://gerrit.collaboraoffice.com/online"
+ref = "main"
+licence = "MPL-2.0"
+min_age_days = 60
+weight = 0.8
+files = ["android/lib/src/main/res/values-{lang}/strings.xml"]
+format = "android"
+template = "android/lib/src/main/res/values/strings.xml"
+
+[[block]]
+name = "collabora-online-ios"
+title = "Collabora Online"
+source = "git"
+url = "https://gerrit.collaboraoffice.com/online"
+ref = "main"
+licence = "MPL-2.0"
+min_age_days = 60
+weight = 0.8
+files = ["ios/Mobile/Resources/Settings.bundle/{lang}.lproj/Root.strings"]
+format = "strings"
+template = "ios/Mobile/Resources/Settings.bundle/en.lproj/Root.strings"
+
 [[block]]
 name = "django-{version}"
 title = "Django"
