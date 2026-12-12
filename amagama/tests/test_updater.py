@@ -420,6 +420,21 @@ class TestSourcesFile(object):
                 for code in ("ch-CHS", "pt-POR", "pt-LSB", "pt-TPO")} == {
             "ch-CHS": "zh_CN", "pt-POR": "pt_BR", "pt-LSB": "pt_BR", "pt-TPO": "pt"}
 
+    def test_libreoffice_3_4(self):
+        """LibreOffice 3.4's OpenOffice.org translations: a tag, files then
+        under translations/, weighted like the legacy snapshots (#4033)."""
+        blocks = {block.name: block for block in load_sources()}
+        old, current = blocks["libreoffice-3.4"], blocks["libreoffice-26.2"]
+        assert (old.fetcher.settings["ref"], old.weight, old.licence) == (
+            "libreoffice-3.4.0.2", 0.8, "LGPL-3.0-only")
+        assert old.fetcher.settings["sparse"] == ["translations/source/*/**/*.po"]
+        assert (current.fetcher.settings["sparse"], current.weight, current.licence) == (
+            ["source/*/**/*.po"], 1, "MPL-2.0")
+        early_2014 = blocks["libreoffice-4.2"]
+        assert (early_2014.fetcher.settings["ref"], early_2014.fetcher.settings["sparse"],
+                early_2014.weight, early_2014.licence) == (
+            "libreoffice-4.2.8.2", ["source/*/**/*.po"], 0.8, "MPL-2.0")
+
     def test_retroarch_languages(self):
         """RetroArch's store texts name Chinese chs and cht and Valencian val,
         a retired code and other languages' (#4030); its vn reads as Vietnamese
@@ -449,7 +464,7 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 4763
+        assert len(blocks) == 4765
         assert (blocks[0].name, blocks[0].title, blocks[0].source) == \
             ("legacy-2019", "Legacy OSS", "snapshot")
         assert (blocks[1].name, blocks[1].display_title, blocks[1].source, blocks[1].weight) == \
