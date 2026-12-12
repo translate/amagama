@@ -336,7 +336,7 @@ def test_concurrent_writes_keep_both(load, amagama_config, pg_server):
     """Two writers adding imports to one deployed target: neither's is lost."""
     import threading
 
-    import psycopg2
+    import psycopg
 
     from amagama.tmdb import TMDB
     run('initdb', '-s', 'en')
@@ -344,7 +344,7 @@ def test_concurrent_writes_keep_both(load, amagama_config, pg_server):
     run('deploy_db', input='y\n')
     connect = dict(dbname='amagama_test', user=pg_server.user, password=pg_server.password,
                    host=pg_server.host, port=pg_server.port)
-    first, second = psycopg2.connect(**connect), psycopg2.connect(**connect)
+    first, second = psycopg.connect(**connect), psycopg.connect(**connect)
     with first.cursor() as cursor:
         cursor.execute("""INSERT INTO en.imports (block, filename, lang, units, skipped)
             VALUES ('debian', 'a', 'af', 1, 0), ('kde', 'b', 'af', 1, 0) RETURNING iid""")
@@ -370,7 +370,7 @@ def test_concurrent_writes_keep_both(load, amagama_config, pg_server):
             # Statistics are read once a transaction unless cleared.
             cursor.execute("SELECT pg_stat_clear_snapshot()")
             cursor.execute("SELECT wait_event_type FROM pg_stat_activity WHERE pid = %s",
-                           (second.get_backend_pid(),))
+                           (second.info.backend_pid,))
             if cursor.fetchone()[0] == "Lock":
                 break
             assert time.monotonic() < deadline, "the second writer never waited for the lock"

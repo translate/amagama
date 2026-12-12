@@ -10,7 +10,7 @@ import hashlib
 
 import pytest
 from click.testing import CliRunner
-from psycopg2.extras import DictCursor
+import psycopg
 from translate.storage.base import TranslationStore
 
 from amagama.application import amagama_server_factory
@@ -150,7 +150,7 @@ class TestBatchedInserts(object):
 
     def test_few_statements(self, app, pg_connection, monkeypatch):
         statements = []
-        execute = DictCursor.execute
+        execute = psycopg.Cursor.execute
 
         def counted(self, *args, **kwargs):
             statements.append(args[0])
@@ -158,7 +158,7 @@ class TestBatchedInserts(object):
         units = [{'source': 'Source %d' % i, 'target': 'Teiken %d' % i} for i in range(2500)]
         with app.app_context():
             iid = app.tmdb.start_import('en', 'af', 'x.po')
-            monkeypatch.setattr(DictCursor, 'execute', counted)
+            monkeypatch.setattr(psycopg.Cursor, 'execute', counted)
             assert app.tmdb.add_list(units, 'en', 'af', iid=iid) == 2500
         assert len(statements) < 40
         assert self.counts(pg_connection) == (2500, 2500)

@@ -26,7 +26,7 @@ import urllib.parse
 import click
 from flask import current_app
 from flask.cli import with_appcontext
-from psycopg2 import sql
+from psycopg import sql
 
 from translate.lang.data import langcode_ire
 from translate.lang.identify import LanguageIdentifier
@@ -151,10 +151,7 @@ def tmdb_stats(build):
             pg_size_pretty(pg_relation_size('sources')),
             pg_size_pretty(pg_relation_size('targets'))
         ;"""
-        data = (
-            db_name,
-        )
-        cursor.execute(query, data)
+        cursor.execute(query)
 
         result = cursor.fetchone()
         print("Complete size of sources:\t%s" % result[0])
@@ -178,7 +175,9 @@ def tmdb_stats(build):
             print("%s\t%d\t%d\t%d\t%d\t%s" % (
                 block or '-', files, langs, units, skipped, last.date()))
         logging.info("\nIndex sizes:")
-        cursor.copy_expert(query, sys.stdout)
+        with cursor.copy(query) as copy:
+            for data in copy:
+                sys.stdout.write(bytes(data).decode("utf-8"))
 
 
 @click.command('log_summary')

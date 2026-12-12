@@ -585,9 +585,9 @@ class TestUpdate(object):
 
     def test_unstorable_value(self, run, site, pg_connection, monkeypatch):
         """A value PostgreSQL won't take (DataError) is left out the same way."""
-        import psycopg2
+        import psycopg
         root, url = site
-        self.refuse(monkeypatch, "Delete file", psycopg2.DataError("value too long"))
+        self.refuse(monkeypatch, "Delete file", psycopg.DataError("value too long"))
         write_gnome(root, "zu", ("Open file", "Vula ifayela"),
                     extra={"refused.zu.po": po("zu", ("Delete file", "Susa ifayela"))})
         result = run("update", "-s", "en")
@@ -596,14 +596,14 @@ class TestUpdate(object):
 
     def test_lost_connection_stops(self, run, site, pg_connection, monkeypatch):
         """A database that goes away still stops the update, before the swap."""
-        import psycopg2
+        import psycopg
         root, url = site
-        self.refuse(monkeypatch, "Delete file", psycopg2.OperationalError("server closed"))
+        self.refuse(monkeypatch, "Delete file", psycopg.OperationalError("server closed"))
         write_gnome(root, "zu", ("Open file", "Vula ifayela"),
                     extra={"refused.zu.po": po("zu", ("Delete file", "Susa ifayela"))})
         result = run("update", "-s", "en")
         assert result.exit_code == 1
-        assert isinstance(result.exception, psycopg2.OperationalError)
+        assert isinstance(result.exception, psycopg.OperationalError)
         assert "Swapped in" not in result.output
         assert schemas(pg_connection) == {"_build_en"}
 
@@ -941,11 +941,11 @@ class TestUnchangedCopied(object):
 
     def test_measuring_fails(self, run, site, tmp_path, monkeypatch):
         """A failure to measure is said, and the rebuild stays live."""
-        import psycopg2
+        import psycopg
         from amagama import measure
 
         def fail(tmdb, slang):
-            raise psycopg2.OperationalError("gone")
+            raise psycopg.OperationalError("gone")
         monkeypatch.setattr(measure, "measure", fail)
         result = run("update", "-s", "en")
         assert result.exit_code == 0, result.output
