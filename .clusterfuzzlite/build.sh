@@ -6,9 +6,10 @@
 # later license. See the LICENSE file for a copy of the license and
 # the AUTHORS.md file for copyright and authorship information.
 
-# psycopg2 builds from source; its C code is fuzzed by its own OSS-Fuzz
-# project, not here.
-CFLAGS="" CXXFLAGS="" pip3 install ".[recommended]"
+# psycopg[binary] brings its own libpq, which the fuzzers' bundles then
+# carry: the runner has none for psycopg to load. Its C code is fuzzed by its
+# own project, not here.
+CFLAGS="" CXXFLAGS="" pip3 install ".[recommended]" "psycopg[binary]"
 
 for fuzzer in fuzz/fuzz_*.py; do
     name=$(basename "$fuzzer" .py)
