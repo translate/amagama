@@ -183,6 +183,34 @@ class TestLoadSnapshot(object):
         assert ('zu', 'V~ula ifayela') in query(
             pg_connection, "SELECT lang, text FROM _legacy_en.targets")
 
+    def test_strips_onto_a_changing_target(self, run, live, pg_connection):
+        """A target stripped to another's old text, which is stripped too,
+        loads: the unique index doesn't refuse it mid-update (#4046)."""
+        with pg_connection.cursor() as cursor:
+            # The pair both ways round: whichever order the update takes the
+            # rows in, one pair writes onto the other's old text first.
+            for source, pair in (('_Find', ('_Traži (&T)', '_Traži')),
+                                 ('_Search', ('_Traži', '_Traži (&T)'))):
+                cursor.execute("""INSERT INTO en.sources (text, vector, length)
+                    VALUES (%s, TO_TSVECTOR('english', %s), %s) RETURNING sid""",
+                               (source, source, len(source)))
+                sid = cursor.fetchone()[0]
+                for text in pair:
+                    cursor.execute("""INSERT INTO en.targets (sid, text, lang)
+                        VALUES (%s, %s, 'hr')""", (sid, text))
+        pg_connection.commit()
+        run('snapshot_db', '-s', 'en', '--name', 'legacy')
+        run('initdb', '-s', 'en', '--build')
+        result = run('load_snapshot', '-s', 'en', '--name', 'legacy')
+        assert result.exit_code == 0, result.output
+        assert query(pg_connection, """SELECT text FROM _build_en.targets
+            WHERE lang = 'hr' ORDER BY text""") == [
+            ('Traži',), ('Traži',), ('_Traži',), ('_Traži',)]
+        # The unique index is back, as it was.
+        assert query(pg_connection, """SELECT indexdef LIKE '%UNIQUE%(sid, text, lang)%'
+            FROM pg_indexes WHERE schemaname = '_build_en'
+            AND indexname = 'targets_unique_idx'""") == [(True,)]
+
     def test_strips_many_accelerators_quickly(self, run, live, pg_connection):
         """Stripping is set-based: tens of thousands of targets take seconds,
         not the quadratic hours Legacy OSS's 1.5 million took (#4044)."""

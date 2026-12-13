@@ -1153,8 +1153,20 @@ ORDER BY rank DESC{order};
                 JOIN targets o ON o.sid = n.sid AND o.text = n.text AND o.lang = n.lang
                 WHERE NOT EXISTS (SELECT 1 FROM stripped c WHERE c.tid = o.tid)
             ) dropped WHERE t.tid = dropped.tid""")
+        # One stripped target's new text can be another's old one, which is
+        # changing too (_Traži (&T) -> _Traži, _Traži -> Traži): the unique
+        # index, checked row by row, would refuse it mid-update (#4046). So it
+        # goes for the update and comes back as it was, which also proves the
+        # result has no duplicates.
+        cursor.execute("""SELECT indexdef FROM pg_indexes
+            WHERE schemaname = current_schema() AND indexname = 'targets_unique_idx'""")
+        unique = cursor.fetchone()
+        if unique:
+            cursor.execute("DROP INDEX targets_unique_idx")
         cursor.execute("""UPDATE targets t SET text = n.text, forms = n.forms FROM stripped n
             WHERE t.tid = n.tid""")
+        if unique:
+            cursor.execute(unique[0])
         cursor.execute("DROP TABLE stripped")
 
     def import_summary(self, slang):
