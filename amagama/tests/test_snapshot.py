@@ -8,6 +8,7 @@
 
 import random
 import string
+import time
 
 import pytest
 from click.testing import CliRunner
@@ -181,6 +182,31 @@ class TestLoadSnapshot(object):
                                   ('zu', 1)]
         assert ('zu', 'V~ula ifayela') in query(
             pg_connection, "SELECT lang, text FROM _legacy_en.targets")
+
+    def test_strips_many_accelerators_quickly(self, run, live, pg_connection):
+        """Stripping is set-based: tens of thousands of targets take seconds,
+        not the quadratic hours Legacy OSS's 1.5 million took (#4044)."""
+        with pg_connection.cursor() as cursor:
+            cursor.execute("""INSERT INTO en.targets (sid, text, lang)
+                SELECT sid, 'V~ula ' || n, 'zu' FROM en.sources, generate_series(1, 40000) n
+                WHERE text = 'Open file'""")
+            # Alike once stripped: one of each pair stays.
+            cursor.execute("""INSERT INTO en.targets (sid, text, lang)
+                SELECT sid, 'Vu~la ' || n, 'zu' FROM en.sources, generate_series(1, 100) n
+                WHERE text = 'Open file'""")
+        pg_connection.commit()
+        run('snapshot_db', '-s', 'en', '--name', 'legacy')
+        run('initdb', '-s', 'en', '--build')
+        start = time.monotonic()
+        result = run('load_snapshot', '-s', 'en', '--name', 'legacy')
+        elapsed = time.monotonic() - start
+        assert result.exit_code == 0, result.output
+        assert elapsed < 30, elapsed
+        assert query(pg_connection, """SELECT count(*), count(DISTINCT text)
+            FROM _build_en.targets WHERE lang = 'zu' AND text ~ '^Vula [0-9]+$'""") == [
+            (40000, 40000)]
+        assert query(pg_connection, """SELECT count(*) FROM _build_en.targets
+            WHERE lang = 'zu' AND text LIKE '%~%'""") == [(0,)]
 
     def test_skips_text_imports_refuse(self, run, live, pg_connection):
         # Random text can't compress into an index entry.

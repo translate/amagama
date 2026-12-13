@@ -1137,13 +1137,22 @@ ORDER BY rank DESC{order};
         if batch:
             execute_values(cursor, "INSERT INTO stripped VALUES %s", batch)
         # Empty now, or the same as another target of its source: dropped.
-        cursor.execute("""DELETE FROM targets t USING stripped n WHERE t.tid = n.tid AND (
-            btrim(n.text) = ''
-            OR EXISTS (SELECT 1 FROM targets o WHERE o.sid = n.sid AND o.lang = n.lang
-                       AND o.text = n.text AND NOT EXISTS (
-                           SELECT 1 FROM stripped c WHERE c.tid = o.tid))
-            OR EXISTS (SELECT 1 FROM stripped m WHERE m.sid = n.sid AND m.lang = n.lang
-                       AND m.text = n.text AND m.tid < n.tid))""")
+        # Set-based, not a correlated EXISTS per row over stripped, which
+        # is quadratic in the legacy snapshot's ~1.5 million (#4044): of the
+        # stripped targets alike, the lowest tid stays; one alike an
+        # unchanged target is found through targets_unique_idx.
+        cursor.execute("ANALYZE stripped")
+        cursor.execute("""DELETE FROM targets t USING (
+                SELECT tid FROM (
+                    SELECT tid, btrim(text) = '' AS empty, row_number() OVER (
+                        PARTITION BY sid, lang, text ORDER BY tid) AS rank
+                    FROM stripped) alike
+                WHERE empty OR rank > 1
+                UNION
+                SELECT n.tid FROM stripped n
+                JOIN targets o ON o.sid = n.sid AND o.text = n.text AND o.lang = n.lang
+                WHERE NOT EXISTS (SELECT 1 FROM stripped c WHERE c.tid = o.tid)
+            ) dropped WHERE t.tid = dropped.tid""")
         cursor.execute("""UPDATE targets t SET text = n.text, forms = n.forms FROM stripped n
             WHERE t.tid = n.tid""")
         cursor.execute("DROP TABLE stripped")
