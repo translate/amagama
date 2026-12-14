@@ -65,7 +65,9 @@ def test_resources():
 @pytest.mark.parametrize("section, reason", [
     ("file_filter = po/af.po\nsource_lang = en\ntype = PO", "file_filter without <lang>"),
     ("file_filter = po/<lang>.po\nsource_lang = de\ntype = PO", "source not English"),
-    ("file_filter = po/<lang>.po\ntype = PO", "source not English"),
+    ("file_filter = po/<lang>.po\ntype = PO", "source_lang not given"),
+    ("file_filter = po/<lang>.po\nsource_file = po/de.po\ntype = PO", "source_lang not given"),
+    ("file_filter = po/<lang>.po\nsource_file = po/endings.po\ntype = PO", "source_lang not given"),
     ("file_filter = <lang>.stringsdict\nsource_lang = en\ntype = STRINGSDICT",
      "type STRINGSDICT"),
     ("file_filter = <lang>.po\nsource_lang = en", "type not given"),
@@ -88,6 +90,24 @@ def test_resources_main_settings():
     found, _ = transifex.resources("[main]\ntype = QT\nsource_lang = en\n"
                                    "[p.r]\nfile_filter = t/app_<lang>.ts\n")
     assert [(r["mask"], r["format"]) for r in found] == [("t/app_{lang}.ts", "ts")]
+
+
+@pytest.mark.parametrize("source_file", [
+    "share/translations/keepassxc_en.ts", "translations/en/app.ts", "App/en.lproj/app.ts",
+    "t/app_en_GB.ts", "t/app-en-US.ts", "App\\en.lproj\\app.ts"])
+def test_resources_english_by_source_file(source_file):
+    """Without source_lang, an English code in source_file tells (#4052)."""
+    found, skipped = transifex.resources("[p.r]\nfile_filter = t/app_<lang>.ts\n"
+                                         "source_file = %s\ntype = QT\n" % source_file)
+    assert skipped == {} and [r["format"] for r in found] == ["ts"]
+
+
+def test_resources_type_ts():
+    """Transifex's TS type is Qt Linguist, as QT is (#4052)."""
+    found, skipped = transifex.resources("[p.r]\nfile_filter = res/translations/mixxx_<lang>.ts\n"
+                                         "source_lang = en\ntype = TS\n")
+    assert skipped == {} and [(r["mask"], r["format"]) for r in found] == [
+        ("res/translations/mixxx_{lang}.ts", "ts")]
 
 
 def test_resources_unreadable():

@@ -34,6 +34,7 @@ XLIFF_STATES = ["none", "translated", "final", "signed-off"]
 TYPES = {
     "PO": "po",
     "QT": "ts",
+    "TS": "ts",
     "XLIFF": "xliff",
     "ANDROID": "aresource",
     "PROPERTIES": "properties",
@@ -47,6 +48,9 @@ TYPES = {
 }
 
 CONFIG = re.compile(r"(?:^|/)\.tx/config\Z")
+
+# English's code as a part of a path: app_en.ts, en/app.po, en.lproj/, en_GB.
+ENGLISH_PATH = re.compile(r"(?:^|[/_.-])en(?:[_-][A-Za-z]{2})?(?=[/_.-])")
 
 
 def _lang_map(text):
@@ -104,9 +108,14 @@ def resources(text, directory=""):
 
         file_filter = setting("file_filter")
         file_type = setting("type").upper()
+        source_lang = setting("source_lang")
         if "<lang>" not in file_filter:
             skip("file_filter without <lang>")
-        elif not repositories.is_english(setting("source_lang")):
+        elif not source_lang and not ENGLISH_PATH.search(setting("source_file").replace("\\", "/")):
+            # Without source_lang, an English code in source_file's path
+            # tells (#4052): keepassxc_en.ts.
+            skip("source_lang not given")
+        elif source_lang and not repositories.is_english(source_lang):
             skip("source not English")
         elif file_type not in TYPES:
             skip("type %s" % (file_type or "not given"))
