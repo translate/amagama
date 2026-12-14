@@ -480,7 +480,16 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 4772
+        assert len(blocks) == 4773
+        ubuntu = {block.name: block for block in blocks if block.name.startswith("ubuntu-")}
+        lucid, noble = ubuntu["ubuntu-10.04"], ubuntu["ubuntu-24.04"]
+        # GNOME 2.30's translations, every domain, frozen (#4048).
+        assert (lucid.fetcher.settings["series"], lucid.fetcher.settings["flavours"],
+                lucid.fetcher.settings["base_url"], lucid.weight, lucid.max_age_days,
+                lucid.licence) == ("lucid", ["gnome"], "https://old-releases.ubuntu.com/ubuntu",
+                                   0.8, 0, noble.licence)
+        assert lucid.selection.selects("xh/usr/share/locale-langpack/xh/LC_MESSAGES/gimp20.mo")
+        assert not noble.selection.selects("af/usr/share/locale-langpack/af/LC_MESSAGES/gimp20.mo")
         assert (blocks[0].name, blocks[0].title, blocks[0].source) == \
             ("legacy-2019", "Legacy OSS", "snapshot")
         assert (blocks[1].name, blocks[1].display_title, blocks[1].source, blocks[1].weight) == \

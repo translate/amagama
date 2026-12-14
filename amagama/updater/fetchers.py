@@ -12,6 +12,7 @@ Each fetcher downloads one block's files into a directory and reports their
 target languages, and computes a fingerprint cheaply enough to check weekly.
 """
 
+import bz2
 import contextlib
 import contextvars
 import fnmatch
@@ -1394,67 +1395,101 @@ def deb_data(path):
 class UbuntuLanguagePacks(Fetcher):
     """Ubuntu's language packs of a series: language-pack-<lang>-base, the
     translations Launchpad exports for the release, as .mo files under
-    usr/share/locale-langpack/<locale>/.
+    usr/share/locale-langpack/<locale>/; with flavours (gnome, kde), also
+    language-pack-<flavour>-<lang>-base, under the same language.
 
     The archive's package index of the series, then of its -updates pocket,
-    gives each pack's newest .deb and its SHA512.
+    gives each pack's newest .deb and its SHA512, or SHA256 in an old
+    series' index (xz, or bz2 or gz before xz).
     """
 
     required = ("series",)
-    optional = ("base_url", "pause")
+    optional = ("base_url", "flavours", "pause")
     rotates = True
-    PACKAGE = re.compile(r"language-pack-(?!gnome-|kde-)(.+)-base")
+    FLAVOURS = ("gnome", "kde")
+    PACKAGE = re.compile(r"language-pack-(?:(gnome|kde)-)?(.+)-base")
     LOCALES = "usr/share/locale-langpack/"
+    INDEXES = (("Packages.xz", lzma.open), ("Packages.bz2", bz2.open), ("Packages.gz", gzip.open))
+
+    def __init__(self, settings):
+        super(UbuntuLanguagePacks, self).__init__(settings)
+        flavours = settings.get("flavours", [])
+        if not isinstance(flavours, list) or not all(
+                flavour in self.FLAVOURS for flavour in flavours):
+            raise ValueError("flavours must be a list of %s" % ", ".join(self.FLAVOURS))
 
     @property
     def base_url(self):
         return self.settings.get("base_url", "https://archive.ubuntu.com/ubuntu").rstrip("/")
 
+    def _index(self, suite):
+        """The suite's package index as text; None for a pocket with none."""
+        directory = "%s/dists/%s/main/binary-amd64/" % (self.base_url, suite)
+        for name, opener in self.INDEXES:
+            url = directory + name
+            with tempfile.TemporaryDirectory() as tmp:
+                path = os.path.join(tmp, name)
+                try:
+                    download(url, path)
+                    with opener(path, "rt", encoding="utf-8") as f:
+                        return f.read()
+                except FetchError as e:
+                    # An old series has bz2 or gz, not xz.
+                    if e.status == 404:
+                        continue
+                    raise
+                except (lzma.LZMAError, OSError, EOFError) as e:
+                    raise FetchError("%s: %s" % (url, e))
+        # A pocket with nothing in it yet has no index.
+        if suite.endswith("-updates"):
+            return None
+        raise FetchError("%s: no Packages.xz, .bz2 or .gz" % directory)
+
     def packs(self):
-        """{pack's language: (path in the archive, SHA512)}."""
+        """{(pack's language, flavour or ""): (path in the archive, hash
+        name, digest)}."""
         if not hasattr(self, "_packs"):
             self._packs = {}
+            flavours = set(self.settings.get("flavours", []))
             for suite in (self.settings["series"], self.settings["series"] + "-updates"):
-                url = "%s/dists/%s/main/binary-amd64/Packages.xz" % (self.base_url, suite)
-                with tempfile.TemporaryDirectory() as tmp:
-                    path = os.path.join(tmp, "Packages.xz")
-                    try:
-                        download(url, path)
-                        with lzma.open(path, "rt", encoding="utf-8") as f:
-                            index = f.read()
-                    except FetchError as e:
-                        # A pocket with nothing in it yet has no index.
-                        if e.status == 404 and suite.endswith("-updates"):
-                            continue
-                        raise
-                    except (lzma.LZMAError, OSError) as e:
-                        raise FetchError("%s: %s" % (url, e))
+                index = self._index(suite)
+                if index is None:
+                    continue
                 for stanza in index.split("\n\n"):
                     fields = dict(line.split(": ", 1) for line in stanza.splitlines()
                                   if ": " in line and not line.startswith(" "))
                     match = self.PACKAGE.fullmatch(fields.get("Package", ""))
-                    if match and "Filename" in fields and "SHA512" in fields:
-                        self._packs[match.group(1)] = (fields["Filename"], fields["SHA512"])
+                    if not match or "Filename" not in fields:
+                        continue
+                    flavour, lang = match.group(1) or "", match.group(2)
+                    if flavour and flavour not in flavours:
+                        continue
+                    for name in ("SHA512", "SHA256"):
+                        if name in fields:
+                            self._packs[lang, flavour] = (fields["Filename"], name, fields[name])
+                            break
         return self._packs
 
     def languages(self):
-        return sorted(self.packs())
+        return sorted({lang for lang, _ in self.packs()})
 
     def fingerprint(self):
-        return combine([(lang, sha512) for lang, (_, sha512) in self.packs().items()])
+        # Without flavours, as before they were taken.
+        return combine([(lang if not flavour else "%s %s" % (lang, flavour), digest)
+                        for (lang, flavour), (_, _, digest) in self.packs().items()])
 
     def fetch(self, dest, languages=None):
-        files = []
+        files, unpacked = [], set()
         with tempfile.TemporaryDirectory() as tmp:
-            for lang, (filename, sha512) in sorted(self.packs().items()):
+            for (lang, flavour), (filename, name, digest) in sorted(self.packs().items()):
                 if languages is not None and lang not in languages:
                     continue
                 url = "%s/%s" % (self.base_url, filename)
                 deb = os.path.join(tmp, "pack.deb")
                 download(url, deb)
                 with open(deb, "rb") as f:
-                    if hashlib.sha512(f.read()).hexdigest() != sha512:
-                        raise FetchError("%s: SHA512 doesn't match the index" % url)
+                    if hashlib.new(name.lower(), f.read()).hexdigest() != digest:
+                        raise FetchError("%s: %s doesn't match the index" % (url, name))
                 name, data = deb_data(deb)
                 if name.endswith(".zst"):
                     packed = os.path.join(tmp, "data.tar" + compressed.SUFFIX)
@@ -1471,9 +1506,13 @@ class UbuntuLanguagePacks(Fetcher):
                         tar.extractall(lang_dir, members, filter="data")
                 except tarfile.TarError as e:
                     raise FetchError("%s: %s" % (url, e))
-                if os.path.isdir(lang_dir):
-                    files.extend((os.path.join(lang, f), lang) for f in files_under(lang_dir))
+                unpacked.add(lang)
                 time.sleep(self.settings.get("pause", 1))
+        # Once a language's packs (general and flavours) are all unpacked.
+        for lang in sorted(unpacked):
+            lang_dir = inside(dest, lang)
+            if os.path.isdir(lang_dir):
+                files.extend((os.path.join(lang, f), lang) for f in files_under(lang_dir))
         return files
 
 

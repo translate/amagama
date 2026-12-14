@@ -252,6 +252,12 @@ files = [
 # Launchpad's licence for translations made there.
 licence = "BSD-3-Clause"
 versions = [
+  # GNOME 2.30's translations, which Legacy OSS holds without a source: the
+  # GNOME packs too, every domain, from the archive of old releases; frozen,
+  # weighted like the legacy snapshots (#4048). Each domain keeps its own
+  # project's licence (GNOME's mostly GPL or LGPL, Vim's, coreutils'); the
+  # block's is Launchpad's, as for the other versions.
+  { version = "10.04", series = "lucid", base_url = "https://old-releases.ubuntu.com/ubuntu", flavours = ["gnome"], files = ["*/usr/share/locale-langpack/{lang}/LC_MESSAGES/*.mo"], max_age_days = 0, weight = 0.8 },
   { version = "24.04", series = "noble", max_age_days = 365 },
   { version = "26.04", series = "resolute" },
   { version = "26.10", series = "stonking" },
