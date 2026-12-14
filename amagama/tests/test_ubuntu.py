@@ -6,10 +6,13 @@
 # the AUTHORS.md file for copyright and authorship information.
 
 
+import bz2
 import hashlib
 import io
 import lzma
+import os
 import tarfile
+import urllib.parse
 
 import pytest
 
@@ -160,3 +163,83 @@ def test_data_unreadable(archive, tmp_path):
          "SHA512: %s\n" % hashlib.sha512(broken).hexdigest()).encode()))
     with pytest.raises(FetchError, match="language-pack-pt-base.deb"):
         fetcher(archive).fetch(str(tmp_path / "dest"), ["pt"])
+
+
+@pytest.fixture
+def old_archive(tmp_path):
+    """A series from before xz and SHA512 indexes (10.04): Packages.bz2 and
+    SHA256, packs as data.tar.bz2, and GNOME packs."""
+    root = tmp_path / "old"
+    packs = {
+        "language-pack-xh-base": {MO % ("xh", "apport"): b"base"},
+        "language-pack-gnome-xh-base": {MO % ("xh", "gedit"): b"gnome"},
+        "language-pack-kde-xh-base": {MO % ("xh", "kdelibs"): b"kde"},
+    }
+    index = []
+    for package, files in packs.items():
+        tar_bytes = io.BytesIO()
+        with tarfile.open(fileobj=tar_bytes, mode="w:bz2") as tar:
+            for name, data in files.items():
+                info = tarfile.TarInfo("./" + name)
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+        content = b"!<arch>\n"
+        for name, data in (("debian-binary", b"2.0\n"), ("data.tar.bz2", tar_bytes.getvalue())):
+            content += ("%-16s%-12s%-6s%-6s%-8s%-10d`\n" % (
+                name, 0, 0, 0, 100644, len(data))).encode() + data + (b"\n" if len(data) % 2 else b"")
+        path = root / "pool" / (package + ".deb")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+        index.append("Package: %s\nFilename: pool/%s.deb\nSHA256: %s" % (
+            package, package, hashlib.sha256(content).hexdigest()))
+    directory = root / "dists" / "lucid" / "main" / "binary-amd64"
+    directory.mkdir(parents=True)
+    (directory / "Packages.bz2").write_bytes(bz2.compress("\n\n".join(index).encode()))
+    return root.as_uri()
+
+
+@pytest.fixture
+def as_http(monkeypatch):
+    """A missing file:// path answers as an HTTP archive's does: 404."""
+    download = fetchers.download
+
+    def http_download(url, path):
+        if url.startswith("file://") and not os.path.exists(urllib.parse.urlparse(url).path):
+            raise FetchError("%s: HTTP Error 404: Not Found" % url, 404)
+        return download(url, path)
+    monkeypatch.setattr(fetchers, "download", http_download)
+
+
+def test_old_series_with_gnome(old_archive, tmp_path, as_http):
+    """10.04: a bz2 index (no xz), no -updates index, SHA256, and the GNOME
+    pack beside the general one, not the KDE pack unless asked for (#4048)."""
+    fetcher = UbuntuLanguagePacks({"series": "lucid", "base_url": old_archive, "pause": 0,
+                                   "flavours": ["gnome"]})
+    assert fetcher.languages() == ["xh"]
+    files = fetcher.fetch(str(tmp_path / "dest"))
+    assert sorted(path for path, _ in files) == [
+        "xh/" + MO % ("xh", "apport"), "xh/" + MO % ("xh", "gedit")]
+    # Without flavours, only the general pack.
+    plain = UbuntuLanguagePacks({"series": "lucid", "base_url": old_archive, "pause": 0})
+    assert [path for path, _ in plain.fetch(str(tmp_path / "plain"))] == ["xh/" + MO % ("xh", "apport")]
+    assert plain.fingerprint() != fetcher.fingerprint()
+
+
+def test_old_series_hash_checked(old_archive, tmp_path, as_http):
+    fetcher = UbuntuLanguagePacks({"series": "lucid", "base_url": old_archive, "pause": 0})
+    pack = tmp_path / "old/pool/language-pack-xh-base.deb"
+    pack.write_bytes(pack.read_bytes() + b"x")
+    with pytest.raises(FetchError, match="SHA256 doesn't match"):
+        fetcher.fetch(str(tmp_path / "dest"))
+
+
+@pytest.mark.parametrize("flavours", ["gnome", ["xfce"], [1]])
+def test_flavours_checked(flavours):
+    with pytest.raises(ValueError, match="flavours must be a list"):
+        UbuntuLanguagePacks({"series": "lucid", "flavours": flavours})
+
+
+def test_no_index_at_all(old_archive, tmp_path, as_http):
+    (tmp_path / "old/dists/lucid/main/binary-amd64/Packages.bz2").unlink()
+    with pytest.raises(FetchError, match="no Packages.xz, .bz2 or .gz"):
+        UbuntuLanguagePacks({"series": "lucid", "base_url": old_archive}).languages()

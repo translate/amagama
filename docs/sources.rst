@@ -440,7 +440,8 @@ Source types
   ``language-pack-<lang>-base``, the translations Launchpad exports for the
   release, one :file:`.deb` per language. The archive's package index of the
   series, then of its ``-updates`` pocket, gives each pack's newest
-  :file:`.deb`, checked against the index's SHA512; only its
+  :file:`.deb`, checked against the index's SHA512 (SHA256 for an old
+  series, whose index is :file:`Packages.bz2` or :file:`Packages.gz`); only its
   :file:`usr/share/locale-langpack/` is kept, under the pack's language, so
   ``files`` picks the domains and gives the locale:
 
@@ -450,8 +451,12 @@ Source types
 
   A pack mixes upstream projects' translations with Launchpad's edits of
   them, unmarked, so the shipped block takes only Ubuntu's own packages'
-  domains. ``base_url`` (default ``https://archive.ubuntu.com/ubuntu``) names
-  a mirror; ``pause`` (default 1) is the seconds between downloads.
+  domains, except for 10.04, whose GNOME translations Legacy OSS holds without
+  a source. ``flavours`` (``gnome``, ``kde``) also takes
+  ``language-pack-<flavour>-<lang>-base``, under the same language.
+  ``base_url`` (default ``https://archive.ubuntu.com/ubuntu``) names a mirror,
+  or ``https://old-releases.ubuntu.com/ubuntu`` for a series past its end of
+  life; ``pause`` (default 1) is the seconds between downloads.
 
 ``git``
   A shallow clone of ``url`` at ``ref`` (default: the default branch). A
