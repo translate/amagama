@@ -414,6 +414,25 @@ class Tarballs(TarballPerLanguage):
         return [self.settings["url"].replace("{name}", urllib.parse.quote(self.names[lang], safe="@"))]
 
 
+class Archive(Fetcher):
+    """One archive holding every language's files, such as a release
+    tarball: url; files, with {lang}, picks them and gives each one's
+    language. The fingerprint is its ETag or Last-Modified."""
+
+    required = ("url",)
+    gives_language = False
+
+    def fingerprint(self):
+        return http_fingerprint(self.settings["url"])
+
+    def fetch(self, dest, languages=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "download")
+            download(self.settings["url"], path)
+            extract_tarball(path, dest)
+        return [(path, None) for path in files_under(dest)]
+
+
 def run_tool(tool, *args, trusted=None, host=None):
     """A version-control command's output, run outside any repository.
 
@@ -1521,6 +1540,7 @@ FETCHERS = {
     "drupal": Drupal,
     "translationproject": TranslationProject,
     "tarballs": Tarballs,
+    "archive": Archive,
     "ubuntu-langpacks": UbuntuLanguagePacks,
     "vscode": VSCode,
     "git": Git,

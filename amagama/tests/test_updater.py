@@ -480,7 +480,7 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 4773
+        assert len(blocks) == 4774
         ubuntu = {block.name: block for block in blocks if block.name.startswith("ubuntu-")}
         lucid, noble = ubuntu["ubuntu-10.04"], ubuntu["ubuntu-24.04"]
         # GNOME 2.30's translations, every domain, frozen (#4048).
@@ -569,6 +569,7 @@ class TestSourcesFile(object):
         (block("a", "tarballs", url="x/{name}.tgz", names=["af", ""]), "names must map languages"),
         (block("a", "tarballs", url="x/{name}.tgz", names=[["af"]]), "names must map languages"),
         (block("a", "tarballs", url="x/{name}.tgz"), "missing names"),
+        (block("a", "archive", files=["po/{lang}.po"]), "missing url"),
         (block("a", "http", base_url="x", path="{lang}.po", fallback="*.po"),
          "fallback must contain {lang}"),
         (block("a", "translationproject", licence="GPL2"), "not a current SPDX licence expression"),
@@ -766,6 +767,30 @@ class TestFetch(object):
         assert {(b.weight, b.max_age_days, b.licence, b.checker)
                 for b in (tarballs, kde3, kde4, blocks["translate-org-za-kde-3.2.0"])} == {
             (0.8, 0, "GPL-2.0-or-later", "kde")}
+
+    def test_archive(self, run, site):
+        """One archive holding every language: files picks the translations
+        and gives their language; the rest is left out (#4050)."""
+        root, url = site
+        write_tarball(str(root / "rel/pidgin-2.14.14.tar.bz2"), {
+            "pidgin-2.14.14/po/af.po": "msgid \"\"\nmsgstr \"\"\n",
+            "pidgin-2.14.14/po/zu.po": "msgid \"\"\nmsgstr \"\"\n",
+            "pidgin-2.14.14/po/pidgin.pot": "msgid \"\"\nmsgstr \"\"\n",
+            "pidgin-2.14.14/pidgin/gtkmain.c": "int main(void) {}\n"})
+        text = block("pidgin", "archive", url=url + "/rel/pidgin-2.14.14.tar.bz2",
+                     files=["*/po/{lang}.po"], max_age_days=0)
+        result = run(text)
+        assert result.exit_code == 0, result.output
+        assert fetched(run.cache, "pidgin") == [
+            ("pidgin-2.14.14/po/af.po", "af"), ("pidgin-2.14.14/po/zu.po", "zu")]
+        assert not (run.cache / "pidgin/pidgin-2.14.14/pidgin/gtkmain.c").exists()
+        # Unchanged, by its fingerprint, it isn't fetched again; changed, it is.
+        assert run(text, "--check").output == ""
+        path = root / "rel/pidgin-2.14.14.tar.bz2"
+        write_tarball(str(path), {"pidgin-2.14.14/po/af.po": "msgid \"\"\nmsgstr \"\"\n"})
+        mtime = os.stat(path).st_mtime + 10
+        os.utime(path, (mtime, mtime))
+        assert run(text, "--check").output == "pidgin\n"
 
     def test_languages_normalised(self, run, git_repo):
         repo, git = git_repo

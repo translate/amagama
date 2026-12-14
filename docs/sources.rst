@@ -408,6 +408,22 @@ Source types
   and ``releases_url`` can name mirrors of the files and the release
   history; ``pause`` (default 1) is the seconds between downloads.
 
+``archive``
+  One archive holding every language's files, such as a project's release
+  tarball: ``url`` (required); ``files``, with ``{lang}``, picks the
+  translations and gives each one's language, and the rest of the archive is
+  left out. Its fingerprint is the ETag or Last-Modified header:
+
+  .. code-block:: toml
+
+      [[block]]
+      name = "pidgin-{version}"
+      title = "Pidgin"
+      source = "archive"
+      url = "https://downloads.sourceforge.net/project/pidgin/Pidgin/{version}/pidgin-{version}.tar.bz2"
+      files = ["*/po/{lang}.po"]
+      versions = ["2.14.14"]
+
 ``tarballs``
   A release's tarballs at fixed addresses, one per language, such as
   Translate.org.za's old releases on SourceForge: ``url`` (required) has
@@ -597,8 +613,8 @@ for ``moodle`` the pack index with its MD5s, for ``ubuntu-langpacks`` the
 packs' SHA512s in the package indexes, for ``joomla`` the packs'
 versions and the English ref's commit, for ``drupal`` the projects' releases
 (the files are rebuilt daily), for ``pontoon`` none (its files are generated
-on request), for ``tarballs`` and ``translationproject`` the ETag or
-Last-Modified header of every tarball, for ``git`` and ``vscode`` the commit of the ref (from Gitiles'
+on request), for ``archive``, ``tarballs`` and ``translationproject`` the ETag
+or Last-Modified header of every archive, for ``git`` and ``vscode`` the commit of the ref (from Gitiles'
 JSON on ``googlesource.com``, where ``ls-remote`` is too costly).
 ``fetch_sources --check`` recomputes it without downloading and lists the
 blocks whose fingerprint changed.
