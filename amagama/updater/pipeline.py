@@ -300,7 +300,7 @@ SNAPSHOTS = ".snapshots"
 
 # Settings that don't change what a block's import stores.
 NOT_STORED = {"title", "version", "weight", "tags", "disabled", "max_age_days", "min_age_days",
-              "pause", "mirror_lag_days"}
+              "pause", "mirror_lag_days", "licence_inferred"}
 
 
 # amaGama's modules, besides the updater's and the vendored ones, that decide
@@ -502,7 +502,7 @@ def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=prin
     tmdb.drop_db([slang])
     tmdb.init_db([slang])
     tmdb.record_blocks(slang, [(block.name, block.title, block.version, block.weight,
-                                block.tier) for block in blocks])
+                                block.tier, block.licence_inferred) for block in blocks])
     # Blocks unchanged since the live data was built, snapshots too, are
     # copied from it, not imported again; a forced rebuild, or changed
     # checks, imports them all.

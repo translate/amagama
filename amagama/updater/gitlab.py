@@ -15,8 +15,10 @@ repository are missed. A project's listings and licence are cached by its
 last activity, so a run of every signal reads each project once.
 """
 
+import base64
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -24,6 +26,8 @@ import urllib.request
 
 import spdx_license_list
 
+from amagama.licences import INFERENCE, infer_licence
+from amagama.updater import discovery
 from amagama.updater.fetchers import TIMEOUT, USER_AGENT, FetchError, TRANSIENT_STATUSES, retrying
 
 API = "https://gitlab.com/api/v4"
@@ -60,9 +64,16 @@ def spdx(key):
     return None
 
 
-def repository(project, licence_key=None):
-    """A project's stats in the shape discovery.select() and licence() read."""
-    return {
+# GitLab's key of a licence file it couldn't classify.
+OTHER = "other"
+
+
+def repository(project, licence_key=None, inferred=None, licence_unread=False):
+    """A project's stats in the shape discovery.select() and licence() read:
+    a licence file GitLab couldn't classify is GitHub's NOASSERTION, and
+    inferred the licence read in it ("" for none), if read; licence_unread
+    if it couldn't be."""
+    found = {
         "url": project["web_url"],
         "stargazerCount": project.get("star_count", 0),
         "isArchived": bool(project.get("archived")),
@@ -71,8 +82,18 @@ def repository(project, licence_key=None):
         "pushedAt": project.get("last_activity_at"),
         "description": project.get("description"),
         "hasIssuesEnabled": project.get("issues_enabled", True),
-        "licenseInfo": {"spdxId": spdx(licence_key)},
+        "licenseInfo": {"spdxId": discovery.UNCLASSIFIED if licence_key == OTHER
+                        else spdx(licence_key)},
     }
+    if inferred is not None:
+        found["inferredLicence"] = inferred
+    if licence_unread:
+        found["licenceUnread"] = True
+    return found
+
+
+# The cache table of inferred licences, by the rules they were made under.
+INFERRED = "inferred-licences-%d" % INFERENCE
 
 
 class GitLab(object):
@@ -92,6 +113,12 @@ class GitLab(object):
                     self.cache = json.load(f)
             except (OSError, ValueError):
                 self.cache = {}
+        # Only keys, before licence() kept the licence file's URL too; and
+        # inferences made under other rules than infer_licence()'s now.
+        self.cache.pop("licences", None)
+        for kind in [kind for kind in self.cache if kind.startswith("inferred-licences")
+                     and kind != INFERRED]:
+            del self.cache[kind]
 
     def save(self):
         if self.cache_path:
@@ -141,10 +168,16 @@ class GitLab(object):
         return self.get("projects/%s" % urllib.parse.quote(path, safe=""))
 
     def _cached(self, kind, project, compute):
+        """compute()'s result for project, kept until its next activity: an
+        entry for its earlier activity is dropped, so the cache doesn't
+        grow. One that raises isn't kept."""
         key = "%s:%s" % (project["id"], project.get("last_activity_at"))
         table = self.cache.setdefault(kind, {})
         if key not in table:
-            table[key] = compute()
+            value = compute()
+            for old in [old for old in table if old.split(":", 1)[0] == str(project["id"])]:
+                del table[old]
+            table[key] = value
         return table[key]
 
     def names(self, project, directory=None):
@@ -174,7 +207,40 @@ class GitLab(object):
             return directory in self.names(project) and name in self.names(project, directory)
         return bool(TOP_LEVEL[signal] & set(self.names(project)))
 
+    def _licence(self, project):
+        """The project's licence and licence file URL, as GitLab gives them
+        ({"key", "url"}): one request, for licence_key() and
+        inferred_licence() both."""
+        def read():
+            found = self.get("projects/%d" % project["id"], license="true") or {}
+            return {"key": (found.get("license") or {}).get("key"),
+                    "url": found.get("license_url")}
+        return self._cached("licence", project, read)
+
     def licence_key(self, project):
         """GitLab's key for a project's licence ("mit"), or None."""
-        return self._cached("licences", project, lambda: ((self.get(
-            "projects/%d" % project["id"], license="true") or {}).get("license") or {}).get("key"))
+        return self._licence(project)["key"]
+
+    def inferred_licence(self, project):
+        """The licence licences.infer_licence() reads in a project's licence
+        file on its default branch, "" for none: for one whose licence GitLab
+        couldn't classify. Only that is kept, not the file. FetchError if the
+        file can't be read (not there, empty, not base64), so the project's
+        blocks keep the licence inferred before."""
+        def read():
+            branch = project.get("default_branch")
+            url = self._licence(project)["url"] or ""
+            match = re.search(r"/(?:-/)?blob/%s/(.+)\Z" % re.escape(branch or ""), url)
+            if not branch or not match:
+                raise FetchError("%s: no licence file on %s" % (project["web_url"], branch))
+            found = self.get("projects/%d/repository/files/%s" % (
+                project["id"], urllib.parse.quote(urllib.parse.unquote(match.group(1)), safe="")),
+                ref=branch) or {}
+            try:
+                text = base64.b64decode(found.get("content") or "").decode("utf-8", "replace")
+            except ValueError as e:
+                raise FetchError("%s: licence file not read: %s" % (project["web_url"], e))
+            if not text.strip():
+                raise FetchError("%s: licence file empty or missing" % project["web_url"])
+            return infer_licence(text) or ""
+        return self._cached(INFERRED, project, read)

@@ -59,21 +59,29 @@ def licence_allowed(expression, allowed):
     return parsed is not None and met(parsed)
 
 
+# ?licence_inferred='s values: whether sources with an inferred licence count.
+BOOLEANS = {"true": True, "yes": True, "1": True, "false": False, "no": False, "0": False}
+
+
 class SourceOptions(object):
     """Block-name globs to exclude or keep only, (glob, weight) pairs, licence
-    globs and globs of check names a suggestion mustn't be flagged with."""
+    globs, globs of check names a suggestion mustn't be flagged with, and
+    whether sources whose licence was inferred count (#4053)."""
 
-    def __init__(self, exclude=(), only=(), weights=(), licences=(), exclude_checks=()):
+    def __init__(self, exclude=(), only=(), weights=(), licences=(), exclude_checks=(),
+                 licence_inferred=True):
         self.exclude = list(exclude)
         self.only = list(only)
         self.weights = list(weights)
         self.licences = tuple(licences)
         self.exclude_checks = list(exclude_checks)
+        self.licence_inferred = licence_inferred
 
     @classmethod
     def from_args(cls, args):
-        """From ?exclude=, ?only=, ?weight=, ?licence= and ?exclude_checks=;
-        ValueError for a bad weight."""
+        """From ?exclude=, ?only=, ?weight=, ?licence=, ?exclude_checks= and
+        ?licence_inferred=; ValueError for a bad weight or
+        licence_inferred."""
         def items(name):
             return [item.strip() for item in args.get(name, '').split(',') if item.strip()]
 
@@ -85,24 +93,30 @@ class SourceOptions(object):
                 raise ValueError("weight must be glob:number from 0 to %d, not %s"
                                  % (MAX_WEIGHT, item))
             weights.append((glob, weight))
+        inferred = args.get('licence_inferred', '').strip().lower() or 'true'
+        if inferred not in BOOLEANS:
+            raise ValueError("licence_inferred must be true or false, not %s" % inferred)
         return cls(items('exclude'), items('only'), weights, items('licence'),
-                   items('exclude_checks'))
+                   items('exclude_checks'), BOOLEANS[inferred])
 
     def __bool__(self):
         return bool(self.exclude or self.only or self.weights or self.licences
-                    or self.exclude_checks)
+                    or self.exclude_checks or not self.licence_inferred)
 
-    def kept(self, names, licences=None):
+    def kept(self, names, licences=None, inferred=None):
         """The names a suggestion keeps, or None if it is left out.
 
-        licences gives each block's licence, for the licence globs. A
-        suggestion stays while any of its sources does; one with no recorded
-        source is left out only by only or licence globs.
+        licences gives each block's licence, for the licence globs; inferred
+        the blocks whose licence was inferred, left out unless
+        licence_inferred. A suggestion stays while any of its sources does;
+        one with no recorded source is left out only by only or licence globs.
         """
         licences = licences or {}
+        inferred = () if self.licence_inferred else inferred or ()
         kept = [name for name in names
                 if (not self.only or _matches(name, self.only))
                 and not _matches(name, self.exclude)
+                and name not in inferred
                 and (not self.licences or licence_allowed(licences.get(name), self.licences))]
         if not kept and (names or self.only or self.licences):
             return None
@@ -130,17 +144,19 @@ class SourceOptions(object):
         kept = set(weighted) | set(others[:max(limit - len(weighted), 0)])
         return [name for name in names if name in kept]
 
-    def choose(self, results, max_candidates, defaults=None, licences=None, max_sources=None):
+    def choose(self, results, max_candidates, defaults=None, licences=None, max_sources=None,
+               inferred=None):
         """The results kept, at most max_candidates: best quality times weight
         first, then the one more sources supplied, then in the given order.
-        A result flagged with a check exclude_checks matches is left out.
+        A result flagged with a check exclude_checks matches is left out, and
+        sources are kept as kept() keeps them.
         Each lists its sources by listed() (at most max_sources; None: all),
         with how many there are in sources_count."""
         chosen = []
         for result in results:
             if any(_matches(name, self.exclude_checks) for name in result.get('checks', ())):
                 continue
-            kept = self.kept(result['sources'], licences)
+            kept = self.kept(result['sources'], licences, inferred)
             if kept is not None:
                 chosen.append(dict(result, sources=kept))
         chosen.sort(key=lambda result: (

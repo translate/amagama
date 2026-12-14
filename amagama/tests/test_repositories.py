@@ -10,7 +10,7 @@ import subprocess
 
 import pytest
 
-from amagama.licences import or_later
+from amagama.licences import Inferred, or_later
 from amagama.updater import crowdin, generate, repositories
 from amagama.updater.fetchers import FetchError
 from amagama.updater.generate import Names, clone, identity
@@ -65,6 +65,25 @@ def test_blocks_licences_and_mirrors():
     # The mirror is read; the block is the repository's.
     assert read == ["https://github.com/GNOME/app"]
     assert [(b["url"], b["licence"]) for b in found] == [(url, "GPL-2.0-or-later")]
+
+
+def test_blocks_inferred_licence():
+    """A licence inferred from a licence file marks its blocks (#4053)."""
+    urls = ["https://git.example/org/app", "https://git.example/org/tool"]
+    found, _, _ = generated({url: ([dict(PO, suffix=None)], {}) for url in urls}, urls=urls,
+                            licences={"git.example/org/app": Inferred("GPL-3.0-only"),
+                                      "git.example/org/tool": "GPL-3.0-only"})
+    assert [(b["name"], b["licence"], b.get("licence_inferred")) for b in found] == [
+        ("t-app", "GPL-3.0-only", True), ("t-tool", "GPL-3.0-only", None)]
+    for block in found:
+        generate.check_block(block)
+
+
+def test_blocks_inferred_licence_or_later(tmp_path):
+    url = project(tmp_path, "app", {"po/af.po": "", "README": "GPLv3+"})
+    [block] = cloned_blocks([url], {repositories.normal_url(url): Inferred("GPL-3.0-only")})
+    # The project's own files are read as for one GitHub detected.
+    assert (block["licence"], block["licence_inferred"]) == ("GPL-3.0-or-later", True)
 
 
 def test_blocks_names():

@@ -87,6 +87,16 @@ files it includes); a block's own settings take precedence. ``name`` and
   Optional `SPDX licence expression <https://spdx.org/licenses/>`_, checked as
   for ``build_tmdb``.
 
+``licence_inferred``
+  ``true`` when ``licence`` was inferred from the text of a licence file the
+  project's forge couldn't classify, as :ref:`discover_sources
+  <managing#discover-sources>` writes it, rather than detected or checked by
+  hand; only with a ``licence``. The :ref:`sources list <api#sources>` marks
+  such a block ``licenceInferred``, and lookups can leave it out
+  (:ref:`api#licences`). Take it out once the licence is checked: the
+  licence then counts as set by hand, and a regenerated file keeps it.
+  Default ``false``.
+
 ``files``
   Optional filemasks choosing which of the block's files to import, relative
   to its directory. ``*`` matches within a directory, ``**`` any number of

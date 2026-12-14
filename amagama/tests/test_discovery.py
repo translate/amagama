@@ -6,6 +6,7 @@
 # the AUTHORS.md file for copyright and authorship information.
 
 
+import base64
 import datetime
 import email.message
 import http.client
@@ -21,6 +22,7 @@ from click.testing import CliRunner
 
 from amagama import commands
 from amagama.cli import manage
+from amagama.licences import UNREAD, Inferred
 from amagama.tests.test_crowdin import crowdin_repository  # noqa: F401 (fixture)
 from amagama.tests.test_linguas import repository  # noqa: F401 (fixture)
 from amagama.tests.test_updater import block
@@ -222,11 +224,14 @@ def test_select():
              "f": repo("o/f", pushed="2024-12-31T23:00:00Z"), "g": repo("o/g", pushed=None),
              "h": repo("o/h", spdx="NOASSERTION"), "i": repo("o/i", spdx=None)}
     kept, skipped = discovery.select(found, 100, datetime.date(2025, 1, 1))
-    assert [r["url"] for r in kept] == ["https://github.com/o/b", "https://github.com/o/a"]
+    # A licence file GitHub couldn't classify is kept, for its licence to be
+    # read (#4053); none at all isn't.
+    assert [r["url"] for r in kept] == ["https://github.com/o/b", "https://github.com/o/h",
+                                        "https://github.com/o/a"]
     assert skipped == {("repositories", "archived"): 1, ("repositories", "fork"): 1,
                        ("repositories", "fewer than 100 stars"): 1,
                        ("repositories", "not pushed since 2025-01-01"): 2,
-                       ("repositories", "no licence detected"): 2}
+                       ("repositories", "no licence file"): 1}
     kept, _ = discovery.select(found, 0, None, licensed=False)
     assert len(kept) == 7
 
@@ -245,6 +250,55 @@ def test_select_renamed():
     ("GPL-2.0-or-later", "GPL-2.0-or-later"), ("NOASSERTION", None), (None, None)])
 def test_licence(spdx, expected):
     assert discovery.licence(repo("o/a", spdx=spdx)) == expected
+
+
+GPL3 = "GNU GENERAL PUBLIC LICENSE\n   Version 3, 29 June 2007\n"
+
+
+@pytest.mark.parametrize("text, expected", [
+    (GPL3, "GPL-3.0-only"),
+    # The project's own notice says "or later".
+    ("GPLv3+ with an OpenSSL exception.\n\n" + GPL3, "GPL-3.0-or-later"),
+    ("See COPYING.GPLv2 and COPYING.GPLv3.", None), (None, None)])
+def test_licence_inferred(text, expected):
+    """The licence of a file GitHub couldn't classify, read from its text (#4053)."""
+    found = discovery.licence(dict(repo("o/a", spdx="NOASSERTION"), licenceText=text))
+    assert found == expected
+    assert isinstance(found, Inferred) or found is None
+    # GitHub's own isn't marked.
+    assert not isinstance(discovery.licence(repo("o/a", spdx="GPL-3.0")), Inferred)
+
+
+def test_read_licences():
+    repositories = [repo("o/gpl", spdx="NOASSERTION"), repo("o/mit"),
+                    repo("o/gone", spdx="NOASSERTION"), repo("o/bad", spdx="NOASSERTION"),
+                    dict(repo("o/far", spdx="NOASSERTION"), url="https://git.example/o/far")]
+    asked, logged = [], []
+
+    def get(url, token):
+        assert token == "t"
+        asked.append(url)
+        if url.endswith("/o/gone/license"):
+            raise FetchError(url + ": 404", 404)
+        if url.endswith("/o/bad/license"):
+            return {"content": "not base64!"}
+        return {"content": base64.b64encode(GPL3.encode("utf-8")).decode("ascii"),
+                "encoding": "base64"}
+
+    discovery.read_licences(repositories, "t", pause=0, get=get, log=logged.append)
+    # Only those GitHub couldn't classify, on GitHub.
+    assert asked == ["https://api.github.com/repos/o/gpl/license",
+                     "https://api.github.com/repos/o/gone/license",
+                     "https://api.github.com/repos/o/bad/license"]
+    assert [found.get("licenceText") for found in repositories] == [
+        GPL3, None, None, None, None]
+    # Those not read are marked so, and give licences.UNREAD.
+    assert [found.get("licenceUnread") for found in repositories] == [
+        None, None, True, True, None]
+    assert [discovery.licence(found) for found in repositories] == [
+        "GPL-3.0-only", "MIT", UNREAD, UNREAD, None]
+    assert discovery.licence(repositories[2]) is UNREAD
+    assert len(logged) == 2 and logged[0].startswith("Licence file of o/gone not read:")
 
 
 @pytest.mark.parametrize("url, description, homepage, issues, expected", [
@@ -435,6 +489,28 @@ def test_github_not_json(monkeypatch):
         discovery.github("https://api.github.com/x", "tok")
 
 
+def test_read_licences_rate_limited():
+    """Still rate limited, reading stops: the rest are left unread, as a
+    search stops."""
+    repositories = [repo("o/%s" % name, spdx="NOASSERTION") for name in ("a", "b", "c")]
+    repositories.insert(2, repo("o/mit"))
+    asked, logged = [], []
+
+    def get(url, token):
+        asked.append(url)
+        if url.endswith("/o/b/license"):
+            raise discovery.RateLimited(url + ": 403", 403)
+        return {"content": base64.b64encode(GPL3.encode("utf-8")).decode("ascii")}
+
+    discovery.read_licences(repositories, "t", pause=0, get=get, log=logged.append)
+    assert asked == ["https://api.github.com/repos/o/a/license",
+                     "https://api.github.com/repos/o/b/license"]
+    assert [discovery.licence(found) for found in repositories] == [
+        "GPL-3.0-only", UNREAD, "MIT", UNREAD]
+    assert len(logged) == 1 and logged[0].startswith("Still rate limited on ")
+    assert "more licence files aren't read" in logged[0]
+
+
 def test_command(amagama_config, repository, tmp_path, monkeypatch):  # noqa: F811
     sources = tmp_path / "sources.toml"
     sources.write_text(block("tool", "git", url="https://github.com/org/tool", files=["po/{lang}.po"]))
@@ -522,6 +598,110 @@ def test_command_keeps_added_languages(amagama_config, repository, tmp_path,  # 
     [found] = load_sources(str(output))
     assert found.name == "linguas-repo"
     assert found.languages == {"pb": "pt_BR"}
+
+
+def unclassified_command(amagama_config, repository, tmp_path, monkeypatch, text,  # noqa: F811
+                         written=None):
+    """discover_sources linguas of a repository whose licence file GitHub
+    couldn't classify, of text, over written blocks if given: (output, its
+    one block)."""
+    sources = tmp_path / "sources.toml"
+    sources.write_text('include = ["linguas.toml"]\n')
+    output = tmp_path / "linguas.toml"
+    output.write_text('[[block]]\nname = "linguas-repo"\ntitle = "repo"\nsource = "git"\n'
+                      'url = "%s"\nfiles = ["po/{lang}.po"]\n%s' % (repository.as_uri(), written)
+                      if written else "")
+    amagama_config(UPDATER_SOURCES=str(sources))
+    monkeypatch.setenv("GITHUB_TOKEN", "t")
+    monkeypatch.setattr(discovery, "search", lambda query, token, pause=6, **kwargs: (["org/repo"], False))
+    monkeypatch.setattr(discovery, "stats", lambda names, token: {
+        "org/repo": dict(repo("org/repo", spdx="NOASSERTION"), url=repository.as_uri())})
+    read = []
+
+    def read_licences(repositories, token, log=None):
+        read.extend(found["url"] for found in repositories)
+        for found in repositories:
+            # None: the file couldn't be read.
+            found["licenceText" if text is not None else "licenceUnread"] = text or True
+    monkeypatch.setattr(discovery, "read_licences", read_licences)
+    result = CliRunner().invoke(manage, ("discover_sources", "linguas", "--prefix", "linguas",
+                                         "--min-units", "2", "--output", str(output)))
+    assert result.exit_code == 0, result.output
+    assert read == [repository.as_uri()]
+    [found] = load_sources(str(output))
+    return output.read_text(), found
+
+
+def test_command_infers_licence(amagama_config, repository, tmp_path, monkeypatch):  # noqa: F811
+    """A repository whose licence file GitHub couldn't classify is kept, its
+    licence inferred from the file and marked so (#4053)."""
+    text, found = unclassified_command(amagama_config, repository, tmp_path, monkeypatch,
+                                       "As a special exception, ...\n\n" + GPL3)
+    assert 'licence = "GPL-3.0-only"\nlicence_inferred = true\n' in text
+    assert (found.name, found.licence, found.licence_inferred) == (
+        "linguas-repo", "GPL-3.0-only", True)
+
+
+def test_command_unrecognised_licence(amagama_config, repository, tmp_path,  # noqa: F811
+                                      monkeypatch):
+    """One whose file gives no licence surely is written without, for the
+    reviewer to set."""
+    text, found = unclassified_command(amagama_config, repository, tmp_path, monkeypatch,
+                                       "Licensed under the GPL.")
+    assert "licence" not in text.split("[[block]]", 1)[1]
+    assert (found.name, found.licence, found.licence_inferred) == ("linguas-repo", None, False)
+
+
+@pytest.mark.parametrize("written, licence, inferred", [
+    # Set by hand: kept over the inferred one.
+    ('licence = "GPL-3.0-or-later"\n', "GPL-3.0-or-later", False),
+    # Inferred before: the new inference replaces it.
+    ('licence = "MIT"\nlicence_inferred = true\n', "GPL-3.0-only", True),
+    # Inferred, then checked by hand, the mark taken out.
+    ('licence = "GPL-3.0-only"\n', "GPL-3.0-only", False),
+])
+def test_command_keeps_hand_licence(amagama_config, repository, tmp_path,  # noqa: F811
+                                    monkeypatch, written, licence, inferred):
+    _, found = unclassified_command(amagama_config, repository, tmp_path, monkeypatch, GPL3,
+                                    written)
+    assert (found.name, found.licence, found.licence_inferred) == (
+        "linguas-repo", licence, inferred)
+
+
+@pytest.mark.parametrize("text, licence, inferred", [
+    # The file couldn't be read: the old inference stays.
+    (None, "MIT", True),
+    # Read, it gives none now: it changed, and so may the licence.
+    ("Licensed under the GPL.", None, False),
+])
+def test_command_old_inference(amagama_config, repository, tmp_path,  # noqa: F811
+                               monkeypatch, text, licence, inferred):
+    _, found = unclassified_command(amagama_config, repository, tmp_path, monkeypatch, text,
+                                    'licence = "MIT"\nlicence_inferred = true\n')
+    assert (found.name, found.licence, found.licence_inferred) == (
+        "linguas-repo", licence, inferred)
+
+
+def test_command_detected_licence_replaces_inferred(amagama_config, repository, tmp_path,  # noqa: F811
+                                                    monkeypatch):
+    sources = tmp_path / "sources.toml"
+    sources.write_text('include = ["linguas.toml"]\n')
+    output = tmp_path / "linguas.toml"
+    output.write_text('[[block]]\nname = "linguas-repo"\ntitle = "repo"\nsource = "git"\n'
+                      'url = "%s"\nfiles = ["po/{lang}.po"]\nlicence = "GPL-3.0-only"\n'
+                      'licence_inferred = true\n' % repository.as_uri())
+    amagama_config(UPDATER_SOURCES=str(sources))
+    monkeypatch.setenv("GITHUB_TOKEN", "t")
+    monkeypatch.setattr(discovery, "search", lambda query, token, pause=6, **kwargs: (["org/repo"], False))
+    monkeypatch.setattr(discovery, "stats", lambda names, token: {
+        "org/repo": dict(repo("org/repo", spdx="GPL-3.0"), url=repository.as_uri())})
+    result = CliRunner().invoke(manage, ("discover_sources", "linguas", "--prefix", "linguas",
+                                         "--min-units", "2", "--output", str(output)))
+    assert result.exit_code == 0, result.output
+    [found] = load_sources(str(output))
+    # GitHub classifies it now: its licence, not marked.
+    assert (found.licence, found.licence_inferred) == ("GPL-3.0-only", False)
+    assert "licence_inferred" not in output.read_text()
 
 
 def test_command_mirror(amagama_config, repository, tmp_path, monkeypatch):  # noqa: F811

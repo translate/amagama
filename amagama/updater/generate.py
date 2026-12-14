@@ -229,7 +229,7 @@ def context(blocks, prefix):
 # What a block reads, from its sources-file settings: unchanged, a block
 # needn't be checked against its repository again.
 READS = ("url", "ref", "version", "files", "exclude", "format", "template", "segment",
-         "languages", "licence")
+         "languages", "licence", "licence_inferred")
 
 
 def written(blocks, prefix):
@@ -341,6 +341,42 @@ def with_added_languages(found, previous):
             block = dict(block, languages=dict(sorted(dict(added, **generated).items())))
         merged.append(block)
     return merged
+
+
+def with_hand_licences(found, previous):
+    """found with the licence written for each block before (previous:
+    written()) where the generator gave none, or only an inferred one
+    (licence_inferred, #4053), and it was set by hand: written without
+    licence_inferred, or with it taken out once checked. A licence the forge
+    detected replaces it, as a new inference replaces an old one. An
+    inferred licence is kept, still marked, only when the licence file
+    couldn't be read this time (a block marked licence_unread, which is
+    taken out); read and giving none, the file has changed, and so may the
+    licence."""
+    merged = []
+    for block in found:
+        unread = block.get("licence_unread")
+        if unread:
+            block = {key: value for key, value in block.items() if key != "licence_unread"}
+        before = previous.get(block["name"]) or {}
+        if before.get("licence") and (block.get("licence_inferred") or not block.get("licence")):
+            hand = not before.get("licence_inferred")
+            if hand or unread and not block.get("licence"):
+                block = with_licence(block, before["licence"], inferred=not hand)
+        merged.append(block)
+    return merged
+
+
+def with_licence(block, licence, inferred=False):
+    """block with licence, where it had one (else last), marked
+    licence_inferred after it if inferred."""
+    settings = {key: value for key, value in block.items() if key != "licence_inferred"}
+    settings["licence"] = licence
+    if inferred:
+        items = list(settings.items())
+        position = [key for key, _ in items].index("licence") + 1
+        settings = dict(items[:position] + [("licence_inferred", True)] + items[position:])
+    return settings
 
 
 def with_disabled(found, disabled):

@@ -41,6 +41,38 @@ class TestSourceOptions(object):
         options = SourceOptions.from_args({'licence': 'GPL-*, MIT'})
         assert options and options.licences == ('GPL-*', 'MIT')
 
+    @pytest.mark.parametrize('value, kept', [
+        ('', True), ('true', True), ('Yes', True), ('1', True),
+        ('false', False), ('no', False), (' NO ', False), ('0', False)])
+    def test_licence_inferred_args(self, value, kept):
+        options = SourceOptions.from_args({'licence_inferred': value})
+        assert options.licence_inferred is kept
+        assert bool(options) is not kept
+
+    @pytest.mark.parametrize('value', ['maybe', 'off', '2'])
+    def test_bad_licence_inferred(self, value):
+        with pytest.raises(ValueError):
+            SourceOptions.from_args({'licence_inferred': value})
+
+    @pytest.mark.parametrize('names, kept', [
+        (['gnome-51', 'app'], ['gnome-51']),
+        # Only sources with an inferred licence: left out.
+        (['app'], None),
+        ([], []),
+    ])
+    def test_kept_without_inferred(self, names, kept):
+        """licence_inferred=false leaves out the sources whose licence was
+        inferred (#4053); by default they count."""
+        assert SourceOptions(licence_inferred=False).kept(names, inferred={'app'}) == kept
+        assert SourceOptions().kept(names, inferred={'app'}) == names
+
+    def test_licence_with_inferred(self):
+        """licence treats an inferred licence as any other."""
+        licences = {'gnome-51': 'GPL-2.0-or-later', 'app': 'GPL-3.0-only'}
+        assert SourceOptions(licences=['GPL-*']).kept(['app'], licences, {'app'}) == ['app']
+        assert SourceOptions(licences=['GPL-*'], licence_inferred=False).kept(
+            ['gnome-51', 'app'], licences, {'app'}) == ['gnome-51']
+
     @pytest.mark.parametrize('expression, allowed, result', [
         ('GPL-2.0-or-later', ('GPL-*',), True),
         # A glob is matched whole: GPL-* isn't LGPL.
@@ -203,6 +235,50 @@ class TestLookup(object):
         assert lookup(client, 'licence=Apache-2.0') == []
         assert sorted(lookup(client, 'licence=!MIT')) == [
             ('Maak lêer oop', ['gnome-51']), ('Maak lêers oop', ['kde'])]
+
+
+def record_inferred(names):
+    app = amagama_server_factory()
+    with app.app_context():
+        app.tmdb.record_blocks('en', [(name, name, None, 1, None, True) for name in names])
+
+
+class TestLicenceInferred(object):
+    """?licence_inferred=false leaves out the suggestions only sources whose
+    licence was inferred give (#4053)."""
+
+    def test_lookup(self, client):
+        record_inferred(['hosted-x'])
+        with amagama_server_factory().test_client() as fresh:
+            assert sorted(lookup(fresh, 'licence_inferred=false')) == [
+                ('Maak lêer oop', ['gnome-51']), ('Maak lêers oop', ['kde'])]
+            assert sorted(lookup(fresh)) == sorted(lookup(fresh, 'licence_inferred=true'))
+            assert len(lookup(fresh)) == 3
+            # licence treats the inferred licence as any other.
+            assert lookup(fresh, 'licence=MIT') == [
+                ('Maak lêer oop', ['hosted-x']), ('Open lêer', ['hosted-x'])]
+            assert lookup(fresh, 'licence=MIT&licence_inferred=no') == []
+            assert fresh.get('/api/v1/en/af/unit/Open file?licence_inferred=maybe').status_code \
+                == 400
+
+    def test_blocks_table_without_it(self, client, pg_connection):
+        record_inferred(['hosted-x'])
+        with pg_connection.cursor() as cursor:
+            cursor.execute("ALTER TABLE en.blocks DROP COLUMN licence_inferred")
+        pg_connection.commit()
+        with amagama_server_factory().test_client() as fresh:
+            # Data built before the column: none inferred, none left out.
+            assert len(lookup(fresh, 'licence_inferred=false')) == 3
+
+    def test_api_v2(self, client):
+        record_inferred(['hosted-x'])
+        query = abstraction.abstract('Open file')[0]
+        with amagama_server_factory().test_client() as fresh:
+            response = fresh.get('/api/v2/en/af/unit/', query_string={
+                'q': query, 'av': abstraction.ABSTRACTION_VERSION, 'licence_inferred': 'false'})
+            assert response.status_code == 200
+            assert sorted(c['target'] for c in response.get_json()) == [
+                'Maak lêer oop', 'Maak lêers oop']
 
 
 def record_weights(weights):

@@ -16,6 +16,7 @@ that. The repositories' stats then select which are kept, and a signal's
 resolver turns each into blocks.
 """
 
+import base64
 import datetime
 import http.client
 import json
@@ -27,6 +28,7 @@ import urllib.request
 
 import spdx_license_list
 
+from amagama.licences import UNREAD, Inferred, infer_licence
 from amagama.updater import crowdin, inlang, l10ntoml, lingui, linguas, transifex, wlc
 from amagama.updater.fetchers import TIMEOUT, USER_AGENT, FetchError, rate_limit_wait
 from amagama.updater.generate import normal_url
@@ -34,6 +36,9 @@ from amagama.updater.generate import normal_url
 SEARCH = "https://api.github.com/search/code"
 ISSUES = "https://api.github.com/search/issues"
 GRAPHQL = "https://api.github.com/graphql"
+REPOS = "https://api.github.com/repos"
+# GitHub's licence of a licence file it couldn't classify.
+UNCLASSIFIED = "NOASSERTION"
 # Code search's most results a query, and per page.
 CAP = 1000
 PAGE = 100
@@ -247,19 +252,74 @@ def stats(names, token, batch=50, pause=1, get=github):
 
 
 def licence(repository):
-    """A repository's SPDX licence, or None if GitHub didn't detect one.
+    """A repository's SPDX licence, or None if GitHub detected none.
 
     GitHub gives the deprecated GPL-3.0 and its like, which SPDX defines as
     GPL-3.0-only: a licence file doesn't say "or later". The project's own
-    files may: repositories.blocks() reads them (#3937).
+    files may: repositories.blocks() reads them (#3937). A licence file
+    GitHub couldn't classify (NOASSERTION: a GPL with an exception, several
+    licences) gives the licences.Inferred one infer_licence() reads in its
+    text (read_licences()), if any (#4053); licences.UNREAD if the file
+    couldn't be read.
     """
     spdx = (repository.get("licenseInfo") or {}).get("spdxId")
-    if not spdx or spdx == "NOASSERTION":
+    if spdx == UNCLASSIFIED:
+        if repository.get("licenceUnread"):
+            return UNREAD
+        if "inferredLicence" in repository:
+            # As read before, kept rather than the text (gitlab.py).
+            inferred = repository["inferredLicence"]
+            return Inferred(inferred) if inferred else None
+        return infer_licence(repository.get("licenceText"))
+    if not spdx:
         return None
     listed = spdx_license_list.LICENSES.get(spdx)
     if listed and listed.deprecated_id and spdx + "-only" in spdx_license_list.LICENSES:
         return spdx + "-only"
     return spdx
+
+
+def unclassified(repository):
+    """Whether the forge found a repository's licence file but couldn't
+    classify its licence."""
+    return (repository.get("licenseInfo") or {}).get("spdxId") == UNCLASSIFIED
+
+
+def read_licences(repositories, token, pause=1, get=github, log=None):
+    """Give each GitHub repository whose licence GitHub couldn't classify the
+    text of the licence file it read, as "licenceText", for licence(): a
+    request each, pause seconds apart. One whose file can't be read is
+    marked "licenceUnread", and log, if given, is told; once one is still
+    rate limited after its retries, the rest aren't asked for, and are
+    marked so too."""
+    requests, limited = 0, None
+    for repository in repositories:
+        name = github_name(repository["url"])
+        if not unclassified(repository) or not name:
+            continue
+        if limited:
+            repository["licenceUnread"] = True
+            continue
+        if requests:
+            time.sleep(pause)
+        requests += 1
+        try:
+            data = get("%s/%s/license" % (REPOS, name), token)
+            text = base64.b64decode(data.get("content") or "").decode("utf-8", "replace")
+        except RateLimited as e:
+            limited = e
+            repository["licenceUnread"] = True
+            if log:
+                left = sum(1 for other in repositories if unclassified(other)) - requests
+                log("Still rate limited on %s, so %d more licence files aren't read: %s"
+                    % (name, left, e))
+            continue
+        except (FetchError, ValueError) as e:
+            if log:
+                log("Licence file of %s not read: %s" % (name, e))
+            repository["licenceUnread"] = True
+            continue
+        repository["licenceText"] = text
 
 
 def upstream(repository):
@@ -316,7 +376,8 @@ def default_pushed_since(today=None):
 def select(found, min_stars=100, pushed_since=None, licensed=True):
     """(repositories kept, skipped) of stats(): kept are the stats of those
     not archived or forks, with at least min_stars, pushed since the date
-    and (if licensed) a licence, most stars first; skipped counts the rest,
+    and (if licensed) a licence or a licence file the forge couldn't
+    classify (its licence read later, by read_licences()), most stars first; skipped counts the rest,
     {("repositories", reason): count}. A repository found under two names
     is kept once."""
     kept, skipped, seen = [], {}, set()
@@ -338,8 +399,8 @@ def select(found, min_stars=100, pushed_since=None, licensed=True):
             skip("fewer than %d stars" % min_stars)
         elif pushed_since and (pushed is None or pushed < pushed_since):
             skip("not pushed since %s" % pushed_since.isoformat())
-        elif licensed and not licence(repository):
-            skip("no licence detected")
+        elif licensed and not unclassified(repository) and not licence(repository):
+            skip("no licence file")
         else:
             kept.append(repository)
     kept.sort(key=lambda repository: (-repository.get("stargazerCount", 0), repository["url"].lower()))

@@ -69,10 +69,10 @@ class TestSources(object):
         assert listed == [
             {'name': 'gnome-51', 'title': 'GNOME', 'version': '51', 'displayTitle': 'GNOME 51',
              'weight': 1,
-             'licence': 'GPL-2.0-or-later', 'sourceLanguage': 'en',
+             'licence': 'GPL-2.0-or-later', 'licenceInferred': False, 'sourceLanguage': 'en',
              'targetLanguages': ['af', 'zu'], 'units': 2},
             {'name': 'kde', 'title': 'KDE', 'version': None, 'displayTitle': 'KDE', 'licence': None,
-             'weight': 1,
+             'licenceInferred': False, 'weight': 1,
              'sourceLanguage': 'en', 'targetLanguages': ['af'], 'units': 1}]
 
     def test_untitled_block_shows_its_name(self, load):
@@ -87,6 +87,29 @@ class TestSources(object):
         load('mixed', 'zu', '--licence', 'GPL-3.0-only')
         [block] = sources()
         assert block['licence'] is None
+
+    def test_licence_inferred(self, load):
+        """A block whose licence was inferred from its licence file is marked
+        (#4053); one with no licence, or a mix, isn't."""
+        run('initdb', '-s', 'en')
+        load('app', 'af', '--licence', 'GPL-3.0-only')
+        load('tool', 'af', '--licence', 'MIT')
+        load('mixed', 'af', '--licence', 'MIT')
+        load('mixed', 'zu', '--licence', 'GPL-3.0-only')
+        load('bare', 'af')
+        record_blocks([('app', 'App', None, 1, None, True), ('tool', 'Tool', None, 1, None, False),
+                       ('mixed', 'Mixed', None, 1, None, True), ('bare', 'Bare', None, 1)])
+        assert {block['name']: block['licenceInferred'] for block in sources()} == {
+            'app': True, 'tool': False, 'mixed': False, 'bare': False}
+
+    def test_blocks_table_without_licence_inferred(self, load, pg_connection):
+        """Data built before blocks recorded it is served, none inferred."""
+        run('initdb', '-s', 'en')
+        load('app', 'af', '--licence', 'GPL-3.0-only')
+        record_blocks([('app', 'App', None, 1, None, True)])
+        query(pg_connection, "ALTER TABLE en.blocks DROP COLUMN licence_inferred")
+        [block] = sources()
+        assert (block['title'], block['licenceInferred']) == ('App', False)
 
     def test_import_without_block_isnt_listed(self, amagama_config, tmp_path):
         run('initdb', '-s', 'en')
@@ -108,7 +131,7 @@ class TestSources(object):
         load('kde', 'af')
         query(pg_connection, "DROP TABLE en.blocks")
         [block] = sources()
-        assert block['title'] == 'kde'
+        assert (block['title'], block['licenceInferred']) == ('kde', False)
 
     def test_schema_without_imports_table(self, load, pg_connection):
         run('initdb', '-s', 'en')

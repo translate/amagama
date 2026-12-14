@@ -648,6 +648,32 @@ class TestSourcesFile(object):
         path.write_text(block("a", "translationproject", licence="gpl-2.0-or-later"))
         assert load_sources(str(path))[0].licence == "GPL-2.0-or-later"
 
+    def test_licence_inferred(self, tmp_path):
+        path = tmp_path / "sources.toml"
+        path.write_text(block("a", "translationproject", licence="MIT", licence_inferred=True)
+                        + block("b", "translationproject", licence="MIT"))
+        assert [b.licence_inferred for b in load_sources(str(path))] == [True, False]
+
+    @pytest.mark.parametrize("settings, error", [
+        ({"licence": "MIT", "licence_inferred": "yes"}, "licence_inferred must be true or false"),
+        ({"licence_inferred": True}, "licence_inferred is for a block with a licence")])
+    def test_licence_inferred_invalid(self, tmp_path, settings, error):
+        path = tmp_path / "sources.toml"
+        path.write_text(block("a", "translationproject", **settings))
+        with pytest.raises(ValueError, match="block a: " + error):
+            load_sources(str(path))
+
+    def test_licence_inferred_not_stored(self, tmp_path):
+        """Checking an inferred licence by hand changes nothing imported."""
+        from amagama.updater.pipeline import block_settings
+        settings = []
+        for marked in (True, False):
+            path = tmp_path / ("%s.toml" % marked)
+            path.write_text(block("a", "translationproject", licence="MIT",
+                                  **({"licence_inferred": True} if marked else {})))
+            settings.append(block_settings(load_sources(str(path))[0]))
+        assert settings[0] == settings[1]
+
 
 class TestFetch(object):
 

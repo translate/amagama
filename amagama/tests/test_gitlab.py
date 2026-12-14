@@ -7,6 +7,7 @@
 
 """GitLab.com candidates for discover_sources --forge gitlab."""
 
+import base64
 import http.client
 import io
 import json
@@ -16,6 +17,7 @@ import pytest
 from click.testing import CliRunner
 
 from amagama.cli import manage
+from amagama.licences import UNREAD, Inferred
 from amagama.tests.test_linguas import repository  # noqa: F401 (fixture)
 from amagama.tests.test_updater import block
 from amagama.updater import discovery, gitlab
@@ -48,16 +50,38 @@ def test_repository():
     assert discovery.licence(gitlab.repository(project(1, "g/a"), "gpl-3.0+")) == "GPL-3.0-or-later"
 
 
+def test_repository_unclassified():
+    """A licence file GitLab couldn't classify is GitHub's NOASSERTION: kept,
+    its licence inferred from its text (#4053)."""
+    found = gitlab.repository(project(1, "g/a"), "other")
+    assert found["licenseInfo"] == {"spdxId": "NOASSERTION"}
+    assert discovery.licence(found) is None
+    kept, skipped = discovery.select({"a": found}, 25, None)
+    assert len(kept) == 1 and skipped == {}
+    found = gitlab.repository(project(1, "g/a"), "other", "LGPL-2.1-only")
+    assert discovery.licence(found) == "LGPL-2.1-only"
+    assert isinstance(discovery.licence(found), Inferred)
+    # Read, and none inferred.
+    assert discovery.licence(gitlab.repository(project(1, "g/a"), "other", "")) is None
+    # One that couldn't be read.
+    found = gitlab.repository(project(1, "g/a"), "other", licence_unread=True)
+    assert discovery.licence(found) is UNREAD
+    # None at all is still left out.
+    _, skipped = discovery.select({"b": gitlab.repository(project(2, "g/b"))}, 25, None)
+    assert skipped == {("repositories", "no licence file"): 1}
+
+
 class Lab(gitlab.GitLab):
     """A GitLab answering from pages {(path, params as a tuple): JSON}."""
 
     def __init__(self, pages, cache_path=None):
         super(Lab, self).__init__("tok", cache_path, pause=0)
-        self.pages, self.asked = pages, []
+        self.pages, self.asked, self.params = pages, [], []
 
     def get(self, endpoint, **params):
         key = (endpoint, params.get("path"), params.get("page"))
         self.asked.append(key)
+        self.params.append((endpoint, params))
         return self.pages.get(key)
 
 
@@ -119,6 +143,69 @@ def test_licence_key():
     assert lab.licence_key(project(2, "g/tool")) is None
 
 
+def test_inferred_licence(tmp_path):
+    text = "GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007\n"
+
+    def encoded(text):
+        return {"content": base64.b64encode(text.encode("utf-8")).decode("ascii")}
+    pages = {("projects/1", None, None): {
+                 "id": 1, "license": {"key": "other"},
+                 "license_url": "https://gitlab.com/g/app/-/blob/main/doc/COPYING%20GPL"},
+             ("projects/1/repository/files/doc%2FCOPYING%20GPL", None, None): encoded(text),
+             ("projects/5", None, None): {"id": 5, "license_url": "https://gitlab.com/g/x/-/blob/main/C"},
+             ("projects/5/repository/files/C", None, None): encoded("All rights reserved."),
+             # Not on the default branch, no file, an empty one, one not base64.
+             ("projects/2", None, None): {
+                 "id": 2, "license_url": "https://gitlab.com/g/tool/-/blob/old/COPYING"},
+             ("projects/3", None, None): {"id": 3, "license_url": None},
+             ("projects/4", None, None): {"id": 4, "license_url": "https://gitlab.com/g/e/-/blob/main/E"},
+             ("projects/4/repository/files/E", None, None): {"content": ""},
+             ("projects/6", None, None): {"id": 6, "license_url": "https://gitlab.com/g/b/-/blob/main/B"},
+             ("projects/6/repository/files/B", None, None): {"content": "a"}}
+    cache = tmp_path / "gitlab.json"
+    lab = Lab(pages, str(cache))
+    app = project(1, "g/app")
+    assert lab.licence_key(app) == "other"
+    assert lab.inferred_licence(app) == "GPL-3.0-only"
+    # One request for the project, for its key and its file's URL both.
+    assert lab.asked == [("projects/1", None, None),
+                         ("projects/1/repository/files/doc%2FCOPYING%20GPL", None, None)]
+    # The file as it is on the default branch.
+    assert lab.params[1] == ("projects/1/repository/files/doc%2FCOPYING%20GPL", {"ref": "main"})
+    # Read, it gives none.
+    assert lab.inferred_licence(project(5, "g/x")) == ""
+    # Not read: not kept, so asked again next time.
+    for number in (2, 3, 4, 6):
+        with pytest.raises(FetchError):
+            lab.inferred_licence(project(number, "g/p%d" % number))
+    assert "6:2026-11-01T00:00:00Z" not in lab.cache[gitlab.INFERRED]
+    lab.save()
+    # Kept until the project changes, the licence and not the file's text.
+    assert "29 June 2007" not in cache.read_text()
+    again = Lab(pages, str(cache))
+    assert again.inferred_licence(app) == "GPL-3.0-only" and again.asked == []
+    # A new activity's entry replaces the old one's.
+    again.inferred_licence(dict(app, last_activity_at="2026-12-01T00:00:00Z"))
+    assert list(again.cache[gitlab.INFERRED]) == ["5:2026-11-01T00:00:00Z",
+                                                      "1:2026-12-01T00:00:00Z"]
+
+
+def test_cache_drops_inferences_under_other_rules(tmp_path):
+    """Inferences made under other rules than infer_licence()'s now are made
+    again (#4053)."""
+    cache = tmp_path / "gitlab.json"
+    cache.write_text('{"inferred-licences-0": {"1:x": ""}, "%s": {"2:y": "MIT"}}'
+                     % gitlab.INFERRED)
+    lab = Lab({}, str(cache))
+    assert "inferred-licences-0" not in lab.cache and lab.cache[gitlab.INFERRED] == {"2:y": "MIT"}
+
+
+def test_cache_drops_old_licence_keys(tmp_path):
+    cache = tmp_path / "gitlab.json"
+    cache.write_text('{"licences": {"1:x": "mit"}, "names": {"1:x": ["po"]}}')
+    assert gitlab.GitLab("tok", str(cache), pause=0).cache == {"names": {"1:x": ["po"]}}
+
+
 class Response(io.BytesIO):
 
     def __enter__(self):
@@ -166,13 +253,20 @@ def test_get(monkeypatch, pauses):
         lab.get("projects")
 
 
-def command_lab(monkeypatch, projects, configs, licences, single=None):
+def command_lab(monkeypatch, projects, configs, licences, single=None, inferred=None):
     monkeypatch.setattr(gitlab.GitLab, "projects", lambda self, min_stars: projects)
     monkeypatch.setattr(gitlab.GitLab, "project", lambda self, path: (single or {}).get(path))
     monkeypatch.setattr(gitlab.GitLab, "has_config",
                         lambda self, found, signal: found["web_url"] in configs)
     monkeypatch.setattr(gitlab.GitLab, "licence_key",
                         lambda self, found: licences.get(found["web_url"]))
+
+    def inferred_licence(self, found):
+        licence = (inferred or {})[found["web_url"]]
+        if isinstance(licence, Exception):
+            raise licence
+        return licence
+    monkeypatch.setattr(gitlab.GitLab, "inferred_licence", inferred_licence)
 
 
 def test_get_errors(monkeypatch, pauses):
@@ -218,12 +312,53 @@ def test_command(amagama_config, repository, tmp_path, monkeypatch):  # noqa: F8
     assert "Skipped 1 repositories: archived." in result.output
     assert "Skipped 1 repositories: no linguas configuration where it's looked for." \
         in result.output
-    assert "Skipped 1 repositories: no licence detected." in result.output
+    assert "Skipped 1 repositories: no licence file." in result.output
     assert output.read_text().startswith(
         "# Generated by: amagama-manage discover_sources linguas --forge gitlab "
         "--prefix linguas-gitlab --min-stars 25 --pushed-since 2025-01-01 --min-units 2 ")
     [found] = load_sources(str(output))
     assert (found.name, found.licence) == ("linguas-gitlab-repo", "GPL-2.0-only")
+
+
+def test_command_infers_licence(amagama_config, repository, tmp_path, monkeypatch):  # noqa: F811
+    amagama_config(UPDATER_SOURCES=str(tmp_path / "missing.toml"),
+                   UPDATER_CACHE_DIR=str(tmp_path / "cache"))
+    monkeypatch.setenv("GITLAB_TOKEN", "t")
+    app = dict(project(1, "g/app", stars=60), web_url=repository.as_uri())
+    command_lab(monkeypatch, [app], configs={repository.as_uri()},
+                licences={repository.as_uri(): "other"},
+                inferred={repository.as_uri(): "MPL-2.0"})
+    output = tmp_path / "linguas-gitlab.toml"
+    result = CliRunner().invoke(manage, (
+        "discover_sources", "linguas", "--forge", "gitlab", "--prefix", "linguas-gitlab",
+        "--min-stars", "25", "--min-units", "2", "--output", str(output)))
+    assert result.exit_code == 0, result.output
+    [found] = load_sources(str(output))
+    assert (found.licence, found.licence_inferred) == ("MPL-2.0", True)
+
+
+def test_command_licence_unread(amagama_config, repository, tmp_path, monkeypatch):  # noqa: F811
+    """A licence file that couldn't be read keeps the licence inferred before."""
+    sources = tmp_path / "sources.toml"
+    sources.write_text('include = ["linguas-gitlab.toml"]\n')
+    output = tmp_path / "linguas-gitlab.toml"
+    output.write_text('[[block]]\nname = "linguas-gitlab-repo"\ntitle = "repo"\nsource = "git"\n'
+                      'url = "%s"\nfiles = ["po/{lang}.po"]\nlicence = "MPL-2.0"\n'
+                      'licence_inferred = true\n' % repository.as_uri())
+    amagama_config(UPDATER_SOURCES=str(sources), UPDATER_CACHE_DIR=str(tmp_path / "cache"))
+    monkeypatch.setenv("GITLAB_TOKEN", "t")
+    app = dict(project(1, "g/app", stars=60), web_url=repository.as_uri())
+    command_lab(monkeypatch, [app], configs={repository.as_uri()},
+                licences={repository.as_uri(): "other"},
+                inferred={repository.as_uri(): FetchError("timed out", transient=True)})
+    result = CliRunner().invoke(manage, (
+        "discover_sources", "linguas", "--forge", "gitlab", "--prefix", "linguas-gitlab",
+        "--min-stars", "25", "--min-units", "2", "--output", str(output)))
+    assert result.exit_code == 0, result.output
+    assert "Licence file of %s not read: timed out" % repository.as_uri() in result.output
+    [found] = load_sources(str(output))
+    assert (found.name, found.licence, found.licence_inferred) == (
+        "linguas-gitlab-repo", "MPL-2.0", True)
 
 
 def test_command_rereads_regenerated(amagama_config, tmp_path, monkeypatch):
