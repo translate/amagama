@@ -458,10 +458,13 @@ CREATE TABLE IF NOT EXISTS blocks (
     version TEXT,
     weight DOUBLE PRECISION NOT NULL DEFAULT 1,
     -- How the block was chosen, for the statistics (Block.tier).
-    tier TEXT
+    tier TEXT,
+    -- Whether its licence was inferred from a licence file's text (#4053).
+    licence_inferred BOOLEAN
 );
 ALTER TABLE blocks ADD COLUMN IF NOT EXISTS weight DOUBLE PRECISION NOT NULL DEFAULT 1;
 ALTER TABLE blocks ADD COLUMN IF NOT EXISTS tier TEXT;
+ALTER TABLE blocks ADD COLUMN IF NOT EXISTS licence_inferred BOOLEAN;
 """
 
     # The checks a rebuild ran, each a bit of targets.checks; those left_out
@@ -575,6 +578,7 @@ ORDER BY rank DESC{order};
         self._forget_sources()
         self._weights = {}
         self._licences = {}
+        self._inferred = {}
         self._check_names = {}
         self._load_source_langs()
         # {connection: {slang: the names of the lookup statements prepared for it,
@@ -602,6 +606,7 @@ ORDER BY rank DESC{order};
         self._forget_sources()
         self._weights = {}
         self._licences = {}
+        self._inferred = {}
         self._check_names = {}
         self._load_source_langs()
 
@@ -657,14 +662,17 @@ ORDER BY rank DESC{order};
         return cursor.fetchone()[0]
 
     def record_blocks(self, slang, blocks):
-        """Record each of the (name, title, version, weight[, tier]) blocks."""
+        """Record each of the (name, title, version, weight[, tier[,
+        licence_inferred]]) blocks."""
         cursor = self.get_cursor(self.schema(lang_to_table(slang)))
         cursor.execute(self.INIT_BLOCKS)
-        cursor.executemany("""INSERT INTO blocks (name, title, version, weight, tier)
-            VALUES (%s, %s, %s, %s, %s)
+        cursor.executemany("""INSERT INTO blocks (name, title, version, weight, tier,
+                licence_inferred)
+            VALUES (%s, %s, %s, %s, %s, %s)
             ON CONFLICT (name) DO UPDATE SET title = EXCLUDED.title,
-            version = EXCLUDED.version, weight = EXCLUDED.weight, tier = EXCLUDED.tier""",
-            [tuple(block) + (None,) * (5 - len(block)) for block in blocks])
+            version = EXCLUDED.version, weight = EXCLUDED.weight, tier = EXCLUDED.tier,
+            licence_inferred = EXCLUDED.licence_inferred""",
+            [tuple(block) + (None,) * (6 - len(block)) for block in blocks])
         cursor.connection.commit()
 
     def forget_import(self, slang, iid):
@@ -1503,6 +1511,7 @@ ORDER BY rank DESC{order};
         self._forget_sources()
         self._weights = {}
         self._licences = {}
+        self._inferred = {}
         self._check_names = {}
         self._load_source_langs()
         current_app.cache.clear()
@@ -1571,13 +1580,16 @@ ORDER BY rank DESC{order};
                     join = "LEFT JOIN blocks b ON b.name = i.block"
                 else:
                     titles, join = "NULL, NULL, NULL", ""
+                # Data built before blocks recorded it has no inferred licences.
+                titles += ", b.licence_inferred" if join and self._has_column(
+                    cursor, 'blocks', 'licence_inferred') else ", NULL"
                 # A block's files share its licence; a mix of them is no licence.
                 cursor.execute("""SELECT i.block, %s,
                         CASE WHEN COUNT(DISTINCT i.licence) = 1 THEN MAX(i.licence) END,
                         ARRAY_AGG(DISTINCT i.lang ORDER BY i.lang), SUM(i.units)::bigint, MAX(i.imported)
                     FROM imports i %s WHERE i.block IS NOT NULL
-                    GROUP BY 1, 2, 3, 4 ORDER BY 1""" % (titles, join))
-                for name, title, version, weight, licence, langs, units, imported in \
+                    GROUP BY 1, 2, 3, 4, 5 ORDER BY 1""" % (titles, join))
+                for name, title, version, weight, inferred, licence, langs, units, imported in \
                         cursor.fetchall():
                     sources.append({
                         'name': name,
@@ -1585,6 +1597,7 @@ ORDER BY rank DESC{order};
                         'version': version,
                         'weight': 1.0 if weight is None else weight,
                         'licence': licence,
+                        'licenceInferred': bool(inferred and licence),
                         'sourceLanguage': slang,
                         'targetLanguages': langs,
                         'units': units,
@@ -1623,6 +1636,19 @@ ORDER BY rank DESC{order};
                 licences = dict(cursor.fetchall())
             self._licences[slang] = licences
         return self._licences[slang]
+
+    def inferred_licences(self, slang):
+        """The names of the slang blocks whose licence was inferred from a
+        licence file's text (#4053); none in data built before blocks
+        recorded it."""
+        if slang not in self._inferred:
+            cursor = self.get_cursor(self.schema(slang))
+            names = set()
+            if self._has_column(cursor, 'blocks', 'licence_inferred'):
+                cursor.execute("SELECT name FROM blocks WHERE licence_inferred")
+                names = {name for (name,) in cursor.fetchall()}
+            self._inferred[slang] = frozenset(names)
+        return self._inferred[slang]
 
     def check_names(self, slang):
         """{bit: check name} of the checks the slang rebuild flagged targets with."""
@@ -2222,6 +2248,7 @@ ORDER BY rank DESC{order};
             self._forget_sources()
             self._weights = {}
             self._licences = {}
+            self._inferred = {}
         self._check_names = {}
         return count
 
@@ -2329,8 +2356,9 @@ ORDER BY rank DESC{order};
         self._add_sources(cursor, tlang, results, self.check_names(slang))
         source_options = source_options or SourceOptions()
         licences = self.block_licences(slang) if source_options.licences else None
+        inferred = self.inferred_licences(slang) if not source_options.licence_inferred else None
         return source_options.choose(results, max_candidates, self.block_weights(slang), licences,
-                                     max_sources)
+                                     max_sources, inferred)
 
     def _add_forms(self, cursor, slang, tlang, results):
         """Give each result that is a plural its forms and nplurals."""

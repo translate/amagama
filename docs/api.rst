@@ -104,6 +104,13 @@ following fields.
 |                   | such as ``!AGPL-*``: see                  |
 |                   | :ref:`api#licences`.                      |
 +-------------------+-------------------------------------------+
+| licence_inferred  | ``false`` (or ``no``) leaves out the      |
+|                   | sources whose licence was inferred from   |
+|                   | their licence file (``licenceInferred``   |
+|                   | in the :ref:`sources list                 |
+|                   | <api#sources>`): see :ref:`api#licences`. |
+|                   | Default: ``true``, keeping them.          |
++-------------------+-------------------------------------------+
 | exclude_checks    | Comma-separated globs of check names:     |
 |                   | suggestions flagged with a matching       |
 |                   | ``checks`` name are left out, such as     |
@@ -189,10 +196,23 @@ licence is allowed. With ``licence=!AGPL-*``:
 Sources with no known licence, or files under different licences, are left
 out. A suggestion stays while any of its sources is kept, as with ``only``.
 
+Most sources' licence is the one their project's forge detected, or one
+set by hand. Where the forge couldn't classify a project's licence file (a
+GPL with an exception, or with other text added), the licence may have been
+inferred from the file's text instead, and the :ref:`sources list
+<api#sources>` marks it ``licenceInferred``. ``licence`` treats an inferred
+licence as any other; ``licence_inferred=false`` leaves out the sources with
+one, and the suggestions only they give, whatever their licence. To keep
+only suggestions from sources under the GPL whose licence wasn't inferred::
+
+    https://amagama-live.translatehouse.org/api/v1/en/af/unit/File?licence=GPL-*&licence_inferred=false
+
 A request returns 404 if the source language isn't in the database or if no
 string is given. It returns 400 if the source and target languages are the
-same (``en_US`` is the same as ``en``, ``en_GB`` isn't) or if a weight isn't
-``glob:weight``. Replies may be cached for an hour (``Cache-Control:
+same (``en_US`` is the same as ``en``, ``en_GB`` isn't), if a weight isn't
+``glob:weight``, or if ``licence_inferred`` isn't ``true``, ``false``, ``yes``,
+``no``, ``1`` or ``0`` (in any case, with spaces around it or not; empty is
+``true``). Replies may be cached for an hour (``Cache-Control:
 max-age=3600, public``).
 
 
@@ -247,8 +267,9 @@ list containing zero or more results. The results contain the following fields:
 |               | them all. Empty if none was recorded. |
 +---------------+---------------------------------------+
 | sources_count | How many of the blocks kept by        |
-|               | ``exclude``, ``only`` and ``licence`` |
-|               | supplied this translation:            |
+|               | ``exclude``, ``only``, ``licence``    |
+|               | and ``licence_inferred`` supplied     |
+|               | this translation:                     |
 |               | ``sources`` may list fewer.           |
 +---------------+---------------------------------------+
 | checks        | The names of the :ref:`checks         |
@@ -533,6 +554,11 @@ with a rebuild, or with units added through the :ref:`write API
 +-----------------+-------------------------------------------------+
 | licence         | Its SPDX licence expression, or null            |
 +-----------------+-------------------------------------------------+
+| licenceInferred | Whether its licence was inferred from its       |
+|                 | licence file's text, which the forge couldn't   |
+|                 | classify, rather than detected or set by hand:  |
+|                 | see :ref:`api#licences`                         |
++-----------------+-------------------------------------------------+
 | sourceLanguage  | The source language                             |
 +-----------------+-------------------------------------------------+
 | targetLanguages | The target languages it was imported for        |
@@ -558,6 +584,7 @@ with a rebuild, or with units added through the :ref:`write API
           "version": "51",
           "displayTitle": "GNOME 51",
           "licence": "GPL-2.0-or-later",
+          "licenceInferred": false,
           "sourceLanguage": "en",
           "targetLanguages": ["af", "ar", "de"],
           "units": 5000,

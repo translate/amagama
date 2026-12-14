@@ -88,12 +88,19 @@ class Block(object):
                  exclude=None, keep=None, languages=None, format=None, template=None,
                  exclude_ids=None, columns=None, header_row=None, xliff_states=None,
                  max_age_days=30, min_age_days=0, segment=False, weight=1, tags=None,
-                 mirror_lag_days=14, language_in_ids=False, checker=None, **settings):
+                 mirror_lag_days=14, language_in_ids=False, checker=None, licence_inferred=False,
+                 **settings):
         self.name = name
         self.title = title
         self.version = version
         self.source = source
         self.licence = licence
+        if not isinstance(licence_inferred, bool):
+            raise ValueError("licence_inferred must be true or false")
+        if licence_inferred and not licence:
+            raise ValueError("licence_inferred is for a block with a licence")
+        # Whether its licence was inferred from a licence file's text (#4053).
+        self.licence_inferred = licence_inferred
         self.fetcher = FETCHERS[source](settings)
         for key, value in (("files", files), ("exclude", exclude), ("keep", keep)):
             if value is not None and (not isinstance(value, list) or not value

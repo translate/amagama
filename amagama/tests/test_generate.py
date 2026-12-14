@@ -123,6 +123,62 @@ def test_with_added_languages():
         {"name": "c"}]
 
 
+def test_with_hand_licences():
+    """A licence set by hand is kept over an inferred one or none; one the
+    forge detected replaces it, and a new inference an old one (#4053)."""
+    inferred = {"licence": "GPL-3.0-only", "licence_inferred": True}
+    found = [
+        dict(name="detected", licence="MIT"),
+        dict(name="detected-over-hand", licence="MIT"),
+        dict(name="hand", title="Hand", files=["po/{lang}.po"], **inferred),
+        dict(name="hand-over-none", title="None"),
+        dict(name="checked", **inferred),
+        dict(name="inferred-again", licence="GPL-2.0-only", licence_inferred=True),
+        dict(name="inferred-before", title="Before"),
+        dict(name="unread", title="Unread", licence_unread=True),
+        dict(name="hand-unread", licence_unread=True),
+        dict(name="new", **inferred)]
+    previous = {"detected": dict(name="detected", **inferred),
+                "detected-over-hand": {"name": "detected-over-hand", "licence": "Apache-2.0"},
+                "hand": {"name": "hand", "licence": "GPL-3.0-or-later"},
+                "hand-over-none": {"name": "hand-over-none", "licence": "MIT"},
+                # Inferred, and the mark taken out once checked.
+                "checked": {"name": "checked", "licence": "GPL-3.0-only"},
+                "inferred-again": dict(name="inferred-again", **inferred),
+                "inferred-before": dict(name="inferred-before", **inferred),
+                "unread": dict(name="unread", **inferred),
+                "hand-unread": {"name": "hand-unread", "licence": "MIT"}}
+    assert generate.with_hand_licences(found, previous) == [
+        {"name": "detected", "licence": "MIT"},
+        {"name": "detected-over-hand", "licence": "MIT"},
+        # In its place, unmarked.
+        {"name": "hand", "title": "Hand", "files": ["po/{lang}.po"],
+         "licence": "GPL-3.0-or-later"},
+        {"name": "hand-over-none", "title": "None", "licence": "MIT"},
+        {"name": "checked", "licence": "GPL-3.0-only"},
+        {"name": "inferred-again", "licence": "GPL-2.0-only", "licence_inferred": True},
+        # The file read gives none now: it changed, and the old inference goes.
+        {"name": "inferred-before", "title": "Before"},
+        # The file couldn't be read: the old inference stays, marked.
+        {"name": "unread", "title": "Unread", "licence": "GPL-3.0-only",
+         "licence_inferred": True},
+        {"name": "hand-unread", "licence": "MIT"},
+        dict(name="new", **inferred)]
+    # Unread, with nothing before: just no licence.
+    assert generate.with_hand_licences([{"name": "x", "licence_unread": True}], {}) == [
+        {"name": "x"}]
+
+
+def test_unchanged_licence_inferred():
+    """A block whose licence is no longer, or now, inferred is checked again,
+    not kept as written."""
+    previous = {"w-app": {"name": "w-app", "title": "App", "url": "u", "files": ["po/{lang}.po"],
+                          "licence": "MIT", "licence_inferred": True}}
+    found = [{"name": "w-app", "title": "App", "source": "git", "url": "u",
+              "files": ["po/{lang}.po"], "licence": "MIT"}]
+    assert generate.unchanged(found, previous) == ([], found)
+
+
 def test_changes():
     found = [{"name": "tx-new"}, {"name": "tx-kept"}, {"name": "tx-off", "disabled": "duplicate"}]
     new, gone = generate.changes(found, {"tx-kept", "tx-off", "tx-gone", "tx-off2"},

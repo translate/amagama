@@ -797,8 +797,14 @@ A block of the file being regenerated that is ``disabled`` (see
 found again is kept as it was, so a block left out for a reason doesn't come
 back. A ``languages`` entry added by hand, for a code the block's repository
 doesn't map, is kept too; for a code both map, the regenerated mapping wins,
-and an entry upstream has dropped since stays until taken out by hand. This
-holds for every command that writes blocks.
+and an entry upstream has dropped since stays until taken out by hand. A
+``licence`` set by hand (without ``licence_inferred``) is kept over an
+inferred one or none; a licence the forge detected replaces it. An inferred
+licence is replaced by a new inference, and kept, still marked, only when
+the licence file couldn't be read this time. A licence file that is read
+but gives no licence now has changed since: the old inference is dropped,
+and the block is written without a licence. This holds for every command
+that writes blocks.
 
 To review a rerun, every command that writes blocks takes ``--report``, a
 Markdown file of the blocks new since the file was last written, those gone,
@@ -816,7 +822,10 @@ nothing, so merge or close it first. A maintainer reviews the branch and opens
 its pull request when it's ready; merging it closes the issue.
 In review, keep a new
 candidate, or reject it with ``disabled = "<reason>"``, which keeps it out of
-every later run. Changes to blocks already imported are the updater's to
+every later run. Check each licence marked ``licence_inferred = true``
+against the repository: correct it if need be and take the mark out, which
+makes it a licence set by hand, and set the licence of a candidate written
+without one. Changes to blocks already imported are the updater's to
 find (see :ref:`update <managing#update>`), not this. A command whose server is
 only unavailable for now exits with status 75: a Weblate instance or a GitHub
 API request still rate limited, or failing with a 5xx or a dropped connection,
@@ -901,8 +910,9 @@ committed (``crowdin``: "New Crowdin updates"); one without a configuration is
 counted, not made a block. Each
 repository's stats then select it: not archived or a fork, at least
 ``--min-stars`` stars (default 100), pushed since ``--pushed-since`` (default
-1 January of last year), and a licence GitHub detected, which becomes the
-block's. GitHub gives ``GPL-3.0`` and its like, which SPDX defines as
+1 January of last year), and a licence file. The licence GitHub detected
+becomes the block's, unless it couldn't classify the file (``NOASSERTION``,
+below). GitHub gives ``GPL-3.0`` and its like, which SPDX defines as
 ``GPL-3.0-only``, since a licence file doesn't say "or later". For these,
 the project's own top-level files are read while it's cloned
 (:file:`meson.build`, :file:`package.json`, :file:`pyproject.toml`,
@@ -914,6 +924,34 @@ version", or "version 3 or later" beside the licence's name. One saying
 ``GPL-3.0-only`` keeps it. A file that isn't text is left out; one that
 can't be fetched for now leaves the repository unread, so its blocks are kept
 as they were. A block found again keeps its name either way.
+
+A licence file GitHub couldn't classify (``NOASSERTION``: a GPL with an
+exception, or with the project's own notice or other licences added) is
+read, with one request for each such repository, and the licence is
+inferred from its text where it surely can be: the GPL, LGPL and AGPL by the title and dated version at
+the head of their text, MPL-2.0, Apache-2.0, EPL-2.0 and BSL-1.0 by theirs,
+and MIT, BSD-2-Clause, BSD-3-Clause, ISC, Zlib and the Unlicense by their
+grant and conditions. A GNU licence is ``-only`` unless the file says "or
+later" as above, outside the licence's own appendix on applying it. A file
+with several licences' texts gives none (but LGPL-3.0's beside the GPL-3.0
+it adds to), as does one with a clause that makes a licence another
+(BSD's advertising clause, the Commons Clause, a non-commercial licence).
+A file with no licence's text may be a notice: its
+``SPDX-License-Identifier`` lines, which must agree, or words naming the
+licence with its version where versions matter ("GNU General Public
+License version 2 or (at your option) any later version", ``GPLv2+``,
+"Apache License, Version 2.0", "MIT License"). "Or later" or ``+`` is
+``-or-later``, a plain version ``-only``, and licences one sentence offers
+as a choice ("GPLv2 or GPLv3") are an ``OR``. An exception that only
+grants a permission on top of the licence (linking with OpenSSL or
+independent modules, embedding a font) leaves the licence named, without a
+``WITH``, as it does beside a licence's text. A notice naming a licence
+without its version ("the GPL"), with other exceptions or added terms,
+terms that restrict ("may not be used for commercial purposes"), or other
+licences or parts licensed apart ("the icons are CC-BY") gives none.
+A block whose licence file gives none is written without a licence, for
+the reviewer to set; one with an inferred licence has
+``licence_inferred = true``.
 
 GitLab.com has no code search across projects, so ``--forge gitlab`` lists
 its public projects instead, most stars first down to ``--min-stars``, with a
@@ -933,7 +971,8 @@ its own, so ``linguas-gitlab`` would be rewritten by the GitHub run.
 A configuration kept deeper in a repository is missed. GitLab gives no push
 date, so ``--pushed-since`` goes by a project's last activity, issues
 included, and its licence key is taken as the SPDX id (``gpl-3.0`` as
-``GPL-3.0-only``). GitLab projects have fewer stars than GitHub's: about
+``GPL-3.0-only``); a licence file GitLab couldn't classify (``other``) is
+read and its licence inferred, as GitHub's are. GitLab projects have fewer stars than GitHub's: about
 2,000 public ones had 25 or more in November 2026; GitLab lists at most 50,000
 this way, so a lower ``--min-stars`` may stop short, and the report says so. Each project's listings
 and licence are kept in :file:`gitlab-discovery.json` in ``UPDATER_CACHE_DIR``

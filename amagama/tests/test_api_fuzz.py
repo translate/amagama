@@ -94,7 +94,8 @@ options = st.fixed_dictionaries({}, optional={
     'min_similarity': number, 'max_candidates': number,
     'style': st.sampled_from(["mozilla", "gnome", "kde", "openoffice", "nope"]) | text,
     'exclude': globs, 'only': globs, 'weight': globs, 'licence': globs,
-    'exclude_checks': globs, 'jsoncallback': text, 'source': text})
+    'exclude_checks': globs, 'jsoncallback': text, 'source': text,
+    'licence_inferred': st.sampled_from(["false", "no", "true", "Yes", " 0 ", ""]) | text})
 
 
 @examples

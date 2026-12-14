@@ -24,7 +24,7 @@ import urllib.parse
 from amagama.updater.fetchers import FetchError, run_tool
 from amagama.updater.filemask import compile_mask
 from amagama.updater.formats import keyed_template
-from amagama.licences import later_of, or_later
+from amagama.licences import UNREAD, Inferred, later_of, or_later
 from amagama.updater.generate import (Names, Pacer, check_block, clone, declared_licences, identity,
                                       matches, matching, normal_url, with_mirror)
 from amagama.updater.languages import normalise_language
@@ -114,7 +114,8 @@ def blocks(repositories, prefix, resolve, what, covered=(), names=None, pause=No
     sources-file settings; skipped adds repositories and the candidates (what)
     left out here. covered are repositories other blocks already import;
     names is the generate.Names the blocks take theirs from; licences maps
-    normal_url() to a repository's SPDX licence. mirrors maps a repository
+    normal_url() to a repository's SPDX licence, a licences.Inferred one
+    marking its blocks licence_inferred. mirrors maps a repository
     to a copy of it for resolve to read; the block is the repository's, and
     fetches from the copy if the repository is on a community host. Reads
     are spaced as Pacer.of(pause).
@@ -163,6 +164,8 @@ def blocks(repositories, prefix, resolve, what, covered=(), names=None, pause=No
                                      **settings), (mirrors or {}).get(url), exists=lambda url: False)
             if licence:
                 block["licence"] = licence
+                if isinstance(detected, Inferred):
+                    block["licence_inferred"] = True
             # A previous name is kept for the same files, or when nothing
             # else here reads the same.
             # As recorded before, too: under GitHub's -only, or its -or-later.
@@ -181,6 +184,9 @@ def blocks(repositories, prefix, resolve, what, covered=(), names=None, pause=No
             except ValueError as e:
                 skipped[what, "not a valid block: %s" % str(e).split(": ", 1)[-1]] += 1
                 continue
+            if detected is UNREAD:
+                # For generate.with_hand_licences(), which takes it out.
+                block["licence_unread"] = True
             names.take(unique)
             found.append(block)
     return found, dict(skipped)

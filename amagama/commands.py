@@ -979,7 +979,16 @@ def gitlab_stats(signal, prefix, min_stars, pushed_since, token, log, deadline=N
                 unread.add(generate.normal_url(project["web_url"]))
                 continue
             if lab.has_config(project, signal):
-                stats[project["web_url"]] = gitlab.repository(project, lab.licence_key(project))
+                licence_key = lab.licence_key(project)
+                inferred, licence_unread = None, False
+                if licence_key == gitlab.OTHER:
+                    try:
+                        inferred = lab.inferred_licence(project)
+                    except FetchError as e:
+                        log("Licence file of %s not read: %s" % (project["web_url"], e))
+                        licence_unread = True
+                stats[project["web_url"]] = gitlab.repository(project, licence_key, inferred,
+                                                              licence_unread)
             else:
                 key = ("repositories", "no %s configuration where it's looked for" % signal)
                 skipped[key] = skipped.get(key, 0) + 1
@@ -1027,7 +1036,8 @@ def write_generated(found, skipped, command, min_age_days, weight, tags, output,
     its reason; one not found again is kept as it was, so it doesn't come
     back enabled when it is. previous is the blocks as written before
     (generate.written()): a languages entry the generator didn't give, added
-    by hand, is kept. names is the generate.Names of the last run's
+    by hand, is kept, and so is a licence set by hand
+    (generate.with_hand_licences()). names is the generate.Names of the last run's
     blocks; report a Markdown file to write of what changed since then, with
     note, if given, under its first line. by_name writes the blocks sorted by
     name, the disabled ones too."""
@@ -1043,9 +1053,12 @@ def write_generated(found, skipped, command, min_age_days, weight, tags, output,
     if tags:
         defaults["tags"] = list(tags)
     disabled = disabled or {}
-    if previous or disabled:
-        # A disabled block's hand mapping too, so enabling it later keeps it.
-        found = generate.with_added_languages(found, dict(disabled, **(previous or {})))
+    # A disabled block's hand mapping and licence too, so enabling it later
+    # keeps them.
+    written = dict(disabled, **(previous or {}))
+    if written:
+        found = generate.with_added_languages(found, written)
+    found = generate.with_hand_licences(found, written)
     found, missing = generate.with_disabled(found, disabled)
     if by_name:
         found.sort(key=lambda block: block["name"])
@@ -1178,8 +1191,10 @@ def discover_sources(signal, min_stars, pushed_since, min_units, search_pause, s
     localisation configuration, for review.
 
     GitHub's code search finds them, with the token in GITHUB_TOKEN. Those not
-    archived or forks, with enough stars, pushed recently and with a licence,
-    are cloned without their files, mirrors then most stars first, and read.
+    archived or forks, with enough stars, pushed recently and with a licence
+    file, are cloned without their files, mirrors then most stars first, and
+    read. A licence the forge couldn't classify is inferred from the file's
+    text where it surely can be, and marked licence_inferred.
     A mirror's block is of the repository it copies. The repositories of the
     blocks being regenerated are read too, as code search misses some each
     run. Repositories that blocks in the sources file already import are left
@@ -1237,6 +1252,8 @@ def discover_sources(signal, min_stars, pushed_since, min_units, search_pause, s
             read = {generate.normal_url("https://github.com/" + name) for name in names}
             found_stats, skipped_before = discovery.stats(names, token), {}
         kept, skipped = discovery.select(found_stats, min_stars, pushed_since)
+        if forge == "github":
+            discovery.read_licences(kept, token, log=log)
         for key, count in skipped_before.items():
             skipped[key] = skipped.get(key, 0) + count
     except FetchError as e:
