@@ -763,6 +763,18 @@ url = "https://github.com/openSUSE/libstorage-ng"
 files = ["po/{lang}.po"]
 licence = "GPL-2.0-only"
 
+# Pidgin's po/ also holds libpurple's and Finch's strings. It is developed
+# in Mercurial and translated on Transifex, which discovery doesn't reach;
+# each release tarball carries every language (#4050).
+[[block]]
+name = "pidgin-{version}"
+title = "Pidgin"
+source = "archive"
+url = "https://downloads.sourceforge.net/project/pidgin/Pidgin/{version}/pidgin-{version}.tar.bz2"
+files = ["*/po/{lang}.po"]
+licence = "GPL-2.0-or-later"
+versions = ["2.14.14"]
+
 [[block]]
 name = "tuxpaint"
 title = "Tux Paint"

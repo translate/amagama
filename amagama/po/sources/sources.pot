@@ -196,6 +196,10 @@ msgid "libstorage-ng"
 msgstr ""
 
 #. The name of a project amaGama has translations from. Translate or transliterate it only where that's usual.
+msgid "Pidgin"
+msgstr ""
+
+#. The name of a project amaGama has translations from. Translate or transliterate it only where that's usual.
 msgid "Tux Paint"
 msgstr ""
 
