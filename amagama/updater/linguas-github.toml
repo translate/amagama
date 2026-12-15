@@ -1126,6 +1126,7 @@ licence = "MIT"
 
 [[block]]
 name = "linguas-gimp"
+disabled = "duplicates Damned Lies module gimp"
 title = "gimp"
 url = "https://gitlab.gnome.org/GNOME/gimp"
 mirror = "https://github.com/GNOME/gimp"
@@ -1144,6 +1145,7 @@ licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-glib"
+disabled = "duplicates Damned Lies module glib"
 title = "glib"
 url = "https://gitlab.gnome.org/GNOME/glib"
 mirror = "https://github.com/GNOME/glib"
@@ -1154,6 +1156,7 @@ licence_inferred = true
 
 [[block]]
 name = "linguas-gnome-boxes"
+disabled = "duplicates Damned Lies module gnome-boxes"
 title = "gnome-boxes"
 url = "https://gitlab.gnome.org/GNOME/gnome-boxes"
 mirror = "https://github.com/GNOME/gnome-boxes"
@@ -1194,6 +1197,7 @@ licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-gnome-music"
+disabled = "duplicates Damned Lies module gnome-music"
 title = "gnome-music"
 url = "https://gitlab.gnome.org/GNOME/gnome-music"
 mirror = "https://github.com/GNOME/gnome-music"
@@ -1359,6 +1363,7 @@ licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-gtk"
+disabled = "duplicates Damned Lies module gtk"
 title = "gtk"
 url = "https://gitlab.gnome.org/GNOME/gtk"
 mirror = "https://github.com/GNOME/gtk"
@@ -2092,6 +2097,7 @@ licence_inferred = true
 
 [[block]]
 name = "linguas-shotwell"
+disabled = "duplicates Damned Lies module shotwell"
 title = "shotwell"
 url = "https://gitlab.gnome.org/GNOME/shotwell"
 mirror = "https://github.com/GNOME/shotwell"
@@ -2101,7 +2107,7 @@ licence = "LGPL-2.1-or-later"
 licence_inferred = true
 
 [[block]]
-name = "linguas-simple-desktop"
+name = "linguas-simple-taskbar"
 title = "simple-desktop"
 url = "https://github.com/Sultech/simple-desktop"
 files = ["po/{lang}.po"]
@@ -2206,6 +2212,7 @@ licence = "GPL-3.0-only"
 
 [[block]]
 name = "linguas-sushi"
+disabled = "duplicates Damned Lies module sushi"
 title = "sushi"
 url = "https://gitlab.gnome.org/GNOME/sushi"
 mirror = "https://github.com/GNOME/sushi"

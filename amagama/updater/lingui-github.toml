@@ -514,7 +514,7 @@ sparse = ["src/locales/*/messages.po"]
 licence = "GPL-3.0-only"
 
 [[block]]
-name = "lingui-openknowledge"
+name = "lingui-open-knowledge"
 title = "openknowledge"
 url = "https://github.com/inkeep/openknowledge"
 files = ["packages/app/src/locales/{lang}/messages.po"]

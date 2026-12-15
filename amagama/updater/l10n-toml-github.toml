@@ -70,6 +70,7 @@ licence = "MPL-2.0"
 
 [[block]]
 name = "l10n-toml-firefox-strings"
+disabled = "duplicates Pontoon project Firefox for Android"
 title = "firefox"
 url = "https://github.com/mozilla-firefox/firefox"
 files = ["mobile/android/android-components/components/**/src/main/res/values-{lang}/strings.xml"]
@@ -79,6 +80,7 @@ template = "mobile/android/android-components/components/**/src/main/res/values/
 
 [[block]]
 name = "l10n-toml-firefox-strings-2"
+disabled = "duplicates Pontoon project Firefox for Android"
 title = "firefox"
 url = "https://github.com/mozilla-firefox/firefox"
 files = ["mobile/android/fenix/app/longfox/src/main/res/values-{lang}/strings.xml"]
@@ -88,6 +90,7 @@ template = "mobile/android/fenix/app/longfox/src/main/res/values/strings.xml"
 
 [[block]]
 name = "l10n-toml-firefox-strings-3"
+disabled = "duplicates Pontoon project Firefox for Android"
 title = "firefox"
 url = "https://github.com/mozilla-firefox/firefox"
 files = ["mobile/android/fenix/app/src/main/res/values-{lang}/strings.xml"]
@@ -97,6 +100,7 @@ template = "mobile/android/fenix/app/src/main/res/values/strings.xml"
 
 [[block]]
 name = "l10n-toml-firefox-strings-4"
+disabled = "duplicates Pontoon project Firefox for Android"
 title = "firefox"
 url = "https://github.com/mozilla-firefox/firefox"
 files = ["mobile/android/focus-android/app/src/main/res/values-{lang}/strings.xml"]
@@ -190,6 +194,7 @@ licence = "MPL-2.0"
 
 [[block]]
 name = "l10n-toml-waterfox-android-strings"
+disabled = "copy of Firefox for Android's translations (Pontoon)"
 title = "waterfox-android"
 url = "https://github.com/BrowserWorks/waterfox-android"
 files = ["mobile/android/android-components/components/**/src/main/res/values-{lang}/strings.xml"]
@@ -199,6 +204,7 @@ template = "mobile/android/android-components/components/**/src/main/res/values/
 
 [[block]]
 name = "l10n-toml-waterfox-android-strings-2"
+disabled = "copy of Firefox for Android's translations (Pontoon)"
 title = "waterfox-android"
 url = "https://github.com/BrowserWorks/waterfox-android"
 files = ["mobile/android/fenix/app/longfox/src/main/res/values-{lang}/strings.xml"]
@@ -208,6 +214,7 @@ template = "mobile/android/fenix/app/longfox/src/main/res/values/strings.xml"
 
 [[block]]
 name = "l10n-toml-waterfox-android-strings-3"
+disabled = "copy of Firefox for Android's translations (Pontoon)"
 title = "waterfox-android"
 url = "https://github.com/BrowserWorks/waterfox-android"
 files = ["mobile/android/fenix/app/src/main/res/values-{lang}/strings.xml"]
@@ -217,6 +224,7 @@ template = "mobile/android/fenix/app/src/main/res/values/strings.xml"
 
 [[block]]
 name = "l10n-toml-waterfox-android-strings-4"
+disabled = "copy of Firefox for Android's translations (Pontoon)"
 title = "waterfox-android"
 url = "https://github.com/BrowserWorks/waterfox-android"
 files = ["mobile/android/focus-android/app/src/main/res/values-{lang}/strings.xml"]
@@ -226,6 +234,7 @@ template = "mobile/android/focus-android/app/src/main/res/values/strings.xml"
 
 [[block]]
 name = "l10n-toml-waterfox-strings"
+disabled = "copy of Firefox for Android's translations (Pontoon)"
 title = "waterfox"
 url = "https://github.com/BrowserWorks/waterfox"
 files = ["mobile/android/android-components/components/**/src/main/res/values-{lang}/strings.xml"]
@@ -235,6 +244,7 @@ template = "mobile/android/android-components/components/**/src/main/res/values/
 
 [[block]]
 name = "l10n-toml-waterfox-strings-2"
+disabled = "copy of Firefox for Android's translations (Pontoon)"
 title = "waterfox"
 url = "https://github.com/BrowserWorks/waterfox"
 files = ["mobile/android/fenix/app/longfox/src/main/res/values-{lang}/strings.xml"]
@@ -244,6 +254,7 @@ template = "mobile/android/fenix/app/longfox/src/main/res/values/strings.xml"
 
 [[block]]
 name = "l10n-toml-waterfox-strings-3"
+disabled = "copy of Firefox for Android's translations (Pontoon)"
 title = "waterfox"
 url = "https://github.com/BrowserWorks/waterfox"
 files = ["mobile/android/fenix/app/src/main/res/values-{lang}/strings.xml"]
@@ -253,6 +264,7 @@ template = "mobile/android/fenix/app/src/main/res/values/strings.xml"
 
 [[block]]
 name = "l10n-toml-waterfox-strings-4"
+disabled = "copy of Firefox for Android's translations (Pontoon)"
 title = "waterfox"
 url = "https://github.com/BrowserWorks/waterfox"
 files = ["mobile/android/focus-android/app/src/main/res/values-{lang}/strings.xml"]
