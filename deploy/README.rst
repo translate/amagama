@@ -219,6 +219,25 @@ snapshot). After that, going back means fixing the cause and rebuilding.
 These run as the ``amagama`` user, with settings the web app can't read, since
 they need the database user that can write.
 
+To fetch or rebuild now, start the unit itself, so the run keeps its memory
+limit (``MemoryHigh``, which keeps the updater's page cache from crowding out
+uWSGI), nice level, idle I/O, the cache lock and the journal::
+
+    sudo systemctl start --no-block amagama-fetch
+    sudo systemctl start --no-block amagama-update
+    sudo journalctl -u amagama-update -f
+
+A command run directly gets none of that: a whole fetch run that way once
+peaked at 1.3 GB and swapped while the site was serving. A longer one-off
+command, such as ``check_units`` or ``update_stats`` below, gets the same
+limits from ``systemd-run``, and one that writes the cache (``fetch_sources
+--block``) takes its lock too::
+
+    sudo systemd-run --pipe --wait --uid=amagama -p MemoryHigh=512M -p Nice=10 \
+        -p IOSchedulingClass=idle --setenv=AMAGAMA_CONFIG=/srv/amagama/updater_settings.py \
+        flock --nonblock /srv/amagama/cache/.lock \
+        /srv/amagama/venv/bin/amagama-manage fetch_sources --block pidgin-2.14.14
+
 After the swap, an update computes the figures of the statistics page
 (``/stats/``) into ``/srv/amagama/cache/stats.json``, which the web app reads
 when it changes. ``amagama-stats.timer`` adds the lookups per day every night
@@ -228,7 +247,8 @@ the last rotated one, so ``amagama`` must be able to read them (``ls -l
 percentile time of the lookups answered with 200. To fill the page without waiting
 for a rebuild, and to count the older logs once::
 
-    sudo -u amagama env AMAGAMA_CONFIG=/srv/amagama/updater_settings.py \
+    sudo systemd-run --pipe --wait --uid=amagama -p MemoryHigh=512M -p Nice=10 \
+        -p IOSchedulingClass=idle --setenv=AMAGAMA_CONFIG=/srv/amagama/updater_settings.py \
         /srv/amagama/venv/bin/amagama-manage update_stats \
         --logs '/srv/amagama/logs/live-nginx.access.log*'
 
@@ -283,11 +303,15 @@ implementation needs the build packages; a server without them first runs::
 
     sudo apt install libpq-dev python3-dev build-essential
 
-Then::
+Then (reinstalling amaGama itself, ``-e``, refreshes its record of what it
+requires, or ``pip check`` still reports a dependency ``pyproject.toml`` no
+longer has)::
 
     sudo git -C /srv/amagama/amagama pull --ff-only
     sudo /srv/amagama/venv/bin/pip uninstall -y psycopg2 psycopg2-binary
     sudo /srv/amagama/venv/bin/pip install -r /srv/amagama/amagama/deploy/requirements.txt
+    sudo /srv/amagama/venv/bin/pip install --no-deps -e /srv/amagama/amagama
+    sudo /srv/amagama/venv/bin/pip check
     sudo /srv/amagama/venv/bin/python -c "from phply import phpparse; phpparse.make_parser()"
     cd /srv/amagama/amagama/deploy
     sudo install -m 644 uwsgi.ini /srv/amagama/
