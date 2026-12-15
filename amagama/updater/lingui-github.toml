@@ -36,6 +36,16 @@ sparse = ["src/renderer/locales/*/messages.po"]
 licence = "Apache-2.0"
 
 [[block]]
+name = "lingui-Hi.Events"
+title = "Hi.Events"
+url = "https://github.com/HiEventsDev/Hi.Events"
+files = ["frontend/src/locales/{lang}.po"]
+exclude = ["frontend/src/locales/en.po"]
+sparse = ["frontend/src/locales/*.po"]
+licence = "AGPL-3.0-only"
+licence_inferred = true
+
+[[block]]
 name = "lingui-Paradev"
 title = "Paradev"
 url = "https://github.com/ParadevAI/Paradev"
@@ -52,6 +62,15 @@ files = ["application/account/WebApp/emails/translations/locale/{lang}.po", "app
 exclude = ["application/account/WebApp/emails/translations/locale/en-US.po", "application/shared-webapp/ui/translations/locale/en-US.po"]
 sparse = ["application/account/WebApp/emails/translations/locale/*.po", "application/shared-webapp/ui/translations/locale/*.po"]
 licence = "MIT"
+
+[[block]]
+name = "lingui-Poracode"
+title = "Poracode"
+url = "https://github.com/Porabuild/Poracode"
+files = ["src/renderer/locales/{lang}/messages.po"]
+exclude = ["src/renderer/locales/en/messages.po"]
+sparse = ["src/renderer/locales/*/messages.po"]
+licence = "Apache-2.0"
 
 [[block]]
 name = "lingui-Suwayomi-WebUI"
@@ -138,6 +157,14 @@ sparse = ["src/locales/*.po"]
 licence = "AGPL-3.0-only"
 
 [[block]]
+name = "lingui-atproto"
+title = "atproto"
+url = "https://github.com/bluesky-social/atproto"
+files = ["packages/oauth/oauth-provider-ui/src/locales/{lang}/messages.po"]
+exclude = ["packages/oauth/oauth-provider-ui/src/locales/en/messages.po"]
+sparse = ["packages/oauth/oauth-provider-ui/src/locales/*/messages.po"]
+
+[[block]]
 name = "lingui-beszel"
 title = "beszel"
 url = "https://github.com/henrygd/beszel"
@@ -154,6 +181,26 @@ files = ["packages/core/src/locales/{lang}/messages.po"]
 exclude = ["packages/core/src/locales/en/messages.po"]
 sparse = ["packages/core/src/locales/*/messages.po"]
 licence = "GPL-3.0-only"
+
+[[block]]
+name = "lingui-bytechef"
+title = "bytechef"
+url = "https://github.com/bytechefhq/bytechef"
+files = ["client/src/locales/{lang}/messages.po"]
+exclude = ["client/src/locales/en/messages.po"]
+sparse = ["client/src/locales/*/messages.po"]
+licence = "Apache-2.0"
+licence_inferred = true
+
+[[block]]
+name = "lingui-carbon"
+title = "carbon"
+url = "https://github.com/crbnos/carbon"
+files = ["packages/locale/locales/{lang}/erp.po", "packages/locale/locales/{lang}/mes.po"]
+exclude = ["packages/locale/locales/en/erp.po", "packages/locale/locales/en/mes.po"]
+sparse = ["packages/locale/locales/*/erp.po", "packages/locale/locales/*/mes.po"]
+licence = "AGPL-3.0-only"
+licence_inferred = true
 
 [[block]]
 name = "lingui-claude-code-viewer-locales"
@@ -278,6 +325,14 @@ sparse = ["packages/client/components/i18n/catalogs/*/messages.po"]
 licence = "AGPL-3.0-only"
 
 [[block]]
+name = "lingui-gmx-interface"
+title = "gmx-interface"
+url = "https://github.com/gmx-io/gmx-interface"
+files = ["src/locales/{lang}/messages.po"]
+exclude = ["src/locales/en/messages.po"]
+sparse = ["src/locales/*/messages.po"]
+
+[[block]]
 name = "lingui-hackerspub"
 title = "hackerspub"
 url = "https://github.com/hackers-pub/hackerspub"
@@ -312,6 +367,24 @@ files = ["src/locales/{lang}.po"]
 exclude = ["src/locales/en.po"]
 sparse = ["src/locales/*.po"]
 licence = "MIT"
+
+[[block]]
+name = "lingui-inbox-zero"
+title = "inbox-zero"
+url = "https://github.com/elie222/inbox-zero"
+files = ["apps/web/locales/{lang}/landing.po", "apps/web/locales/{lang}/messages.po"]
+exclude = ["apps/web/locales/en/landing.po", "apps/web/locales/en/messages.po"]
+sparse = ["apps/web/locales/*/landing.po", "apps/web/locales/*/messages.po"]
+licence = "AGPL-3.0-only"
+licence_inferred = true
+
+[[block]]
+name = "lingui-internet-identity"
+title = "internet-identity"
+url = "https://github.com/dfinity/internet-identity"
+files = ["src/frontend/src/lib/locales/{lang}.po"]
+exclude = ["src/frontend/src/lib/locales/en.po"]
+sparse = ["src/frontend/src/lib/locales/*.po"]
 
 [[block]]
 name = "lingui-jobseek"
@@ -380,6 +453,14 @@ sparse = ["src/locales/*/messages.po"]
 licence = "Apache-2.0"
 
 [[block]]
+name = "lingui-manabrew"
+title = "manabrew"
+url = "https://github.com/witchesofthehill/manabrew"
+files = ["src/i18n/locales/{lang}/messages.po"]
+exclude = ["src/i18n/locales/en/messages.po"]
+sparse = ["src/i18n/locales/*/messages.po"]
+
+[[block]]
 name = "lingui-meru"
 title = "meru"
 url = "https://github.com/zoidsh/meru"
@@ -407,6 +488,14 @@ sparse = ["packages/intl/locale/*.po"]
 licence = "GPL-3.0-or-later"
 
 [[block]]
+name = "lingui-notifuse"
+title = "notifuse"
+url = "https://github.com/Notifuse/notifuse"
+files = ["console/src/i18n/locales/{lang}.po"]
+exclude = ["console/src/i18n/locales/en.po"]
+sparse = ["console/src/i18n/locales/*.po"]
+
+[[block]]
 name = "lingui-nouns-monorepo"
 title = "nouns-monorepo"
 url = "https://github.com/nounsDAO/nouns-monorepo"
@@ -425,9 +514,9 @@ sparse = ["src/locales/*/messages.po"]
 licence = "GPL-3.0-only"
 
 [[block]]
-name = "lingui-open-knowledge"
-title = "open-knowledge"
-url = "https://github.com/inkeep/open-knowledge"
+name = "lingui-openknowledge"
+title = "openknowledge"
+url = "https://github.com/inkeep/openknowledge"
 files = ["packages/app/src/locales/{lang}/messages.po"]
 exclude = ["packages/app/src/locales/en/messages.po"]
 sparse = ["packages/app/src/locales/*/messages.po"]
@@ -450,6 +539,14 @@ files = ["examples/nextjs-i18n-lingui/locales/{lang}/messages.po"]
 exclude = ["examples/nextjs-i18n-lingui/locales/en/messages.po"]
 sparse = ["examples/nextjs-i18n-lingui/locales/*/messages.po"]
 licence = "MIT"
+
+[[block]]
+name = "lingui-quiver-launcher"
+title = "quiver-launcher"
+url = "https://github.com/QuiverLauncher/quiver-launcher"
+files = ["packages/i18n/locales/{lang}.po"]
+exclude = ["packages/i18n/locales/en.po"]
+sparse = ["packages/i18n/locales/*.po"]
 
 [[block]]
 name = "lingui-rakazo"
@@ -495,6 +592,15 @@ files = ["rust-srec/frontend/src/locales/{lang}/messages.po"]
 exclude = ["rust-srec/frontend/src/locales/en/messages.po"]
 sparse = ["rust-srec/frontend/src/locales/*/messages.po"]
 licence = "Apache-2.0"
+
+[[block]]
+name = "lingui-social-app"
+title = "social-app"
+url = "https://github.com/bluesky-social/social-app"
+files = ["src/locale/locales/{lang}/messages.po"]
+exclude = ["src/locale/locales/en/messages.po"]
+sparse = ["src/locale/locales/*/messages.po"]
+licence = "MIT"
 
 [[block]]
 name = "lingui-subtitle-translator-electron"
@@ -550,3 +656,13 @@ files = ["src/locales/{lang}.po"]
 exclude = ["src/locales/en.po"]
 sparse = ["src/locales/*.po"]
 licence = "GPL-3.0-only"
+
+[[block]]
+name = "lingui-vendure"
+title = "vendure"
+url = "https://github.com/vendurehq/vendure"
+files = ["packages/dashboard/src/i18n/locales/{lang}.po", "packages/dev-server/test-plugins/reviews/dashboard/i18n/{lang}.po"]
+exclude = ["packages/dashboard/src/i18n/locales/en.po", "packages/dev-server/test-plugins/reviews/dashboard/i18n/en.po"]
+sparse = ["packages/dashboard/src/i18n/locales/*.po", "packages/dev-server/test-plugins/reviews/dashboard/i18n/*.po"]
+licence = "GPL-3.0-or-later"
+licence_inferred = true

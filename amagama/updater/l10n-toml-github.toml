@@ -18,6 +18,24 @@ template = "gui/public/i18n/en/*.ftl"
 licence = "Apache-2.0"
 
 [[block]]
+name = "l10n-toml-ankicode-core"
+title = "ankicode"
+url = "https://github.com/daveight/ankicode"
+files = ["ftl/core-repo/core/{lang}/*.ftl"]
+sparse = ["ftl/core-repo/core/*/*.ftl", "ftl/core-repo/core/templates/*.ftl"]
+format = "fluent"
+template = "ftl/core-repo/core/templates/*.ftl"
+
+[[block]]
+name = "l10n-toml-ankicode-desktop"
+title = "ankicode"
+url = "https://github.com/daveight/ankicode"
+files = ["ftl/qt-repo/desktop/{lang}/*.ftl"]
+sparse = ["ftl/qt-repo/desktop/*/*.ftl", "ftl/qt-repo/desktop/templates/*.ftl"]
+format = "fluent"
+template = "ftl/qt-repo/desktop/templates/*.ftl"
+
+[[block]]
 name = "l10n-toml-blurts-server-locales"
 disabled = "duplicates Pontoon project Mozilla Monitor Website"
 title = "blurts-server"
@@ -49,6 +67,42 @@ sparse = ["web/locales/spontaneous-speech/*/**/*.ftl", "web/locales/spontaneous-
 format = "fluent"
 template = "web/locales/spontaneous-speech/en/**/*.ftl"
 licence = "MPL-2.0"
+
+[[block]]
+name = "l10n-toml-firefox-strings"
+title = "firefox"
+url = "https://github.com/mozilla-firefox/firefox"
+files = ["mobile/android/android-components/components/**/src/main/res/values-{lang}/strings.xml"]
+sparse = ["mobile/android/android-components/components/**/src/main/res/values-*/strings.xml", "mobile/android/android-components/components/**/src/main/res/values/strings.xml"]
+format = "android"
+template = "mobile/android/android-components/components/**/src/main/res/values/strings.xml"
+
+[[block]]
+name = "l10n-toml-firefox-strings-2"
+title = "firefox"
+url = "https://github.com/mozilla-firefox/firefox"
+files = ["mobile/android/fenix/app/longfox/src/main/res/values-{lang}/strings.xml"]
+sparse = ["mobile/android/fenix/app/longfox/src/main/res/values-*/strings.xml", "mobile/android/fenix/app/longfox/src/main/res/values/strings.xml"]
+format = "android"
+template = "mobile/android/fenix/app/longfox/src/main/res/values/strings.xml"
+
+[[block]]
+name = "l10n-toml-firefox-strings-3"
+title = "firefox"
+url = "https://github.com/mozilla-firefox/firefox"
+files = ["mobile/android/fenix/app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["mobile/android/fenix/app/src/main/res/values-*/strings.xml", "mobile/android/fenix/app/src/main/res/values/strings.xml"]
+format = "android"
+template = "mobile/android/fenix/app/src/main/res/values/strings.xml"
+
+[[block]]
+name = "l10n-toml-firefox-strings-4"
+title = "firefox"
+url = "https://github.com/mozilla-firefox/firefox"
+files = ["mobile/android/focus-android/app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["mobile/android/focus-android/app/src/main/res/values-*/strings.xml", "mobile/android/focus-android/app/src/main/res/values/strings.xml"]
+format = "android"
+template = "mobile/android/focus-android/app/src/main/res/values/strings.xml"
 
 [[block]]
 name = "l10n-toml-gateway-main"
@@ -133,3 +187,75 @@ sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/stri
 format = "android"
 template = "app/src/main/res/values/strings.xml"
 licence = "MPL-2.0"
+
+[[block]]
+name = "l10n-toml-waterfox-android-strings"
+title = "waterfox-android"
+url = "https://github.com/BrowserWorks/waterfox-android"
+files = ["mobile/android/android-components/components/**/src/main/res/values-{lang}/strings.xml"]
+sparse = ["mobile/android/android-components/components/**/src/main/res/values-*/strings.xml", "mobile/android/android-components/components/**/src/main/res/values/strings.xml"]
+format = "android"
+template = "mobile/android/android-components/components/**/src/main/res/values/strings.xml"
+
+[[block]]
+name = "l10n-toml-waterfox-android-strings-2"
+title = "waterfox-android"
+url = "https://github.com/BrowserWorks/waterfox-android"
+files = ["mobile/android/fenix/app/longfox/src/main/res/values-{lang}/strings.xml"]
+sparse = ["mobile/android/fenix/app/longfox/src/main/res/values-*/strings.xml", "mobile/android/fenix/app/longfox/src/main/res/values/strings.xml"]
+format = "android"
+template = "mobile/android/fenix/app/longfox/src/main/res/values/strings.xml"
+
+[[block]]
+name = "l10n-toml-waterfox-android-strings-3"
+title = "waterfox-android"
+url = "https://github.com/BrowserWorks/waterfox-android"
+files = ["mobile/android/fenix/app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["mobile/android/fenix/app/src/main/res/values-*/strings.xml", "mobile/android/fenix/app/src/main/res/values/strings.xml"]
+format = "android"
+template = "mobile/android/fenix/app/src/main/res/values/strings.xml"
+
+[[block]]
+name = "l10n-toml-waterfox-android-strings-4"
+title = "waterfox-android"
+url = "https://github.com/BrowserWorks/waterfox-android"
+files = ["mobile/android/focus-android/app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["mobile/android/focus-android/app/src/main/res/values-*/strings.xml", "mobile/android/focus-android/app/src/main/res/values/strings.xml"]
+format = "android"
+template = "mobile/android/focus-android/app/src/main/res/values/strings.xml"
+
+[[block]]
+name = "l10n-toml-waterfox-strings"
+title = "waterfox"
+url = "https://github.com/BrowserWorks/waterfox"
+files = ["mobile/android/android-components/components/**/src/main/res/values-{lang}/strings.xml"]
+sparse = ["mobile/android/android-components/components/**/src/main/res/values-*/strings.xml", "mobile/android/android-components/components/**/src/main/res/values/strings.xml"]
+format = "android"
+template = "mobile/android/android-components/components/**/src/main/res/values/strings.xml"
+
+[[block]]
+name = "l10n-toml-waterfox-strings-2"
+title = "waterfox"
+url = "https://github.com/BrowserWorks/waterfox"
+files = ["mobile/android/fenix/app/longfox/src/main/res/values-{lang}/strings.xml"]
+sparse = ["mobile/android/fenix/app/longfox/src/main/res/values-*/strings.xml", "mobile/android/fenix/app/longfox/src/main/res/values/strings.xml"]
+format = "android"
+template = "mobile/android/fenix/app/longfox/src/main/res/values/strings.xml"
+
+[[block]]
+name = "l10n-toml-waterfox-strings-3"
+title = "waterfox"
+url = "https://github.com/BrowserWorks/waterfox"
+files = ["mobile/android/fenix/app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["mobile/android/fenix/app/src/main/res/values-*/strings.xml", "mobile/android/fenix/app/src/main/res/values/strings.xml"]
+format = "android"
+template = "mobile/android/fenix/app/src/main/res/values/strings.xml"
+
+[[block]]
+name = "l10n-toml-waterfox-strings-4"
+title = "waterfox"
+url = "https://github.com/BrowserWorks/waterfox"
+files = ["mobile/android/focus-android/app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["mobile/android/focus-android/app/src/main/res/values-*/strings.xml", "mobile/android/focus-android/app/src/main/res/values/strings.xml"]
+format = "android"
+template = "mobile/android/focus-android/app/src/main/res/values/strings.xml"

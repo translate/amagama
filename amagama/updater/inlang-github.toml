@@ -58,6 +58,15 @@ template = "messages/en.json"
 licence = "GPL-3.0-or-later"
 
 [[block]]
+name = "inlang-HealthLog-messages"
+title = "HealthLog"
+url = "https://github.com/MBombeck/HealthLog"
+files = ["messages/{lang}.json"]
+sparse = ["messages/*.json", "messages/en.json"]
+format = "json"
+template = "messages/en.json"
+
+[[block]]
 name = "inlang-QuickOutline-messages"
 title = "QuickOutline"
 url = "https://github.com/ririv/QuickOutline"
@@ -66,6 +75,15 @@ sparse = ["messages/*.json", "messages/en.json"]
 format = "json"
 template = "messages/en.json"
 licence = "AGPL-3.0-only"
+
+[[block]]
+name = "inlang-SveltyCMS-messages"
+title = "SveltyCMS"
+url = "https://github.com/SveltyCMS/SveltyCMS"
+files = ["src/messages/{lang}.json"]
+sparse = ["src/messages/*.json", "src/messages/en.json"]
+format = "json"
+template = "src/messages/en.json"
 
 [[block]]
 name = "inlang-TextGO-messages"
@@ -168,6 +186,15 @@ template = "locales/en.json"
 licence = "MIT"
 
 [[block]]
+name = "inlang-dockhand-messages"
+title = "dockhand"
+url = "https://github.com/Finsys/dockhand"
+files = ["src/lib/i18n/messages/{lang}.json"]
+sparse = ["src/lib/i18n/messages/*.json", "src/lib/i18n/messages/en.json"]
+format = "json"
+template = "src/lib/i18n/messages/en.json"
+
+[[block]]
 name = "inlang-excaliself-messages"
 title = "excaliself"
 url = "https://github.com/maciekzygmunt/excaliself"
@@ -206,6 +233,17 @@ sparse = ["messages/*.json", "messages/en.json"]
 format = "json"
 template = "messages/en.json"
 licence = "AGPL-3.0-only"
+
+[[block]]
+name = "inlang-hiddify-app-translations"
+title = "hiddify-app"
+url = "https://github.com/hiddify/hiddify-app"
+files = ["assets/translations/{lang}.i18n.json"]
+sparse = ["assets/translations/*.i18n.json", "assets/translations/en.i18n.json"]
+format = "json"
+template = "assets/translations/en.i18n.json"
+licence = "GPL-3.0-only"
+licence_inferred = true
 
 [[block]]
 name = "inlang-hollama-messages"
@@ -306,6 +344,50 @@ sparse = ["content/data/i18n/*.json", "content/data/i18n/en.json"]
 format = "json"
 template = "content/data/i18n/en.json"
 licence = "MPL-2.0"
+
+[[block]]
+name = "inlang-pob-redux-messages"
+title = "pob-redux"
+url = "https://github.com/pobredux/pob-redux"
+files = ["messages/{lang}.json"]
+sparse = ["messages/*.json", "messages/en.json"]
+format = "json"
+template = "messages/en.json"
+licence = "MIT"
+licence_inferred = true
+
+[[block]]
+name = "inlang-pob-redux-messages-2"
+title = "pob-redux"
+url = "https://github.com/pobredux/pob-redux"
+files = ["plugins/atlas/messages/{lang}.json"]
+sparse = ["plugins/atlas/messages/*.json", "plugins/atlas/messages/en.json"]
+format = "json"
+template = "plugins/atlas/messages/en.json"
+licence = "MIT"
+licence_inferred = true
+
+[[block]]
+name = "inlang-pob-redux-messages-3"
+title = "pob-redux"
+url = "https://github.com/pobredux/pob-redux"
+files = ["plugins/loot-filter/messages/{lang}.json"]
+sparse = ["plugins/loot-filter/messages/*.json", "plugins/loot-filter/messages/en.json"]
+format = "json"
+template = "plugins/loot-filter/messages/en.json"
+licence = "MIT"
+licence_inferred = true
+
+[[block]]
+name = "inlang-pob-redux-pob"
+title = "pob-redux"
+url = "https://github.com/pobredux/pob-redux"
+files = ["messages/pob/{lang}.json"]
+sparse = ["messages/pob/*.json", "messages/pob/en.json"]
+format = "json"
+template = "messages/pob/en.json"
+licence = "MIT"
+licence_inferred = true
 
 [[block]]
 name = "inlang-pocket-sync-locales"
