@@ -731,6 +731,23 @@ url = "https://github.com/yast/yast-translations"
 files = ["po/*/{lang}.po"]
 licence = "GPL-2.0-only"
 
+# YaST's modules before 2016, which yast-translations has dropped: SCPM,
+# AppArmor's old tools, the boot loader and LDAP ones. openSUSE 11.4's
+# packages, one per language, from GWDG's archive of discontinued releases;
+# frozen, weighted like the other old releases (#4072).
+[[block]]
+name = "yast-11.4"
+title = "YaST"
+version = "11.4"
+source = "tarballs"
+url = "https://ftp5.gwdg.de/pub/opensuse/discontinued/distribution/11.4/repo/oss/suse/noarch/yast2-trans-{name}-2.19.0-31.34.1.noarch.rpm"
+names = ["af", "ar", "ast", "bg", "bn", "bs", "ca", "cs", "cy", "da", "de", "el", "en_GB", "es", "et", "fa", "fi", "fr", "gl", "gu", "hi", "hr", "hu", "id", "it", "ja", "jv", "ka", "km", "kn", "ko", "ku", "lo", "lt", "mk", "mr", "nb", "nds", "nl", "pa", "pl", "pt_BR", "pt", "ro", "ru", "si", "sk", "sl", "sr", "sv", "sw", "ta", "tg", "th", "tr", "uk", "vi", "wa", "xh", "zh_CN", "zh_TW", "zu"]
+files = ["**/*.mo"]
+licence = "GPL-2.0-only"
+max_age_days = 0
+weight = 0.8
+pause = 2
+
 [[block]]
 name = "zypper"
 title = "zypper"
