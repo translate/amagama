@@ -767,6 +767,22 @@ url = "https://github.com/openSUSE/libstorage-ng"
 files = ["po/{lang}.po"]
 licence = "GPL-2.0-only"
 
+# GCompris's GTK version, before its rewrite in Qt changed its strings;
+# its South African translations are the same from 9.6.1 to 13.11. Its
+# COPYING is GPL-2.0's text, its sources' headers GPL-3.0 or later. Frozen,
+# weighted like the legacy snapshots (#4065).
+[[block]]
+name = "gcompris-13.11"
+title = "GCompris"
+version = "13.11"
+source = "git"
+min_age_days = 7
+url = "https://gitlab.gnome.org/Archive/gcompris.git"
+ref = "GCOMPRIS_13_11"
+files = ["po/{lang}.po"]
+licence = "GPL-3.0-or-later"
+weight = 0.8
+
 # Pidgin's po/ also holds libpurple's and Finch's strings. It is developed
 # in Mercurial and translated on Transifex, which discovery doesn't reach;
 # each release tarball carries every language (#4050).
@@ -796,6 +812,7 @@ name = "tuxpaint-0.9.22"
 title = "Tux Paint"
 version = "0.9.22"
 source = "git"
+min_age_days = 7
 url = "https://git.code.sf.net/p/tuxpaint/tuxpaint"
 ref = "tuxpaint-0_9_22-2014-08-23"
 files = ["src/po/{lang}.po"]

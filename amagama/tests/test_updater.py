@@ -455,9 +455,18 @@ class TestSourcesFile(object):
         """Tux Paint 0.9.22's translations, frozen at its release tag (#4062)."""
         blocks = {block.name: block for block in load_sources()}
         old = blocks["tuxpaint-0.9.22"]
-        assert (old.fetcher.settings["ref"], old.weight, old.licence, old.display_title) == (
-            "tuxpaint-0_9_22-2014-08-23", 0.8, "GPL-2.0-or-later", "Tux Paint 0.9.22")
+        assert (old.fetcher.settings["ref"], old.weight, old.licence, old.display_title,
+                old.min_age_days) == (
+            "tuxpaint-0_9_22-2014-08-23", 0.8, "GPL-2.0-or-later", "Tux Paint 0.9.22", 7)
         assert old.fetcher.settings["sparse"] == ["src/po/*.po"]
+
+    def test_gcompris_gtk(self):
+        """GCompris's GTK translations, frozen at 13.11's tag (#4065)."""
+        block = {block.name: block for block in load_sources()}["gcompris-13.11"]
+        assert (block.fetcher.settings["url"], block.fetcher.settings["ref"], block.weight,
+                block.licence, block.fetcher.settings["sparse"], block.min_age_days) == (
+            "https://gitlab.gnome.org/Archive/gcompris.git", "GCOMPRIS_13_11", 0.8,
+            "GPL-3.0-or-later", ["po/*.po"], 7)
 
     def test_retroarch_languages(self):
         """RetroArch's store texts name Chinese chs and cht and Valencian val,
@@ -488,7 +497,7 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 4777
+        assert len(blocks) == 4778
         ubuntu = {block.name: block for block in blocks if block.name.startswith("ubuntu-")}
         lucid, noble = ubuntu["ubuntu-10.04"], ubuntu["ubuntu-24.04"]
         # GNOME 2.14's and 2.22's too, set up as 10.04 is (#4064).
