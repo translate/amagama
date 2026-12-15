@@ -784,6 +784,20 @@ url = "https://git.code.sf.net/p/tuxpaint/tuxpaint"
 files = ["src/po/{lang}.po", "brushes-po/tuxpaint-brushes-{lang}.po"]
 licence = "GPL-2.0-or-later"
 
+# Tux Paint 0.9.22 (2014), the release with most of the translations since
+# reworded or dropped that Legacy OSS holds without a source; frozen,
+# weighted like the legacy snapshots (#4062).
+[[block]]
+name = "tuxpaint-0.9.22"
+title = "Tux Paint"
+version = "0.9.22"
+source = "git"
+url = "https://git.code.sf.net/p/tuxpaint/tuxpaint"
+ref = "tuxpaint-0_9_22-2014-08-23"
+files = ["src/po/{lang}.po"]
+licence = "GPL-2.0-or-later"
+weight = 0.8
+
 [[block]]
 name = "tuxpaint-config"
 title = "Tux Paint Config"

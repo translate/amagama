@@ -451,6 +451,14 @@ class TestSourcesFile(object):
         assert not any("demo" in pattern for b in blocks.values()
                        for pattern in b.fetcher.settings["sparse"])
 
+    def test_tuxpaint_0_9_22(self):
+        """Tux Paint 0.9.22's translations, frozen at its release tag (#4062)."""
+        blocks = {block.name: block for block in load_sources()}
+        old = blocks["tuxpaint-0.9.22"]
+        assert (old.fetcher.settings["ref"], old.weight, old.licence, old.display_title) == (
+            "tuxpaint-0_9_22-2014-08-23", 0.8, "GPL-2.0-or-later", "Tux Paint 0.9.22")
+        assert old.fetcher.settings["sparse"] == ["src/po/*.po"]
+
     def test_retroarch_languages(self):
         """RetroArch's store texts name Chinese chs and cht and Valencian val,
         a retired code and other languages' (#4030); its vn reads as Vietnamese
@@ -480,7 +488,7 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 4774
+        assert len(blocks) == 4775
         ubuntu = {block.name: block for block in blocks if block.name.startswith("ubuntu-")}
         lucid, noble = ubuntu["ubuntu-10.04"], ubuntu["ubuntu-24.04"]
         # GNOME 2.30's translations, every domain, frozen (#4048).
