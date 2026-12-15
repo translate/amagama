@@ -110,6 +110,20 @@ def test_resources_type_ts():
         ("res/translations/mixxx_{lang}.ts", "ts")]
 
 
+def test_resources_android_type_compose():
+    """Transifex has no Compose type: an ANDROID one on Compose's resources
+    is Compose's (#4074)."""
+    found, skipped = transifex.resources(
+        "[p.compose]\nfile_filter = shared/composeResources/values-<lang>/strings.xml\n"
+        "source_file = shared/composeResources/values/strings.xml\nsource_lang = en\n"
+        "type = ANDROID\n"
+        "[p.android]\nfile_filter = app/res/values-<lang>/strings.xml\n"
+        "source_file = app/res/values/strings.xml\nsource_lang = en\ntype = ANDROID\n")
+    assert skipped == {} and [(r["mask"], r["format"]) for r in found] == [
+        ("shared/composeResources/values-{lang}/strings.xml", "cmp-resource"),
+        ("app/res/values-{lang}/strings.xml", "aresource")]
+
+
 def test_resources_unreadable():
     assert transifex.resources("file_filter = <lang>.po") == ([], {"unreadable .tx/config": 1})
 

@@ -111,6 +111,22 @@ def test_files_type_and_base_path():
         "client/app/i18n/{lang}.txt", "json", "client/app/i18n/en.txt")
 
 
+def test_files_android_type_compose():
+    """Crowdin has no Compose type: an Android one on Compose's resources
+    is Compose's (#4074)."""
+    config = ("files:\n"
+              "  - source: /common/src/commonMain/composeResources/values/*.xml\n"
+              "    translation: /common/src/commonMain/composeResources/values-%android_code%/"
+              "%original_file_name%\n    type: android\n"
+              "  - source: /app/src/main/res/values/strings.xml\n"
+              "    translation: /app/src/main/res/values-%android_code%/strings.xml\n"
+              "    type: android\n")
+    found, _ = crowdin.files(config)
+    assert [(f["mask"], f["format"]) for f in found] == [
+        ("common/src/commonMain/composeResources/values-{lang}/*.xml", "compose"),
+        ("app/src/main/res/values-{lang}/strings.xml", "android")]
+
+
 def test_configs():
     assert crowdin.configs(["crowdin.yml", "a/crowdin.yaml", ".crowdin.yml", "a/.crowdin.yml",
                             "vendor/x/crowdin.yml", "crowdin.yml.bak", "mycrowdin.yml"]) == [

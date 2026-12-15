@@ -92,6 +92,10 @@ def _format(source, given, xml=None):
     read = (xml or {}).get(source)
     if given:
         found = TYPES.get(str(given).lower())
+        # Crowdin has no Compose type: projects give theirs as Android's
+        # (#4074).
+        if found == "android" and repositories.format_of(source) == "compose":
+            found = "compose"
     elif source.lower().endswith(".ts"):
         # Read from the repository: Qt's, or TypeScript.
         return (xml or {}).get(source, "ts")

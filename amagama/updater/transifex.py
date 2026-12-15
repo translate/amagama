@@ -122,6 +122,11 @@ def resources(text, directory=""):
         else:
             weblate_format = TYPES[file_type]
             source = _path(directory, setting("source_file")) if setting("source_file") else None
+            # Transifex has no Compose type: projects give theirs as
+            # Android's (#4074).
+            if weblate_format == "aresource" and repositories.format_of(
+                    source or file_filter.replace("<lang>", "x")) == "compose":
+                weblate_format = "cmp-resource"
             monolingual = is_monolingual(FORMATS[weblate_format] or "po")
             if monolingual and not source:
                 skip("monolingual without a source_file")

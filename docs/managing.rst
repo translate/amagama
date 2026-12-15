@@ -844,8 +844,10 @@ translated on Transifex, to review before including them. It clones each
 repository's default branch without its files, reads every
 :file:`.tx/config` in it, and turns its resources into ``git`` blocks:
 ``file_filter`` gives the files (``<lang>`` is the language), ``source_file``
-the template of a monolingual format, ``type`` the format, and ``lang_map``
-the block's ``languages``. The repositories come as arguments, or one per
+the template of a monolingual format, ``type`` the format (Transifex has no
+Compose Multiplatform type, so ``ANDROID`` on files under
+:file:`composeResources/` is Compose's), and ``lang_map`` the block's
+``languages``. The repositories come as arguments, or one per
 line from ``--from-file``:
 
 .. code-block:: console
@@ -1020,7 +1022,9 @@ the language, and ``%original_file_name%``, ``%file_name%``,
 monolingual source is the template. ``languages_mapping`` gives the block's
 ``languages``; ``type``, else the extension, the format: an :file:`.xml`
 source outside a :file:`values*/` directory is Android's string resources
-if the first of its files has ``<resources>`` as its root. Bilingual files of a
+if the first of its files has ``<resources>`` as its root. Crowdin has no
+Compose Multiplatform type, so an Android one on a source under
+:file:`composeResources/` is Compose's. Bilingual files of a
 repository share a block, and a monolingual file has its own. Crowdin keeps a
 project's source language, not :file:`crowdin.yml`: a source its
 ``translation`` pattern matches is in the language it gives
