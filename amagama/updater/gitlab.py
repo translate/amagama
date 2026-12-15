@@ -28,7 +28,8 @@ import spdx_license_list
 
 from amagama.licences import INFERENCE, infer_licence
 from amagama.updater import discovery
-from amagama.updater.fetchers import TIMEOUT, USER_AGENT, FetchError, TRANSIENT_STATUSES, retrying
+from amagama.updater.fetchers import (TIMEOUT, USER_AGENT, FetchError, TRANSIENT_STATUSES, retrying,
+                                      urlopen)
 
 API = "https://gitlab.com/api/v4"
 HOST = "gitlab.com"
@@ -137,7 +138,7 @@ class GitLab(object):
         def attempt():
             time.sleep(self.pause)
             try:
-                with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+                with urlopen(request, timeout=TIMEOUT) as response:
                     return json.loads(response.read().decode("utf-8"))
             except urllib.error.HTTPError as e:
                 if e.code == 404:

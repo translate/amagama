@@ -30,7 +30,7 @@ import spdx_license_list
 
 from amagama.licences import UNREAD, Inferred, infer_licence
 from amagama.updater import crowdin, inlang, l10ntoml, lingui, linguas, transifex, wlc
-from amagama.updater.fetchers import TIMEOUT, USER_AGENT, FetchError, rate_limit_wait
+from amagama.updater.fetchers import TIMEOUT, USER_AGENT, FetchError, rate_limit_wait, urlopen
 from amagama.updater.generate import normal_url
 
 SEARCH = "https://api.github.com/search/code"
@@ -104,7 +104,7 @@ def github(url, token, data=None, retries=6, wait=60):
     for attempt in range(retries + 1):
         request = urllib.request.Request(url, data=body, headers=headers)
         try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            with urlopen(request, timeout=TIMEOUT) as response:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             # A secondary rate limit can say so only in its message.

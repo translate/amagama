@@ -406,7 +406,7 @@ def test_github_waits_out_rate_limits(monkeypatch):
             raise answer
         return answer
 
-    monkeypatch.setattr(discovery.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(discovery, "urlopen", urlopen)
     monkeypatch.setattr(discovery, "time", types.SimpleNamespace(sleep=slept.append))
     assert discovery.github("https://api.github.com/x", "tok", {"q": 1}) == {"ok": 1}
     assert slept == [8, 60, 60]
@@ -418,7 +418,7 @@ def test_github_errors(monkeypatch):
     def urlopen(request, timeout):
         raise http_error(403)  # not a rate limit: no retry
 
-    monkeypatch.setattr(discovery.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(discovery, "urlopen", urlopen)
     with pytest.raises(FetchError) as e:
         discovery.github("https://api.github.com/x", "tok")
     assert e.value.status == 403 and not isinstance(e.value, discovery.RateLimited)
@@ -428,7 +428,7 @@ def test_github_still_rate_limited(monkeypatch):
     def urlopen(request, timeout):
         raise http_error(429, Retry_After="5")
 
-    monkeypatch.setattr(discovery.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(discovery, "urlopen", urlopen)
     monkeypatch.setattr(discovery, "time", types.SimpleNamespace(sleep=lambda seconds: None))
     with pytest.raises(discovery.RateLimited) as e:
         discovery.github("https://api.github.com/x", "tok", retries=2)
@@ -449,7 +449,7 @@ def test_github_secondary_rate_limit(monkeypatch):
             raise answer
         return answer
 
-    monkeypatch.setattr(discovery.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(discovery, "urlopen", urlopen)
     monkeypatch.setattr(discovery, "time", types.SimpleNamespace(sleep=slept.append))
     assert discovery.github("https://api.github.com/x", "tok") == {"ok": 1}
     assert slept == [60]
@@ -464,7 +464,7 @@ def test_github_unreadable_error_body(monkeypatch):
         raise urllib.error.HTTPError("https://api.github.com/x", 403, "Forbidden",
                                      email.message.Message(), Truncated())
 
-    monkeypatch.setattr(discovery.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(discovery, "urlopen", urlopen)
     with pytest.raises(FetchError) as e:
         discovery.github("https://api.github.com/x", "tok")
     assert e.value.status == 403
@@ -476,7 +476,7 @@ def test_github_network_error(monkeypatch):
     def urlopen(request, timeout):
         raise urllib.error.URLError("no route")
 
-    monkeypatch.setattr(discovery.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(discovery, "urlopen", urlopen)
     monkeypatch.setattr(discovery, "time", types.SimpleNamespace(sleep=slept.append))
     with pytest.raises(FetchError, match="no route"):
         discovery.github("https://api.github.com/x", "tok", retries=2, wait=5)
@@ -484,7 +484,7 @@ def test_github_network_error(monkeypatch):
 
 
 def test_github_not_json(monkeypatch):
-    monkeypatch.setattr(discovery.urllib.request, "urlopen", lambda request, timeout: Response(b"<html>"))
+    monkeypatch.setattr(discovery, "urlopen", lambda request, timeout: Response(b"<html>"))
     with pytest.raises(FetchError):
         discovery.github("https://api.github.com/x", "tok")
 
