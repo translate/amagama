@@ -1501,7 +1501,9 @@ class UbuntuLanguagePacks(Fetcher):
                 path = os.path.join(tmp, name)
                 try:
                     download(url, path)
-                    with opener(path, "rt", encoding="utf-8") as f:
+                    # Old series' indexes have a Latin-1 description or two
+                    # (Bokmål); only the fields read here matter (#4064).
+                    with opener(path, "rt", encoding="utf-8", errors="replace") as f:
                         return f.read()
                 except FetchError as e:
                     # An old series has bz2 or gz, not xz.

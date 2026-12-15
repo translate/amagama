@@ -488,9 +488,16 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 4775
+        assert len(blocks) == 4777
         ubuntu = {block.name: block for block in blocks if block.name.startswith("ubuntu-")}
         lucid, noble = ubuntu["ubuntu-10.04"], ubuntu["ubuntu-24.04"]
+        # GNOME 2.14's and 2.22's too, set up as 10.04 is (#4064).
+        for name, series in (("ubuntu-6.06", "dapper"), ("ubuntu-8.04", "hardy")):
+            old = ubuntu[name]
+            assert (old.fetcher.settings["series"], old.fetcher.settings["flavours"],
+                    old.fetcher.settings["base_url"], old.weight, old.max_age_days) == (
+                series, ["gnome"], "https://old-releases.ubuntu.com/ubuntu", 0.8, 0)
+            assert old.selection.selects("xh/usr/share/locale-langpack/xh/LC_MESSAGES/gimp20.mo")
         # GNOME 2.30's translations, every domain, frozen (#4048).
         assert (lucid.fetcher.settings["series"], lucid.fetcher.settings["flavours"],
                 lucid.fetcher.settings["base_url"], lucid.weight, lucid.max_age_days,

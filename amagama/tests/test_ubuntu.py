@@ -192,9 +192,11 @@ def old_archive(tmp_path):
         path.write_bytes(content)
         index.append("Package: %s\nFilename: pool/%s.deb\nSHA256: %s" % (
             package, package, hashlib.sha256(content).hexdigest()))
+    # A description in Latin-1, as old series' indexes have (#4064).
+    index.append("Package: language-pack-nb-base\nDescription: Bokm\xe5l")
     directory = root / "dists" / "lucid" / "main" / "binary-amd64"
     directory.mkdir(parents=True)
-    (directory / "Packages.bz2").write_bytes(bz2.compress("\n\n".join(index).encode()))
+    (directory / "Packages.bz2").write_bytes(bz2.compress("\n\n".join(index).encode("latin-1")))
     return root.as_uri()
 
 

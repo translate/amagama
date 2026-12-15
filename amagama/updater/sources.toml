@@ -257,6 +257,10 @@ versions = [
   # weighted like the legacy snapshots (#4048). Each domain keeps its own
   # project's licence (GNOME's mostly GPL or LGPL, Vim's, coreutils'); the
   # block's is Launchpad's, as for the other versions.
+  # GNOME 2.14's and 2.22's, which 10.04's packs don't have (#4064). 6.06's
+  # final packs are in its -updates index, the one with SHA256.
+  { version = "6.06", series = "dapper", base_url = "https://old-releases.ubuntu.com/ubuntu", flavours = ["gnome"], files = ["*/usr/share/locale-langpack/{lang}/LC_MESSAGES/*.mo"], max_age_days = 0, weight = 0.8 },
+  { version = "8.04", series = "hardy", base_url = "https://old-releases.ubuntu.com/ubuntu", flavours = ["gnome"], files = ["*/usr/share/locale-langpack/{lang}/LC_MESSAGES/*.mo"], max_age_days = 0, weight = 0.8 },
   { version = "10.04", series = "lucid", base_url = "https://old-releases.ubuntu.com/ubuntu", flavours = ["gnome"], files = ["*/usr/share/locale-langpack/{lang}/LC_MESSAGES/*.mo"], max_age_days = 0, weight = 0.8 },
   { version = "24.04", series = "noble", max_age_days = 365 },
   { version = "26.04", series = "resolute" },
