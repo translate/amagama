@@ -78,6 +78,52 @@ def test_search_splits_by_size(monkeypatch):
     assert clock.slept == [6] * 9
 
 
+def drifting(counts):
+    """A get() for search() whose counts map a size range to its total on
+    each page in turn (the last for later pages), as GitHub's grow while
+    its pages come in; each page gives repositories named by range and
+    page."""
+    asked = []
+
+    def get(url, token):
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        size, page = query["q"][0].rsplit("size:", 1)[1], int(query["page"][0])
+        asked.append((size, page))
+        totals = counts.get(size, [0])
+        total = totals[min(page, len(totals)) - 1]
+        shown = min(total - (page - 1) * discovery.PAGE, discovery.PAGE)
+        return {"total_count": total, "incomplete_results": False,
+                "items": [{"repository": {"full_name": "o/%s-%d-%d" % (size, page, n)}}
+                          for n in range(max(shown, 0))]}
+    return get, asked
+
+
+def test_search_count_grows(monkeypatch):
+    """A count that grows as the pages come in is read on by the latest,
+    then searched again in halves, whose results are kept (#4070)."""
+    monkeypatch.setattr(discovery, "time", Clock())
+    monkeypatch.setattr(discovery, "SIZES", (512,))
+    monkeypatch.setattr(discovery, "MAX_SIZE", 1023)
+    get, asked = drifting({"512..1023": [235, 235, 343, 371], "768..1023": [150], "512..767": [90]})
+    names, incomplete = discovery.search("q", "t", get=get)
+    assert asked == [("512..1023", 1), ("512..1023", 2), ("512..1023", 3), ("512..1023", 4),
+                     ("768..1023", 1), ("768..1023", 2), ("512..767", 1)]
+    assert len(names) == 240 and not any("512..1023" in name for name in names)
+    assert not incomplete
+
+
+def test_search_count_grows_one_size(monkeypatch):
+    """One size can't be split: every page its latest count gives is kept,
+    and the search is incomplete."""
+    monkeypatch.setattr(discovery, "time", Clock())
+    monkeypatch.setattr(discovery, "SIZES", (714,))
+    monkeypatch.setattr(discovery, "MAX_SIZE", 714)
+    get, asked = drifting({"714..714": [150, 250]})
+    names, incomplete = discovery.search("q", "t", get=get)
+    assert asked == [("714..714", 1), ("714..714", 2), ("714..714", 3)]
+    assert len(names) == 250 and incomplete
+
+
 def test_search_incomplete(monkeypatch):
     monkeypatch.setattr(discovery, "time", Clock())
     monkeypatch.setattr(discovery, "SIZES", (0,))

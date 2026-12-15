@@ -895,7 +895,10 @@ warning if it's set, with its own token and ``AMAGAMA_SEARCH_PAUSE`` set to
 61)
 and gives at most 1,000 results a query, so the query is split by file size
 until each part is under that; a part that can't be split further is reported
-as incomplete. Each request is logged with how long it took, waits for the
+as incomplete. A part's count can also grow as its pages come in, which
+means code search left some of its results out (a project's own repository,
+among its copies): its pages are read by the latest count, and it is split
+again until its count holds. Each request is logged with how long it took, waits for the
 rate limit included. ``--search-minutes`` stops the search after that long and
 reads what it found, the largest files (the most languages) first; the
 workflow's commands share 180 minutes of searching, so the run ends within
