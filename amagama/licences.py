@@ -188,7 +188,15 @@ _GNU_APPENDIX = re.compile(
 
 # The version of infer_licence()'s rules: raised when they change, so an
 # inference cached under other rules is made again (GitLab's cache).
-INFERENCE = 1
+INFERENCE = 2
+
+# Licences whose own text names no GNU licence: one named beside it is a
+# notice licensing the work, or part of it, otherwise (#4071). Named: the
+# licence's full name or an acronym (GPLv3, LGPL-2.1), not "the general
+# public".
+_GNU_NAMED = re.compile(r"General\s+Public\s+Licen[cs]e|(?<![A-Za-z])A?L?GPL(?:v?\d|\b)", re.I)
+_NAMES_NO_GNU = {"MIT", "ISC", "Zlib", "Unlicense", "BSL-1.0", "Apache-2.0", "BSD-2-Clause",
+                 "BSD-3-Clause"}
 
 
 def infer_licence(text):
@@ -198,7 +206,9 @@ def infer_licence(text):
     A licence's own text is recognised by what is distinctive in it
     (_LICENCE_TEXTS). A file of several licences' texts (a third party's
     beside the project's) gives none, but LGPL-3.0's beside the GPL-3.0 it
-    adds to, which is how it's shipped. A GNU licence is -only unless the
+    adds to, which is how it's shipped; nor does a permissive licence's
+    text in a file naming a GNU licence (FontForge's: BSD for its parts,
+    GPL-3.0 or later for the whole). A GNU licence is -only unless the
     file says "or later" (or_later()), outside the licence's appendix on
     applying it. A file with no licence's text may be a notice that clearly
     names one (notice_licence()).
@@ -213,6 +223,8 @@ def infer_licence(text):
             found.add("BSD-3-Clause" if _BSD_ENDORSE.search(part) else "BSD-2-Clause")
     if found == {"LGPL-3.0-only", "GPL-3.0-only"}:
         found = {"LGPL-3.0-only"}
+    if len(found) == 1 and found <= _NAMES_NO_GNU and _GNU_NAMED.search(text):
+        return None
     if not found:
         notice = notice_licence(text)
         return Inferred(notice) if notice else None
@@ -392,7 +404,8 @@ def notice_licence(text):
     versions matter ("GPLv2+", "GNU General Public License version 3",
     "Apache License, Version 2.0", "MIT License"): "or later" or "+" is
     -or-later, a plain version -only. Several licences are a choice (OR)
-    only when one sentence offers them ("GPLv2 or GPLv3"). An exception that
+    only when one sentence offers them ("GPLv2 or GPLv3"), not across a
+    table's cells or a list's items (each part's own). An exception that
     only grants a permission (permission_only()) leaves the licence named.
     Not clear, so none: a licence named without its version, other
     exceptions or added terms, terms that restrict, other licences or parts
@@ -426,9 +439,11 @@ def notice_licence(text):
     elif first:
         end = max(mention[1] for mention in first.values())
         span = words[min(mention[0] for mention in first.values()):end]
-        # "A or B", or "A, B, or ..." (a choice the list goes on with).
+        # "A or B", or "A, B, or ..." (a choice the list goes on with). Not
+        # across a table's cells or a list's items: each part's own licence.
         offered = re.search(r"\bor\b", span) or re.match(r"[\s(),]*or\b", words[end:])
-        if offered and not re.search(r"\band\b(?!/)|[.;:!?](?:\s|$)", span):
+        if offered and not re.search(r"\band\b(?!/)|[.;:!?](?:\s|$)|\||\n[ \t]*(?:[-*+]|\d+\.)\s"
+                                     r"|</?(?:td|th|tr|li)\b|<br\s*/?>", span, re.I):
             stated = " OR ".join(first)
         else:
             return None

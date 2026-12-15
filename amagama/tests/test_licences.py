@@ -121,9 +121,24 @@ def test_infer_licence(text, expected):
     MIT + "\nArtwork: Creative Commons Attribution-NonCommercial 4.0\n",
     # GPL-3.0's preamble, not its title.
     "The GNU General Public License is a free, copyleft license for software.",
+    # A permissive licence's text beside a GNU licence for the whole work or
+    # a part (FontForge's, NetBird's, #4071).
+    "FontForge is available as a whole under the terms of the GNU GPL, version\n"
+    "3 or any later version. However, almost all of its parts are available\n"
+    "under the revised BSD license.\n\n" + BSD + ENDORSE,
+    "Those directories are licensed under the GNU Affero General Public License\n"
+    "version 3.0 (AGPLv3).\n\n" + BSD + ENDORSE,
+    MIT + "\nBundled: 7zip (LGPL)\n",
+    MIT + "\nThe bundled parser is GPLv3.\n",
 ])
 def test_infer_no_licence(text):
     assert infer_licence(text) is None
+
+def test_infer_beside_general_public():
+    """"The general public" names no licence: a permissive text beside it
+    is still inferred (#4071)."""
+    assert infer_licence(MIT + "\nMade freely available to the general public.\n") == "MIT"
+
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -185,6 +200,14 @@ def test_notice(text, expected):
     "See COPYING.GPLv2 and COPYING.GPLv3.",
     "The code is GPLv3; the icons are CC-BY-SA 4.0.",
     "Licensed under GPLv3. Some plugins are distributed under the MIT License.",
+    # A table of each part's licence, or a list (geany-plugins', #4071).
+    "| Plugin | License |\n| ------ | ------- |\n| addons | GPL-2.0-or-later |\n"
+    "| geanymacro | GPL-2.0-only |\n| markdown | GPL-2.0-or-later OR MIT |\n",
+    "The plugins:\n- addons: GPLv2 or later\n- geanymacro: GPLv2\n",
+    "The plugins:\n1. addons: GPLv2 or later\n2. geanymacro: GPLv2\n",
+    "<table><tr><td>addons</td><td>GPLv2 or later</td></tr>"
+    "<tr><td>geanymacro</td><td>GPLv2</td></tr></table>",
+    "<ul><li>addons GPLv2 or later</li><li>geanymacro GPLv2</li></ul>",
     # An exception that isn't only a permission, or terms that restrict.
     "GPL-3.0-only with a special exception for the OpenSSL library.",
     "GPLv2.\n\nAs a special exception, you may link this program with OpenSSL, except that "
