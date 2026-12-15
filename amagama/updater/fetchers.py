@@ -28,6 +28,7 @@ import os
 import posixpath
 import re
 import shutil
+import socket
 import ssl
 import subprocess
 import tarfile
@@ -47,6 +48,9 @@ from amagama.updater import compressed
 
 USER_AGENT = "amaGama-updater/%s (+https://github.com/translate/amagama)" % __version__
 TIMEOUT = 120
+# The longest wait to connect to each of a host's addresses: one that can't
+# be reached (an IPv6 route down) costs this, not TIMEOUT, before the next.
+CONNECT_TIMEOUT = 10
 # The longest a reply's body may take, though data keeps coming; TIMEOUT
 # is for each read.
 DEADLINE = 3600
@@ -116,10 +120,57 @@ def retried(func):
     return wrapper
 
 
+def _connect(address, timeout=socket._GLOBAL_DEFAULT_TIMEOUT, source_address=None, *args):
+    """A connection to address, CONNECT_TIMEOUT to each of the host's
+    addresses, then timeout for each read (#4057)."""
+    # No timeout (None, or the default) reads for as long as it takes, but
+    # still connects within CONNECT_TIMEOUT.
+    unlimited = timeout is None or timeout is socket._GLOBAL_DEFAULT_TIMEOUT
+    connect = CONNECT_TIMEOUT if unlimited else min(timeout, CONNECT_TIMEOUT)
+    sock = socket.create_connection(address, connect, source_address, *args)
+    sock.settimeout(None if unlimited else timeout)
+    return sock
+
+
+class _HTTPConnection(http.client.HTTPConnection):
+
+    def __init__(self, *args, **kwargs):
+        super(_HTTPConnection, self).__init__(*args, **kwargs)
+        self._create_connection = _connect
+
+
+class _HTTPSConnection(http.client.HTTPSConnection):
+
+    def __init__(self, *args, **kwargs):
+        super(_HTTPSConnection, self).__init__(*args, **kwargs)
+        self._create_connection = _connect
+
+
+class _HTTPHandler(urllib.request.HTTPHandler):
+
+    def http_open(self, req):
+        return self.do_open(_HTTPConnection, req)
+
+
+class _HTTPSHandler(urllib.request.HTTPSHandler):
+
+    def https_open(self, req):
+        return self.do_open(_HTTPSConnection, req, context=self._context)
+
+
+_OPENER = urllib.request.build_opener(_HTTPHandler, _HTTPSHandler)
+
+
+def urlopen(request, timeout=TIMEOUT):
+    """urllib.request.urlopen, connecting to each of the host's addresses for
+    at most CONNECT_TIMEOUT, and reading with timeout."""
+    return _OPENER.open(request, timeout=timeout)
+
+
 def _request(url, method="GET"):
     request = urllib.request.Request(url, method=method, headers={"User-Agent": USER_AGENT})
     try:
-        return urllib.request.urlopen(request, timeout=TIMEOUT)
+        return urlopen(request, timeout=TIMEOUT)
     except urllib.error.HTTPError as e:
         # A 403 with Retry-After is a rate limit.
         headers = e.headers or {}

@@ -226,7 +226,7 @@ def test_get(monkeypatch, pauses):
         if isinstance(answer, Exception):
             raise answer
         return answer
-    monkeypatch.setattr(gitlab.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(gitlab, "urlopen", urlopen)
     lab = gitlab.GitLab("tok", pause=0)
     assert lab.get("projects", page=1) == [{"id": 1}]
     assert requests[0].get_header("Private-token") == "tok"
@@ -235,7 +235,7 @@ def test_get(monkeypatch, pauses):
     assert len(pauses) == 1
 
     # A directory's listing passes its path as a parameter.
-    monkeypatch.setattr(gitlab.urllib.request, "urlopen",
+    monkeypatch.setattr(gitlab, "urlopen",
                         lambda request, timeout: requests.append(request) or Response(
                             b'[{"name": "LINGUAS"}]'))
     assert lab.names(project(1, "g/app"), "po") == ["LINGUAS"]
@@ -243,12 +243,12 @@ def test_get(monkeypatch, pauses):
 
     def missing(request, timeout):
         raise urllib.error.HTTPError("u", 404, "missing", http.client.HTTPMessage(), None)
-    monkeypatch.setattr(gitlab.urllib.request, "urlopen", missing)
+    monkeypatch.setattr(gitlab, "urlopen", missing)
     assert lab.get("projects/9") is None
 
     def forbidden(request, timeout):
         raise urllib.error.HTTPError("u", 403, "forbidden", http.client.HTTPMessage(), None)
-    monkeypatch.setattr(gitlab.urllib.request, "urlopen", forbidden)
+    monkeypatch.setattr(gitlab, "urlopen", forbidden)
     with pytest.raises(FetchError, match="403"):
         lab.get("projects")
 
@@ -277,7 +277,7 @@ def test_get_errors(monkeypatch, pauses):
         if isinstance(answer, Exception):
             raise answer
         return answer
-    monkeypatch.setattr(gitlab.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(gitlab, "urlopen", urlopen)
     # A dropped connection is tried again; a page that isn't JSON isn't.
     with pytest.raises(FetchError, match="Expecting value") as error:
         gitlab.GitLab("tok", pause=0).get("projects")

@@ -53,7 +53,7 @@ def test_http_error_keeps_headers(monkeypatch):
 
     def refuse(request, timeout):
         raise urllib.error.HTTPError(request.full_url, 429, "Too Many Requests", headers, None)
-    monkeypatch.setattr(fetchers.urllib.request, "urlopen", refuse)
+    monkeypatch.setattr(fetchers, "urlopen", refuse)
     with pytest.raises(FetchError) as error:
         fetchers.http_text("https://example.org/api/")
     assert error.value.status == 429
@@ -84,7 +84,7 @@ def http_error(code):
     urllib.error.URLError(ConnectionResetError("reset")), TimeoutError("timed out")])
 def test_transient_errors_retried(monkeypatch, pauses, error):
     urlopen, requests = failing([error, error])
-    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(fetchers, "urlopen", urlopen)
     assert fetchers.http_text("https://example.org/x") == "ok"
     assert pauses == [fetchers.RETRY_WAIT, 2 * fetchers.RETRY_WAIT]
     assert len(requests) == 3
@@ -95,7 +95,7 @@ def test_transient_errors_retried(monkeypatch, pauses, error):
     urllib.error.URLError(ssl.SSLCertVerificationError("certificate verify failed"))])
 def test_lasting_errors_not_retried(monkeypatch, pauses, error):
     urlopen, requests = failing([error])
-    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(fetchers, "urlopen", urlopen)
     with pytest.raises(FetchError):
         fetchers.http_text("https://example.org/x")
     assert pauses == []
@@ -105,7 +105,7 @@ def test_lasting_errors_not_retried(monkeypatch, pauses, error):
 def test_failing_host_tried_once(monkeypatch, pauses):
     errors = [http_error(503)] * (fetchers.RETRIES + 2)
     urlopen, requests = failing(errors)
-    monkeypatch.setattr(fetchers.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(fetchers, "urlopen", urlopen)
     with pytest.raises(FetchError, match="503"):
         fetchers.http_text("https://example.org/a")
     assert len(requests) == 1 + fetchers.RETRIES
@@ -295,6 +295,32 @@ def server():
     listener.close()
 
 
+def test_connect_timeout_per_address(server, monkeypatch):
+    """Each of a host's addresses gets CONNECT_TIMEOUT to connect, so one that
+    can't be reached costs that, not TIMEOUT; reads then get TIMEOUT (#4057)."""
+    url, replies = server
+    replies["/x"] = b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok"
+    connected = []
+    create = socket.create_connection
+
+    def spy(address, timeout, *args):
+        sock = create(address, timeout, *args)
+        connected.append((timeout, sock))
+        return sock
+    monkeypatch.setattr(fetchers.socket, "create_connection", spy)
+    with fetchers._request(url + "/x") as response:
+        assert response.read() == b"ok"
+        [(timeout, sock)] = connected
+        assert timeout == fetchers.CONNECT_TIMEOUT < fetchers.TIMEOUT
+        assert sock.gettimeout() == fetchers.TIMEOUT
+    # No timeout: reads as long as it takes, connects within CONNECT_TIMEOUT.
+    request = fetchers.urllib.request.Request(url + "/x")
+    with fetchers.urlopen(request, timeout=None) as response:
+        assert response.read() == b"ok"
+        timeout, sock = connected[-1]
+        assert timeout == fetchers.CONNECT_TIMEOUT and sock.gettimeout() is None
+
+
 def test_download(server, tmp_path):
     url, replies = server
     replies["/fr.po"] = b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nfr po"
@@ -308,7 +334,7 @@ def test_read_error_retried(monkeypatch, pauses):
 
         def read1(self, size):
             raise ConnectionResetError("reset")
-    monkeypatch.setattr(fetchers.urllib.request, "urlopen", lambda request, timeout: Reset())
+    monkeypatch.setattr(fetchers, "urlopen", lambda request, timeout: Reset())
     with pytest.raises(FetchError, match="reset") as error:
         fetchers.http_text("https://example.org/x")
     assert error.value.transient
