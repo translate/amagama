@@ -162,20 +162,35 @@ def _search(url, token, parts, text, split, pause, get, deadline=None, log=None)
         if data is None:
             parts.insert(0, part)
             break
-        total = data.get("total_count", 0)
+        first = total = data.get("total_count", 0)
         halves = split(part) if total > CAP else None
         if halves:
             parts[:0] = halves
             continue
-        incomplete = incomplete or bool(data.get("incomplete_results")) or total > CAP
+        partial = bool(data.get("incomplete_results"))
         found, number = list(data.get("items", [])), 1
+        # A part's count can grow as its pages come in, so read on by the
+        # latest; a count that moved means GitHub left results out, which
+        # narrower parts give (#4070).
         while data.get("items") and number * PAGE < min(total, CAP):
             number += 1
             data = page(query, number)
             if data is None:
-                parts.insert(0, part)
                 break
+            total = max(total, data.get("total_count", 0))
+            partial = partial or bool(data.get("incomplete_results"))
             found += data.get("items", [])
+        if data is None:
+            # Stopped: keep what was read, and leave the part to search.
+            items += found
+            parts.insert(0, part)
+            break
+        halves = split(part) if total != first or total > CAP else None
+        if halves:
+            parts[:0] = halves
+            continue
+        # A count that moved in a part that can't be split: some missing.
+        incomplete = incomplete or partial or total > CAP or total != first
         items += found
     if parts:
         incomplete = True
