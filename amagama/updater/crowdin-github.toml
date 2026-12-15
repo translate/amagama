@@ -8011,7 +8011,7 @@ title = "keyguard-app"
 url = "https://github.com/AChep/keyguard-app"
 files = ["common/src/commonMain/composeResources/values-{lang}/*.xml"]
 sparse = ["common/src/commonMain/composeResources/values-*/*.xml", "common/src/commonMain/composeResources/values/*.xml"]
-format = "android"
+format = "compose"
 template = "common/src/commonMain/composeResources/values/*.xml"
 
 [[block]]
