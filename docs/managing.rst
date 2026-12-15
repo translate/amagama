@@ -938,14 +938,18 @@ grant and conditions. A GNU licence is ``-only`` unless the file says "or
 later" as above, outside the licence's own appendix on applying it. A file
 with several licences' texts gives none (but LGPL-3.0's beside the GPL-3.0
 it adds to), as does one with a clause that makes a licence another
-(BSD's advertising clause, the Commons Clause, a non-commercial licence).
+(BSD's advertising clause, the Commons Clause, a non-commercial licence),
+and a permissive licence's text in a file that also names a GNU licence,
+for the whole work or a part ("available as a whole under the GNU GPL").
 A file with no licence's text may be a notice: its
 ``SPDX-License-Identifier`` lines, which must agree, or words naming the
 licence with its version where versions matter ("GNU General Public
 License version 2 or (at your option) any later version", ``GPLv2+``,
 "Apache License, Version 2.0", "MIT License"). "Or later" or ``+`` is
 ``-or-later``, a plain version ``-only``, and licences one sentence offers
-as a choice ("GPLv2 or GPLv3") are an ``OR``. An exception that only
+as a choice ("GPLv2 or GPLv3") are an ``OR``, but not across a table's
+cells or a list's items, which name separate parts' licences, so give
+none. An exception that only
 grants a permission on top of the licence (linking with OpenSSL or
 independent modules, embedding a font) leaves the licence named, without a
 ``WITH``, as it does beside a licence's text. A notice naming a licence
