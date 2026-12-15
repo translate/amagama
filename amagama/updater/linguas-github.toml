@@ -1002,8 +1002,7 @@ title = "fontforge"
 url = "https://github.com/fontforge/fontforge"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "BSD-3-Clause"
-licence_inferred = true
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-freetuxtv"
@@ -1089,8 +1088,7 @@ title = "geany-plugins"
 url = "https://github.com/geany/geany-plugins"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-or-later OR GPL-3.0-or-later OR GPL-2.0-only OR MIT OR BSD-2-Clause"
-licence_inferred = true
+licence = "GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND BSD-2-Clause AND MIT"
 
 [[block]]
 name = "linguas-gearlever"
