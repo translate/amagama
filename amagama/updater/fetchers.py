@@ -30,6 +30,8 @@ import re
 import shutil
 import socket
 import ssl
+import stat
+import struct
 import subprocess
 import tarfile
 import tempfile
@@ -248,11 +250,118 @@ def download(url, path):
 
 
 def extract_tarball(path, dest):
+    """A tarball's files into dest; an RPM's too (extract_rpm())."""
     try:
+        with open(path, "rb") as f:
+            rpm = f.read(4) == RPM_MAGIC
+        if rpm:
+            extract_rpm(path, dest)
+            return
         with tarfile.open(path) as tar:
             tar.extractall(dest, filter="data")
     except (tarfile.TarError, OSError, EOFError, zlib.error, lzma.LZMAError) as e:
         raise FetchError("%s: %s" % (path, e))
+
+
+RPM_MAGIC = b"\xed\xab\xee\xdb"
+_RPM_HEADER = b"\x8e\xad\xe8"
+# Its payload's compressions, by their first bytes; lzma's own format has
+# no magic, so it's what's left.
+_RPM_PAYLOADS = ((b"\x1f\x8b", gzip.open), (b"BZh", bz2.open),
+                 (b"\xfd7zXZ\x00", lzma.open))
+
+
+def extract_rpm(path, dest):
+    """An RPM's regular files into dest, as a tarball's are (old releases'
+    translations, such as openSUSE's yast2-trans packages, #4072).
+
+    An RPM is a 96-byte lead, a signature header padded to 8 bytes, a
+    header, then a compressed cpio archive ("newc"). A path outside dest
+    refuses the package, as tarfile's data filter does; links, directories
+    and devices are left out.
+    """
+    try:
+        with open(path, "rb") as f:
+            if f.read(96)[:4] != RPM_MAGIC:
+                raise FetchError("%s: not an RPM" % path)
+            for padded in (True, False):
+                start = f.read(16)
+                if len(start) != 16 or start[:3] != _RPM_HEADER:
+                    raise FetchError("%s: not an RPM header" % path)
+                entries, size = struct.unpack(">II", start[8:])
+                length = 16 * entries + size
+                f.seek(length + ((-length) % 8 if padded else 0), os.SEEK_CUR)
+            magic = f.read(6)
+            f.seek(-len(magic), os.SEEK_CUR)
+            opener = next((opener for prefix, opener in _RPM_PAYLOADS if magic.startswith(prefix)),
+                          lambda f: lzma.open(f, format=lzma.FORMAT_ALONE))
+            with opener(f) as payload:
+                _extract_cpio(payload, dest, path)
+    except (OSError, EOFError, ValueError, struct.error, zlib.error, lzma.LZMAError) as e:
+        raise FetchError("%s: %s" % (path, e))
+
+
+# A cpio name's longest, its NUL included: PATH_MAX.
+_CPIO_NAME_MAX = 4096
+
+
+def _extract_cpio(stream, dest, path):
+    """A "newc" cpio archive's regular files into dest. A hard link's data
+    comes with its last name, so the names before it get it then; "crc"
+    archives' sums are checked; the archive is read to its end, which must
+    be padding."""
+    def read(size):
+        data = stream.read(size)
+        if len(data) != size:
+            raise FetchError("%s: its archive ends early" % path)
+        return data
+    links = {}
+    while True:
+        header = read(110)
+        if header[:6] not in (b"070701", b"070702"):
+            raise FetchError("%s: not a cpio archive" % path)
+        fields = [int(header[6 + 8 * n:14 + 8 * n], 16) for n in range(13)]
+        inode, mode, nlink, size, name_size, check = (fields[0], fields[1], fields[4], fields[6],
+                                                      fields[11], fields[12])
+        if name_size > _CPIO_NAME_MAX:
+            raise FetchError("%s: a name of %d bytes in its archive" % (path, name_size))
+        name = read(name_size)[:-1].decode("utf-8", "replace")
+        read((-(110 + name_size)) % 4)
+        if name == "TRAILER!!!":
+            break
+        name = name[2:] if name.startswith("./") else name.lstrip("/")
+        target = inside(dest, name) if stat.S_ISREG(mode) and name else None
+        key = (inode, fields[7], fields[8])
+        if target and nlink > 1 and not size:
+            links.setdefault(key, []).append(target)
+            target = None
+        out = None
+        if target:
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            out = open(target, "wb")
+        crc, total = header[:6] == b"070702", 0
+        with out or contextlib.nullcontext():
+            left = size
+            while left:
+                chunk = read(min(left, 1 << 20))
+                left -= len(chunk)
+                if crc:
+                    total += sum(chunk)
+                if out:
+                    out.write(chunk)
+        read((-size) % 4)
+        if crc and total & 0xFFFFFFFF != check:
+            raise FetchError("%s: %s's sum doesn't match" % (path, name))
+        if target and nlink > 1:
+            for other in links.pop(key, []):
+                os.makedirs(os.path.dirname(other), exist_ok=True)
+                shutil.copyfile(target, other)
+    while True:
+        rest = stream.read(1 << 16)
+        if not rest:
+            return
+        if rest.strip(b"\0"):
+            raise FetchError("%s: data after its archive's end" % path)
 
 
 def extract_zip(path, dest):

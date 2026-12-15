@@ -440,7 +440,9 @@ Source types
   ``{name}``, and ``names`` (required) gives each language's name in it, or
   is a list of the languages where the name is the code.
   ``files`` picks what to import from each tarball; ``pause`` (default 1) is
-  the seconds between downloads. A release that no longer changes takes
+  the seconds between downloads. A tarball may also be an RPM, such as old
+  openSUSE releases' ``yast2-trans`` packages: its files are read the same
+  way. A release that no longer changes takes
   ``max_age_days = 0``, so it's fetched again only if its fingerprint changes,
   where the server sends an ETag or Last-Modified header (without either,
   every run fetches it):

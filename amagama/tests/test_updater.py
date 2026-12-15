@@ -6,12 +6,17 @@
 # the AUTHORS.md file for copyright and authorship information.
 
 
+import bz2
 import datetime
 import functools
+import gzip
 import http.server
 import io
 import json
+import lzma
 import os
+import stat
+import struct
 import subprocess
 import tarfile
 import threading
@@ -44,6 +49,122 @@ def write_tarball(path, members):
             info = tarfile.TarInfo(name)
             info.size = len(data)
             tar.addfile(info, io.BytesIO(data))
+
+
+def cpio_entry(name, mode, data, inode=0, nlink=1, crc=False, check=None):
+    """One "newc" (or "crc") cpio entry."""
+    name = name.encode("utf-8") + b"\0"
+    if check is None:
+        check = sum(data) & 0xFFFFFFFF if crc else 0
+    header = (b"070702" if crc else b"070701") + b"".join(b"%08X" % value for value in (
+        inode, mode, 0, 0, nlink, 0, len(data), 0, 0, 0, 0, len(name), check))
+    header += name + b"\0" * ((-(110 + len(name))) % 4)
+    return header + data + b"\0" * ((-len(data)) % 4)
+
+
+def write_rpm(path, members, compress="lzma", links=(), cpio=None, trailing=b"\0" * 300):
+    """An RPM of members ({name: text}, regular files) and links ({name:
+    target}), or of cpio's entries, its payload compressed with compress
+    (gzip, bzip2, xz or lzma's own format, as old openSUSE's are) and
+    ending in trailing, padding as rpm's is."""
+    if cpio is None:
+        cpio = b"".join(cpio_entry(name, stat.S_IFREG | 0o644, text.encode("utf-8"))
+                        for name, text in members.items())
+        cpio += b"".join(cpio_entry(name, stat.S_IFLNK | 0o777, target.encode("utf-8"))
+                         for name, target in dict(links).items())
+        cpio += cpio_entry("./usr/share", stat.S_IFDIR | 0o755, b"")
+    cpio += cpio_entry("TRAILER!!!", 0, b"") + trailing
+    payload = {"gzip": gzip.compress, "bzip2": bz2.compress, "xz": lzma.compress,
+               "lzma": lambda data: lzma.compress(data, format=lzma.FORMAT_ALONE)}[compress](cpio)
+    # A signature header of 5 bytes' data, padded to 8; a header unpadded.
+    signature = b"\x8e\xad\xe8\x01" + b"\0" * 4 + struct.pack(">II", 1, 5) + b"\0" * 16 + b"sig\0\0"
+    main = b"\x8e\xad\xe8\x01" + b"\0" * 4 + struct.pack(">II", 1, 3) + b"\0" * 16 + b"hd\0"
+    lead = b"\xed\xab\xee\xdb" + b"\0" * 92
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(lead + signature + b"\0" * ((-len(signature)) % 8) + main + payload)
+
+
+@pytest.mark.parametrize("compress", ["gzip", "bzip2", "xz", "lzma"])
+def test_extract_rpm(tmp_path, compress):
+    """An RPM's regular files come out as a tarball's; links and
+    directories don't (#4072)."""
+    path = str(tmp_path / "yast2-trans-zu.rpm")
+    write_rpm(path, {"./usr/share/YaST2/locale/zu/LC_MESSAGES/base.mo": "mo",
+                     "/usr/share/doc/packages/yast2-trans-zu/README": "doc"},
+              compress, links={"./usr/share/link": "/etc/passwd"})
+    fetchers.extract_tarball(path, str(tmp_path / "out"))
+    assert sorted(fetchers.files_under(str(tmp_path / "out"))) == [
+        "usr/share/YaST2/locale/zu/LC_MESSAGES/base.mo",
+        "usr/share/doc/packages/yast2-trans-zu/README"]
+    assert (tmp_path / "out/usr/share/YaST2/locale/zu/LC_MESSAGES/base.mo").read_text() == "mo"
+
+
+@pytest.mark.parametrize("name", ["../escape", "./../escape", "usr/../../escape"])
+def test_extract_rpm_outside(tmp_path, name):
+    path = str(tmp_path / "bad.rpm")
+    write_rpm(path, {name: "x"})
+    with pytest.raises(FetchError, match="not a path in the fetch"):
+        fetchers.extract_tarball(path, str(tmp_path / "out"))
+    assert not (tmp_path / "escape").exists()
+
+
+def test_extract_rpm_hard_links(tmp_path):
+    """A hard link's data comes with its last name; the names before it
+    get it too."""
+    path = str(tmp_path / "links.rpm")
+    regular = stat.S_IFREG | 0o644
+    write_rpm(path, {}, cpio=cpio_entry("usr/a.mo", regular, b"", inode=7, nlink=2)
+              + cpio_entry("usr/b.mo", regular, b"data", inode=7, nlink=2)
+              + cpio_entry("usr/c.mo", regular, b"own", inode=8))
+    fetchers.extract_tarball(path, str(tmp_path / "out"))
+    assert [(tmp_path / "out/usr" / name).read_bytes() for name in ("a.mo", "b.mo", "c.mo")] == [
+        b"data", b"data", b"own"]
+
+
+def test_extract_rpm_crc(tmp_path):
+    """A "crc" archive's sums are checked."""
+    path = str(tmp_path / "crc.rpm")
+    regular = stat.S_IFREG | 0o644
+    write_rpm(path, {}, cpio=cpio_entry("usr/a.mo", regular, b"data", crc=True))
+    fetchers.extract_tarball(path, str(tmp_path / "out"))
+    assert (tmp_path / "out/usr/a.mo").read_bytes() == b"data"
+    write_rpm(path, {}, cpio=cpio_entry("usr/a.mo", regular, b"data", crc=True, check=1))
+    with pytest.raises(FetchError, match="usr/a.mo's sum doesn't match"):
+        fetchers.extract_tarball(path, str(tmp_path / "out2"))
+
+
+def test_extract_rpm_trailing(tmp_path):
+    """The archive is read to its end: padding after it is fine, anything
+    else, or a damaged end of its compression, isn't."""
+    path = tmp_path / "trailing.rpm"
+    write_rpm(str(path), {"usr/a.mo": "a"}, "gzip", trailing=b"\0" * 512 + b"more")
+    with pytest.raises(FetchError, match="data after its archive's end"):
+        fetchers.extract_tarball(str(path), str(tmp_path / "out"))
+    write_rpm(str(path), {"usr/a.mo": "a"}, "gzip")
+    data = bytearray(path.read_bytes())
+    data[-5] ^= 0xFF  # gzip's CRC of the payload
+    path.write_bytes(bytes(data))
+    with pytest.raises(FetchError, match="trailing.rpm"):
+        fetchers.extract_tarball(str(path), str(tmp_path / "out2"))
+
+
+def test_extract_rpm_long_name(tmp_path):
+    """A name longer than a path can be refuses the package, before it's read."""
+    path = str(tmp_path / "long.rpm")
+    write_rpm(path, {"usr/" + "a" * 5000: "x"})
+    with pytest.raises(FetchError, match="a name of 5005 bytes"):
+        fetchers.extract_tarball(path, str(tmp_path / "out"))
+
+
+def test_extract_rpm_truncated(tmp_path):
+    path = tmp_path / "zu.rpm"
+    write_rpm(str(path), {"usr/zu.mo": "x" * 5000}, "gzip")
+    data = path.read_bytes()
+    for cut in (50, 120, len(data) - 30):
+        path.write_bytes(data[:cut])
+        with pytest.raises(FetchError, match="zu.rpm"):
+            fetchers.extract_tarball(str(path), str(tmp_path / "out"))
 
 
 def block(name, source, **settings):
@@ -497,7 +618,7 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 5089
+        assert len(blocks) == 5090
         ubuntu = {block.name: block for block in blocks if block.name.startswith("ubuntu-")}
         lucid, noble = ubuntu["ubuntu-10.04"], ubuntu["ubuntu-24.04"]
         # GNOME 2.14's and 2.22's too, set up as 10.04 is (#4064).
@@ -800,6 +921,35 @@ class TestFetch(object):
                            names=["zu"], files=["**/*.po"], max_age_days=0, pause=0))
         assert result.exit_code == 0, result.output
         assert fetched(run.cache, "zu") == [("zu/kde-i18n-zu/messages/kdelibs.po", "zu")]
+
+    def test_tarballs_rpm(self, run, site):
+        """A language's package may be an RPM, such as old openSUSE's
+        yast2-trans (#4072)."""
+        root, url = site
+        for lang in ("af", "zu"):
+            write_rpm(str(root / ("oss/yast2-trans-%s-2.19.0.noarch.rpm" % lang)), {
+                "./usr/share/YaST2/locale/%s/LC_MESSAGES/base.mo" % lang: "mo",
+                "./usr/share/doc/packages/yast2-trans-%s/README" % lang: "doc"})
+        result = run(block("yast", "tarballs", url=url + "/oss/yast2-trans-{name}-2.19.0.noarch.rpm",
+                           names=["af", "zu"], files=["**/*.mo"], max_age_days=0, pause=0))
+        assert result.exit_code == 0, result.output
+        assert fetched(run.cache, "yast") == [
+            ("af/usr/share/YaST2/locale/af/LC_MESSAGES/base.mo", "af"),
+            ("zu/usr/share/YaST2/locale/zu/LC_MESSAGES/base.mo", "zu")]
+
+    def test_old_yast(self):
+        """openSUSE 11.4's YaST packages, every language's but US English,
+        frozen and weighted like the other old releases (#4072)."""
+        yast = {block.name: block for block in load_sources()}["yast-11.4"]
+        assert yast.fetcher.languages() == sorted(
+            "af ar ast bg bn bs ca cs cy da de el en_GB es et fa fi fr gl gu hi hr hu id it ja jv ka"
+            " km kn ko ku lo lt mk mr nb nds nl pa pl pt pt_BR ro ru si sk sl sr sv sw ta tg th tr"
+            " uk vi wa xh zh_CN zh_TW zu".split())
+        assert yast.fetcher.urls("zu") == [
+            "https://ftp5.gwdg.de/pub/opensuse/discontinued/distribution/11.4/repo/oss/suse/"
+            "noarch/yast2-trans-zu-2.19.0-31.34.1.noarch.rpm"]
+        assert (yast.weight, yast.max_age_days, yast.licence, yast.display_title) == (
+            0.8, 0, "GPL-2.0-only", "YaST 11.4")
 
     def test_old_kde(self):
         """KDE 4.12.5's tarballs and the final KDE 3 and 4 translations of the
