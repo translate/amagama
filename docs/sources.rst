@@ -477,8 +477,8 @@ Source types
 
   A pack mixes upstream projects' translations with Launchpad's edits of
   them, unmarked, so the shipped block takes only Ubuntu's own packages'
-  domains, except for 10.04, whose GNOME translations Legacy OSS holds without
-  a source. ``flavours`` (``gnome``, ``kde``) also takes
+  domains, except for 6.06, 8.04 and 10.04, whose GNOME translations Legacy OSS
+  holds without a source: those take every domain. ``flavours`` (``gnome``, ``kde``) also takes
   ``language-pack-<flavour>-<lang>-base``, under the same language.
   ``base_url`` (default ``https://archive.ubuntu.com/ubuntu``) names a mirror,
   or ``https://old-releases.ubuntu.com/ubuntu`` for a series past its end of
