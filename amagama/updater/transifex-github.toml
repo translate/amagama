@@ -268,6 +268,36 @@ languages = {"es" = "es_ES", "fa" = "fa_IR", "ua" = "uk_UA", "zar_afr" = "af_ZA"
 licence = "MIT"
 
 [[block]]
+name = "transifex-CAT"
+title = "CAT"
+url = "https://github.com/GEANT/CAT"
+files = ["translation/{lang}/core.po", "translation/{lang}/devices.po", "translation/{lang}/diagnostics.po", "translation/{lang}/web_admin.po", "translation/{lang}/web_user.po"]
+sparse = ["translation/*/core.po", "translation/*/devices.po", "translation/*/diagnostics.po", "translation/*/web_admin.po", "translation/*/web_user.po"]
+
+[[block]]
+name = "transifex-CDDA-Breeze"
+title = "CDDA-Breeze"
+url = "https://github.com/WhiteCloud0123/CDDA-Breeze"
+files = ["lang/po/{lang}.po"]
+sparse = ["lang/po/*.po"]
+
+[[block]]
+name = "transifex-CDDA-Game-Launcher"
+title = "CDDA-Game-Launcher"
+url = "https://github.com/Fris0uman/CDDA-Game-Launcher"
+files = ["cddagl/locale/{lang}/LC_MESSAGES/cddagl.po"]
+sparse = ["cddagl/locale/*/LC_MESSAGES/cddagl.po"]
+licence = "MIT"
+licence_inferred = true
+
+[[block]]
+name = "transifex-Cataclysm-TLG"
+title = "Cataclysm-TLG"
+url = "https://github.com/Cataclysm-TLG/Cataclysm-TLG"
+files = ["lang/po/{lang}.po"]
+sparse = ["lang/po/*.po"]
+
+[[block]]
 name = "transifex-Cockatrice"
 title = "Cockatrice"
 url = "https://github.com/Cockatrice/Cockatrice"
@@ -275,6 +305,304 @@ files = ["cockatrice/translations/cockatrice_{lang}.ts", "oracle/translations/or
 sparse = ["cockatrice/translations/cockatrice_*.ts", "oracle/translations/oracle_*.ts"]
 format = "ts"
 licence = "GPL-2.0-only"
+
+[[block]]
+name = "transifex-Elgg"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["docs/locale/{lang}/LC_MESSAGES/admin.po", "docs/locale/{lang}/LC_MESSAGES/appendix.po", "docs/locale/{lang}/LC_MESSAGES/contribute.po", "docs/locale/{lang}/LC_MESSAGES/design.po", "docs/locale/{lang}/LC_MESSAGES/guides.po", "docs/locale/{lang}/LC_MESSAGES/index.po", "docs/locale/{lang}/LC_MESSAGES/intro.po", "docs/locale/{lang}/LC_MESSAGES/plugins.po", "docs/locale/{lang}/LC_MESSAGES/tutorials.po"]
+sparse = ["docs/locale/*/LC_MESSAGES/admin.po", "docs/locale/*/LC_MESSAGES/appendix.po", "docs/locale/*/LC_MESSAGES/contribute.po", "docs/locale/*/LC_MESSAGES/design.po", "docs/locale/*/LC_MESSAGES/guides.po", "docs/locale/*/LC_MESSAGES/index.po", "docs/locale/*/LC_MESSAGES/intro.po", "docs/locale/*/LC_MESSAGES/plugins.po", "docs/locale/*/LC_MESSAGES/tutorials.po"]
+
+[[block]]
+name = "transifex-Elgg-activity"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/activity/languages/{lang}.php"]
+sparse = ["mod/activity/languages/*.php", "mod/activity/languages/en.php"]
+format = "php"
+template = "mod/activity/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-blog"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/blog/languages/{lang}.php"]
+sparse = ["mod/blog/languages/*.php", "mod/blog/languages/en.php"]
+format = "php"
+template = "mod/blog/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-bookmarks"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/bookmarks/languages/{lang}.php"]
+sparse = ["mod/bookmarks/languages/*.php", "mod/bookmarks/languages/en.php"]
+format = "php"
+template = "mod/bookmarks/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-ckeditor"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/ckeditor/languages/{lang}.php"]
+sparse = ["mod/ckeditor/languages/*.php", "mod/ckeditor/languages/en.php"]
+format = "php"
+template = "mod/ckeditor/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-custom_index"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/custom_index/languages/{lang}.php"]
+sparse = ["mod/custom_index/languages/*.php", "mod/custom_index/languages/en.php"]
+format = "php"
+template = "mod/custom_index/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-developers"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/developers/languages/{lang}.php"]
+sparse = ["mod/developers/languages/*.php", "mod/developers/languages/en.php"]
+format = "php"
+template = "mod/developers/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-discussions"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/discussions/languages/{lang}.php"]
+sparse = ["mod/discussions/languages/*.php", "mod/discussions/languages/en.php"]
+format = "php"
+template = "mod/discussions/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-engine"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["languages/{lang}.php"]
+sparse = ["languages/*.php", "languages/en.php"]
+format = "php"
+template = "languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-externalpages"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/externalpages/languages/{lang}.php"]
+sparse = ["mod/externalpages/languages/*.php", "mod/externalpages/languages/en.php"]
+format = "php"
+template = "mod/externalpages/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-file"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/file/languages/{lang}.php"]
+sparse = ["mod/file/languages/*.php", "mod/file/languages/en.php"]
+format = "php"
+template = "mod/file/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-friends"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/friends/languages/{lang}.php"]
+sparse = ["mod/friends/languages/*.php", "mod/friends/languages/en.php"]
+format = "php"
+template = "mod/friends/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-friends_collections"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/friends_collections/languages/{lang}.php"]
+sparse = ["mod/friends_collections/languages/*.php", "mod/friends_collections/languages/en.php"]
+format = "php"
+template = "mod/friends_collections/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-garbagecollector"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/garbagecollector/languages/{lang}.php"]
+sparse = ["mod/garbagecollector/languages/*.php", "mod/garbagecollector/languages/en.php"]
+format = "php"
+template = "mod/garbagecollector/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-groups"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/groups/languages/{lang}.php"]
+sparse = ["mod/groups/languages/*.php", "mod/groups/languages/en.php"]
+format = "php"
+template = "mod/groups/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-install"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["install/languages/{lang}.php"]
+sparse = ["install/languages/*.php", "install/languages/en.php"]
+format = "php"
+template = "install/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-invitefriends"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/invitefriends/languages/{lang}.php"]
+sparse = ["mod/invitefriends/languages/*.php", "mod/invitefriends/languages/en.php"]
+format = "php"
+template = "mod/invitefriends/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-likes"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/likes/languages/{lang}.php"]
+sparse = ["mod/likes/languages/*.php", "mod/likes/languages/en.php"]
+format = "php"
+template = "mod/likes/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-members"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/members/languages/{lang}.php"]
+sparse = ["mod/members/languages/*.php", "mod/members/languages/en.php"]
+format = "php"
+template = "mod/members/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-messageboard"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/messageboard/languages/{lang}.php"]
+sparse = ["mod/messageboard/languages/*.php", "mod/messageboard/languages/en.php"]
+format = "php"
+template = "mod/messageboard/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-messages"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/messages/languages/{lang}.php"]
+sparse = ["mod/messages/languages/*.php", "mod/messages/languages/en.php"]
+format = "php"
+template = "mod/messages/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-pages"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/pages/languages/{lang}.php"]
+sparse = ["mod/pages/languages/*.php", "mod/pages/languages/en.php"]
+format = "php"
+template = "mod/pages/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-profile"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/profile/languages/{lang}.php"]
+sparse = ["mod/profile/languages/*.php", "mod/profile/languages/en.php"]
+format = "php"
+template = "mod/profile/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-reportedcontent"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/reportedcontent/languages/{lang}.php"]
+sparse = ["mod/reportedcontent/languages/*.php", "mod/reportedcontent/languages/en.php"]
+format = "php"
+template = "mod/reportedcontent/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-search"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/search/languages/{lang}.php"]
+sparse = ["mod/search/languages/*.php", "mod/search/languages/en.php"]
+format = "php"
+template = "mod/search/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-site_notifications"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/site_notifications/languages/{lang}.php"]
+sparse = ["mod/site_notifications/languages/*.php", "mod/site_notifications/languages/en.php"]
+format = "php"
+template = "mod/site_notifications/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-system_log"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/system_log/languages/{lang}.php"]
+sparse = ["mod/system_log/languages/*.php", "mod/system_log/languages/en.php"]
+format = "php"
+template = "mod/system_log/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-tagcloud"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/tagcloud/languages/{lang}.php"]
+sparse = ["mod/tagcloud/languages/*.php", "mod/tagcloud/languages/en.php"]
+format = "php"
+template = "mod/tagcloud/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-theme_sandbox"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/theme_sandbox/languages/{lang}.php"]
+sparse = ["mod/theme_sandbox/languages/*.php", "mod/theme_sandbox/languages/en.php"]
+format = "php"
+template = "mod/theme_sandbox/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-thewire"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/thewire/languages/{lang}.php"]
+sparse = ["mod/thewire/languages/*.php", "mod/thewire/languages/en.php"]
+format = "php"
+template = "mod/thewire/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-uservalidationbyemail"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/uservalidationbyemail/languages/{lang}.php"]
+sparse = ["mod/uservalidationbyemail/languages/*.php", "mod/uservalidationbyemail/languages/en.php"]
+format = "php"
+template = "mod/uservalidationbyemail/languages/en.php"
+
+[[block]]
+name = "transifex-Elgg-web_services"
+title = "Elgg"
+url = "https://github.com/Elgg/Elgg"
+files = ["mod/web_services/languages/{lang}.php"]
+sparse = ["mod/web_services/languages/*.php", "mod/web_services/languages/en.php"]
+format = "php"
+template = "mod/web_services/languages/en.php"
+
+[[block]]
+name = "transifex-EncryptPad"
+title = "EncryptPad"
+url = "https://github.com/evpo/EncryptPad"
+files = ["qt_ui/encryptpad_{lang}.ts"]
+exclude = ["qt_ui/encryptpad_en_gb.ts"]
+sparse = ["qt_ui/encryptpad_*.ts"]
+format = "ts"
+languages = {"en_gb" = "en", "es_mx" = "es", "fr_fr" = "fr", "lt_lt" = "lt", "ru_ru" = "ru", "zh_cn" = "zh"}
+licence = "GPL-2.0-or-later"
+licence_inferred = true
 
 [[block]]
 name = "transifex-EpubMerge"
@@ -301,6 +629,25 @@ url = "https://github.com/Universite-Gustave-Eiffel/I-Simpa"
 files = ["src/isimpa/lang/{lang}.po"]
 sparse = ["src/isimpa/lang/*.po"]
 licence = "GPL-3.0-only"
+
+[[block]]
+name = "transifex-LedgerSMB"
+title = "LedgerSMB"
+url = "https://github.com/ledgersmb/LedgerSMB"
+files = ["locale/po/{lang}.po"]
+sparse = ["locale/po/*.po"]
+licence = "GPL-2.0-or-later"
+licence_inferred = true
+
+[[block]]
+name = "transifex-Mayan-EDMS"
+title = "Mayan-EDMS"
+url = "https://github.com/mayan-edms/Mayan-EDMS"
+files = ["mayan/apps/acls/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/announcements/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/appearance/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/authentication/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/authentication_otp/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/autoadmin/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/cabinets/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/checkouts/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/common/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/converter/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/dashboards/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/databases/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/dependencies/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/django_gpg/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/document_comments/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/document_indexing/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/document_parsing/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/document_signatures/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/document_states/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/documents/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/duplicates/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/dynamic_search/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/events/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/file_caching/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/file_metadata/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/linking/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/locales/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/lock_manager/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/logging/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/mailer/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/mayan_statistics/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/messaging/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/metadata/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/mime_types/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/mirroring/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/navigation/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/ocr/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/organizations/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/permissions/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/platform/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/quotas/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/redactions/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/rest_api/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/signature_captures/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/smart_settings/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/sources/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/storage/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/tags/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/task_manager/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/templating/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/testing/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/user_management/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/views/locale/{lang}/LC_MESSAGES/django.po", "mayan/apps/web_links/locale/{lang}/LC_MESSAGES/django.po"]
+exclude = ["mayan/apps/acls/locale/en/LC_MESSAGES/django.po", "mayan/apps/announcements/locale/en/LC_MESSAGES/django.po", "mayan/apps/appearance/locale/en/LC_MESSAGES/django.po", "mayan/apps/authentication/locale/en/LC_MESSAGES/django.po", "mayan/apps/authentication_otp/locale/en/LC_MESSAGES/django.po", "mayan/apps/autoadmin/locale/en/LC_MESSAGES/django.po", "mayan/apps/cabinets/locale/en/LC_MESSAGES/django.po", "mayan/apps/checkouts/locale/en/LC_MESSAGES/django.po", "mayan/apps/common/locale/en/LC_MESSAGES/django.po", "mayan/apps/converter/locale/en/LC_MESSAGES/django.po", "mayan/apps/dashboards/locale/en/LC_MESSAGES/django.po", "mayan/apps/databases/locale/en/LC_MESSAGES/django.po", "mayan/apps/dependencies/locale/en/LC_MESSAGES/django.po", "mayan/apps/django_gpg/locale/en/LC_MESSAGES/django.po", "mayan/apps/document_comments/locale/en/LC_MESSAGES/django.po", "mayan/apps/document_indexing/locale/en/LC_MESSAGES/django.po", "mayan/apps/document_parsing/locale/en/LC_MESSAGES/django.po", "mayan/apps/document_signatures/locale/en/LC_MESSAGES/django.po", "mayan/apps/document_states/locale/en/LC_MESSAGES/django.po", "mayan/apps/documents/locale/en/LC_MESSAGES/django.po", "mayan/apps/duplicates/locale/en/LC_MESSAGES/django.po", "mayan/apps/dynamic_search/locale/en/LC_MESSAGES/django.po", "mayan/apps/events/locale/en/LC_MESSAGES/django.po", "mayan/apps/file_caching/locale/en/LC_MESSAGES/django.po", "mayan/apps/file_metadata/locale/en/LC_MESSAGES/django.po", "mayan/apps/linking/locale/en/LC_MESSAGES/django.po", "mayan/apps/locales/locale/en/LC_MESSAGES/django.po", "mayan/apps/lock_manager/locale/en/LC_MESSAGES/django.po", "mayan/apps/logging/locale/en/LC_MESSAGES/django.po", "mayan/apps/mailer/locale/en/LC_MESSAGES/django.po", "mayan/apps/mayan_statistics/locale/en/LC_MESSAGES/django.po", "mayan/apps/messaging/locale/en/LC_MESSAGES/django.po", "mayan/apps/metadata/locale/en/LC_MESSAGES/django.po", "mayan/apps/mime_types/locale/en/LC_MESSAGES/django.po", "mayan/apps/mirroring/locale/en/LC_MESSAGES/django.po", "mayan/apps/navigation/locale/en/LC_MESSAGES/django.po", "mayan/apps/ocr/locale/en/LC_MESSAGES/django.po", "mayan/apps/organizations/locale/en/LC_MESSAGES/django.po", "mayan/apps/permissions/locale/en/LC_MESSAGES/django.po", "mayan/apps/platform/locale/en/LC_MESSAGES/django.po", "mayan/apps/quotas/locale/en/LC_MESSAGES/django.po", "mayan/apps/redactions/locale/en/LC_MESSAGES/django.po", "mayan/apps/rest_api/locale/en/LC_MESSAGES/django.po", "mayan/apps/signature_captures/locale/en/LC_MESSAGES/django.po", "mayan/apps/smart_settings/locale/en/LC_MESSAGES/django.po", "mayan/apps/sources/locale/en/LC_MESSAGES/django.po", "mayan/apps/storage/locale/en/LC_MESSAGES/django.po", "mayan/apps/tags/locale/en/LC_MESSAGES/django.po", "mayan/apps/task_manager/locale/en/LC_MESSAGES/django.po", "mayan/apps/templating/locale/en/LC_MESSAGES/django.po", "mayan/apps/testing/locale/en/LC_MESSAGES/django.po", "mayan/apps/user_management/locale/en/LC_MESSAGES/django.po", "mayan/apps/views/locale/en/LC_MESSAGES/django.po", "mayan/apps/web_links/locale/en/LC_MESSAGES/django.po"]
+sparse = ["mayan/apps/acls/locale/*/LC_MESSAGES/django.po", "mayan/apps/announcements/locale/*/LC_MESSAGES/django.po", "mayan/apps/appearance/locale/*/LC_MESSAGES/django.po", "mayan/apps/authentication/locale/*/LC_MESSAGES/django.po", "mayan/apps/authentication_otp/locale/*/LC_MESSAGES/django.po", "mayan/apps/autoadmin/locale/*/LC_MESSAGES/django.po", "mayan/apps/cabinets/locale/*/LC_MESSAGES/django.po", "mayan/apps/checkouts/locale/*/LC_MESSAGES/django.po", "mayan/apps/common/locale/*/LC_MESSAGES/django.po", "mayan/apps/converter/locale/*/LC_MESSAGES/django.po", "mayan/apps/dashboards/locale/*/LC_MESSAGES/django.po", "mayan/apps/databases/locale/*/LC_MESSAGES/django.po", "mayan/apps/dependencies/locale/*/LC_MESSAGES/django.po", "mayan/apps/django_gpg/locale/*/LC_MESSAGES/django.po", "mayan/apps/document_comments/locale/*/LC_MESSAGES/django.po", "mayan/apps/document_indexing/locale/*/LC_MESSAGES/django.po", "mayan/apps/document_parsing/locale/*/LC_MESSAGES/django.po", "mayan/apps/document_signatures/locale/*/LC_MESSAGES/django.po", "mayan/apps/document_states/locale/*/LC_MESSAGES/django.po", "mayan/apps/documents/locale/*/LC_MESSAGES/django.po", "mayan/apps/duplicates/locale/*/LC_MESSAGES/django.po", "mayan/apps/dynamic_search/locale/*/LC_MESSAGES/django.po", "mayan/apps/events/locale/*/LC_MESSAGES/django.po", "mayan/apps/file_caching/locale/*/LC_MESSAGES/django.po", "mayan/apps/file_metadata/locale/*/LC_MESSAGES/django.po", "mayan/apps/linking/locale/*/LC_MESSAGES/django.po", "mayan/apps/locales/locale/*/LC_MESSAGES/django.po", "mayan/apps/lock_manager/locale/*/LC_MESSAGES/django.po", "mayan/apps/logging/locale/*/LC_MESSAGES/django.po", "mayan/apps/mailer/locale/*/LC_MESSAGES/django.po", "mayan/apps/mayan_statistics/locale/*/LC_MESSAGES/django.po", "mayan/apps/messaging/locale/*/LC_MESSAGES/django.po", "mayan/apps/metadata/locale/*/LC_MESSAGES/django.po", "mayan/apps/mime_types/locale/*/LC_MESSAGES/django.po", "mayan/apps/mirroring/locale/*/LC_MESSAGES/django.po", "mayan/apps/navigation/locale/*/LC_MESSAGES/django.po", "mayan/apps/ocr/locale/*/LC_MESSAGES/django.po", "mayan/apps/organizations/locale/*/LC_MESSAGES/django.po", "mayan/apps/permissions/locale/*/LC_MESSAGES/django.po", "mayan/apps/platform/locale/*/LC_MESSAGES/django.po", "mayan/apps/quotas/locale/*/LC_MESSAGES/django.po", "mayan/apps/redactions/locale/*/LC_MESSAGES/django.po", "mayan/apps/rest_api/locale/*/LC_MESSAGES/django.po", "mayan/apps/signature_captures/locale/*/LC_MESSAGES/django.po", "mayan/apps/smart_settings/locale/*/LC_MESSAGES/django.po", "mayan/apps/sources/locale/*/LC_MESSAGES/django.po", "mayan/apps/storage/locale/*/LC_MESSAGES/django.po", "mayan/apps/tags/locale/*/LC_MESSAGES/django.po", "mayan/apps/task_manager/locale/*/LC_MESSAGES/django.po", "mayan/apps/templating/locale/*/LC_MESSAGES/django.po", "mayan/apps/testing/locale/*/LC_MESSAGES/django.po", "mayan/apps/user_management/locale/*/LC_MESSAGES/django.po", "mayan/apps/views/locale/*/LC_MESSAGES/django.po", "mayan/apps/web_links/locale/*/LC_MESSAGES/django.po"]
+licence = "Apache-2.0"
+licence_inferred = true
 
 [[block]]
 name = "transifex-MediaElch"
@@ -1143,6 +1490,303 @@ template = "app/src/main/res/values/strings.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "transifex-ORCID-Source-about"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/about_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/about_*.properties", "orcid-core/src/main/resources/i18n/about_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/about_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-add-work"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_add_works_to_record_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_add_works_to_record_*.properties", "orcid-core/src/main/resources/i18n/email_add_works_to_record_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_add_works_to_record_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-added-as-delegate"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_added_as_delegate_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_added_as_delegate_*.properties", "orcid-core/src/main/resources/i18n/email_added_as_delegate_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_added_as_delegate_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-admin-delegate-request"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_admin_delegate_request_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_admin_delegate_request_*.properties", "orcid-core/src/main/resources/i18n/email_admin_delegate_request_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_admin_delegate_request_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-common"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_common_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_common_*.properties", "orcid-core/src/main/resources/i18n/email_common_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_common_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-deactivate"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_deactivate_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_deactivate_*.properties", "orcid-core/src/main/resources/i18n/email_deactivate_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_deactivate_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-digest"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_digest_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_digest_*.properties", "orcid-core/src/main/resources/i18n/email_digest_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_digest_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-forgotten-id"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_forgotten_id_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_forgotten_id_*.properties", "orcid-core/src/main/resources/i18n/email_forgotten_id_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_forgotten_id_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-institutional-connection"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_institutional_connection_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_institutional_connection_*.properties", "orcid-core/src/main/resources/i18n/email_institutional_connection_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_institutional_connection_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-locked"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_locked_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_locked_*.properties", "orcid-core/src/main/resources/i18n/email_locked_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_locked_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-new-claim-reminder"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_new_claim_reminder_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_new_claim_reminder_*.properties", "orcid-core/src/main/resources/i18n/email_new_claim_reminder_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_new_claim_reminder_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-notification"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_notification_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_notification_*.properties", "orcid-core/src/main/resources/i18n/email_notification_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_notification_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-reactivation"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_reactivation_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_reactivation_*.properties", "orcid-core/src/main/resources/i18n/email_reactivation_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_reactivation_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-removed"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_removed_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_removed_*.properties", "orcid-core/src/main/resources/i18n/email_removed_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_removed_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-reset-password"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_reset_password_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_reset_password_*.properties", "orcid-core/src/main/resources/i18n/email_reset_password_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_reset_password_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-reset-password-not-found"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_reset_password_not_found_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_reset_password_not_found_*.properties", "orcid-core/src/main/resources/i18n/email_reset_password_not_found_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_reset_password_not_found_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-subject"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_subject_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_subject_*.properties", "orcid-core/src/main/resources/i18n/email_subject_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_subject_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-tips"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_tips_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_tips_*.properties", "orcid-core/src/main/resources/i18n/email_tips_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_tips_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-verify"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_verify_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_verify_*.properties", "orcid-core/src/main/resources/i18n/email_verify_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_verify_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email-welcome"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email_welcome_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email_welcome_*.properties", "orcid-core/src/main/resources/i18n/email_welcome_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email_welcome_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email2faDisabled"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email2faDisabled_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email2faDisabled_*.properties", "orcid-core/src/main/resources/i18n/email2faDisabled_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email2faDisabled_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-email2faEnabled"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/email2faEnabled_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/email2faEnabled_*.properties", "orcid-core/src/main/resources/i18n/email2faEnabled_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/email2faEnabled_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-identifiers"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/identifiers_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/identifiers_*.properties", "orcid-core/src/main/resources/i18n/identifiers_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/identifiers_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-javascript"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/javascript_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/javascript_*.properties", "orcid-core/src/main/resources/i18n/javascript_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/javascript_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-layout"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/layout_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/layout_*.properties", "orcid-core/src/main/resources/i18n/layout_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/layout_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-messages"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/messages_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/messages_*.properties", "orcid-core/src/main/resources/i18n/messages_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/messages_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-notification-admin-delegate"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/notification_admin_delegate_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/notification_admin_delegate_*.properties", "orcid-core/src/main/resources/i18n/notification_admin_delegate_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/notification_admin_delegate_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-notification-delegate"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/notification_delegate_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/notification_delegate_*.properties", "orcid-core/src/main/resources/i18n/notification_delegate_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/notification_delegate_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-notification-delegate-invitation"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/notification_delegate_invitation_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/notification_delegate_invitation_*.properties", "orcid-core/src/main/resources/i18n/notification_delegate_invitation_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/notification_delegate_invitation_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-notification-digest"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/notification_digest_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/notification_digest_*.properties", "orcid-core/src/main/resources/i18n/notification_digest_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/notification_digest_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-notification-share"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/notification_share_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/notification_share_*.properties", "orcid-core/src/main/resources/i18n/notification_share_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/notification_share_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-notification_mvp"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/notification_mvp_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/notification_mvp_*.properties", "orcid-core/src/main/resources/i18n/notification_mvp_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/notification_mvp_en.properties"
+
+[[block]]
+name = "transifex-ORCID-Source-papi_rate_limit_email"
+title = "ORCID-Source"
+url = "https://github.com/ORCID/ORCID-Source"
+files = ["orcid-core/src/main/resources/i18n/papi_rate_limit_email_{lang}.properties"]
+sparse = ["orcid-core/src/main/resources/i18n/papi_rate_limit_email_*.properties", "orcid-core/src/main/resources/i18n/papi_rate_limit_email_en.properties"]
+format = "properties-utf8"
+template = "orcid-core/src/main/resources/i18n/papi_rate_limit_email_en.properties"
+
+[[block]]
 name = "transifex-OpenApoc"
 title = "OpenApoc"
 url = "https://github.com/OpenApoc/OpenApoc"
@@ -1159,6 +1803,14 @@ sparse = ["frontend/src/languages/*.json", "frontend/src/languages/en.json"]
 format = "json"
 template = "frontend/src/languages/en.json"
 licence = "MPL-2.0"
+
+[[block]]
+name = "transifex-OpenSlides"
+title = "OpenSlides"
+url = "https://github.com/OpenSlides/OpenSlides"
+files = ["i18n/{lang}.po"]
+sparse = ["i18n/*.po"]
+licence = "MIT"
 
 [[block]]
 name = "transifex-QField"
@@ -1179,6 +1831,15 @@ sparse = ["platform/android/res/values-*/strings.xml", "platform/android/res/val
 format = "android"
 template = "platform/android/res/values/strings.xml"
 licence = "GPL-2.0-only"
+
+[[block]]
+name = "transifex-QFieldCloud"
+title = "QFieldCloud"
+url = "https://github.com/opengisch/QFieldCloud"
+files = ["docker-app/qfieldcloud/locale/{lang}/LC_MESSAGES/django.po"]
+exclude = ["docker-app/qfieldcloud/locale/en/LC_MESSAGES/django.po"]
+sparse = ["docker-app/qfieldcloud/locale/*/LC_MESSAGES/django.po"]
+licence = "MIT"
 
 [[block]]
 name = "transifex-QGIS"
@@ -1229,6 +1890,17 @@ exclude = ["src/qt/locale/raven_en.ts"]
 sparse = ["src/qt/locale/raven_*.ts"]
 format = "ts"
 licence = "MIT"
+
+[[block]]
+name = "transifex-ReosProject"
+title = "ReosProject"
+url = "https://github.com/vcloarec/ReosProject"
+files = ["i18n/reos_{lang}.ts"]
+exclude = ["i18n/reos_en.ts"]
+sparse = ["i18n/reos_*.ts"]
+format = "ts"
+licence = "GPL-2.0-or-later"
+licence_inferred = true
 
 [[block]]
 name = "transifex-Spirit"
@@ -1376,6 +2048,15 @@ sparse = ["i18n/*.po"]
 licence = "LGPL-3.0-only"
 
 [[block]]
+name = "transifex-aimeos-core"
+title = "aimeos-core"
+url = "https://github.com/aimeos/aimeos-core"
+files = ["i18n/country/{lang}.po", "i18n/currency/{lang}.po", "i18n/language/{lang}.po", "i18n/mshop/code/{lang}.po", "i18n/mshop/{lang}.po"]
+sparse = ["i18n/country/*.po", "i18n/currency/*.po", "i18n/language/*.po", "i18n/mshop/*.po", "i18n/mshop/code/*.po"]
+licence = "LGPL-3.0-only"
+licence_inferred = true
+
+[[block]]
 name = "transifex-aimeos-typo3"
 title = "aimeos-typo3"
 url = "https://github.com/aimeos/aimeos-typo3"
@@ -1384,6 +2065,16 @@ sparse = ["Resources/Private/Language/*.admin.xlf", "Resources/Private/Language/
 format = "xliff"
 xliff_states = ["none", "translated", "final", "signed-off"]
 licence = "GPL-3.0-only"
+
+[[block]]
+name = "transifex-airgap-vault-vault-enjson"
+title = "airgap-vault"
+url = "https://github.com/airgap-it/airgap-vault"
+files = ["src/assets/i18n/{lang}.json"]
+sparse = ["src/assets/i18n/*.json", "src/assets/i18n/en.json"]
+format = "json"
+template = "src/assets/i18n/en.json"
+licence = "MIT"
 
 [[block]]
 name = "transifex-aleph"
@@ -1416,6 +2107,18 @@ languages = {"ar-rEG" = "ar_EG", "ar-rKW" = "ar_KW", "ar-rMA" = "ar_MA", "ar-rOM
 licence = "GPL-2.0-only"
 
 [[block]]
+name = "transifex-android-library-android-library"
+title = "android-library"
+url = "https://github.com/nextcloud/android-library"
+files = ["library/src/main/res/values-{lang}/strings.xml"]
+sparse = ["library/src/main/res/values-*/strings.xml", "library/src/main/res/values/strings.xml"]
+format = "android"
+template = "library/src/main/res/values/strings.xml"
+languages = {"ar-rEG" = "ar_EG", "ar-rKW" = "ar_KW", "ar-rMA" = "ar_MA", "ar-rOM" = "ar_OM", "b+en+001" = "en_GB", "en-rpirate" = "en@pirate", "kok-rIN" = "kok_IN", "ms-rMY" = "ms_MY", "my" = "my_MM", "sr-rSP" = "sr@latin", "uz-rUZ" = "uz_UZ", "zh-rBG" = "zh_CN", "zh-rMO" = "zh_MO", "zh-rTW" = "zh_TW"}
+licence = "MIT"
+licence_inferred = true
+
+[[block]]
 name = "transifex-android-stringsxml"
 title = "android"
 url = "https://github.com/ArcaneChat/android"
@@ -1437,11 +2140,39 @@ languages = {"bg" = "bg_BG", "cs" = "cs_CZ", "fi" = "fi_FI", "hu" = "hu_HU", "ja
 licence = "AGPL-3.0-or-later"
 
 [[block]]
+name = "transifex-audacity"
+title = "audacity"
+url = "https://github.com/audacity/audacity"
+files = ["share/locale/audacity_{lang}.ts"]
+exclude = ["share/locale/audacity_en.ts"]
+sparse = ["share/locale/audacity_*.ts"]
+format = "ts"
+languages = {"gl" = "gl_ES", "sr" = "sr_BA@latin"}
+
+[[block]]
+name = "transifex-bacula-web"
+title = "bacula-web"
+url = "https://github.com/bacula-web/bacula-web"
+files = ["application/locale/{lang}/LC_MESSAGES/messages.po"]
+exclude = ["application/locale/en_US/LC_MESSAGES/messages.po"]
+sparse = ["application/locale/*/LC_MESSAGES/messages.po"]
+licence = "GPL-2.0-only"
+
+[[block]]
 name = "transifex-bibletime"
 title = "bibletime"
 url = "https://github.com/bibletime/bibletime"
 files = ["i18n/handbook/handbook-{lang}.po", "i18n/howto/howto-{lang}.po"]
 sparse = ["i18n/handbook/handbook-*.po", "i18n/howto/howto-*.po"]
+licence = "GPL-2.0-only"
+
+[[block]]
+name = "transifex-bibletime-2"
+title = "bibletime"
+url = "https://github.com/bibletime/bibletime"
+files = ["i18n/messages/bibletime_ui_{lang}.ts"]
+sparse = ["i18n/messages/bibletime_ui_*.ts"]
+format = "ts"
 licence = "GPL-2.0-only"
 
 [[block]]
@@ -1495,6 +2226,26 @@ format = "properties-utf8"
 template = "briar-desktop/src/main/resources/strings/BriarDesktop.properties"
 languages = {"nb" = "nb_NO"}
 licence = "AGPL-3.0-or-later"
+
+[[block]]
+name = "transifex-browser-addon-kee"
+title = "browser-addon"
+url = "https://github.com/kee-org/browser-addon"
+files = ["_locales/{lang}/messages.json"]
+sparse = ["_locales/*/messages.json", "_locales/en/messages.json"]
+format = "webextension"
+template = "_locales/en/messages.json"
+licence = "AGPL-3.0-only"
+licence_inferred = true
+
+[[block]]
+name = "transifex-ckan"
+title = "ckan"
+url = "https://github.com/ckan/ckan"
+files = ["ckan/i18n/{lang}/LC_MESSAGES/ckan.po"]
+sparse = ["ckan/i18n/*/LC_MESSAGES/ckan.po"]
+licence = "BSD-3-Clause"
+licence_inferred = true
 
 [[block]]
 name = "transifex-client"
@@ -1645,6 +2396,16 @@ languages = {"ja" = "ja_JP", "nl" = "nl_NL", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-or-later"
 
 [[block]]
+name = "transifex-deltachat-desktop-stringsxml"
+title = "deltachat-desktop"
+url = "https://github.com/deltachat/deltachat-desktop"
+files = ["_locales/{lang}.xml"]
+sparse = ["_locales/*.xml", "_locales/en.xml"]
+format = "android"
+template = "_locales/en.xml"
+licence = "GPL-3.0-or-later"
+
+[[block]]
 name = "transifex-desktop"
 title = "desktop"
 url = "https://github.com/nextcloud/desktop"
@@ -1683,6 +2444,26 @@ sparse = ["django_classified/locale/*/LC_MESSAGES/django.po"]
 licence = "MIT"
 
 [[block]]
+name = "transifex-django-filebrowser"
+title = "django-filebrowser"
+url = "https://github.com/sehmaschine/django-filebrowser"
+files = ["filebrowser/locale/{lang}/LC_MESSAGES/django.po"]
+exclude = ["filebrowser/locale/en/LC_MESSAGES/django.po"]
+sparse = ["filebrowser/locale/*/LC_MESSAGES/django.po"]
+licence = "BSD-3-Clause"
+licence_inferred = true
+
+[[block]]
+name = "transifex-django-filer"
+title = "django-filer"
+url = "https://github.com/django-cms/django-filer"
+files = ["filer/locale/{lang}/LC_MESSAGES/django.po"]
+exclude = ["filer/locale/en/LC_MESSAGES/django.po"]
+sparse = ["filer/locale/*/LC_MESSAGES/django.po"]
+licence = "BSD-3-Clause"
+licence_inferred = true
+
+[[block]]
 name = "transifex-django-helpdesk"
 title = "django-helpdesk"
 url = "https://github.com/django-helpdesk/django-helpdesk"
@@ -1701,6 +2482,14 @@ sparse = ["machina/locale/*/LC_MESSAGES/django.po"]
 licence = "BSD-3-Clause"
 
 [[block]]
+name = "transifex-django-meta"
+title = "django-meta"
+url = "https://github.com/nephila/django-meta"
+files = ["meta/locale/{lang}/LC_MESSAGES/django.po"]
+exclude = ["meta/locale/en/LC_MESSAGES/django.po"]
+sparse = ["meta/locale/*/LC_MESSAGES/django.po"]
+
+[[block]]
 name = "transifex-django-newsletter"
 title = "django-newsletter"
 url = "https://github.com/jazzband/django-newsletter"
@@ -1710,6 +2499,16 @@ sparse = ["newsletter/locale/*/LC_MESSAGES/django.po", "newsletter/locale/*/LC_M
 licence = "AGPL-3.0-or-later"
 
 [[block]]
+name = "transifex-django-rest-framework"
+title = "django-rest-framework"
+url = "https://github.com/encode/django-rest-framework"
+files = ["rest_framework/locale/{lang}/LC_MESSAGES/django.po"]
+exclude = ["rest_framework/locale/en_US/LC_MESSAGES/django.po"]
+sparse = ["rest_framework/locale/*/LC_MESSAGES/django.po"]
+licence = "BSD-3-Clause"
+licence_inferred = true
+
+[[block]]
 name = "transifex-django-selectable"
 title = "django-selectable"
 url = "https://github.com/mlavin/django-selectable"
@@ -1717,6 +2516,16 @@ files = ["selectable/locale/{lang}/LC_MESSAGES/django.po"]
 exclude = ["selectable/locale/en/LC_MESSAGES/django.po"]
 sparse = ["selectable/locale/*/LC_MESSAGES/django.po"]
 licence = "BSD-2-Clause"
+
+[[block]]
+name = "transifex-django-trench"
+title = "django-trench"
+url = "https://github.com/merixstudio/django-trench"
+files = ["trench/locale/{lang}/LC_MESSAGES/django.po"]
+exclude = ["trench/locale/en/LC_MESSAGES/django.po"]
+sparse = ["trench/locale/*/LC_MESSAGES/django.po"]
+licence = "MIT"
+licence_inferred = true
 
 [[block]]
 name = "transifex-django-user-sessions"
@@ -1737,6 +2546,16 @@ sparse = ["waffle/locale/*/LC_MESSAGES/django.po"]
 licence = "BSD-3-Clause"
 
 [[block]]
+name = "transifex-djangocms-admin-style"
+title = "djangocms-admin-style"
+url = "https://github.com/django-cms/djangocms-admin-style"
+files = ["djangocms_admin_style/locale/{lang}/LC_MESSAGES/django.po"]
+exclude = ["djangocms_admin_style/locale/en/LC_MESSAGES/django.po"]
+sparse = ["djangocms_admin_style/locale/*/LC_MESSAGES/django.po"]
+licence = "BSD-3-Clause"
+licence_inferred = true
+
+[[block]]
 name = "transifex-djangocms-blog"
 title = "djangocms-blog"
 url = "https://github.com/nephila/djangocms-blog"
@@ -1744,6 +2563,16 @@ files = ["djangocms_blog/locale/{lang}/LC_MESSAGES/django.po"]
 exclude = ["djangocms_blog/locale/en/LC_MESSAGES/django.po"]
 sparse = ["djangocms_blog/locale/*/LC_MESSAGES/django.po"]
 licence = "BSD-3-Clause"
+
+[[block]]
+name = "transifex-dtkwidget"
+title = "dtkwidget"
+url = "https://github.com/linuxdeepin/dtkwidget"
+files = ["src/translations/dtkwidget_{lang}.ts"]
+sparse = ["src/translations/dtkwidget_*.ts"]
+format = "ts"
+licence = "LGPL-3.0-or-later"
+licence_inferred = true
 
 [[block]]
 name = "transifex-dupeguru"
@@ -1814,6 +2643,36 @@ template = "src/main/resources/com/thaiopensource/datatype/xsd/resources/Message
 licence = "BSD-3-Clause"
 
 [[block]]
+name = "transifex-evolution-core_global"
+title = "evolution"
+url = "https://github.com/evocms-community/evolution"
+files = ["core/lang/{lang}/global.php"]
+sparse = ["core/lang/*/global.php", "core/lang/en/global.php"]
+format = "php"
+template = "core/lang/en/global.php"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "transifex-evolution-manager_country"
+title = "evolution"
+url = "https://github.com/evocms-community/evolution"
+files = ["manager/includes/lang/country/{lang}_country.inc.php"]
+sparse = ["manager/includes/lang/country/*_country.inc.php", "manager/includes/lang/country/en_country.inc.php"]
+format = "php"
+template = "manager/includes/lang/country/en_country.inc.php"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "transifex-evolution-manager_errormsg"
+title = "evolution"
+url = "https://github.com/evocms-community/evolution"
+files = ["manager/includes/lang/errormsg/{lang}.inc.php"]
+sparse = ["manager/includes/lang/errormsg/*.inc.php", "manager/includes/lang/errormsg/en.inc.php"]
+format = "php"
+template = "manager/includes/lang/errormsg/en.inc.php"
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "transifex-explore.ipld.io-explore-json"
 title = "explore.ipld.io"
 url = "https://github.com/ipld/explore.ipld.io"
@@ -1841,12 +2700,28 @@ sparse = ["locales/*.po"]
 licence = "GPL-2.0-only"
 
 [[block]]
+name = "transifex-fixmystreet"
+title = "fixmystreet"
+url = "https://github.com/mysociety/fixmystreet"
+files = ["locale/{lang}.UTF-8/LC_MESSAGES/FixMyStreet.po"]
+sparse = ["locale/*.UTF-8/LC_MESSAGES/FixMyStreet.po"]
+licence = "AGPL-3.0-or-later"
+licence_inferred = true
+
+[[block]]
 name = "transifex-flare-engine"
 title = "flare-engine"
 url = "https://github.com/flareteam/flare-engine"
 files = ["mods/default/languages/data.{lang}.po", "mods/default/languages/engine.{lang}.po"]
 sparse = ["mods/default/languages/data.*.po", "mods/default/languages/engine.*.po"]
 licence = "GPL-3.0-only"
+
+[[block]]
+name = "transifex-flare-game"
+title = "flare-game"
+url = "https://github.com/flareteam/flare-game"
+files = ["mods/alpha_demo/languages/data.{lang}.po", "mods/empyrean_campaign/languages/data.{lang}.po", "mods/fantasycore/languages/data.{lang}.po"]
+sparse = ["mods/alpha_demo/languages/data.*.po", "mods/empyrean_campaign/languages/data.*.po", "mods/fantasycore/languages/data.*.po"]
 
 [[block]]
 name = "transifex-flatten-tool"
@@ -1926,6 +2801,49 @@ sparse = ["grocy-desktop/FrmMain.*.resx", "grocy-desktop/FrmMain.resx"]
 format = "resx"
 template = "grocy-desktop/FrmMain.resx"
 licence = "MIT"
+
+[[block]]
+name = "transifex-i2p.android.base-android"
+title = "i2p.android.base"
+url = "https://github.com/i2p/i2p.android.base"
+files = ["app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
+format = "android"
+template = "app/src/main/res/values/strings.xml"
+languages = {"ru" = "ru_RU", "sv" = "sv_SE", "tr" = "tr_TR", "uk" = "uk_UA", "zh" = "zh_CN", "zh-rTW" = "zh_TW"}
+licence = "MIT"
+licence_inferred = true
+
+[[block]]
+name = "transifex-i2p.android.base-android_lib_helper"
+title = "i2p.android.base"
+url = "https://github.com/i2p/i2p.android.base"
+files = ["lib/helper/src/main/res/values-{lang}/strings.xml"]
+sparse = ["lib/helper/src/main/res/values-*/strings.xml", "lib/helper/src/main/res/values/strings.xml"]
+format = "android"
+template = "lib/helper/src/main/res/values/strings.xml"
+languages = {"ru" = "ru_RU", "sv" = "sv_SE", "tr" = "tr_TR", "uk" = "uk_UA", "zh" = "zh_CN", "zh-rTW" = "zh_TW"}
+licence = "MIT"
+licence_inferred = true
+
+[[block]]
+name = "transifex-i2p.i2p"
+title = "i2p.i2p"
+url = "https://github.com/i2p/i2p.i2p"
+files = ["apps/routerconsole/locale-countries/messages_{lang}.po", "core/locale/messages_{lang}.po", "installer/resources/locale-man/man_{lang}.po", "router/locale/messages_{lang}.po"]
+exclude = ["apps/routerconsole/locale-countries/messages_en.po", "core/locale/messages_en.po", "router/locale/messages_en.po"]
+sparse = ["apps/routerconsole/locale-countries/messages_*.po", "core/locale/messages_*.po", "installer/resources/locale-man/man_*.po", "router/locale/messages_*.po"]
+languages = {"et" = "et_EE", "ru" = "ru_RU", "sv" = "sv_SE", "tr" = "tr_TR", "uk" = "uk_UA", "zh" = "zh_CN"}
+
+[[block]]
+name = "transifex-i2p.i2p-getopt"
+title = "i2p.i2p"
+url = "https://github.com/i2p/i2p.i2p"
+files = ["core/java/src/gnu/getopt/MessagesBundle_{lang}.properties"]
+sparse = ["core/java/src/gnu/getopt/MessagesBundle.properties", "core/java/src/gnu/getopt/MessagesBundle_*.properties"]
+format = "properties"
+template = "core/java/src/gnu/getopt/MessagesBundle.properties"
+languages = {"et" = "et_EE", "ru" = "ru_RU", "sv" = "sv_SE", "tr" = "tr_TR", "uk" = "uk_UA", "zh" = "zh_CN"}
 
 [[block]]
 name = "transifex-icsx5-icsx5"
@@ -2148,6 +3066,34 @@ sparse = ["engines/bastion_katello/app/assets/javascripts/bastion_katello/i18n/l
 licence = "GPL-2.0-only"
 
 [[block]]
+name = "transifex-keepassxc"
+title = "keepassxc"
+url = "https://github.com/keepassxreboot/keepassxc"
+files = ["share/translations/keepassxc_{lang}.ts"]
+exclude = ["share/translations/keepassxc_en.ts"]
+sparse = ["share/translations/keepassxc_*.ts"]
+format = "ts"
+
+[[block]]
+name = "transifex-keepassxc-browser-messagesjson"
+title = "keepassxc-browser"
+url = "https://github.com/keepassxreboot/keepassxc-browser"
+files = ["keepassxc-browser/_locales/{lang}/messages.json"]
+sparse = ["keepassxc-browser/_locales/*/messages.json", "keepassxc-browser/_locales/en/messages.json"]
+format = "webextension"
+template = "keepassxc-browser/_locales/en/messages.json"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "transifex-kirby-v6"
+title = "kirby"
+url = "https://github.com/getkirby/kirby"
+files = ["i18n/translations/{lang}.json"]
+sparse = ["i18n/translations/*.json", "i18n/translations/en.json"]
+format = "json"
+template = "i18n/translations/en.json"
+
+[[block]]
 name = "transifex-kpi"
 title = "kpi"
 url = "https://github.com/kobotoolbox/kpi"
@@ -2235,6 +3181,15 @@ template = "mathesar_ui/src/i18n/languages/en/dict.json"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "transifex-merkaartor"
+title = "merkaartor"
+url = "https://github.com/openstreetmap/merkaartor"
+files = ["translations/merkaartor_{lang}.ts"]
+exclude = ["translations/merkaartor_en.ts"]
+sparse = ["translations/merkaartor_*.ts"]
+format = "ts"
+
+[[block]]
 name = "transifex-mezzanine"
 title = "mezzanine"
 url = "https://github.com/stephenmcd/mezzanine"
@@ -2259,6 +3214,17 @@ url = "https://github.com/mpvnet-player/mpv.net"
 files = ["lang/po/{lang}.po"]
 sparse = ["lang/po/*.po"]
 licence = "GPL-2.0-only"
+
+[[block]]
+name = "transifex-mumble-iphoneos-app-strings"
+title = "mumble-iphoneos"
+url = "https://github.com/mumble-voip/mumble-iphoneos"
+files = ["Resources/{lang}.lproj/Localizable.strings"]
+sparse = ["Resources/*.lproj/Localizable.strings", "Resources/en.lproj/Localizable.strings"]
+format = "strings"
+template = "Resources/en.lproj/Localizable.strings"
+licence = "BSD-3-Clause"
+licence_inferred = true
 
 [[block]]
 name = "transifex-muwire-MWGUI"
@@ -2370,12 +3336,218 @@ sparse = ["application/language/*.po"]
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "transifex-opencloud-eu-desktop"
+title = "desktop"
+url = "https://github.com/opencloud-eu/desktop"
+files = ["translations/desktop_{lang}.ts"]
+exclude = ["translations/desktop_en.ts"]
+sparse = ["translations/desktop_*.ts"]
+format = "ts"
+licence = "GPL-2.0-or-later"
+
+[[block]]
+name = "transifex-openmrs-core-openmrs-core"
+title = "openmrs-core"
+url = "https://github.com/openmrs/openmrs-core"
+files = ["api/src/main/resources/messages_{lang}.properties"]
+sparse = ["api/src/main/resources/messages.properties", "api/src/main/resources/messages_*.properties"]
+format = "properties-utf8"
+template = "api/src/main/resources/messages.properties"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-openmrs-esm-core-esm-implementer-tools-app"
+title = "openmrs-esm-core"
+url = "https://github.com/openmrs/openmrs-esm-core"
+files = ["packages/apps/esm-implementer-tools-app/translations/{lang}.json"]
+sparse = ["packages/apps/esm-implementer-tools-app/translations/*.json", "packages/apps/esm-implementer-tools-app/translations/en.json"]
+format = "json"
+template = "packages/apps/esm-implementer-tools-app/translations/en.json"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-openmrs-esm-core-esm-login-app"
+title = "openmrs-esm-core"
+url = "https://github.com/openmrs/openmrs-esm-core"
+files = ["packages/apps/esm-login-app/translations/{lang}.json"]
+sparse = ["packages/apps/esm-login-app/translations/*.json", "packages/apps/esm-login-app/translations/en.json"]
+format = "json"
+template = "packages/apps/esm-login-app/translations/en.json"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-openmrs-esm-core-esm-primary-navigation-app"
+title = "openmrs-esm-core"
+url = "https://github.com/openmrs/openmrs-esm-core"
+files = ["packages/apps/esm-primary-navigation-app/translations/{lang}.json"]
+sparse = ["packages/apps/esm-primary-navigation-app/translations/*.json", "packages/apps/esm-primary-navigation-app/translations/en.json"]
+format = "json"
+template = "packages/apps/esm-primary-navigation-app/translations/en.json"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-openmrs-esm-core-esm-translations"
+title = "openmrs-esm-core"
+url = "https://github.com/openmrs/openmrs-esm-core"
+files = ["packages/framework/esm-translations/translations/{lang}.json"]
+sparse = ["packages/framework/esm-translations/translations/*.json", "packages/framework/esm-translations/translations/en.json"]
+format = "json"
+template = "packages/framework/esm-translations/translations/en.json"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-openmrs-module-bahmniapps-admin-app"
+title = "openmrs-module-bahmniapps"
+url = "https://github.com/Bahmni/openmrs-module-bahmniapps"
+files = ["ui/app/i18n/admin/locale_{lang}.json"]
+sparse = ["ui/app/i18n/admin/locale_*.json", "ui/app/i18n/admin/locale_en.json"]
+format = "json"
+template = "ui/app/i18n/admin/locale_en.json"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-openmrs-module-bahmniapps-adt-app"
+title = "openmrs-module-bahmniapps"
+url = "https://github.com/Bahmni/openmrs-module-bahmniapps"
+files = ["ui/app/i18n/adt/locale_{lang}.json"]
+sparse = ["ui/app/i18n/adt/locale_*.json", "ui/app/i18n/adt/locale_en.json"]
+format = "json"
+template = "ui/app/i18n/adt/locale_en.json"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-openmrs-module-bahmniapps-appointments-app"
+title = "openmrs-module-bahmniapps"
+url = "https://github.com/Bahmni/openmrs-module-bahmniapps"
+files = ["ui/app/i18n/appointments/locale_{lang}.json"]
+sparse = ["ui/app/i18n/appointments/locale_*.json", "ui/app/i18n/appointments/locale_en.json"]
+format = "json"
+template = "ui/app/i18n/appointments/locale_en.json"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-openmrs-module-bahmniapps-clinical-app"
+title = "openmrs-module-bahmniapps"
+url = "https://github.com/Bahmni/openmrs-module-bahmniapps"
+files = ["ui/app/i18n/clinical/locale_{lang}.json"]
+sparse = ["ui/app/i18n/clinical/locale_*.json", "ui/app/i18n/clinical/locale_en.json"]
+format = "json"
+template = "ui/app/i18n/clinical/locale_en.json"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-openmrs-module-bahmniapps-document-upload-app"
+title = "openmrs-module-bahmniapps"
+url = "https://github.com/Bahmni/openmrs-module-bahmniapps"
+files = ["ui/app/i18n/document-upload/locale_{lang}.json"]
+sparse = ["ui/app/i18n/document-upload/locale_*.json", "ui/app/i18n/document-upload/locale_en.json"]
+format = "json"
+template = "ui/app/i18n/document-upload/locale_en.json"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-openmrs-module-bahmniapps-home-app"
+title = "openmrs-module-bahmniapps"
+url = "https://github.com/Bahmni/openmrs-module-bahmniapps"
+files = ["ui/app/i18n/home/locale_{lang}.json"]
+sparse = ["ui/app/i18n/home/locale_*.json", "ui/app/i18n/home/locale_en.json"]
+format = "json"
+template = "ui/app/i18n/home/locale_en.json"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-openmrs-module-bahmniapps-ipd-app"
+title = "openmrs-module-bahmniapps"
+url = "https://github.com/Bahmni/openmrs-module-bahmniapps"
+files = ["ui/app/i18n/ipd/locale_{lang}.json"]
+sparse = ["ui/app/i18n/ipd/locale_*.json", "ui/app/i18n/ipd/locale_en.json"]
+format = "json"
+template = "ui/app/i18n/ipd/locale_en.json"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-openmrs-module-bahmniapps-micro-frontend-app"
+title = "openmrs-module-bahmniapps"
+url = "https://github.com/Bahmni/openmrs-module-bahmniapps"
+files = ["micro-frontends/public/i18n/locale_{lang}.json"]
+sparse = ["micro-frontends/public/i18n/locale_*.json", "micro-frontends/public/i18n/locale_en.json"]
+format = "json"
+template = "micro-frontends/public/i18n/locale_en.json"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-openmrs-module-bahmniapps-orders-app"
+title = "openmrs-module-bahmniapps"
+url = "https://github.com/Bahmni/openmrs-module-bahmniapps"
+files = ["ui/app/i18n/orders/locale_{lang}.json"]
+sparse = ["ui/app/i18n/orders/locale_*.json", "ui/app/i18n/orders/locale_en.json"]
+format = "json"
+template = "ui/app/i18n/orders/locale_en.json"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-openmrs-module-bahmniapps-ot-app"
+title = "openmrs-module-bahmniapps"
+url = "https://github.com/Bahmni/openmrs-module-bahmniapps"
+files = ["ui/app/i18n/ot/locale_{lang}.json"]
+sparse = ["ui/app/i18n/ot/locale_*.json", "ui/app/i18n/ot/locale_en.json"]
+format = "json"
+template = "ui/app/i18n/ot/locale_en.json"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-openmrs-module-bahmniapps-registration-app"
+title = "openmrs-module-bahmniapps"
+url = "https://github.com/Bahmni/openmrs-module-bahmniapps"
+files = ["ui/app/i18n/registration/locale_{lang}.json"]
+sparse = ["ui/app/i18n/registration/locale_*.json", "ui/app/i18n/registration/locale_en.json"]
+format = "json"
+template = "ui/app/i18n/registration/locale_en.json"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-openmrs-module-bahmniapps-reports-app"
+title = "openmrs-module-bahmniapps"
+url = "https://github.com/Bahmni/openmrs-module-bahmniapps"
+files = ["ui/app/i18n/reports/locale_{lang}.json"]
+sparse = ["ui/app/i18n/reports/locale_*.json", "ui/app/i18n/reports/locale_en.json"]
+format = "json"
+template = "ui/app/i18n/reports/locale_en.json"
+licence = "MPL-2.0"
+licence_inferred = true
+
+[[block]]
 name = "transifex-opensanctions-followthemoney"
 title = "followthemoney"
 url = "https://github.com/opensanctions/followthemoney"
 files = ["followthemoney/translations/{lang}/LC_MESSAGES/followthemoney.po"]
 sparse = ["followthemoney/translations/*/LC_MESSAGES/followthemoney.po"]
 licence = "MIT"
+
+[[block]]
+name = "transifex-osmeditor4android"
+title = "osmeditor4android"
+url = "https://github.com/MarcusWolschon/osmeditor4android"
+files = ["src/main/assets/i18n/datastyle_{lang}.po", "src/main/assets/preset_{lang}.po"]
+exclude = ["src/main/assets/i18n/datastyle_en.po", "src/main/assets/preset_en.po"]
+sparse = ["src/main/assets/i18n/datastyle_*.po", "src/main/assets/preset_*.po"]
+languages = {"cs-rCZ" = "cs", "zh-rTW" = "zh_TW"}
 
 [[block]]
 name = "transifex-osmscout-server"
@@ -2491,6 +3663,15 @@ format = "ts"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "transifex-privacybadger-messagesjson"
+title = "privacybadger"
+url = "https://github.com/EFForg/privacybadger"
+files = ["src/_locales/{lang}/messages.json"]
+sparse = ["src/_locales/*/messages.json", "src/_locales/en_US/messages.json"]
+format = "webextension"
+template = "src/_locales/en_US/messages.json"
+
+[[block]]
 name = "transifex-pure-maps"
 title = "pure-maps"
 url = "https://github.com/rinigus/pure-maps"
@@ -2550,6 +3731,23 @@ languages = {"bg" = "bg_BG", "cs" = "cs_CZ", "de" = "de_DE", "el" = "el_GR", "es
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "transifex-sabnzbd"
+title = "sabnzbd"
+url = "https://github.com/sabnzbd/sabnzbd"
+files = ["po/email/{lang}.po", "po/main/{lang}.po", "po/nsis/{lang}.po"]
+sparse = ["po/email/*.po", "po/main/*.po", "po/nsis/*.po"]
+
+[[block]]
+name = "transifex-seafile-client"
+title = "seafile-client"
+url = "https://github.com/haiwen/seafile-client"
+files = ["i18n/seafile_{lang}.ts"]
+exclude = ["i18n/seafile_en.ts"]
+sparse = ["i18n/seafile_*.ts"]
+format = "ts"
+licence = "Apache-2.0"
+
+[[block]]
 name = "transifex-seafile-client-finder-sync"
 title = "seafile-client"
 url = "https://github.com/haiwen/seafile-client"
@@ -2558,6 +3756,51 @@ sparse = ["fsplugin/*.lproj/Localizable.strings", "fsplugin/en.lproj/Localizable
 format = "strings"
 template = "fsplugin/en.lproj/Localizable.strings"
 licence = "Apache-2.0"
+
+[[block]]
+name = "transifex-seahub"
+title = "seahub"
+url = "https://github.com/haiwen/seahub"
+files = ["locale/{lang}/LC_MESSAGES/django.po", "locale/{lang}/LC_MESSAGES/djangojs.po", "seahub/help/locale/{lang}/LC_MESSAGES/django.po"]
+exclude = ["locale/en/LC_MESSAGES/django.po", "locale/en/LC_MESSAGES/djangojs.po", "seahub/help/locale/en/LC_MESSAGES/django.po"]
+sparse = ["locale/*/LC_MESSAGES/django.po", "locale/*/LC_MESSAGES/djangojs.po", "seahub/help/locale/*/LC_MESSAGES/django.po"]
+languages = {"lv" = "lv_LV"}
+licence = "Apache-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-seahub-sdoc-editor"
+title = "seahub"
+url = "https://github.com/haiwen/seahub"
+files = ["media/sdoc-editor/locales/{lang}/sdoc-editor.json"]
+sparse = ["media/sdoc-editor/locales/*/sdoc-editor.json", "media/sdoc-editor/locales/en/sdoc-editor.json"]
+format = "json"
+template = "media/sdoc-editor/locales/en/sdoc-editor.json"
+languages = {"lv" = "lv_LV"}
+licence = "Apache-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-seahub-seafile-editor"
+title = "seahub"
+url = "https://github.com/haiwen/seahub"
+files = ["media/seafile-editor/locales/{lang}/seafile-editor.json"]
+sparse = ["media/seafile-editor/locales/*/seafile-editor.json", "media/seafile-editor/locales/en/seafile-editor.json"]
+format = "json"
+template = "media/seafile-editor/locales/en/seafile-editor.json"
+languages = {"lv" = "lv_LV"}
+licence = "Apache-2.0"
+licence_inferred = true
+
+[[block]]
+name = "transifex-shotcut"
+title = "shotcut"
+url = "https://github.com/mltframework/shotcut"
+files = ["translations/shotcut_{lang}.ts"]
+exclude = ["translations/shotcut_en.ts"]
+sparse = ["translations/shotcut_*.ts"]
+format = "ts"
+licence = "GPL-3.0-only"
 
 [[block]]
 name = "transifex-silverstripe-cms-master-js"
@@ -2609,6 +3852,13 @@ template = "src/_locales/en/messages.json"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "transifex-substanced"
+title = "substanced"
+url = "https://github.com/Pylons/substanced"
+files = ["substanced/locale/{lang}/LC_MESSAGES/substanced.po"]
+sparse = ["substanced/locale/*/LC_MESSAGES/substanced.po"]
+
+[[block]]
 name = "transifex-synfig"
 title = "synfig"
 url = "https://github.com/synfig/synfig"
@@ -2635,6 +3885,18 @@ sparse = ["src/renderer/locales/*/core.json", "src/renderer/locales/en/core.json
 format = "json"
 template = "src/renderer/locales/en/core.json"
 licence = "AGPL-3.0-only"
+
+[[block]]
+name = "transifex-talk-android-android-talk"
+title = "talk-android"
+url = "https://github.com/nextcloud/talk-android"
+files = ["app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
+format = "android"
+template = "app/src/main/res/values/strings.xml"
+languages = {"ar-rEG" = "ar_EG", "ar-rKW" = "ar_KW", "ar-rMA" = "ar_MA", "ar-rOM" = "ar_OM", "b+en+001" = "en_GB", "en-rpirate" = "en@pirate", "kok-rIN" = "kok_IN", "ms-rMY" = "ms_MY", "my" = "my_MM", "sr-rSP" = "sr@latin", "uz-rUZ" = "uz_UZ", "zh-rBG" = "zh_CN", "zh-rMO" = "zh_MO", "zh-rTW" = "zh_TW"}
+licence = "GPL-3.0-or-later"
+licence_inferred = true
 
 [[block]]
 name = "transifex-talk-ios-talk-ios"
@@ -2678,6 +3940,16 @@ languages = {"hoc" = "sma", "lv" = "lv_LV", "vi" = "vi_VN"}
 licence = "AGPL-3.0-only"
 
 [[block]]
+name = "transifex-tendenci"
+title = "tendenci"
+url = "https://github.com/tendenci/tendenci"
+files = ["tendenci/apps/case_studies/locale/{lang}/LC_MESSAGES/django.po", "tendenci/apps/committees/locale/{lang}/LC_MESSAGES/django.po", "tendenci/apps/donations/locale/{lang}/LC_MESSAGES/django.po", "tendenci/apps/speakers/locale/{lang}/LC_MESSAGES/django.po", "tendenci/apps/staff/locale/{lang}/LC_MESSAGES/django.po", "tendenci/apps/studygroups/locale/{lang}/LC_MESSAGES/django.po", "tendenci/apps/videos/locale/{lang}/LC_MESSAGES/django.po", "tendenci/locale/{lang}/LC_MESSAGES/django.po"]
+exclude = ["tendenci/apps/case_studies/locale/en/LC_MESSAGES/django.po", "tendenci/apps/committees/locale/en/LC_MESSAGES/django.po", "tendenci/apps/donations/locale/en/LC_MESSAGES/django.po", "tendenci/apps/speakers/locale/en/LC_MESSAGES/django.po", "tendenci/apps/staff/locale/en/LC_MESSAGES/django.po", "tendenci/apps/studygroups/locale/en/LC_MESSAGES/django.po", "tendenci/apps/videos/locale/en/LC_MESSAGES/django.po", "tendenci/locale/en/LC_MESSAGES/django.po"]
+sparse = ["tendenci/apps/case_studies/locale/*/LC_MESSAGES/django.po", "tendenci/apps/committees/locale/*/LC_MESSAGES/django.po", "tendenci/apps/donations/locale/*/LC_MESSAGES/django.po", "tendenci/apps/speakers/locale/*/LC_MESSAGES/django.po", "tendenci/apps/staff/locale/*/LC_MESSAGES/django.po", "tendenci/apps/studygroups/locale/*/LC_MESSAGES/django.po", "tendenci/apps/videos/locale/*/LC_MESSAGES/django.po", "tendenci/locale/*/LC_MESSAGES/django.po"]
+licence = "GPL-3.0-or-later"
+licence_inferred = true
+
+[[block]]
 name = "transifex-terminator"
 title = "terminator"
 url = "https://github.com/gnome-terminator/terminator"
@@ -2694,6 +3966,34 @@ sparse = ["public/i18n/*.json", "public/i18n/en.json"]
 format = "json"
 template = "public/i18n/en.json"
 licence = "AGPL-3.0-or-later"
+
+[[block]]
+name = "transifex-tiled"
+title = "tiled"
+url = "https://github.com/mapeditor/tiled"
+files = ["translations/tiled_{lang}.ts"]
+exclude = ["translations/tiled_en.ts"]
+sparse = ["translations/tiled_*.ts"]
+format = "ts"
+
+[[block]]
+name = "transifex-tremotesf2"
+title = "tremotesf2"
+url = "https://github.com/equeim/tremotesf2"
+files = ["data/po/{lang}.po"]
+sparse = ["data/po/*.po"]
+licence = "GPL-3.0-only"
+licence_inferred = true
+
+[[block]]
+name = "transifex-tremotesf2-2"
+title = "tremotesf2"
+url = "https://github.com/equeim/tremotesf2"
+files = ["translations/{lang}.ts"]
+sparse = ["translations/*.ts"]
+format = "ts"
+licence = "GPL-3.0-only"
+licence_inferred = true
 
 [[block]]
 name = "transifex-trends.earth"
@@ -2764,6 +4064,13 @@ languages = {"fi" = "fi_FI"}
 licence = "GPL-3.0-or-later"
 
 [[block]]
+name = "transifex-urbackup_frontend_wx"
+title = "urbackup_frontend_wx"
+url = "https://github.com/uroni/urbackup_frontend_wx"
+files = ["translations/urbackup.frontend/{lang}.po"]
+sparse = ["translations/urbackup.frontend/*.po"]
+
+[[block]]
 name = "transifex-variety"
 title = "variety"
 url = "https://github.com/varietywalls/variety"
@@ -2787,6 +4094,23 @@ url = "https://github.com/visualboyadvance-m/visualboyadvance-m"
 files = ["po/wxvbam/{lang}.po"]
 sparse = ["po/wxvbam/*.po"]
 licence = "GPL-2.0-only"
+
+[[block]]
+name = "transifex-wagtail-localize"
+title = "wagtail-localize"
+url = "https://github.com/wagtail/wagtail-localize"
+files = ["src/wagtail_localize/locale/{lang}/LC_MESSAGES/django.po", "src/wagtail_localize/locale/{lang}/LC_MESSAGES/djangojs.po"]
+exclude = ["src/wagtail_localize/locale/en/LC_MESSAGES/django.po", "src/wagtail_localize/locale/en/LC_MESSAGES/djangojs.po"]
+sparse = ["src/wagtail_localize/locale/*/LC_MESSAGES/django.po", "src/wagtail_localize/locale/*/LC_MESSAGES/djangojs.po"]
+licence = "BSD-3-Clause"
+licence_inferred = true
+
+[[block]]
+name = "transifex-webwork2"
+title = "webwork2"
+url = "https://github.com/openwebwork/webwork2"
+files = ["lib/WeBWorK/Localize/{lang}.po"]
+sparse = ["lib/WeBWorK/Localize/*.po"]
 
 [[block]]
 name = "transifex-wekan-application"

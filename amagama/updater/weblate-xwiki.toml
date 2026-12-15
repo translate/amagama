@@ -1248,6 +1248,17 @@ template = "xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknot
 licence = "LGPL-2.1-only"
 
 [[block]]
+name = "xwiki-platform-xwiki-platform-blocknote-webjar"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+ref = "master"
+files = ["xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknote-webjar/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknote-webjar/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknote-webjar/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknote-webjar/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
 name = "xwiki-platform-xwiki-platform-component-wiki"
 title = "XWiki Platform"
 url = "https://github.com/xwiki/xwiki-platform"

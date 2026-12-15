@@ -951,8 +951,8 @@ name = "fedora-docs-l10n-infra-sysadmin_guide"
 title = "fedora-docs-l10n/infra-sysadmin_guide"
 url = "https://forge.fedoraproject.org/localization-docs/infra-sysadmin_guide.git"
 ref = "main"
-files = ["po/{lang}/main/pages/anubis.po", "po/{lang}/main/pages/create-aws-instance.po", "po/{lang}/main/pages/index.po", "po/{lang}/main/pages/mini_initiatives.po", "po/{lang}/main/pages/openshift.po", "po/{lang}/main/pages/oraculum.po", "po/{lang}/main/pages/orientation.po", "po/{lang}/main/pages/scmadmin.po", "po/{lang}/main/pages/testdays.po"]
-sparse = ["po/*/main/pages/anubis.po", "po/*/main/pages/create-aws-instance.po", "po/*/main/pages/index.po", "po/*/main/pages/mini_initiatives.po", "po/*/main/pages/openshift.po", "po/*/main/pages/oraculum.po", "po/*/main/pages/orientation.po", "po/*/main/pages/scmadmin.po", "po/*/main/pages/testdays.po"]
+files = ["po/{lang}/main/pages/anubis.po", "po/{lang}/main/pages/create-aws-instance.po", "po/{lang}/main/pages/index.po", "po/{lang}/main/pages/mini_initiatives.po", "po/{lang}/main/pages/openshift.po", "po/{lang}/main/pages/oraculum.po", "po/{lang}/main/pages/orientation.po", "po/{lang}/main/pages/testdays.po"]
+sparse = ["po/*/main/pages/anubis.po", "po/*/main/pages/create-aws-instance.po", "po/*/main/pages/index.po", "po/*/main/pages/mini_initiatives.po", "po/*/main/pages/openshift.po", "po/*/main/pages/oraculum.po", "po/*/main/pages/orientation.po", "po/*/main/pages/testdays.po"]
 segment = true
 licence = "CC-BY-SA-3.0"
 
@@ -1609,6 +1609,15 @@ ref = "master"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 licence = "BSD-3-Clause OR GPL-2.0-or-later"
+
+[[block]]
+name = "fedora-kaccounts-fedora"
+title = "kaccounts-fedora"
+url = "https://forge.fedoraproject.org/kde/kaccounts-fedora.git"
+ref = "main"
+files = ["po/{lang}/kaccounts-fedora.po"]
+sparse = ["po/*/kaccounts-fedora.po"]
+licence = "LGPL-3.0-only"
 
 [[block]]
 name = "fedora-lact"

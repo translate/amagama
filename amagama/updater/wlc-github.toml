@@ -16,3 +16,26 @@ files = ["locale/{lang}/LC_MESSAGES/fdroidserver.po"]
 sparse = ["locale/*/LC_MESSAGES/fdroidserver.po"]
 ref = "master"
 licence = "AGPL-3.0-only"
+
+[[block]]
+name = "wlc-orbot-android-orbot"
+title = "orbot-android"
+url = "https://github.com/guardianproject/orbot-android"
+files = ["app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
+format = "android"
+template = "app/src/main/res/values/strings.xml"
+ref = "master"
+
+[[block]]
+name = "wlc-tenacity-tenacity"
+title = "tenacity"
+url = "https://codeberg.org/tenacityteam/tenacity"
+mirror = "https://github.com/tenacityteam/tenacity"
+files = ["locale/{lang}.po"]
+sparse = ["locale/*.po", "locale/en.po"]
+format = "po-mono"
+template = "locale/en.po"
+ref = "main"
+licence = "GPL-2.0-or-later"
+licence_inferred = true
