@@ -2244,8 +2244,7 @@ title = "ckan"
 url = "https://github.com/ckan/ckan"
 files = ["ckan/i18n/{lang}/LC_MESSAGES/ckan.po"]
 sparse = ["ckan/i18n/*/LC_MESSAGES/ckan.po"]
-licence = "BSD-3-Clause"
-licence_inferred = true
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "transifex-client"
