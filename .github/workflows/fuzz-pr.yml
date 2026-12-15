@@ -2,6 +2,22 @@ name: Fuzz pull requests
 
 on:
   pull_request:
+    # Only what the fuzz targets can reach (#4059): not source blocks,
+    # docs, tests or other workflows. Fuzz main still fuzzes
+    # main nightly and on every push.
+    paths:
+      - "amagama/**/*.py"
+      - "!amagama/tests/**"
+      # Read at run time: block titles' and the web pages' catalogs, and
+      # the templates the web text comes from.
+      - "amagama/po/**"
+      - "amagama/templates/**"
+      - "fuzz/**"
+      - ".clusterfuzzlite/**"
+      - "pyproject.toml"
+      - "requirements/**"
+      - "deploy/requirements.txt"
+      - ".github/workflows/fuzz-pr.yml"
 
 permissions:
   contents: read
