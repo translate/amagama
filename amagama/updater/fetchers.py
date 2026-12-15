@@ -250,12 +250,16 @@ def download(url, path):
 
 
 def extract_tarball(path, dest):
-    """A tarball's files into dest; an RPM's too (extract_rpm())."""
+    """A tarball's files into dest; an RPM's (extract_rpm()) or a zip's
+    (extract_zip()) too."""
     try:
         with open(path, "rb") as f:
-            rpm = f.read(4) == RPM_MAGIC
-        if rpm:
+            magic = f.read(4)
+        if magic == RPM_MAGIC:
             extract_rpm(path, dest)
+            return
+        if zipfile.is_zipfile(path):
+            extract_zip(path, dest)
             return
         with tarfile.open(path) as tar:
             tar.extractall(dest, filter="data")
@@ -369,7 +373,7 @@ def extract_zip(path, dest):
     try:
         with zipfile.ZipFile(path) as archive:
             archive.extractall(dest)
-    except (zipfile.BadZipFile, OSError, EOFError, zlib.error) as e:
+    except (zipfile.BadZipFile, OSError, EOFError, zlib.error, NotImplementedError) as e:
         raise FetchError("%s: %s" % (path, e))
 
 
