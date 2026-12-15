@@ -149,6 +149,32 @@ def test_extract_rpm_trailing(tmp_path):
         fetchers.extract_tarball(str(path), str(tmp_path / "out2"))
 
 
+def test_extract_zip_as_tarball(tmp_path):
+    """A language's download may be a zip, such as TICO-19's (#4080)."""
+    import zipfile
+    path = str(tmp_path / "all.en-zu.tmx.zip")
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("all.en-zu.tmx", "<tmx/>")
+        archive.writestr("../escape.tmx", "<tmx/>")
+    fetchers.extract_tarball(path, str(tmp_path / "out"))
+    assert sorted(fetchers.files_under(str(tmp_path / "out"))) == ["all.en-zu.tmx", "escape.tmx"]
+    assert not (tmp_path / "escape.tmx").exists()
+
+
+def test_extract_zip_unsupported_compression(tmp_path, monkeypatch):
+    """A zip compressed in a way this Python can't read fails the fetch."""
+    import zipfile
+    path = str(tmp_path / "all.en-zu.tmx.zip")
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("all.en-zu.tmx", "<tmx/>")
+
+    def unsupported(*args, **kwargs):
+        raise NotImplementedError("That compression method is not supported")
+    monkeypatch.setattr(zipfile.ZipFile, "extractall", unsupported)
+    with pytest.raises(FetchError, match="not supported"):
+        fetchers.extract_tarball(path, str(tmp_path / "out"))
+
+
 def test_extract_rpm_long_name(tmp_path):
     """A name longer than a path can be refuses the package, before it's read."""
     path = str(tmp_path / "long.rpm")
@@ -618,7 +644,7 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 5090
+        assert len(blocks) == 5091
         ubuntu = {block.name: block for block in blocks if block.name.startswith("ubuntu-")}
         lucid, noble = ubuntu["ubuntu-10.04"], ubuntu["ubuntu-24.04"]
         # GNOME 2.14's and 2.22's too, set up as 10.04 is (#4064).
@@ -950,6 +976,18 @@ class TestFetch(object):
             "noarch/yast2-trans-zu-2.19.0-31.34.1.noarch.rpm"]
         assert (yast.weight, yast.max_age_days, yast.licence, yast.display_title) == (
             0.8, 0, "GPL-2.0-only", "YaST 11.4")
+
+    def test_tico_19(self):
+        """TICO-19's English pairs, a zipped TMX each, frozen (#4080)."""
+        tico = {block.name: block for block in load_sources()}["tico-19"]
+        # amaGama's code: TICO-19's, where they differ.
+        theirs = {"es_419": "es-LA", "pt_BR": "pt-BR", "zh_CN": "zh"}
+        languages = ("ar bn ckb din es_419 fa fr fuv ha hi id km kr ku lg ln mr ms my ne nus om prs"
+                     " ps pt_BR ru rw so sw ta ti_ER ti_ET tl ur zh_CN zu").split()
+        assert {lang: tico.fetcher.urls(lang) for lang in tico.fetcher.languages()} == {
+            lang: ["https://tico-19.github.io/data/TM/all.en-%s.tmx.zip" % theirs.get(lang, lang)]
+            for lang in languages}
+        assert (tico.licence, tico.max_age_days, tico.weight) == ("CC0-1.0", 0, 1.0)
 
     def test_old_kde(self):
         """KDE 4.12.5's tarballs and the final KDE 3 and 4 translations of the
