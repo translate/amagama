@@ -249,9 +249,31 @@ def download(url, path):
         _check_length(response, url, f.tell())
 
 
+# The most an archive may unpack to: past either, the fetch of it fails and
+# its block keeps its last fetch, rather than a small archive filling the
+# disk (#4090). OpenOffice.org 2.4's l10n tarball is about 1 GB unpacked.
+EXTRACT_MAX_BYTES = 4 * 2**30
+EXTRACT_MAX_FILES = 1000000
+
+
+class _Budget(object):
+    """What an archive's unpacking has left of EXTRACT_MAX_*."""
+
+    def __init__(self, path):
+        self.path, self.bytes, self.files = path, EXTRACT_MAX_BYTES, EXTRACT_MAX_FILES
+
+    def take(self, size):
+        """Count a file of size bytes, or refuse the archive past the budget."""
+        self.bytes -= size
+        self.files -= 1
+        if self.bytes < 0 or self.files < 0:
+            raise FetchError("%s: unpacks to more than %d bytes or %d files" % (
+                self.path, EXTRACT_MAX_BYTES, EXTRACT_MAX_FILES))
+
+
 def extract_tarball(path, dest):
     """A tarball's files into dest; an RPM's (extract_rpm()) or a zip's
-    (extract_zip()) too."""
+    (extract_zip()) too; within EXTRACT_MAX_BYTES and EXTRACT_MAX_FILES."""
     try:
         with open(path, "rb") as f:
             magic = f.read(4)
@@ -261,8 +283,16 @@ def extract_tarball(path, dest):
         if zipfile.is_zipfile(path):
             extract_zip(path, dest)
             return
+        budget = _Budget(path)
+
+        def counted(member, where):
+            member = tarfile.data_filter(member, where)
+            # tarfile writes a member's size as its header gives it.
+            if member is not None and member.isfile():
+                budget.take(member.size)
+            return member
         with tarfile.open(path) as tar:
-            tar.extractall(dest, filter="data")
+            tar.extractall(dest, filter=counted)
     except (tarfile.TarError, OSError, EOFError, zlib.error, lzma.LZMAError) as e:
         raise FetchError("%s: %s" % (path, e))
 
@@ -300,7 +330,7 @@ def extract_rpm(path, dest):
             opener = next((opener for prefix, opener in _RPM_PAYLOADS if magic.startswith(prefix)),
                           lambda f: lzma.open(f, format=lzma.FORMAT_ALONE))
             with opener(f) as payload:
-                _extract_cpio(payload, dest, path)
+                _extract_cpio(payload, dest, path, _Budget(path))
     except (OSError, EOFError, ValueError, struct.error, zlib.error, lzma.LZMAError) as e:
         raise FetchError("%s: %s" % (path, e))
 
@@ -309,7 +339,7 @@ def extract_rpm(path, dest):
 _CPIO_NAME_MAX = 4096
 
 
-def _extract_cpio(stream, dest, path):
+def _extract_cpio(stream, dest, path, budget):
     """A "newc" cpio archive's regular files into dest. A hard link's data
     comes with its last name, so the names before it get it then; "crc"
     archives' sums are checked; the archive is read to its end, which must
@@ -335,6 +365,8 @@ def _extract_cpio(stream, dest, path):
             break
         name = name[2:] if name.startswith("./") else name.lstrip("/")
         target = inside(dest, name) if stat.S_ISREG(mode) and name else None
+        if target:
+            budget.take(size)
         key = (inode, fields[7], fields[8])
         if target and nlink > 1 and not size:
             links.setdefault(key, []).append(target)
@@ -358,6 +390,8 @@ def _extract_cpio(stream, dest, path):
             raise FetchError("%s: %s's sum doesn't match" % (path, name))
         if target and nlink > 1:
             for other in links.pop(key, []):
+                # Each name is a copy: it counts as a file of its own.
+                budget.take(size)
                 os.makedirs(os.path.dirname(other), exist_ok=True)
                 shutil.copyfile(target, other)
     while True:
@@ -369,9 +403,14 @@ def _extract_cpio(stream, dest, path):
 
 
 def extract_zip(path, dest):
-    """zipfile leaves out absolute paths and .. parts."""
+    """zipfile leaves out absolute paths and .. parts. Within EXTRACT_MAX_*:
+    zipfile writes no more of a file than its declared size."""
     try:
         with zipfile.ZipFile(path) as archive:
+            budget = _Budget(path)
+            for info in archive.infolist():
+                if not info.is_dir():
+                    budget.take(info.file_size)
             archive.extractall(dest)
     except (zipfile.BadZipFile, OSError, EOFError, zlib.error, NotImplementedError) as e:
         raise FetchError("%s: %s" % (path, e))

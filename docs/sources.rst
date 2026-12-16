@@ -442,7 +442,9 @@ Source types
   ``files`` picks what to import from each tarball; ``pause`` (default 1) is
   the seconds between downloads. A tarball may also be an RPM, such as old
   openSUSE releases' ``yast2-trans`` packages, or a zip, such as TICO-19's
-  translation memories: its files are read the same way. A release that no longer changes takes
+  translation memories: its files are read the same way. An archive that
+  would unpack to more than 4 GiB or a million files fails, and its block
+  keeps its last fetch. A release that no longer changes takes
   ``max_age_days = 0``, so it's fetched again only if its fingerprint changes,
   where the server sends an ETag or Last-Modified header (without either,
   every run fetches it):
