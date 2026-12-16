@@ -781,7 +781,7 @@ title = "TICO-19"
 source = "tarballs"
 url = "https://tico-19.github.io/data/TM/all.{name}.tmx.zip"
 names = {"ar" = "en-ar", "bn" = "en-bn", "ckb" = "en-ckb", "din" = "en-din", "es_419" = "en-es-LA", "fa" = "en-fa", "fr" = "en-fr", "fuv" = "en-fuv", "ha" = "en-ha", "hi" = "en-hi", "id" = "en-id", "km" = "en-km", "kr" = "en-kr", "ku" = "en-ku", "lg" = "en-lg", "ln" = "en-ln", "mr" = "en-mr", "ms" = "en-ms", "my" = "en-my", "ne" = "en-ne", "nus" = "en-nus", "om" = "en-om", "prs" = "en-prs", "ps" = "en-ps", "pt_BR" = "en-pt-BR", "ru" = "en-ru", "rw" = "en-rw", "so" = "en-so", "sw" = "en-sw", "ta" = "en-ta", "ti_ER" = "en-ti_ER", "ti_ET" = "en-ti_ET", "tl" = "en-tl", "ur" = "en-ur", "zh_CN" = "en-zh", "zu" = "en-zu"}
-files = ["*.tmx"]
+files = ["**/*.tmx"]
 licence = "CC0-1.0"
 max_age_days = 0
 pause = 2
