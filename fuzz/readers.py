@@ -13,11 +13,17 @@ The input is a reader's name, a newline, then the file; a monolingual file
 is its own English template. Reading may fail with any exception: the import
 records it and skips the file. Using the units of a store that was read
 mustn't fail.
+
+An archive's name (rpm-archive, tar-archive, zip-archive) unpacks the file
+as the fetch does, then reads what it holds: unpacking may refuse it with a
+FetchError, but must neither fail otherwise nor write outside where it
+unpacks (#4087).
 """
 
 import importlib
 import logging
 import os
+import shutil
 import tempfile
 import types
 
@@ -25,7 +31,7 @@ import atheris
 
 with atheris.instrument_imports():
     from amagama import tmdb
-    from amagama.updater import formats, pairing
+    from amagama.updater import fetchers, formats, pairing
 
     for module, _, _ in [*formats.FORMATS.values(), *formats.MONOLINGUAL.values()]:
         importlib.import_module(module)
@@ -44,7 +50,10 @@ READERS = {
     "po-mono": ("po-mono", ".po", {}),
 }
 PIECES = {"po-pieces": ".po", "tmx-pieces": ".tmx", "xliff-pieces": ".xlf"}
-NAMES = sorted([*READERS, *PIECES])
+# The downloads the fetch unpacks, and their names.
+ARCHIVES = {"rpm-archive": "download.rpm", "tar-archive": "download.tar.gz",
+            "zip-archive": "download.zip"}
+NAMES = sorted([*READERS, *PIECES, *ARCHIVES])
 
 # Each family is a fuzz target, so the time goes to the readers.
 FAMILIES = {
@@ -53,8 +62,13 @@ FAMILIES = {
     "text": ["csv", "csv-columns", "dtd", "joomla-ini", "laravel", "mo", "php", "po",
              "po-mono", "po-pieces", "properties", "properties-utf16", "properties-utf8",
              "strings", "xwiki-properties"],
-    "data": ["arb", "fluent", "json", "nextcloud-json", "ruby-yaml", "webextension", "yaml"],
+    "data": ["arb", "fluent", "json", "nextcloud-json", "rpm-archive", "ruby-yaml", "tar-archive",
+             "webextension", "yaml", "zip-archive"],
 }
+
+# An archive bomb is refused well before it fills a fuzzer's disk (#4090).
+fetchers.EXTRACT_MAX_BYTES = 16 * 2**20
+fetchers.EXTRACT_MAX_FILES = 1000
 
 IMPORTER = types.SimpleNamespace(max_import_len=2000, _translated=tmdb.TMDB._translated,
                                  _indexable_string=tmdb.TMDB._indexable_string)
@@ -73,8 +87,48 @@ def use(store):
                 assert text is None or "\x00" not in text
 
 
+def unpack(name, data):
+    """The stores of the files in archive data, unpacked as the fetch does
+    and read as the import does, or [] if it refuses it."""
+    before = sorted(os.listdir(DIRECTORY))
+    root = tempfile.mkdtemp(dir=DIRECTORY)
+    try:
+        # Deep inside root, so a path climbing out of dest still lands where
+        # the check below sees it.
+        download, dest = os.path.join(root, ARCHIVES[name]), os.path.join(root, *"abcd", "out")
+        with open(download, "wb") as f:
+            f.write(data)
+        try:
+            fetchers.extract_tarball(download, dest)
+        except fetchers.FetchError:
+            return []
+        finally:
+            # Nothing written but under dest.
+            for path in fetchers.files_under(root):
+                assert path == ARCHIVES[name] or path.startswith(os.path.join(*"abcd", "out", "")), path
+        stores = []
+        for path in fetchers.files_under(dest) if os.path.isdir(dest) else []:
+            path = os.path.join(dest, path)
+            try:
+                pieces = formats.open_pieces(path)
+                for store in pieces if pieces is not None else [formats.open_store(path, None)]:
+                    store = pairing.without_ids(store, EXCLUDE_IDS)
+                    # As read() does: what an import asks of every store.
+                    store.getsourcelanguage()
+                    store.gettargetlanguage()
+                    store.getprojectstyle()
+                    stores.append(store)
+            except Exception:
+                pass
+        return stores
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+        assert sorted(os.listdir(DIRECTORY)) == before
+
 def read(name, data):
     """The stores the reader gives for data, or [] if it refuses it."""
+    if name in ARCHIVES:
+        return unpack(name, data)
     if name in PIECES:
         path = os.path.join(DIRECTORY, "input" + PIECES[name])
         with open(path, "wb") as f:
