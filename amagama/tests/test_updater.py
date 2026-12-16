@@ -1001,6 +1001,23 @@ class TestFetch(object):
         assert all(block.fetcher.settings["sparse"] == head.fetcher.settings["sparse"]
                    and block.languages == head.languages for block in old)
 
+    def test_tarballs_zip(self, run, site):
+        """A language's download may be a zip, its files under the language's
+        directory as a tarball's are (#4092)."""
+        import zipfile
+        root, url = site
+        (root / "TM").mkdir()
+        for lang in ("af", "zu"):
+            with zipfile.ZipFile(str(root / "TM" / ("all.en-%s.tmx.zip" % lang)), "w") as archive:
+                archive.writestr("all.en-%s.tmx" % lang, "<tmx/>")
+        tico = {block.name: block for block in load_sources()}["tico-19"]
+        assert tico.selection.selects("zu/all.en-zu.tmx")
+        result = run(block("tm", "tarballs", url=url + "/TM/all.{name}.tmx.zip",
+                           names={"af": "en-af", "zu": "en-zu"}, files=["**/*.tmx"],
+                           max_age_days=0, pause=0))
+        assert result.exit_code == 0, result.output
+        assert fetched(run.cache, "tm") == [("af/all.en-af.tmx", "af"), ("zu/all.en-zu.tmx", "zu")]
+
     def test_old_kde(self):
         """KDE 4.12.5's tarballs and the final KDE 3 and 4 translations of the
         South African languages, frozen and weighted like legacy (#4034). KDE
