@@ -99,6 +99,31 @@ Install the units and the nginx site from the table above, then::
     sudo systemctl enable --now amagama.uwsgi amagama-fetch.timer amagama-stats.timer
     sudo nginx -t && sudo systemctl reload nginx
 
+The certificate is Let's Encrypt's, renewed by ``certbot.timer`` by the
+webroot method: certbot writes each challenge into ``/var/www/letsencrypt``,
+which the nginx site serves at ``/.well-known/acme-challenge/`` on both ports,
+apart from the app's directories (a renewal pointing at a removed tree failed
+for a month unnoticed). The renewal has no installer, so a deploy hook reloads
+nginx to serve the new certificate. Its key is ECDSA P-256: as strong as RSA
+3072, smaller and faster; every current browser and TLS library supports it,
+and only a client offering RSA signatures alone would refuse it. To set it up,
+or point it there again::
+
+    sudo install -d -m 755 /var/www/letsencrypt
+    sudo certbot renew --cert-name amagama-live.translatehouse.org \
+        --webroot -w /var/www/letsencrypt --deploy-hook "systemctl reload nginx" \
+        --key-type ecdsa --elliptic-curve secp256r1
+
+Changing an existing certificate's key type asks to confirm once. certbot
+keeps those settings for later renewals, but only when it renews: if the
+certificate isn't due yet (30 days before it expires), add ``--force-renewal``,
+after ``--dry-run`` has passed. Check that the served
+certificate's expiry moved on, not only that ``certbot renew --dry-run``
+passes::
+
+    echo | openssl s_client -connect amagama-live.translatehouse.org:443 \
+        -servername amagama-live.translatehouse.org 2>/dev/null | openssl x509 -noout -enddate
+
 The cache starts empty and fills a little each day: a run fetches at most 100
 blocks for the first time (``UPDATER_FIRST_FETCHES``), so the shipped sources
 file takes about three weeks. Each run takes ``core`` blocks first, then
