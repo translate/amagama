@@ -698,8 +698,8 @@ min_age_days = 365
 weight = 0.8
 
 # The same repository at each year's end, 2012-2016: the strings Firefox
-# and Thunderbird dropped before 2017, for the South African languages,
-# which Legacy OSS holds without a source (#4082). Each ref is a commit, so
+# and Thunderbird dropped before 2017, which Legacy OSS holds without a
+# source (#4082), in every language (#4084). Each ref is a commit, so
 # frozen.
 [[block]]
 name = "translate-mozilla-{version}"
@@ -708,7 +708,7 @@ source = "git"
 checker = "mozilla"
 url = "https://github.com/translate/mozilla-l10n"
 files = ["{lang}/**/*.po"]
-sparse = ["af/**/*.po", "en_ZA/**/*.po", "nr/**/*.po", "nso/**/*.po", "ss/**/*.po", "st/**/*.po", "tn/**/*.po", "ts/**/*.po", "ve/**/*.po", "xh/**/*.po", "zu/**/*.po"]
+languages = {"en-ARRR" = "", "roa-ES-val" = "ca@valencia", "nn-hognorsk" = "nn@hognorsk"}
 licence = "MPL-2.0"
 min_age_days = 365
 weight = 0.8
