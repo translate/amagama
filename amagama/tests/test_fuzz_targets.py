@@ -121,3 +121,24 @@ def test_nul_in_json(load):
     assert any("\x00" in str(unit.source) for store in readers.read("json", data)
                for unit in store.units)
     target.TestOneInput(b"json\n" + data)
+
+
+@pytest.mark.skipif(not TARGETS, reason="no fuzz/ beside the package")
+def test_archive_outside_refused(load, tmp_path):
+    """A path outside where an archive unpacks: an RPM's is refused, a zip's
+    is kept inside (zipfile drops the ..), and nothing is written outside
+    (#4087)."""
+    import zipfile
+    from amagama.tests.test_updater import write_rpm
+    readers = load(FUZZ / "readers.py")
+    before = sorted(os.listdir(readers.DIRECTORY))
+    rpm = tmp_path / "escape.rpm"
+    write_rpm(str(rpm), {"../../escape.po": 'msgid "a"\nmsgstr "b"\n'})
+    assert readers.read("rpm-archive", rpm.read_bytes()) == []
+    zipped = tmp_path / "escape.zip"
+    with zipfile.ZipFile(zipped, "w") as archive:
+        archive.writestr("../../escape.po", 'msgid "a"\nmsgstr "b"\n')
+    assert [unit.target for store in readers.read("zip-archive", zipped.read_bytes())
+            for unit in store.units if unit.source] == ["b"]
+    assert sorted(os.listdir(readers.DIRECTORY)) == before
+    assert not os.path.exists(os.path.join(readers.DIRECTORY, "escape.po"))
