@@ -991,15 +991,15 @@ class TestFetch(object):
 
     def test_mozilla_history(self):
         """translate/mozilla-l10n at each year's end, 2012-2016, frozen at
-        its commit, the South African languages only (#4082)."""
+        its commit (#4082), every language as the head block takes (#4084)."""
         blocks = {block.name: block for block in load_sources()}
         old = [blocks["translate-mozilla-%d" % year] for year in range(2012, 2017)]
         assert all(fetchers.COMMIT_SHA.match(block.fetcher.settings["ref"]) for block in old)
         assert {(block.fetcher.settings["url"], block.weight, block.licence) for block in old} == {
             (blocks["translate-mozilla"].fetcher.settings["url"], 0.8, "MPL-2.0")}
-        assert old[0].fetcher.settings["sparse"] == [
-            "%s/**/*.po" % lang for lang in ("af", "en_ZA", "nr", "nso", "ss", "st", "tn", "ts",
-                                             "ve", "xh", "zu")]
+        head = blocks["translate-mozilla"]
+        assert all(block.fetcher.settings["sparse"] == head.fetcher.settings["sparse"]
+                   and block.languages == head.languages for block in old)
 
     def test_old_kde(self):
         """KDE 4.12.5's tarballs and the final KDE 3 and 4 translations of the
