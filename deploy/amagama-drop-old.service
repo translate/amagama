@@ -15,5 +15,29 @@ SyslogIdentifier=amagama-drop-old
 # a skipped run would keep the extra copy another week.
 ExecStart=/usr/bin/flock --wait 3600 /srv/amagama/cache/.lock \
         /srv/amagama/venv/bin/amagama-manage dropdb -s en --old --yes
+# Sandboxed (#4086), as the updater's other units: it only drops a schema
+# in the database, and needs nothing beyond the cache's lock.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ReadWritePaths=/srv/amagama/cache
+ProtectHome=yes
+# git and svn keep their own settings under HOME.
+RuntimeDirectory=amagama-drop-old
+Environment=HOME=/run/amagama-drop-old
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 Nice=10
 IOSchedulingClass=idle

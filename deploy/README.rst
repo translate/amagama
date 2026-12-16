@@ -227,6 +227,13 @@ uWSGI), nice level, idle I/O, the cache lock and the journal::
     sudo systemctl start --no-block amagama-update
     sudo journalctl -u amagama-update -f
 
+The updater's units are sandboxed, as the fetch reads untrusted input from
+many hosts: the system is read-only to them but for ``/srv/amagama/cache``,
+home directories are hidden (``HOME`` is a directory under ``/run``), ``/tmp``
+is their own, and they can't gain privileges or open other than IP and Unix
+sockets. ``systemd-analyze security amagama-fetch`` lists what each setting
+leaves open. The update's reload of uWSGI runs as root, outside it.
+
 A command run directly gets none of that: a whole fetch run that way once
 peaked at 1.3 GB and swapped while the site was serving. A longer one-off
 command, such as ``check_units`` or ``update_stats`` below, gets the same
@@ -234,7 +241,9 @@ limits from ``systemd-run``, and one that writes the cache (``fetch_sources
 --block``) takes its lock too::
 
     sudo systemd-run --pipe --wait --uid=amagama -p MemoryHigh=512M -p Nice=10 \
-        -p IOSchedulingClass=idle --setenv=AMAGAMA_CONFIG=/srv/amagama/updater_settings.py \
+        -p IOSchedulingClass=idle -p NoNewPrivileges=yes -p ProtectSystem=strict \
+        -p ReadWritePaths=/srv/amagama/cache -p ProtectHome=yes -p PrivateTmp=yes \
+        --setenv=HOME=/tmp --setenv=AMAGAMA_CONFIG=/srv/amagama/updater_settings.py \
         flock --nonblock /srv/amagama/cache/.lock \
         /srv/amagama/venv/bin/amagama-manage fetch_sources --block pidgin-2.14.14
 

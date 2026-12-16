@@ -16,6 +16,31 @@ ExecStart=/usr/bin/flock --nonblock --conflict-exit-code 75 \
         /srv/amagama/cache/.lock \
         /srv/amagama/venv/bin/amagama-manage fetch_sources
 SuccessExitStatus=75
+# Sandboxed (#4086): it reads untrusted input from many hosts, so a bug in
+# a parser or tool can write no file but in the cache; it still has the
+# network, and the database.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ReadWritePaths=/srv/amagama/cache
+ProtectHome=yes
+# git and svn keep their own settings under HOME.
+RuntimeDirectory=amagama-fetch
+Environment=HOME=/run/amagama-fetch
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 Nice=10
 IOSchedulingClass=idle
 # Reclaim its own page cache, then slow down, before squeezing the web app.

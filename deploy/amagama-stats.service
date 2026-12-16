@@ -15,6 +15,30 @@ SyslogIdentifier=amagama-stats
 ExecStart=/srv/amagama/venv/bin/amagama-manage update_stats --only-use \
         --logs /srv/amagama/logs/live-nginx.access.log \
         --logs /srv/amagama/logs/live-nginx.access.log-*[0-9]
+# Sandboxed (#4086), as the updater's other units: it reads the access
+# logs and writes the statistics in the cache.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ReadWritePaths=/srv/amagama/cache
+ProtectHome=yes
+# git and svn keep their own settings under HOME.
+RuntimeDirectory=amagama-stats
+Environment=HOME=/run/amagama-stats
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 Nice=10
 IOSchedulingClass=idle
 MemoryHigh=256M
