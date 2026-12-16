@@ -175,6 +175,46 @@ def test_extract_zip_unsupported_compression(tmp_path, monkeypatch):
         fetchers.extract_tarball(path, str(tmp_path / "out"))
 
 
+@pytest.mark.parametrize("kind", ["tar", "zip", "rpm"])
+def test_extract_budget(tmp_path, monkeypatch, kind):
+    """An archive unpacking to more than the budget's bytes or files is
+    refused before it fills the disk (#4090)."""
+    import zipfile
+    path = str(tmp_path / ("big." + kind))
+    members = {"a.po": "x" * 600, "b.po": "y" * 600}
+    if kind == "tar":
+        write_tarball(path, members)
+    elif kind == "zip":
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+            for name, text in members.items():
+                archive.writestr(name, text)
+    else:
+        write_rpm(path, members)
+    monkeypatch.setattr(fetchers, "EXTRACT_MAX_BYTES", 1000)
+    with pytest.raises(FetchError, match="unpacks to more than 1000 bytes"):
+        fetchers.extract_tarball(path, str(tmp_path / "bytes"))
+    monkeypatch.setattr(fetchers, "EXTRACT_MAX_BYTES", 10000)
+    monkeypatch.setattr(fetchers, "EXTRACT_MAX_FILES", 1)
+    with pytest.raises(FetchError, match="or 1 files"):
+        fetchers.extract_tarball(path, str(tmp_path / "files"))
+    monkeypatch.setattr(fetchers, "EXTRACT_MAX_FILES", 2)
+    fetchers.extract_tarball(path, str(tmp_path / "fits"))
+    assert sorted(f.rsplit("/", 1)[-1] for f in fetchers.files_under(str(tmp_path / "fits"))) == [
+        "a.po", "b.po"]
+
+
+def test_extract_budget_hard_links(tmp_path, monkeypatch):
+    """A hard link's every name is a copy, counted in the budget (#4090)."""
+    path = str(tmp_path / "links.rpm")
+    regular = stat.S_IFREG | 0o644
+    write_rpm(path, {}, cpio=b"".join(cpio_entry("usr/%d.mo" % n, regular, b"", inode=7, nlink=4)
+                                      for n in range(3))
+              + cpio_entry("usr/3.mo", regular, b"x" * 400, inode=7, nlink=4))
+    monkeypatch.setattr(fetchers, "EXTRACT_MAX_BYTES", 1000)
+    with pytest.raises(FetchError, match="unpacks to more than 1000 bytes"):
+        fetchers.extract_tarball(path, str(tmp_path / "out"))
+
+
 def test_extract_rpm_long_name(tmp_path):
     """A name longer than a path can be refuses the package, before it's read."""
     path = str(tmp_path / "long.rpm")
