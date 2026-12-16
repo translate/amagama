@@ -684,7 +684,7 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 5096
+        assert len(blocks) == 5101
         ubuntu = {block.name: block for block in blocks if block.name.startswith("ubuntu-")}
         lucid, noble = ubuntu["ubuntu-10.04"], ubuntu["ubuntu-24.04"]
         # GNOME 2.14's and 2.22's too, set up as 10.04 is (#4064).
@@ -1057,6 +1057,20 @@ class TestFetch(object):
                            max_age_days=0, pause=0))
         assert result.exit_code == 0, result.output
         assert fetched(run.cache, "tm") == [("af/all.en-af.tmx", "af"), ("zu/all.en-zu.tmx", "zu")]
+
+    def test_mozilla_websites_history(self):
+        """translate/mozilla-lang at each year's end, 2012-2016, frozen at
+        its commit, set up as the head block (#4094)."""
+        blocks = {block.name: block for block in load_sources()}
+        head = blocks["translate-mozilla-websites"]
+        old = [blocks["translate-mozilla-websites-%d" % year] for year in range(2012, 2017)]
+        assert len({block.fetcher.settings["ref"] for block in old}) == 5
+        assert all(fetchers.COMMIT_SHA.match(block.fetcher.settings["ref"])
+                   and block.fetcher.settings["url"] == head.fetcher.settings["url"]
+                   and (block.weight, block.licence, block.tags, block.checker)
+                   == (head.weight, head.licence, head.tags, head.checker)
+                   and block.fetcher.settings["sparse"] == head.fetcher.settings["sparse"]
+                   and block.languages == head.languages for block in old)
 
     def test_old_kde(self):
         """KDE 4.12.5's tarballs and the final KDE 3 and 4 translations of the
