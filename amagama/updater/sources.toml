@@ -733,6 +733,28 @@ min_age_days = 365
 weight = 0.8
 tags = ["docs"]
 
+# The same repository at each year's end, 2012-2016 (its last commit is
+# from 2017): the strings Mozilla's websites dropped, which Legacy OSS holds
+# without a source (#4094). Each ref is a commit, so frozen.
+[[block]]
+name = "translate-mozilla-websites-{version}"
+title = "Mozilla websites (Translate.org.za)"
+source = "git"
+checker = "mozilla"
+url = "https://github.com/translate/mozilla-lang"
+files = ["{lang}/**/*.po"]
+licence = "MPL-2.0"
+min_age_days = 365
+weight = 0.8
+tags = ["docs"]
+versions = [
+  { version = "2012", ref = "64f68694893245a19ff02223fed01868dee439bf" },
+  { version = "2013", ref = "d8f9dd7c475b05b84199190aaeb5262ac119f5a1" },
+  { version = "2014", ref = "580d9cce082972b06e2d0e921b126d816510847c" },
+  { version = "2015", ref = "5799c3e0a1d4b5b94497218b8286423461d36d71" },
+  { version = "2016", ref = "cb194f0813716a8d642ba5f544322a8e50a83c42" },
+]
+
 [[block]]
 name = "translate-mozilla-gaia"
 title = "Firefox OS (Translate.org.za)"
