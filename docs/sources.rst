@@ -487,7 +487,8 @@ Source types
   life; ``pause`` (default 1) is the seconds between downloads.
 
 ``git``
-  A shallow clone of ``url`` at ``ref`` (default: the default branch). A
+  A shallow clone of ``url`` at ``ref`` (default: the default branch; a
+  commit's full SHA takes that commit, a snapshot that never changes). A
   repository doesn't say which files are translations, so ``files`` is
   required and every mask must contain ``{lang}``. Only the files the block
   reads are downloaded and checked out: ``files`` with ``{lang}`` as ``*``,
