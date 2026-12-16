@@ -697,6 +697,29 @@ licence = "MPL-2.0"
 min_age_days = 365
 weight = 0.8
 
+# The same repository at each year's end, 2012-2016: the strings Firefox
+# and Thunderbird dropped before 2017, for the South African languages,
+# which Legacy OSS holds without a source (#4082). Each ref is a commit, so
+# frozen.
+[[block]]
+name = "translate-mozilla-{version}"
+title = "Mozilla (Translate.org.za)"
+source = "git"
+checker = "mozilla"
+url = "https://github.com/translate/mozilla-l10n"
+files = ["{lang}/**/*.po"]
+sparse = ["af/**/*.po", "en_ZA/**/*.po", "nr/**/*.po", "nso/**/*.po", "ss/**/*.po", "st/**/*.po", "tn/**/*.po", "ts/**/*.po", "ve/**/*.po", "xh/**/*.po", "zu/**/*.po"]
+licence = "MPL-2.0"
+min_age_days = 365
+weight = 0.8
+versions = [
+  { version = "2012", ref = "1f9487c73a94cfba8e03b42f71b29e9f9a46476f" },
+  { version = "2013", ref = "795ca97361c1cfa0beaceffe76c308a6f1ec9237" },
+  { version = "2014", ref = "65bee2a4c0cf9037ae4ca058231a56c13713e642" },
+  { version = "2015", ref = "975056237a16fdfc39d18691ce18f454a4ff4d82" },
+  { version = "2016", ref = "c86238844cf1400d2340c573200419425fbab701" },
+]
+
 [[block]]
 name = "translate-mozilla-websites"
 title = "Mozilla websites (Translate.org.za)"

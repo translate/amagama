@@ -790,8 +790,13 @@ def remembered_commits():
         _COMMITS.reset(token)
 
 
+# A commit's full SHA, which a block's ref may be: a frozen snapshot.
+COMMIT_SHA = re.compile(r"\A[0-9a-fA-F]{40}\Z")
+
+
 class Git(Fetcher):
-    """A shallow clone of one branch or tag; files gives each file's language.
+    """A shallow clone of one branch, tag or commit (its full SHA); files
+    gives each file's language.
 
     With sparse, a list of gitignore-style patterns, only matching files
     are downloaded and checked out. With store set (by the block), the clone
@@ -812,6 +817,10 @@ class Git(Fetcher):
 
     def __init__(self, settings):
         super(Git, self).__init__(settings)
+        ref = settings.get("ref")
+        if isinstance(ref, str) and COMMIT_SHA.match(ref):
+            # A commit as git writes it, so its fingerprint is the same.
+            settings["ref"] = ref.lower()
         sparse = settings.get("sparse")
         if sparse is not None and (not isinstance(sparse, list) or not sparse or not all(
                 isinstance(pattern, str) for pattern in sparse)):
@@ -829,8 +838,11 @@ class Git(Fetcher):
         return self.commit(self.settings["url"])
 
     def commit(self, url):
-        """The commit of the block's ref at url."""
+        """The commit of the block's ref at url; a ref that is a commit's
+        full SHA is that commit (#4082)."""
         ref = self.settings.get("ref", "HEAD")
+        if COMMIT_SHA.match(ref):
+            return ref
         known = _COMMITS.get()
         if known is not None and (url, ref) in known:
             return known[url, ref]
@@ -927,10 +939,21 @@ class Git(Fetcher):
             logging.warning("%s", e)
 
     def _clone(self, dest):
+        sparse = self.settings.get("sparse")
+        if COMMIT_SHA.match(self.settings.get("ref", "")):
+            # clone --branch takes no commit: fetch it into a new repository.
+            self._git("init", "--quiet", dest, clone=dest)
+            self._git("-C", dest, "fetch", "--quiet", "--depth", "1",
+                      *(["--filter=blob:none"] if sparse else []),
+                      self.source or self.settings["url"], self.settings["ref"], clone=dest)
+            if sparse:
+                self._git("-C", dest, "sparse-checkout", "set", "--no-cone", *sparse, clone=dest)
+            self._git("-C", dest, "checkout", "--quiet", "FETCH_HEAD", clone=dest)
+            shutil.rmtree(os.path.join(dest, ".git"))
+            return [(path, None) for path in files_under(dest)]
         args = ["clone", "--quiet", "--depth", "1"]
         if "ref" in self.settings:
             args += ["--branch", self.settings["ref"]]
-        sparse = self.settings.get("sparse")
         if sparse:
             args += ["--filter=blob:none", "--sparse", "--no-checkout"]
         self._git(*(args + [self.source or self.settings["url"], dest]), clone=dest)

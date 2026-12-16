@@ -644,7 +644,7 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 5091
+        assert len(blocks) == 5096
         ubuntu = {block.name: block for block in blocks if block.name.startswith("ubuntu-")}
         lucid, noble = ubuntu["ubuntu-10.04"], ubuntu["ubuntu-24.04"]
         # GNOME 2.14's and 2.22's too, set up as 10.04 is (#4064).
@@ -989,6 +989,18 @@ class TestFetch(object):
             for lang in languages}
         assert (tico.licence, tico.max_age_days, tico.weight) == ("CC0-1.0", 0, 1.0)
 
+    def test_mozilla_history(self):
+        """translate/mozilla-l10n at each year's end, 2012-2016, frozen at
+        its commit, the South African languages only (#4082)."""
+        blocks = {block.name: block for block in load_sources()}
+        old = [blocks["translate-mozilla-%d" % year] for year in range(2012, 2017)]
+        assert all(fetchers.COMMIT_SHA.match(block.fetcher.settings["ref"]) for block in old)
+        assert {(block.fetcher.settings["url"], block.weight, block.licence) for block in old} == {
+            (blocks["translate-mozilla"].fetcher.settings["url"], 0.8, "MPL-2.0")}
+        assert old[0].fetcher.settings["sparse"] == [
+            "%s/**/*.po" % lang for lang in ("af", "en_ZA", "nr", "nso", "ss", "st", "tn", "ts",
+                                             "ve", "xh", "zu")]
+
     def test_old_kde(self):
         """KDE 4.12.5's tarballs and the final KDE 3 and 4 translations of the
         South African languages, frozen and weighted like legacy (#4034). KDE
@@ -1087,6 +1099,25 @@ class TestFetch(object):
         assert result.exit_code == 0, result.output
         assert fetched(run.cache, "x") == [("po/af.po", "af"), ("po/zu.po", "zu")]
         assert not (run.cache / "x/.git").exists()
+
+    def test_git_commit_ref(self, run, git_repo, tmp_path):
+        """A ref that is a commit's full SHA: fetched as it is, through the
+        shared repository and a throwaway clone; its own fingerprint, with
+        no request (#4082)."""
+        repo, git = git_repo
+        first = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                               capture_output=True, text=True, check=True).stdout.strip()
+        (repo / "po/xh.po").write_text("xh")
+        git("add", ".")
+        git("commit", "-q", "-m", "xh")
+        result = run(block("old", "git", url=repo.as_uri(), ref=first, files=["po/{lang}.po"]))
+        assert result.exit_code == 0, result.output
+        assert fetched(run.cache, "old") == [("po/af.po", "af"), ("po/zu.po", "zu")]
+        fetcher = Git({"url": "https://git.invalid/x", "ref": first.upper()})
+        assert fetcher.fingerprint() == first
+        dest = tmp_path / "throwaway"
+        files = Git({"url": repo.as_uri(), "ref": first, "sparse": ["po/af.po"]}).fetch(str(dest))
+        assert files == [("po/af.po", None)] and not (dest / ".git").exists()
 
     def test_git_dot_directories(self, run, git_repo):
         """Translations under .github/ or docs/.vitepress/ are fetched."""
