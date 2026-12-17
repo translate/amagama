@@ -14,6 +14,28 @@ KillSignal=SIGQUIT
 ExecReload=/bin/kill -HUP $MAINPID
 Type=notify
 StandardError=append:/srv/amagama/logs/uwsgi.log
+# Sandboxed: it serves the public, so a bug in it or a library can open no
+# file for writing but its socket (RuntimeDirectory) and an upload's copy (its
+# own /tmp); it writes its log through the file systemd opens for it. It still
+# reaches the database over the network.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 NotifyAccess=all
 
 [Install]
