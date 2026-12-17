@@ -560,6 +560,76 @@ def verified(blocks, trees):
     return generate.check(blocks, pause=0, clone=clone)
 
 
+def test_evaluate(monkeypatch):
+    """Blocks reading as last written are kept as written; the others are
+    checked, through their mirrors; one whose repository can't be read is
+    kept as last written, or as found if it's new; found's order (#4106)."""
+    monkeypatch.setattr(generate, "add_mirrors", lambda blocks, *args: [
+        dict(block, mirror="https://mirror.example/new") if block["name"] == "new" else block
+        for block in blocks])
+    po = ["po/af.po", "po/zu.po"]
+    asked = []
+
+    @contextlib.contextmanager
+    def clone(url, ref):
+        asked.append(url)
+        if url == "https://down.example/changed":
+            raise FetchError("unreachable")
+        yield None, po
+
+    monkeypatch.setattr(generate, "_empty", lambda block, directory, paths: None)
+    written = {"name": "same", "title": "Same", "source": "git", "url": "https://git.example/same",
+               "mirror": "https://mirror.example/same", "files": ["po/{lang}.po"]}
+    before = {"name": "changed", "title": "Changed", "source": "git",
+              "url": "https://down.example/changed", "files": ["po/{lang}.po"]}
+    found = [
+        dict(before, files=["po/{lang}.po", "doc/{lang}.po"]),
+        dict(written, title="Same again"),
+        {"name": "new", "title": "New", "source": "git", "url": "https://git.example/new",
+         "files": ["po/{lang}.po", "gone/{lang}.po"]},
+    ]
+    blocks, problems = generate.evaluate(found, {"same": written, "changed": before}, clone=clone)
+    assert [block["name"] for block in blocks] == ["changed", "same", "new"]
+    # Unreadable: as last written; unchanged: as written, with its title now.
+    assert blocks[0] == before
+    assert blocks[1] == dict(written, title="Same again")
+    # Checked through its mirror, and its mask matching nothing dropped.
+    assert blocks[2]["files"] == ["po/{lang}.po"]
+    assert asked == ["https://down.example/changed", "https://mirror.example/new"]
+    assert problems == {"repository not read, kept as it was": 1}
+
+
+def test_evaluate_files_unreadable(monkeypatch):
+    """A block whose sample files can't be read now is kept as last written,
+    as one whose repository can't be read is (#4106)."""
+    monkeypatch.setattr(generate, "add_mirrors", lambda blocks, *args: blocks)
+
+    @contextlib.contextmanager
+    def clone(url, ref):
+        yield None, ["po/af.po"]
+
+    def unreadable(block, directory, paths):
+        raise FetchError("busy", transient=True)
+    monkeypatch.setattr(generate, "_empty", unreadable)
+    before = {"name": "app", "title": "App", "source": "git", "url": "u", "files": ["po/{lang}.po"]}
+    found = [dict(before, files=["po/{lang}.po", "doc/{lang}.po"])]
+    assert generate.evaluate(found, {"app": before}, clone=clone) == (
+        [before], {"files not read, kept as it was": 1})
+
+
+def test_evaluate_new_unreadable(monkeypatch):
+    """A new block whose repository can't be read is kept as found."""
+    monkeypatch.setattr(generate, "add_mirrors", lambda blocks, *args: blocks)
+
+    @contextlib.contextmanager
+    def clone(url, ref):
+        raise FetchError("unreachable")
+        yield
+    found = [{"name": "new", "title": "New", "source": "git", "url": "u", "files": ["po/{lang}.po"]}]
+    assert generate.evaluate(found, {}, clone=clone) == (
+        found, {"repository not read, kept as it was": 1})
+
+
 def test_check():
     blocks = [
         {"name": "ok", "url": "u1", "ref": "main", "files": ["po/{lang}.po", "old/{lang}.po"],
@@ -579,8 +649,9 @@ def test_check():
     assert kept == [
         {"name": "ok", "url": "u1", "ref": "main", "files": ["po/{lang}.po"], "sparse": ["po/*.po"]},
         {"name": "moved", "url": "u2", "files": ["po/{lang}.po"], "sparse": ["po/*.po"]}]
+    # Files can't be read from a clone that isn't there: kept, and counted.
     assert problems == {"branch gone, default branch used": 1, "filemask matches nothing": 2,
-                        "repository or branch not found": 1}
+                        "repository or branch not found": 1, "files not read, kept as it was": 2}
 
 
 def test_check_duplicate_after_fallback():
@@ -595,7 +666,8 @@ def test_check_duplicate_after_fallback():
         yield ("/nonexistent", trees[url, ref]) if (url, ref) in trees else None
     kept, problems = generate.check(blocks, pause=0, clone=clone)
     assert [b["name"] for b in kept] == ["a-1.x"]
-    assert problems == {"branch gone, default branch used": 1, "duplicate after branch fallback": 1}
+    assert problems == {"branch gone, default branch used": 1, "duplicate after branch fallback": 1,
+                        "files not read, kept as it was": 1}
     # Both refs fall back to one clone of the default branch.
     assert cloned == [("u", "1.x"), ("u", None), ("u", "2.x")]
 
@@ -679,8 +751,9 @@ def test_tree(tmp_path):
 
 def test_command_checks(amagama_config, instance, tmp_path, monkeypatch):
     amagama_config(UPDATER_SOURCES=str(tmp_path / "missing.toml"))
-    monkeypatch.setattr(generate, "check", lambda blocks: (blocks[:1], {"filemask matches nothing": 1}))
-    monkeypatch.setattr(generate, "add_mirrors", lambda blocks: blocks)
+    monkeypatch.setattr(generate, "check", lambda blocks, *args, **kwargs: (
+        blocks[:1], {"filemask matches nothing": 1}))
+    monkeypatch.setattr(generate, "add_mirrors", lambda blocks, *args: blocks)
     result = CliRunner().invoke(manage, ("weblate_sources", instance, "--prefix", "test"))
     assert result.exit_code == 0, result.output
     assert "1 blocks." in result.output
@@ -696,8 +769,9 @@ def test_command_checks_only_changed(amagama_config, instance, tmp_path, monkeyp
     amagama_config(UPDATER_SOURCES=str(sources))
     first = load_sources(str(output))
     checked = []
-    monkeypatch.setattr(generate, "check", lambda blocks: (checked.extend(blocks) or blocks, {}))
-    monkeypatch.setattr(generate, "add_mirrors", lambda blocks: blocks)
+    monkeypatch.setattr(generate, "check", lambda blocks, *args, **kwargs: (
+        checked.extend(blocks) or blocks, {}))
+    monkeypatch.setattr(generate, "add_mirrors", lambda blocks, *args: blocks)
     # As written last time: nothing is checked again.
     result = CliRunner().invoke(manage, ("weblate_sources", instance, "--prefix", "test",
                                          "--output", str(output)))

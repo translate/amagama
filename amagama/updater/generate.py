@@ -256,7 +256,10 @@ def unchanged(found, previous, skip=()):
         if block["name"] in skip:
             kept.append(block)
         elif before and all(block.get(key) == before.get(key) for key in READS):
-            kept.append(dict(dict(before, source=block["source"]), title=block["title"]))
+            # A block re-added as last written may have no source or title:
+            # its file's defaults gave them.
+            kept.append(dict(before, **{key: block[key] for key in ("source", "title")
+                                        if key in block}))
         else:
             rest.append(block)
     return kept, rest
@@ -596,7 +599,25 @@ def _empty(block, directory, paths):
         "no translations in %d of its files" % len(sample)
 
 
-def check(blocks, pause=None, clone=clone):
+def evaluate(found, previous, disabled=(), pause=None, clone=clone, mirrors=True):
+    """(blocks, problems) of a generator's found blocks, in found's order
+    (#4106): those reading as last written (previous, written()), or
+    disabled, as written (unchanged()); the others with their mirrors
+    (unless mirrors is false: the generator has added them) and as their
+    repositories have them now (check()); one whose repository couldn't be
+    read as last written, or as found if it's new."""
+    order = {block["name"]: position for position, block in enumerate(found)}
+    kept, rest = unchanged(found, previous, disabled)
+    if mirrors:
+        rest = add_mirrors(rest, pause)
+    unread = []
+    checked, problems = check(rest, pause, clone, unread)
+    checked = [previous.get(block["name"], block) if block["name"] in unread else block
+               for block in checked]
+    return sorted(kept + checked, key=lambda block: order[block["name"]]), problems
+
+
+def check(blocks, pause=None, clone=clone, unread=None):
     """(blocks, problems): blocks as their repositories have them now, that
     would import something; problems counts the rest by reason.
 
@@ -606,12 +627,15 @@ def check(blocks, pause=None, clone=clone):
     template and files are read until one has a translation, at most
     EMPTY_SAMPLE files spread over its files; one whose files can't be read
     is kept, and so are the blocks of a repository that couldn't be read at
-    all. One clone per repository and ref, spaced as Pacer.of(pause).
+    all, their names added to unread if given. One clone per repository and
+    ref, through a block's mirror if it has one, spaced as Pacer.of(pause).
     """
     pacer = Pacer.of(pause)
     groups, problems, seen, kept = {}, {}, set(), {}
     for position, block in enumerate(blocks):
-        groups.setdefault((block["url"], block.get("ref")), []).append(position)
+        # A mirror spares a community host the clone, as fetches do.
+        groups.setdefault((block.get("mirror") or block["url"], block.get("ref")),
+                          []).append(position)
 
     def problem(reason):
         problems[reason] = problems.get(reason, 0) + 1
@@ -639,6 +663,8 @@ def check(blocks, pause=None, clone=clone):
                     for position in positions:
                         problem("repository not read, kept as it was")
                         kept[position] = blocks[position]
+                        if unread is not None:
+                            unread.append(blocks[position]["name"])
                     continue
                 if cloned is None:
                     for _ in positions:
@@ -664,7 +690,12 @@ def check(blocks, pause=None, clone=clone):
                     try:
                         reason = _empty(block, directory, paths)
                     except FetchError:
+                        # Its files couldn't be read now: as a repository
+                        # that couldn't be (#4106).
                         reason = None
+                        problem("files not read, kept as it was")
+                        if unread is not None:
+                            unread.append(block["name"])
                     if reason:
                         problem(reason)
                         continue

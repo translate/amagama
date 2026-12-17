@@ -254,7 +254,8 @@ def repository(tmp_path):
         (repo / directory / ".tx/config").write_text(
             "[p.r]\nfile_filter = po/<lang>.po\nsource_lang = en\ntype = PO\n")
         (repo / directory / "po").mkdir()
-        (repo / directory / "po/af.po").write_text("af")
+        # A translation, as the check against the repository reads (#4106).
+        (repo / directory / "po/af.po").write_text('msgid "File"\nmsgstr "L\u00eaer"\n')
     subprocess.run(["sh", "-c", "git init -q -b main && git add . && git -c user.name=t "
                     "-c user.email=t@example.org commit -q -m tx"], cwd=repo, check=True)
     return repo.as_uri()
@@ -423,3 +424,16 @@ def test_command_keeps_unreadable(amagama_config, repository, tmp_path, monkeypa
                                          "--output", str(output)))
     assert result.exit_code == 0, result.output
     assert sorted(found.name for found in load_sources(str(output))) == ["tx-down", "tx-repo"]
+
+
+def test_command_no_verify(amagama_config, repository, tmp_path, monkeypatch):
+    """--no-verify writes what the configurations say, unchecked, and is
+    recorded for the next run (#4106)."""
+    amagama_config(UPDATER_SOURCES=str(tmp_path / "missing.toml"))
+    monkeypatch.setattr(generate, "evaluate", lambda *args, **kwargs: pytest.fail("checked"))
+    output = tmp_path / "transifex.toml"
+    result = CliRunner().invoke(manage, ("transifex_sources", repository, "--prefix", "tx",
+                                         "--no-verify", "--output", str(output)))
+    assert result.exit_code == 0, result.output
+    assert "--no-verify" in generator_of(str(output))
+    assert [found.name for found in load_sources(str(output))] == ["tx-repo"]

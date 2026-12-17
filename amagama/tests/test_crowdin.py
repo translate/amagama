@@ -259,7 +259,8 @@ def crowdin_repository(tmp_path):
                                       "translation: '/po/%two_letters_code%.po'}]\n")
     (repo / "vendor/lib/crowdin.yml").write_text("files: []\n")
     (repo / "po/app.pot").write_text("pot")
-    (repo / "po/af.po").write_text("af")
+    # A translation, as the check against the repository reads (#4106).
+    (repo / "po/af.po").write_text('msgid "File"\nmsgstr "L\u00eaer"\n')
     subprocess.run(["sh", "-c", "git init -q -b main && git add . && git -c user.name=t "
                     "-c user.email=t@example.org commit -q -m crowdin"], cwd=repo, check=True)
     return repo.as_uri()
