@@ -74,8 +74,9 @@ def write_rpm(path, members, compress="lzma", links=(), cpio=None, trailing=b"\0
                          for name, target in dict(links).items())
         cpio += cpio_entry("./usr/share", stat.S_IFDIR | 0o755, b"")
     cpio += cpio_entry("TRAILER!!!", 0, b"") + trailing
-    payload = {"gzip": gzip.compress, "bzip2": bz2.compress, "xz": lzma.compress,
-               "lzma": lambda data: lzma.compress(data, format=lzma.FORMAT_ALONE)}[compress](cpio)
+    payload = compress(cpio) if callable(compress) else {
+        "gzip": gzip.compress, "bzip2": bz2.compress, "xz": lzma.compress,
+        "lzma": lambda data: lzma.compress(data, format=lzma.FORMAT_ALONE)}[compress](cpio)
     # A signature header of 5 bytes' data, padded to 8; a header unpadded.
     signature = b"\x8e\xad\xe8\x01" + b"\0" * 4 + struct.pack(">II", 1, 5) + b"\0" * 16 + b"sig\0\0"
     main = b"\x8e\xad\xe8\x01" + b"\0" * 4 + struct.pack(">II", 1, 3) + b"\0" * 16 + b"hd\0"
@@ -213,6 +214,103 @@ def test_extract_budget_hard_links(tmp_path, monkeypatch):
     monkeypatch.setattr(fetchers, "EXTRACT_MAX_BYTES", 1000)
     with pytest.raises(FetchError, match="unpacks to more than 1000 bytes"):
         fetchers.extract_tarball(path, str(tmp_path / "out"))
+
+
+def forged_lzma(data):
+    """data as lzma's own format, its header asking for a 3 GiB dictionary."""
+    alone = bytearray(lzma.compress(data, format=lzma.FORMAT_ALONE))
+    alone[1:5] = (3 * 2**30).to_bytes(4, "little")
+    return bytes(alone)
+
+
+def forged_xz(data):
+    """data as xz, its block header asking for a 4 GiB dictionary (the
+    header's CRC32 made right)."""
+    import binascii
+    xz = bytearray(lzma.compress(data, format=lzma.FORMAT_XZ))
+    start = 12
+    size = (xz[start] + 1) * 4
+    # The LZMA2 filter's ID (0x21) and its properties' size (1), then the
+    # dictionary's size, encoded; 40 is the largest, 4 GiB.
+    at = start + bytes(xz[start:start + size]).index(b"\x21\x01") + 2
+    xz[at] = 40
+    xz[start + size - 4:start + size] = struct.pack("<I", binascii.crc32(bytes(xz[start:start + size - 4])))
+    return bytes(xz)
+
+
+@pytest.mark.parametrize("compress", [forged_lzma, forged_xz])
+def test_extract_rpm_lzma_memory(tmp_path, compress):
+    """A payload whose header asks for gigabytes of dictionary is refused,
+    not given them (#4108)."""
+    path = str(tmp_path / "forged.rpm")
+    write_rpm(path, {"usr/a.mo": "a"}, compress)
+    with pytest.raises(FetchError, match="forged.rpm: Memory usage limit exceeded"):
+        fetchers.extract_tarball(path, str(tmp_path / "out"))
+
+
+def test_extract_tar_xz(tmp_path):
+    """A .tar.xz is read within the memory limit too: a real one unpacks, a
+    forged one is refused (#4108)."""
+    data = io.BytesIO()
+    with tarfile.open(fileobj=data, mode="w") as tar:
+        info = tarfile.TarInfo("po/af.po")
+        info.size = 2
+        tar.addfile(info, io.BytesIO(b"af"))
+    path = tmp_path / "release.tar.xz"
+    path.write_bytes(lzma.compress(data.getvalue()))
+    fetchers.extract_tarball(str(path), str(tmp_path / "out"))
+    assert (tmp_path / "out/po/af.po").read_text() == "af"
+    path.write_bytes(forged_xz(data.getvalue()))
+    with pytest.raises(FetchError, match="release.tar.xz: Memory usage limit exceeded"):
+        fetchers.extract_tarball(str(path), str(tmp_path / "forged"))
+
+
+def test_extract_tar_xz_streams(tmp_path):
+    """Streams one after another are read as one, and what follows the last
+    that isn't one is ignored, as lzma.open() reads them (#4108)."""
+    data = io.BytesIO()
+    with tarfile.open(fileobj=data, mode="w") as tar:
+        for name in ("po/af.po", "po/zu.po"):
+            info = tarfile.TarInfo(name)
+            info.size = 2
+            tar.addfile(info, io.BytesIO(name[3:5].encode("ascii")))
+    data = data.getvalue()
+    path = tmp_path / "release.tar.xz"
+    # Split inside the first member's header.
+    path.write_bytes(lzma.compress(data[:100]) + lzma.compress(data[100:]) + b"not xz")
+    fetchers.extract_tarball(str(path), str(tmp_path / "out"))
+    assert (tmp_path / "out/po/zu.po").read_text() == "zu"
+    # A stream cut short is an error.
+    compressed = lzma.compress(data)
+    path.write_bytes(compressed[:len(compressed) // 2])
+    with pytest.raises(FetchError, match="release.tar.xz"):
+        fetchers.extract_tarball(str(path), str(tmp_path / "short"))
+
+
+def test_extract_zip_lzma(tmp_path):
+    """A zip member compressed with LZMA unpacks; one asking for a dictionary
+    over the limit is refused before zipfile reads it (#4108)."""
+    import zipfile
+    path = tmp_path / "all.zip"
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_LZMA) as archive:
+        archive.writestr("af.po", "af" * 100)
+    fetchers.extract_tarball(str(path), str(tmp_path / "out"))
+    assert (tmp_path / "out/af.po").read_text() == "af" * 100
+    data = bytearray(path.read_bytes())
+    name_size, extra_size = struct.unpack("<HH", data[26:30])
+    # The member's data: LZMA version, properties' size, then the properties.
+    at = 30 + name_size + extra_size + 4 + 1
+    # The limit counts the decoder's probabilities too: a dictionary of the
+    # limit itself is over it.
+    for dictionary in (3 * 2**30, fetchers.LZMA_MEMLIMIT):
+        data[at:at + 4] = dictionary.to_bytes(4, "little")
+        path.write_bytes(bytes(data))
+        with pytest.raises(FetchError, match="LZMA dictionary"):
+            fetchers.extract_tarball(str(path), str(tmp_path / "forged"))
+    data[at - 1] = 255
+    path.write_bytes(bytes(data))
+    with pytest.raises(FetchError, match="bad LZMA properties"):
+        fetchers.extract_tarball(str(path), str(tmp_path / "bad"))
 
 
 def test_extract_rpm_long_name(tmp_path):

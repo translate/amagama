@@ -444,7 +444,8 @@ Source types
   openSUSE releases' ``yast2-trans`` packages, or a zip, such as TICO-19's
   translation memories: its files are read the same way. An archive that
   would unpack to more than 4 GiB or a million files fails, and its block
-  keeps its last fetch. A release that no longer changes takes
+  keeps its last fetch; so does one whose lzma or xz compression would take
+  more than 256 MiB of memory to unpack. A release that no longer changes takes
   ``max_age_days = 0``, so it's fetched again only if its fingerprint changes,
   where the server sends an ETag or Last-Modified header (without either,
   every run fetches it):

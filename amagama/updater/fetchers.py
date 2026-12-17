@@ -276,8 +276,8 @@ def extract_tarball(path, dest):
     (extract_zip()) too; within EXTRACT_MAX_BYTES and EXTRACT_MAX_FILES."""
     try:
         with open(path, "rb") as f:
-            magic = f.read(4)
-        if magic == RPM_MAGIC:
+            magic = f.read(len(XZ_MAGIC))
+        if magic.startswith(RPM_MAGIC):
             extract_rpm(path, dest)
             return
         if zipfile.is_zipfile(path):
@@ -291,10 +291,76 @@ def extract_tarball(path, dest):
             if member is not None and member.isfile():
                 budget.take(member.size)
             return member
+        if magic == XZ_MAGIC:
+            # Within LZMA_MEMLIMIT, which tarfile can't be given (#4108).
+            with open(path, "rb") as f, tarfile.open(
+                    fileobj=lzma_reader(f, lzma.FORMAT_XZ), mode="r|") as tar:
+                tar.extractall(dest, filter=counted)
+            return
         with tarfile.open(path) as tar:
             tar.extractall(dest, filter=counted)
     except (tarfile.TarError, OSError, EOFError, zlib.error, lzma.LZMAError) as e:
         raise FetchError("%s: %s" % (path, e))
+
+
+# The most memory an lzma or xz decoder may take. A stream's header says
+# how big a dictionary it needs, and liblzma takes it before writing a byte,
+# so a forged one could ask for gigabytes (#4108); xz -9 needs about 65 MiB.
+LZMA_MEMLIMIT = 256 * 2**20
+XZ_MAGIC = b"\xfd7zXZ\x00"
+
+
+class _LzmaReader(io.RawIOBase):
+    """fileobj's lzma or xz streams (format), decompressed within
+    LZMA_MEMLIMIT: lzma.open() can't be given a limit. As lzma.open() reads
+    them, streams one after another are one, and what follows the last that
+    isn't one is ignored."""
+
+    def __init__(self, fileobj, format):
+        self._fp = fileobj
+        self._format = format
+        self._decompressor = self._new()
+        # Whether the decompressor is reading what follows a stream.
+        self._after = False
+        self._done = False
+
+    def _new(self):
+        return lzma.LZMADecompressor(format=self._format, memlimit=LZMA_MEMLIMIT)
+
+    def readable(self):
+        return True
+
+    def readinto(self, buffer):
+        while not self._done:
+            if self._decompressor.eof:
+                chunk = self._decompressor.unused_data or self._fp.read(1 << 16)
+                if not chunk:
+                    break
+                self._decompressor, self._after = self._new(), True
+            elif self._decompressor.needs_input:
+                chunk = self._fp.read(1 << 16)
+                if not chunk:
+                    raise EOFError("compressed stream ends early")
+            else:
+                chunk = b""
+            try:
+                data = self._decompressor.decompress(chunk, max_length=len(buffer))
+            except lzma.LZMAError:
+                if not self._after:
+                    raise
+                # Not a stream: the end.
+                self._done = True
+                break
+            self._after = False
+            if data:
+                buffer[:len(data)] = data
+                return len(data)
+        return 0
+
+
+def lzma_reader(fileobj, format=lzma.FORMAT_AUTO):
+    """A buffered reader of fileobj's lzma or xz stream, within LZMA_MEMLIMIT."""
+    return io.BufferedReader(_LzmaReader(fileobj, format))
 
 
 RPM_MAGIC = b"\xed\xab\xee\xdb"
@@ -302,7 +368,7 @@ _RPM_HEADER = b"\x8e\xad\xe8"
 # Its payload's compressions, by their first bytes; lzma's own format has
 # no magic, so it's what's left.
 _RPM_PAYLOADS = ((b"\x1f\x8b", gzip.open), (b"BZh", bz2.open),
-                 (b"\xfd7zXZ\x00", lzma.open))
+                 (XZ_MAGIC, lambda f: lzma_reader(f, lzma.FORMAT_XZ)))
 
 
 def extract_rpm(path, dest):
@@ -328,7 +394,7 @@ def extract_rpm(path, dest):
             magic = f.read(6)
             f.seek(-len(magic), os.SEEK_CUR)
             opener = next((opener for prefix, opener in _RPM_PAYLOADS if magic.startswith(prefix)),
-                          lambda f: lzma.open(f, format=lzma.FORMAT_ALONE))
+                          lambda f: lzma_reader(f, lzma.FORMAT_ALONE))
             with opener(f) as payload:
                 _extract_cpio(payload, dest, path, _Budget(path))
     except (OSError, EOFError, ValueError, struct.error, zlib.error, lzma.LZMAError) as e:
@@ -402,6 +468,33 @@ def _extract_cpio(stream, dest, path, budget):
             raise FetchError("%s: data after its archive's end" % path)
 
 
+def _check_zip_lzma(path, info):
+    """Refuse a zip member compressed with LZMA whose dictionary is over
+    LZMA_MEMLIMIT: zipfile's decoder takes it unlimited (#4108). Its data
+    starts with the LZMA version (2 bytes), the properties' size (2) and
+    the properties: a byte, then the dictionary's size (4, little-endian).
+    The decoder takes the dictionary and its probabilities, 1,536 bytes for
+    each lc and lp combination the first byte gives, and some state."""
+    with open(path, "rb") as f:
+        f.seek(info.header_offset)
+        header = f.read(30)
+        if len(header) < 30 or header[:4] != b"PK\x03\x04":
+            raise zipfile.BadZipFile("%s: bad local header" % info.filename)
+        name_size, extra_size = struct.unpack("<HH", header[26:30])
+        f.seek(info.header_offset + 30 + name_size + extra_size)
+        properties = f.read(9)
+    if len(properties) < 9:
+        raise zipfile.BadZipFile("%s: LZMA properties cut short" % info.filename)
+    first = properties[4]
+    if first >= 9 * 5 * 5:
+        raise zipfile.BadZipFile("%s: bad LZMA properties" % info.filename)
+    lc, lp = first % 9, first // 9 % 5
+    dictionary = int.from_bytes(properties[5:9], "little")
+    if dictionary + 1536 * (1 << (lc + lp)) + 2**16 > LZMA_MEMLIMIT:
+        raise FetchError("%s: %s needs a %d-byte LZMA dictionary, over the %d bytes allowed" % (
+            path, info.filename, dictionary, LZMA_MEMLIMIT))
+
+
 def extract_zip(path, dest):
     """zipfile leaves out absolute paths and .. parts. Within EXTRACT_MAX_*:
     zipfile writes no more of a file than its declared size."""
@@ -411,6 +504,8 @@ def extract_zip(path, dest):
             for info in archive.infolist():
                 if not info.is_dir():
                     budget.take(info.file_size)
+                if info.compress_type == zipfile.ZIP_LZMA:
+                    _check_zip_lzma(path, info)
             archive.extractall(dest)
     except (zipfile.BadZipFile, OSError, EOFError, zlib.error, NotImplementedError) as e:
         raise FetchError("%s: %s" % (path, e))
