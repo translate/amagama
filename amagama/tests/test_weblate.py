@@ -19,7 +19,7 @@ from click.testing import CliRunner
 
 from amagama.cli import manage
 from amagama.tests.test_updater import QuietHandler, block
-from amagama.updater import generate, weblate
+from amagama.updater import discovery, generate, weblate
 from amagama.updater.formats import check_format
 from amagama.updater.fetchers import FetchError
 from amagama.updater.sources import load_sources
@@ -369,6 +369,42 @@ def test_command_regenerates_own_blocks(amagama_config, instance, tmp_path):
                                          "--no-verify"))
     assert result.exit_code == 0, result.output
     assert 'name = "test-app"' in result.output
+
+
+def test_command_cut(amagama_config, instance, tmp_path, monkeypatch):
+    """--min-stars keeps repositories by their stats, a --keep-host's whole,
+    and records the options for the next run (#3481)."""
+    amagama_config(UPDATER_SOURCES=str(tmp_path / "missing.toml"))
+    output = tmp_path / "weblate-test.toml"
+    asked = []
+    monkeypatch.setattr(discovery, "repository_stats", lambda urls, *args, **kwargs: asked.append(
+        urls) or {})
+    result = CliRunner().invoke(manage, ("weblate_sources", instance, "--prefix", "test",
+                                         "--output", str(output), "--no-verify",
+                                         "--min-stars", "100", "--pushed-since", "2025-01-01",
+                                         "--keep-host", "git.example"))
+    assert result.exit_code == 0, result.output
+    # Kept whole, so not even asked about.
+    assert asked == [[]]
+    assert "--min-stars 100 --pushed-since 2025-01-01 --keep-host git.example" in \
+        output.read_text().splitlines()[0]
+    assert "test-app" in {b.name for b in load_sources(str(output))}
+    result = CliRunner().invoke(manage, ("weblate_sources", instance, "--prefix", "test",
+                                         "--output", str(output), "--no-verify",
+                                         "--min-stars", "100"))
+    assert result.exit_code == 0, result.output
+    # The instance's two repositories, each counted once (cut_blocks's own
+    # test covers a repository under two URLs).
+    assert "Skipped 2 repositories: on git.example, not a kept host." in result.output
+    assert load_sources(str(output)) == []
+
+
+def test_command_cut_options_need_min_stars(amagama_config, instance, tmp_path):
+    amagama_config(UPDATER_SOURCES=str(tmp_path / "missing.toml"))
+    result = CliRunner().invoke(manage, ("weblate_sources", instance, "--prefix", "test",
+                                         "--keep-host", "git.example"))
+    assert result.exit_code == 2
+    assert "--pushed-since and --keep-host go with --min-stars." in result.output
 
 
 def test_command_stdout(amagama_config, instance, tmp_path):

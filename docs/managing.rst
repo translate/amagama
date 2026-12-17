@@ -775,6 +775,21 @@ invent.kde.org, salsa.debian.org, Codeberg and the like) gets the project's
 own GitHub :ref:`mirror <sources>` if it has one (GNOME, KDE, Xfce) or one
 ``discover_sources`` read it from.
 
+An instance as big as Hosted Weblate is cut to the repositories worth
+importing with ``--min-stars``: a repository on GitHub, GitLab.com or
+Codeberg is kept with at least that many stars, not archived or a fork, and
+pushed since ``--pushed-since`` (a date), if given; one on another host only if
+``--keep-host`` (repeatable) names it, which keeps a host's repositories
+whole (salsa.debian.org, gitlab.gnome.org). The stats are read as
+``discover_sources`` reads them, GitHub's with the token in
+``GITHUB_TOKEN``, GitLab.com's with ``GITLAB_TOKEN`` if set; Codeberg's
+"pushed" is its last update, which a change of settings moves too. The
+options are written in the file's header, so a rerun cuts it the same way::
+
+    $ amagama-manage weblate_sources https://hosted.weblate.org --prefix hosted \
+          --min-stars 100 --pushed-since 2025-01-01 --keep-host salsa.debian.org \
+          --output amagama/updater/weblate-hosted.toml
+
 When :setting:`UPDATER_CACHE_DIR` exists, the repositories are read through
 its shared git repositories, so a repository a block already fetches isn't
 downloaded again.

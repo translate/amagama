@@ -21,6 +21,7 @@ import datetime
 import http.client
 import json
 import re
+import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -30,7 +31,8 @@ import spdx_license_list
 
 from amagama.licences import UNREAD, Inferred, infer_licence
 from amagama.updater import crowdin, inlang, l10ntoml, lingui, linguas, transifex, wlc
-from amagama.updater.fetchers import TIMEOUT, USER_AGENT, FetchError, rate_limit_wait, urlopen
+from amagama.updater.fetchers import (TIMEOUT, TRANSIENT_STATUSES, USER_AGENT, FetchError,
+                                      rate_limit_wait, retrying, urlopen)
 from amagama.updater.generate import normal_url
 
 SEARCH = "https://api.github.com/search/code"
@@ -419,4 +421,117 @@ def select(found, min_stars=100, pushed_since=None, licensed=True):
         else:
             kept.append(repository)
     kept.sort(key=lambda repository: (-repository.get("stargazerCount", 0), repository["url"].lower()))
+    return kept, skipped
+
+
+# Codeberg's (Gitea's) API, for a repository's stats.
+CODEBERG = "codeberg.org"
+CODEBERG_API = "https://codeberg.org/api/v1/repos/"
+
+
+def codeberg_repository(data):
+    """A Codeberg repository's stats in the shape select() reads. Gitea gives
+    no push date: updated_at, which a change of its settings moves too."""
+    licences = data.get("licenses") or []
+    return {"url": data.get("html_url"), "stargazerCount": data.get("stars_count", 0),
+            "isArchived": bool(data.get("archived")), "isFork": bool(data.get("fork")),
+            "pushedAt": data.get("updated_at"), "description": data.get("description"),
+            "licenseInfo": {"spdxId": licences[0] if len(licences) == 1 else None}}
+
+
+def codeberg_get(url):
+    """A Codeberg API request's JSON, or None for 404; transient errors are
+    tried again (fetchers.retrying), as GitLab's are."""
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT,
+                                                   "Accept": "application/json"})
+
+    def attempt():
+        try:
+            with urlopen(request, timeout=TIMEOUT) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            raise FetchError("%s: %s" % (url, e), e.code, e.headers or {},
+                             e.code in TRANSIENT_STATUSES)
+        except (urllib.error.URLError, OSError) as e:
+            # A network error, not an unknown URL scheme or a bad
+            # certificate, as fetchers' requests tell them.
+            # Only URLError wraps one: an SSLError's reason is text.
+            reason = e.reason if isinstance(e, urllib.error.URLError) else e
+            raise FetchError("%s: %s" % (url, e), transient=isinstance(reason, OSError)
+                             and not isinstance(reason, ssl.SSLCertVerificationError))
+        except ValueError as e:
+            raise FetchError("%s: %s" % (url, e))
+    return retrying(CODEBERG, attempt)
+
+
+def repository_path(url, host):
+    """The "owner/name" path of a repository's URL on host, or None."""
+    parts = urllib.parse.urlsplit(url or "")
+    path = parts.path.strip("/").removesuffix(".git")
+    return path if (parts.hostname or "").lower() == host and "/" in path else None
+
+
+def repository_stats(urls, github_token=None, gitlab=None, get=github, codeberg=codeberg_get,
+                     pause=1, log=None):
+    """{url: stats} for the repositories of urls on GitHub, GitLab.com and
+    Codeberg, in the shape select() reads; one on another host, or not there,
+    is left out. GitHub's need github_token; GitLab.com's come from gitlab,
+    a function of a project's path giving its stats or None (none: left
+    out). Codeberg's requests are pause seconds apart (#3481)."""
+    found, names = {}, {}
+    for url in urls:
+        name = github_name(url)
+        if name:
+            names.setdefault(name, []).append(url)
+    if names:
+        if not github_token:
+            raise FetchError("GitHub's repository stats need a token: set GITHUB_TOKEN.")
+        for name, repository in stats(names, github_token, pause=pause, get=get).items():
+            for url in names[name]:
+                found[url] = repository
+    requests = 0
+    for url in urls:
+        path = repository_path(url, "gitlab.com")
+        if path:
+            repository = gitlab(path) if gitlab is not None else None
+            if repository:
+                found[url] = repository
+            continue
+        path = repository_path(url, CODEBERG)
+        if path:
+            if requests:
+                time.sleep(pause)
+            requests += 1
+            data = codeberg(CODEBERG_API + path)
+            if data:
+                found[url] = codeberg_repository(data)
+    if log:
+        log("Read the stats of %d of %d repositories." % (len(found), len(set(urls))))
+    return found
+
+
+def cut_blocks(blocks, found, min_stars, pushed_since=None, keep_hosts=()):
+    """(blocks kept, skipped) of generated blocks by their repositories:
+    one on a host of keep_hosts is kept whatever its stats; one whose stats
+    (found, by its URL, as repository_stats() gives them) select() keeps,
+    without asking for a licence (the generator gives one), is kept; the
+    others are skipped, {("repositories", reason): count}, a repository
+    counted once (#3481)."""
+    keep_hosts = {host.lower() for host in keep_hosts}
+    passed, skipped = select(found, min_stars, pushed_since, licensed=False)
+    passed = {normal_url(repository["url"]) for repository in passed}
+    unread, kept = set(), []
+    for block in blocks:
+        url = block.get("url") or ""
+        host = (urllib.parse.urlsplit(url).hostname or "").lower()
+        repository = found.get(url)
+        if host in keep_hosts or (repository and normal_url(repository["url"]) in passed):
+            kept.append(block)
+        elif repository is None and normal_url(url) not in unread:
+            unread.add(normal_url(url))
+            key = ("repositories", "no stars to read on %s" % host if host in (
+                "github.com", "gitlab.com", CODEBERG) else "on %s, not a kept host" % host)
+            skipped[key] = skipped.get(key, 0) + 1
     return kept, skipped

@@ -230,6 +230,10 @@ def test_get(monkeypatch, pauses):
     lab = gitlab.GitLab("tok", pause=0)
     assert lab.get("projects", page=1) == [{"id": 1}]
     assert requests[0].get_header("Private-token") == "tok"
+    # Without a token: public projects only, no header (#3481).
+    answers.append(Response(b'[]'))
+    gitlab.GitLab(None, pause=0).get("projects", page=2)
+    assert requests[-1].get_header("Private-token") is None
     assert requests[0].full_url == "https://gitlab.com/api/v4/projects?page=1"
     # The 429 waited and was tried again.
     assert len(pauses) == 1

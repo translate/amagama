@@ -12,6 +12,8 @@ import email.message
 import http.client
 import io
 import json
+import re
+import ssl
 import time
 import types
 import urllib.error
@@ -987,3 +989,118 @@ def test_command_crowdin(amagama_config, crowdin_repository, tmp_path, monkeypat
     [found] = load_sources(str(output))
     assert (found.name, found.licence, found.selection.mask_texts) == (
         "crowdin-repo", "MIT", ["po/{lang}.po"])
+
+
+def test_codeberg_repository():
+    assert discovery.codeberg_repository({
+        "html_url": "https://codeberg.org/o/a", "stars_count": 120, "archived": False,
+        "fork": False, "updated_at": "2026-11-02T10:00:00Z", "licenses": ["GPL-3.0-or-later"]}) == {
+        "url": "https://codeberg.org/o/a", "stargazerCount": 120, "isArchived": False,
+        "isFork": False, "pushedAt": "2026-11-02T10:00:00Z", "description": None,
+        "licenseInfo": {"spdxId": "GPL-3.0-or-later"}}
+
+
+@pytest.mark.parametrize("licences", [[], ["MIT", "GPL-3.0-or-later"], None])
+def test_codeberg_repository_licences(licences):
+    """No licence or several: none, for the generator's to stand."""
+    assert discovery.codeberg_repository({"html_url": "https://codeberg.org/o/a",
+                                          "licenses": licences})["licenseInfo"] == {"spdxId": None}
+
+
+def test_codeberg_get(monkeypatch):
+    """404 is None; a transient error is tried again."""
+    answers = [urllib.error.HTTPError("u", 503, "busy", http.client.HTTPMessage(), None),
+               io.BytesIO(b'{"stars_count": 3}')]
+
+    def urlopen(request, timeout):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+    monkeypatch.setattr(discovery, "urlopen", urlopen)
+    monkeypatch.setattr("amagama.updater.fetchers.time.sleep", lambda seconds: None)
+    assert discovery.codeberg_get(discovery.CODEBERG_API + "o/a") == {"stars_count": 3}
+    monkeypatch.setattr(discovery, "urlopen", lambda request, timeout: (_ for _ in ()).throw(
+        urllib.error.HTTPError("u", 404, "gone", http.client.HTTPMessage(), None)))
+    assert discovery.codeberg_get(discovery.CODEBERG_API + "o/gone") is None
+    # A certificate that doesn't verify isn't tried again.
+    calls = []
+    monkeypatch.setattr(discovery, "urlopen", lambda request, timeout: calls.append(1) or (
+        _ for _ in ()).throw(urllib.error.URLError(ssl.SSLCertVerificationError("bad"))))
+    with pytest.raises(FetchError) as raised:
+        discovery.codeberg_get(discovery.CODEBERG_API + "o/a")
+    assert not raised.value.transient and calls == [1]
+    # A TLS connection dropped while the reply is read is tried again.
+
+    class Dropped(io.BytesIO):
+        def read(self, *args):
+            raise ssl.SSLError("read", "TLS connection dropped")
+    answers[:] = [Dropped(), io.BytesIO(b'{"stars_count": 4}')]
+    monkeypatch.setattr(discovery, "urlopen", urlopen)
+    assert discovery.codeberg_get(discovery.CODEBERG_API + "o/a") == {"stars_count": 4}
+
+
+def graphql_get(found):
+    """A get() for stats(): GraphQL answering with found's repositories."""
+    def get(url, token, data=None):
+        assert token == "t"
+        return {"data": {alias: found.get(owner + "/" + name) for alias, owner, name in re.findall(
+            r'(r\d+): repository\(owner: "([^"]+)", name: "([^"]+)"\)', data["query"])}}
+    return get
+
+
+def repo_stats(url, stars=500, pushed="2026-10-01T00:00:00Z", archived=False, fork=False):
+    return {"url": url, "stargazerCount": stars, "pushedAt": pushed, "isArchived": archived,
+            "isFork": fork}
+
+
+def test_repository_stats(monkeypatch):
+    """GitHub's in a GraphQL batch, GitLab.com's and Codeberg's by path,
+    others left out (#3481)."""
+    monkeypatch.setattr(discovery.time, "sleep", lambda seconds: None)
+    github = {"o/a": repo_stats("https://github.com/o/a")}
+    asked = []
+    urls = ["https://github.com/o/a", "https://github.com/o/a.git", "https://github.com/o/gone",
+            "https://gitlab.com/g/b", "https://codeberg.org/c/d.git", "https://salsa.debian.org/e/f"]
+    found = discovery.repository_stats(
+        urls, "t", gitlab=lambda path: repo_stats("https://gitlab.com/" + path, 50),
+        get=graphql_get(github),
+        codeberg=lambda url: asked.append(url) or {"html_url": "https://codeberg.org/c/d",
+                                                   "stars_count": 7})
+    assert sorted(found) == ["https://codeberg.org/c/d.git", "https://github.com/o/a",
+                             "https://github.com/o/a.git", "https://gitlab.com/g/b"]
+    assert found["https://gitlab.com/g/b"]["stargazerCount"] == 50
+    assert asked == ["https://codeberg.org/api/v1/repos/c/d"]
+
+
+def test_repository_stats_needs_token():
+    with pytest.raises(FetchError, match="GITHUB_TOKEN"):
+        discovery.repository_stats(["https://github.com/o/a"], None)
+    # None on GitHub: no token asked for.
+    assert discovery.repository_stats(["https://salsa.debian.org/e/f"], None) == {}
+
+
+def test_cut_blocks():
+    """Kept: enough stars and pushed since, or on a kept host; skipped: the
+    rest, each repository once, with its reason (#3481)."""
+    blocks = [{"name": n, "url": u} for n, u in [
+        ("a", "https://github.com/o/a"), ("a-docs", "https://github.com/o/a.git"),
+        ("few", "https://github.com/o/few"), ("old", "https://github.com/o/old"),
+        ("archived", "https://github.com/o/archived"), ("gone", "https://github.com/o/gone"),
+        ("debian", "https://salsa.debian.org/e/f"), ("debian-2", "https://salsa.debian.org/e/f"),
+        ("framagit", "https://framagit.org/g/h"), ("framagit-2", "https://framagit.org/g/h.git")]]
+    found = {"https://github.com/o/a": repo_stats("https://github.com/o/a"),
+             "https://github.com/o/a.git": repo_stats("https://github.com/o/a"),
+             "https://github.com/o/few": repo_stats("https://github.com/o/few", stars=99),
+             "https://github.com/o/old": repo_stats("https://github.com/o/old",
+                                                    pushed="2024-12-31T00:00:00Z"),
+             "https://github.com/o/archived": repo_stats("https://github.com/o/archived",
+                                                         archived=True)}
+    kept, skipped = discovery.cut_blocks(blocks, found, 100, datetime.date(2025, 1, 1),
+                                         ["salsa.debian.org"])
+    assert [block["name"] for block in kept] == ["a", "a-docs", "debian", "debian-2"]
+    assert skipped == {("repositories", "fewer than 100 stars"): 1,
+                       ("repositories", "not pushed since 2025-01-01"): 1,
+                       ("repositories", "archived"): 1,
+                       ("repositories", "no stars to read on github.com"): 1,
+                       ("repositories", "on framagit.org, not a kept host"): 1}
