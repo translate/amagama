@@ -6,7 +6,7 @@
 # the AUTHORS.md file for copyright and authorship information.
 
 
-"""The updater's systemd units: sandboxed (#4086)."""
+"""amaGama's systemd units: sandboxed (#4086, the web app's #4098)."""
 
 import os
 
@@ -49,3 +49,20 @@ def test_updater_unit_sandboxed(name):
     assert unit["RestrictAddressFamilies"] == ["AF_UNIX AF_INET AF_INET6"]
     assert all(command.lstrip("-@:!").startswith("/srv/amagama/venv/bin/amagama-manage")
                or command.startswith("/usr/bin/flock") for command in unit["ExecStart"])
+
+
+def test_web_unit_sandboxed():
+    """The web app writes no file but its socket and an upload's temporary
+    copy, so nothing is writable but its runtime directory and /tmp."""
+    unit = settings("amagama.uwsgi")
+    for key in ("NoNewPrivileges", "ProtectHome", "PrivateTmp", "PrivateDevices",
+                "ProtectKernelTunables", "ProtectKernelModules", "ProtectKernelLogs",
+                "ProtectControlGroups", "ProtectClock", "ProtectHostname", "RestrictNamespaces",
+                "RestrictRealtime", "RestrictSUIDSGID", "LockPersonality"):
+        assert unit.get(key) == ["yes"], key
+    assert unit["ProtectSystem"] == ["strict"]
+    assert unit["CapabilityBoundingSet"] == [""]
+    assert "ReadWritePaths" not in unit
+    assert unit["RuntimeDirectory"] == ["amagama"]
+    assert unit["User"] == ["www-data"]
+    assert unit["RestrictAddressFamilies"] == ["AF_UNIX AF_INET AF_INET6"]

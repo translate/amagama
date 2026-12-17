@@ -257,7 +257,10 @@ many hosts: the system is read-only to them but for ``/srv/amagama/cache``,
 home directories are hidden (``HOME`` is a directory under ``/run``), ``/tmp``
 is their own, and they can't gain privileges or open other than IP and Unix
 sockets. ``systemd-analyze security amagama-fetch`` lists what each setting
-leaves open. The update's reload of uWSGI runs as root, outside it.
+leaves open. The update's reload of uWSGI runs as root, outside it. The web
+app's unit is sandboxed the same way: it can open no file for writing but in
+its socket's directory and its own ``/tmp``, and writes its log through the
+file systemd opens for it.
 
 A command run directly gets none of that: a whole fetch run that way once
 peaked at 1.3 GB and swapped while the site was serving. A longer one-off
