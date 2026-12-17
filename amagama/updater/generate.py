@@ -654,8 +654,22 @@ def _has_translations(store, monolingual):
     return any(not unit.isheader() and unit.istranslated() for unit in store.units)
 
 
-def _empty(block, directory, paths):
-    """Why block would import nothing, or None."""
+def _translated(store, monolingual):
+    """The translated units of a store (None counts none): in a monolingual
+    file, those with text; else those translated, not fuzzy."""
+    if store is None:
+        return 0
+    if monolingual:
+        return sum(1 for unit in store.units if text(unit))
+    return sum(1 for unit in store.units if not unit.isheader() and unit.istranslated())
+
+
+def _empty(block, directory, paths, min_units=None):
+    """Why block would import nothing, or too little: None if it wouldn't.
+    With min_units, the translated units of the files read (a sample of at
+    most EMPTY_SAMPLE, spread over them) are counted and scaled to all of
+    them from those that could be parsed; a block with fewer is left out
+    (#4112)."""
     format = block.get("format")
     template = block.get("template")
     if template:
@@ -669,31 +683,45 @@ def _empty(block, directory, paths):
         return "no translations"
     checkout_only(directory, sample)
     monolingual = is_monolingual(format)
-    if any(_has_translations(_store(directory, path, format), monolingual) for path in sample):
+    if min_units:
+        # Scaled from the files that could be parsed: a broken one isn't
+        # an empty one.
+        units = parsed = 0
+        for path in sample:
+            # One store at a time: only the counts are kept.
+            store = _store(directory, path, format)
+            if store is not None:
+                parsed += 1
+                units += _translated(store, monolingual)
+        if units and units * len(files) // parsed < min_units:
+            return "fewer than %d translated units" % min_units
+        if units:
+            return None
+    elif any(_has_translations(_store(directory, path, format), monolingual) for path in sample):
         return None
     return "no translations" if len(sample) == len(files) else \
         "no translations in %d of its files" % len(sample)
 
 
-def evaluate(found, previous, disabled=(), pause=None, clone=clone, mirrors=True):
+def evaluate(found, previous, disabled=(), pause=None, clone=clone, mirrors=True, min_units=None):
     """(blocks, problems) of a generator's found blocks, in found's order
     (#4106): those reading as last written (previous, written()), or
     disabled, as written (unchanged()); the others with their mirrors
     (unless mirrors is false: the generator has added them) and as their
     repositories have them now (check()); one whose repository couldn't be
-    read as last written, or as found if it's new."""
+    read as last written, or as found if it's new. min_units is check()'s."""
     order = {block["name"]: position for position, block in enumerate(found)}
     kept, rest = unchanged(found, previous, disabled)
     if mirrors:
         rest = add_mirrors(rest, pause)
     unread = []
-    checked, problems = check(rest, pause, clone, unread)
+    checked, problems = check(rest, pause, clone, unread, min_units)
     checked = [previous.get(block["name"], block) if block["name"] in unread else block
                for block in checked]
     return sorted(kept + checked, key=lambda block: order[block["name"]]), problems
 
 
-def check(blocks, pause=None, clone=clone, unread=None):
+def check(blocks, pause=None, clone=clone, unread=None, min_units=None):
     """(blocks, problems): blocks as their repositories have them now, that
     would import something; problems counts the rest by reason.
 
@@ -703,8 +731,10 @@ def check(blocks, pause=None, clone=clone, unread=None):
     template and files are read until one has a translation, at most
     EMPTY_SAMPLE files spread over its files; one whose files can't be read
     is kept, and so are the blocks of a repository that couldn't be read at
-    all, their names added to unread if given. One clone per repository and
-    ref, through a block's mirror if it has one, spaced as Pacer.of(pause).
+    all, their names added to unread if given. With min_units, a block whose
+    files read hold fewer translated units, scaled to all its files, is left
+    out too (_empty(), #4112). One clone per repository and ref, through a
+    block's mirror if it has one, spaced as Pacer.of(pause).
     """
     pacer = Pacer.of(pause)
     groups, problems, seen, kept = {}, {}, set(), {}
@@ -764,7 +794,7 @@ def check(blocks, pause=None, clone=clone, unread=None):
                         block.pop("ref", None)
                         block.pop("version", None)
                     try:
-                        reason = _empty(block, directory, paths)
+                        reason = _empty(block, directory, paths, min_units)
                     except FetchError:
                         # Its files couldn't be read now: as a repository
                         # that couldn't be (#4106).

@@ -813,7 +813,13 @@ has one: a branch that's gone falls back to the default branch, masks that
 match nothing are dropped, and a block left with none, or whose template is
 missing, is left out. So is a block that would import nothing: its template
 has no units, or none of the files read has a translation. At most 100 of a
-block's files are read, spread over them and downloaded together. A block
+block's files are read, spread over them and downloaded together. With
+``--min-units`` (``discover_sources``: default 100; ``weblate_sources`` and
+``transifex_sources``: none unless given), the translated units of the files
+read, not fuzzy, in every language, are counted and scaled to all the block's
+files (from those that could be parsed), and a block with fewer is left out.
+``linguas`` is the exception: it counts every :file:`.po` file exactly when it
+finds a directory (below), so its check doesn't estimate again. A block
 that reads as before is kept as written, unchecked, and one whose repository
 can't be read now is kept as it was last written (as found, if it's new).
 ``--no-verify`` skips the check, and is recorded for the next run.
@@ -1082,8 +1088,8 @@ a bilingual one, whose msgids are in that language, or one with no English
 file, is left out as "source not English". Left out, and counted
 too: files of a type amaGama doesn't read (:file:`.stringsdict`), with
 a placeholder it can't (``%language%``) or none, and patterns matching no
-file, such as a configuration whose translations aren't committed. Units
-aren't counted, so ``--min-units`` doesn't apply.
+file, such as a configuration whose translations aren't committed.
+``--min-units`` applies through the check, from the files it reads.
 
 For ``l10n-toml``, each ``[[paths]]`` gives the English (``reference``) and
 the translations (``l10n``, with ``{locale}`` or ``{android_locale}``) after
@@ -1107,6 +1113,5 @@ up and written as ``weblate_sources`` would, each on its own branch, named
 and versioned by branch when there are several. Any other instance is
 counted, with its number of components, as a candidate for its own
 ``weblate_sources`` run.
-As for ``crowdin``, units aren't counted; and for every signal a
-configuration in a test directory (:file:`tests/`, :file:`fixtures/` and the
+For every signal, a configuration in a test directory (:file:`tests/`, :file:`fixtures/` and the
 like) is left out.

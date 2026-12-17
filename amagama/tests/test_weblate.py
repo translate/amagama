@@ -456,6 +456,17 @@ def test_command_cut(amagama_config, instance, tmp_path, monkeypatch):
     assert load_sources(str(output)) == []
 
 
+def test_command_min_units_recorded(amagama_config, instance, tmp_path):
+    """--min-units is recorded when set (#4112)."""
+    amagama_config(UPDATER_SOURCES=str(tmp_path / "missing.toml"))
+    output = tmp_path / "weblate-test.toml"
+    result = CliRunner().invoke(manage, ("weblate_sources", instance, "--prefix", "test",
+                                         "--output", str(output), "--no-verify",
+                                         "--min-units", "50"))
+    assert result.exit_code == 0, result.output
+    assert "--min-units 50" in output.read_text().splitlines()[0]
+
+
 def test_command_cut_options_need_min_stars(amagama_config, instance, tmp_path):
     amagama_config(UPDATER_SOURCES=str(tmp_path / "missing.toml"))
     result = CliRunner().invoke(manage, ("weblate_sources", instance, "--prefix", "test",
@@ -634,7 +645,7 @@ def test_evaluate(monkeypatch):
             raise FetchError("unreachable")
         yield None, po
 
-    monkeypatch.setattr(generate, "_empty", lambda block, directory, paths: None)
+    monkeypatch.setattr(generate, "_empty", lambda block, directory, paths, *args: None)
     written = {"name": "same", "title": "Same", "source": "git", "url": "https://git.example/same",
                "mirror": "https://mirror.example/same", "files": ["po/{lang}.po"]}
     before = {"name": "changed", "title": "Changed", "source": "git",
@@ -665,7 +676,7 @@ def test_evaluate_files_unreadable(monkeypatch):
     def clone(url, ref):
         yield None, ["po/af.po"]
 
-    def unreadable(block, directory, paths):
+    def unreadable(block, directory, paths, *args):
         raise FetchError("busy", transient=True)
     monkeypatch.setattr(generate, "_empty", unreadable)
     before = {"name": "app", "title": "App", "source": "git", "url": "u", "files": ["po/{lang}.po"]}
@@ -930,6 +941,50 @@ def test_check_reads_a_sample(tmp_path, monkeypatch):
                         "no translations in 51 of its files": 1, "template has no units": 1}
     # One checkout a block, of at most EMPTY_SAMPLE files; the template first.
     assert checkouts == [84, 75, 51, 1]
+
+
+def test_check_min_units(tmp_path):
+    """With min_units, a block's translated units are counted in the files
+    read and scaled to all of them; fuzzy ones and the header don't count
+    (#4112)."""
+    repo = tmp_path / "repo"
+    po = 'msgid ""\nmsgstr "Language: af\\n"\n\n' + "".join(
+        'msgid "S%d"\nmsgstr "T%d"\n\n' % (n, n) for n in range(3)) + \
+        '#, fuzzy\nmsgid "F"\nmsgstr "G"\n'
+    # 300 files of 3 units: 900, from a sample of 100.
+    files = {"big/m%03d/af.po" % n: po for n in range(300)}
+    files.update({"small/m%d/af.po" % n: po for n in range(5)})
+    # 6 files of 3 units, and 4 that can't be parsed: 18, not 10.
+    files.update({"broken/m%d/af.po" % n: po for n in range(6)})
+    files.update({"broken/x%d/af.po" % n: 'msgid "A"\nmsgstr "B"\nmsgid' for n in range(4)})
+    files["mono/values/strings.xml"] = '<resources><string name="a">A</string></resources>'
+    files.update({"mono/values-%s/strings.xml" % lang: '<resources><string name="a">B</string>'
+                  '<string name="b"></string></resources>' for lang in ("af", "de")})
+    for name, text in files.items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(text, encoding="utf-8")
+    subprocess.run(["sh", "-c", "git init -q -b main && git add . && git -c user.name=t "
+                    "-c user.email=t@example.org commit -q -m l10n"], cwd=repo, check=True)
+    url = repo.as_uri()
+    blocks = [{"name": "big", "url": url, "files": ["big/**/{lang}.po"]},
+              {"name": "small", "url": url, "files": ["small/**/{lang}.po"]},
+              {"name": "broken", "url": url, "files": ["broken/**/{lang}.po"]},
+              {"name": "mono", "url": url, "files": ["mono/values-{lang}/strings.xml"],
+               "format": "android", "template": "mono/values/strings.xml"}]
+    kept, problems = generate.check(blocks, pause=0, min_units=16)
+    # big: 900; small: 15 (5 files of 3); broken: 30 (18 in its 6 good files
+    # of 10); mono: 2, one each, the empty one not.
+    assert [b["name"] for b in kept] == ["big", "broken"]
+    assert problems == {"fewer than 16 translated units": 2}
+    kept, problems = generate.check(blocks, pause=0, min_units=15)
+    assert [b["name"] for b in kept] == ["big", "small", "broken"]
+    # Scaled from the 6 parsed, not the 10 read: 30, not 18.
+    kept, problems = generate.check(blocks, pause=0, min_units=25)
+    assert [b["name"] for b in kept] == ["big", "broken"]
+    kept, problems = generate.check(blocks, pause=0, min_units=901)
+    assert kept == [] and problems == {"fewer than 901 translated units": 4}
+    assert [b["name"] for b in generate.check(blocks, pause=0, min_units=2)[0]] == [
+        "big", "small", "broken", "mono"]
 
 
 def test_checkout_only_fetches_once(tmp_path):

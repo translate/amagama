@@ -28,7 +28,7 @@ from amagama.licences import UNREAD, Inferred
 from amagama.tests.test_crowdin import crowdin_repository  # noqa: F401 (fixture)
 from amagama.tests.test_linguas import repository  # noqa: F401 (fixture)
 from amagama.tests.test_updater import block
-from amagama.updater import discovery
+from amagama.updater import discovery, generate
 from amagama.updater.fetchers import FetchError
 from amagama.updater.sources import load_sources
 
@@ -569,11 +569,19 @@ def test_command(amagama_config, repository, tmp_path, monkeypatch):  # noqa: F8
     monkeypatch.setattr(discovery, "stats", lambda names, token: {
         "org/repo": dict(repo("org/repo", spdx="GPL-2.0"), url=repository.as_uri()),
         "org/tool": repo("org/tool"), "org/old": repo("org/old", archived=True)})
+    evaluate, cuts = generate.evaluate, []
+
+    def recorded(*args, **kwargs):
+        cuts.append(kwargs.get("min_units"))
+        return evaluate(*args, **kwargs)
+    monkeypatch.setattr(generate, "evaluate", recorded)
     output = tmp_path / "linguas.toml"
     result = CliRunner().invoke(manage, ("discover_sources", "linguas", "--prefix", "linguas",
                                          "--pushed-since", "2025-01-01", "--min-units", "2",
                                          "--output", str(output)))
     assert result.exit_code == 0, result.output
+    # Its directories were counted whole: the check doesn't estimate (#4112).
+    assert cuts == [None]
     assert "2 repositories found." in result.output
     assert "1 blocks." in result.output
     assert "Skipped 1 repositories: archived." in result.output
@@ -982,7 +990,7 @@ def test_command_crowdin(amagama_config, crowdin_repository, tmp_path, monkeypat
         "isArchived": False, "isFork": False, "licenseInfo": {"spdxId": "MIT"}}})
     output = tmp_path / "crowdin.toml"
     result = CliRunner().invoke(manage, ("discover_sources", "crowdin", "--prefix", "crowdin",
-                                         "--output", str(output)))
+                                         "--output", str(output), "--min-units", "1"))
     assert result.exit_code == 0, result.output
     assert queries == discovery.SIGNALS["crowdin"]["queries"]
     assert "1 repositories found." in result.output
