@@ -8,10 +8,13 @@
 
 """Say what needs attention on the live server, from its statistics.
 
-    python devsupport/health.py STATS [NOW]
+    python devsupport/health.py STATS [NOW] [--certificate FILE]
 
 STATS is /api/v1/stats/ saved to a file, missing or empty if it couldn't be
-fetched; NOW an ISO time, the current time if not given. Prints a Markdown
+fetched; NOW an ISO time, the current time if not given; FILE the served
+certificate's expiry as openssl gives it ("notAfter=Mar 16 23:34:00 2027
+GMT", from openssl x509 -noout -enddate), missing or empty if it couldn't
+be read. Prints a Markdown
 list of the problems, nothing if there are none. Each line names a date
 rather than an age, so it reads the same each day a problem lasts.
 Only the standard library is used.
@@ -27,6 +30,9 @@ REBUILD_DAYS = 8
 FETCH_DAYS = 3
 # The daily count of lookups.
 USE_DAYS = 2
+# certbot renews 30 days before the certificate expires: fewer left means
+# its renewals have failed for over a week (#4100).
+CERTIFICATE_DAYS = 21
 
 
 def parse(stamp):
@@ -67,16 +73,48 @@ def problems(stats, now):
     return found
 
 
-def main(argv):
-    if len(argv) not in (2, 3):
-        sys.exit(__doc__)
-    now = parse(argv[2]) if len(argv) == 3 else datetime.datetime.now(datetime.timezone.utc)
+def certificate_problems(expiry, now):
+    """The problems the certificate's expiry (openssl's "notAfter=..." line,
+    or None if it couldn't be read) shows at now, as Markdown lines."""
     try:
-        with open(argv[1], encoding="utf-8") as f:
+        expires = datetime.datetime.strptime(
+            expiry.strip().partition("=")[2], "%b %d %H:%M:%S %Y GMT").replace(
+                tzinfo=datetime.timezone.utc)
+    except (AttributeError, ValueError):
+        return ["The site's TLS certificate couldn't be read."]
+    if expires - now >= datetime.timedelta(days=CERTIFICATE_DAYS):
+        return []
+    return ["The site's TLS certificate %s on %s: its renewals are failing (`sudo grep -E "
+            "\"Type:|Detail:\" /var/log/letsencrypt/letsencrypt.log`)." % (
+                "expired" if expires <= now else "expires", expires.date().isoformat())]
+
+
+def main(argv):
+    args = list(argv[1:])
+    certificate = None
+    if "--certificate" in args:
+        at = args.index("--certificate")
+        if at + 1 >= len(args):
+            sys.exit(__doc__)
+        certificate = args.pop(at + 1)
+        args.pop(at)
+    if len(args) not in (1, 2):
+        sys.exit(__doc__)
+    now = parse(args[1]) if len(args) == 2 else datetime.datetime.now(datetime.timezone.utc)
+    try:
+        with open(args[0], encoding="utf-8") as f:
             stats = json.load(f)
     except (OSError, ValueError):
         stats = None
-    for line in problems(stats, now):
+    found = problems(stats, now)
+    if certificate is not None:
+        try:
+            with open(certificate, encoding="utf-8") as f:
+                expiry = f.read() or None
+        except OSError:
+            expiry = None
+        found += certificate_problems(expiry, now)
+    for line in found:
         print("- " + line)
 
 

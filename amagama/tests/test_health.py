@@ -100,3 +100,36 @@ def test_main(health, tmp_path, capsys):
     # A time without a zone is UTC.
     health.main(["health.py", str(path), "2026-12-02T06:47:00"])
     assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize("expiry, expected", [
+    ("notAfter=Mar 16 23:34:00 2027 GMT\n", []),
+    ("notAfter=Dec 23 06:47:00 2026 GMT\n", []),
+    ("notAfter=Dec 22 18:31:13 2026 GMT\n", [
+        "The site's TLS certificate expires on 2026-12-22: its renewals are failing "
+        "(`sudo grep -E \"Type:|Detail:\" /var/log/letsencrypt/letsencrypt.log`)."]),
+    ("notAfter=Nov 29 18:31:13 2026 GMT\n", [
+        "The site's TLS certificate expired on 2026-11-29: its renewals are failing "
+        "(`sudo grep -E \"Type:|Detail:\" /var/log/letsencrypt/letsencrypt.log`)."]),
+    (None, ["The site's TLS certificate couldn't be read."]),
+    ("unable to load certificate\n", ["The site's TLS certificate couldn't be read."]),
+])
+def test_certificate(health, expiry, expected):
+    """21 days or more left is healthy; fewer, or none read, is reported (#4100)."""
+    assert health.certificate_problems(expiry, NOW) == expected
+
+
+def test_main_certificate(health, tmp_path, capsys):
+    path = tmp_path / "stats.json"
+    path.write_text(json.dumps(stats()))
+    expiring = tmp_path / "certificate.txt"
+    expiring.write_text("notAfter=Dec 20 00:00:00 2026 GMT\n")
+    health.main(["health.py", str(path), NOW.isoformat(), "--certificate", str(expiring)])
+    assert capsys.readouterr().out.startswith("- The site's TLS certificate expires on 2026-12-20")
+    # A certificate that couldn't be read: no file.
+    health.main(["health.py", str(path), "--certificate", str(tmp_path / "missing.txt"),
+                 NOW.isoformat()])
+    assert capsys.readouterr().out == "- The site's TLS certificate couldn't be read.\n"
+    # Without --certificate, as before.
+    health.main(["health.py", str(path), NOW.isoformat()])
+    assert capsys.readouterr().out == ""

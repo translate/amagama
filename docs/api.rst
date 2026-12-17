@@ -710,8 +710,9 @@ the lookups per day in ``use.csv``, and each source language's figures at each
 rebuild in ``builds/``. The same workflow keeps one issue open, "The live
 server needs attention", while something does: the statistics can't be
 fetched, no rebuild has swapped in for 8 days, no fetch has finished for 3,
-a block has failed to fetch 4 runs in a row, or the lookups per day haven't
-been counted for 2 (``devsupport/health.py``). It comments when that changes
+a block has failed to fetch 4 runs in a row, the lookups per day haven't
+been counted for 2, or the site's TLS certificate expires within 21 days or
+can't be read (``devsupport/health.py``). It comments when that changes
 and closes the issue when nothing needs attention.
 
 .. code-block:: json
