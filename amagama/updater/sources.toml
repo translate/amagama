@@ -689,6 +689,8 @@ source = "git"
 checker = "mozilla"
 url = "https://github.com/translate/mozilla-l10n"
 ref = "master"
+# Every translation its history held, not only its last (#4113).
+history = "every-commit"
 files = ["{lang}/**/*.po"]
 # Pirate English; Valencian; Hognorsk, a written norm of Nynorsk, kept apart.
 # The folders for an uncoded language and a private-use code are left out.
@@ -727,6 +729,8 @@ source = "git"
 checker = "mozilla"
 url = "https://github.com/translate/mozilla-lang"
 ref = "master"
+# Every translation its history held, not only its last (#4113).
+history = "every-commit"
 files = ["{lang}/**/*.po"]
 licence = "MPL-2.0"
 min_age_days = 365

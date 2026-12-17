@@ -523,6 +523,20 @@ Source types
       url = "https://gitlab.gnome.org/GNOME/meld"
       mirror = "https://github.com/GNOME/meld"
 
+  ``history = "every-commit"`` imports every translation the ref's history
+  has held, not only its last: for a block of PO files (``files`` ending in
+  ``.po``), each file's committed versions are read oldest first and merged,
+  a later translation of the same source and context replacing an earlier
+  one. A translation changed, made fuzzy or removed since, and a file deleted
+  since, are kept; fuzzy and untranslated ones stay out, as always. It's for
+  long-lived repositories whose small-language teams changed their
+  translations over the years (translate/mozilla-l10n gives about 74% more
+  Afrikaans than its last commit). The history, the ref's commits and trees
+  without the files, is kept beside the shared clone as
+  :file:`{name}.history.git`, and only the versions of the block's files
+  are downloaded, so a refetch takes only what's new. Turning it on or off
+  fetches the block again.
+
 ``http``
   One file per language under a directory listing, such as Debian's
   compendia: ``base_url`` is the listing, whose subdirectories are the
