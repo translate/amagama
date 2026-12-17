@@ -21,9 +21,17 @@ pytestmark = pytest.mark.skipif(not SCRIPT.exists(), reason="not run from a chec
 def test_only_searches_use_the_minutes(tmp_path):
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
+    # The script's clock is date: a file each command moves on 2 seconds, so
+    # what it measures doesn't depend on how busy the machine is (#4061).
+    clock = tmp_path / "clock"
+    clock.write_text("1000\n")
+    date = bin_dir / "date"
+    date.write_text('#!/bin/sh\ncat "%s"\n' % clock)
+    date.chmod(0o755)
     manage = bin_dir / "amagama-manage"
     # Each command reports the minutes it was given, then takes 2 seconds.
-    manage.write_text('#!/bin/sh\necho "$1 $AMAGAMA_SEARCH_MINUTES"\nsleep 2\n')
+    manage.write_text('#!/bin/sh\necho "$1 $AMAGAMA_SEARCH_MINUTES"\n'
+                      'echo $(( $(cat "%s") + 2 )) > "%s"\n' % (clock, clock))
     manage.chmod(0o755)
     files = []
     for name, command in [("weblate-a", "weblate_sources https://w.example"),
@@ -40,7 +48,8 @@ def test_only_searches_use_the_minutes(tmp_path):
              if line.startswith(("weblate_sources", "discover_sources"))]
     # The Weblate command's 2 seconds aren't the searches'.
     assert [float(minutes) for _, minutes in given[:2]] == [1.0, 1.0]
-    assert 0.9 <= float(given[2][1]) < 1.0
+    # The second's 2 seconds of the minute are spent: 1 - 2/60.
+    assert given[2][1] == "0.97"
 
 
 @pytest.mark.parametrize(("code", "status", "annotation", "report"), [
