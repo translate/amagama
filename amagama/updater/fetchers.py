@@ -749,7 +749,10 @@ def run_tool(tool, *args, trusted=None, host=None):
     return retrying(host, lambda: _run_tool(tool, args, trusted))
 
 
-def _run_tool(tool, args, trusted):
+def tool_env(trusted=None):
+    """The environment run_tool() runs a tool in: the caller's GIT_ settings
+    left out, no login prompt, and trusted (a path or a list of them) set
+    as git's safe.directory."""
     env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     # A repository that isn't there fails rather than asking for a login.
     env["GIT_TERMINAL_PROMPT"] = "0"
@@ -759,6 +762,11 @@ def _run_tool(tool, args, trusted):
         for n, path in enumerate(paths):
             env["GIT_CONFIG_KEY_%d" % n] = "safe.directory"
             env["GIT_CONFIG_VALUE_%d" % n] = os.path.realpath(path)
+    return env
+
+
+def _run_tool(tool, args, trusted):
+    env = tool_env(trusted)
     try:
         return subprocess.run((tool,) + args, check=True, capture_output=True, text=True,
                               timeout=3600, cwd=tempfile.gettempdir(), env=env).stdout
@@ -937,7 +945,9 @@ class Git(Fetcher):
     is one partial repository per URL kept there and shared by the blocks
     that fetch from it: a refetch downloads only what changed since. A
     mirror is a copy of url the block may fetch from instead (see
-    Block.mirror_lag_days); the repository is still url's.
+    Block.mirror_lag_days); the repository is still url's. With history
+    ("every-commit"), the block's files hold every translation the ref's
+    history has held (history.py, #4113).
     """
 
     # Where the shared repositories are kept; None makes a throwaway clone.
@@ -946,7 +956,7 @@ class Git(Fetcher):
     source = None
 
     required = ("url",)
-    optional = ("ref", "sparse", "mirror")
+    optional = ("ref", "sparse", "mirror", "history")
     gives_language = False
 
     def __init__(self, settings):
@@ -963,6 +973,14 @@ class Git(Fetcher):
         if mirror is not None and (not isinstance(mirror, str) or "://" not in mirror
                                    or mirror == settings["url"]):
             raise ValueError("mirror must be the URL of a copy of url")
+        history = settings.get("history")
+        if history is not None and history != "every-commit":
+            raise ValueError('history must be "every-commit"')
+
+    def selected(self):
+        # A block's files read differently with its history.
+        history = self.settings.get("history")
+        return {"history": history} if history else None
 
     def _git(self, *args, clone=None):
         return run_tool("git", *args, trusted=clone,

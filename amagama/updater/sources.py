@@ -23,7 +23,7 @@ from translate.filters.checks import projectcheckers
 
 from amagama.licences import normalise_licence
 from amagama.source_options import MAX_WEIGHT
-from amagama.updater import chromium, compressed
+from amagama.updater import chromium, compressed, history
 from amagama.updater.fetchers import FETCHERS, FetchError, inside
 from amagama.updater.filemask import Selection, compile_mask, fill, wildcards
 from amagama.updater.formats import (CHROMIUM, check_csv_options, check_format,
@@ -133,6 +133,10 @@ class Block(object):
                 raise ValueError("template must have the same wildcards as each of files")
         if self.fetcher.needs_template:
             self.fetcher.use_template(template)
+        if self.fetcher.settings.get("history") and (
+                format not in (None, "po") or not files
+                or not all(mask.endswith(".po") for mask in files)):
+            raise ValueError("history reads PO files only: files must end in .po")
         if source == "git" and "sparse" not in settings:
             # Clone only the files the block reads.
             # Without a template, the .grd files give each .xtb's language.
@@ -454,6 +458,12 @@ class Block(object):
             # Git keeps one repository per URL here, shared between blocks.
             self.fetcher.store = os.path.join(cache_dir, REPOSITORIES)
             fetched = self.fetcher.fetch(new) if due is None else self.fetcher.fetch(new, due)
+            if self.fetcher.settings.get("history"):
+                # Every version of its files, merged over the ref's (#4113).
+                have = {path for path, lang in fetched}
+                fetched = list(fetched) + [
+                    (path, None) for path in history.harvest(self.fetcher, new, self.selection.selects)
+                    if path not in have]
             for path, lang in fetched:
                 inside(new, path)
             outside = _resolve_links(new)
