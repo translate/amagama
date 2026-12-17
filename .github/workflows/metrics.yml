@@ -90,12 +90,19 @@ jobs:
               -o "$RUNNER_TEMP/stats.json" https://amagama-live.translatehouse.org/api/v1/stats/; then
             rm -f "$RUNNER_TEMP/stats.json"
           fi
+          # The served certificate's expiry; no file if it can't be read.
+          if ! echo | timeout 60 openssl s_client -connect amagama-live.translatehouse.org:443 \
+              -servername amagama-live.translatehouse.org 2>/dev/null \
+              | openssl x509 -noout -enddate > "$RUNNER_TEMP/certificate.txt"; then
+            rm -f "$RUNNER_TEMP/certificate.txt"
+          fi
       - name: Open, update or close the alert
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
-          python3 devsupport/health.py "$RUNNER_TEMP/stats.json" > "$RUNNER_TEMP/problems.md"
+          python3 devsupport/health.py "$RUNNER_TEMP/stats.json" \
+              --certificate "$RUNNER_TEMP/certificate.txt" > "$RUNNER_TEMP/problems.md"
           title="The live server needs attention"
           # Its own assignment, so a failed lookup stops the step rather
           # than opening a second issue.
