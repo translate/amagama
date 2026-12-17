@@ -302,9 +302,11 @@ def check_block(block):
           settings.pop("version", None), licence, **settings)
 
 
-def toml(blocks, header, defaults=None):
+def toml(blocks, header, defaults=None, generator=None):
     """blocks as sources-file text, after header's comment lines.
 
+    generator, the command that wrote them as a list (its name, then its
+    arguments), becomes the [generator] table regenerate reruns (#4104);
     defaults become the file's defaults table, left out of each block.
     """
     def value(setting):
@@ -316,6 +318,9 @@ def toml(blocks, header, defaults=None):
     def settings(table):
         return ["%s = %s" % (key, value(setting)) for key, setting in table.items()]
     lines = ["# " + line if line else "#" for line in header.splitlines()]
+    if generator:
+        lines += ["", "[generator]"] + settings({"command": generator[0],
+                                                 "arguments": list(generator[1:])})
     defaults = defaults or {}
     if defaults:
         lines += ["", "[defaults]"] + settings(defaults)
