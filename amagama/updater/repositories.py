@@ -168,12 +168,13 @@ def blocks(repositories, prefix, resolve, what, covered=(), names=None, pause=No
                     block["licence_inferred"] = True
             # A previous name is kept for the same files, or when nothing
             # else here reads the same.
-            # As recorded before, too: under GitHub's -only, or its -or-later.
+            # As recorded before, too: under GitHub's -only, or its -or-later,
+            # or without a licence, before one was looked up (#4110).
             kept = next((name for name in (
                 names.kept(identity_of(settings, recorded), settings.get("files", ())) or (
                     names.kept(identity_of(settings, recorded))
                     if identities[identity_of(settings)] == 1 else None)
-                for recorded in dict.fromkeys((licence, detected, later_of(detected))))
+                for recorded in dict.fromkeys((licence, detected, later_of(detected), None)))
                 if name), None)
             name = kept or (
                 "%s-%s" % (base, slug(candidate["suffix"])) if candidate.get("suffix") else base)

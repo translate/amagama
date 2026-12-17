@@ -6,6 +6,8 @@
 # the AUTHORS.md file for copyright and authorship information.
 
 
+from amagama.licences import UNREAD, Inferred
+from amagama.updater.fetchers import FetchError
 from amagama.tests.test_updater import block
 from amagama.updater import generate
 from amagama.updater.sources import load_sources
@@ -29,6 +31,28 @@ def test_names_kept_while_free():
     assert names.kept("z") is None
     names.take("mine")
     assert names.kept("x") is None
+
+
+def test_names_kept_any_licence(tmp_path):
+    """A block without a licence keeps the name of the one block that read
+    the same with one; with two, neither is taken (#4110)."""
+    path = tmp_path / "sources.toml"
+    path.write_text("".join([
+        block("one", "git", url="https://git.example/one", files=["po/{lang}.po"], licence="MIT"),
+        block("two-a", "git", url="https://git.example/two", files=["po/{lang}.po"],
+              licence="MIT"),
+        block("two-b", "git", url="https://git.example/two", files=["po/{lang}.po"],
+              licence="GPL-2.0-only")]))
+    names = generate.Names(previous=generate.previous_names(load_sources(str(path))))
+
+    def unlicensed(url):
+        return generate.identity(url, None, None, False, None)
+    assert names.kept(unlicensed("https://git.example/one"), ["po/{lang}.po"]) == "one"
+    assert names.kept(unlicensed("https://git.example/one")) == "one"
+    assert names.kept(unlicensed("https://git.example/two"), ["po/{lang}.po"]) is None
+    # With a licence, only that licence's.
+    assert names.kept(generate.identity("https://git.example/one", None, None, False,
+                                        "Apache-2.0")) is None
 
 
 def test_normal_url():
@@ -121,6 +145,52 @@ def test_with_added_languages():
         {"name": "a", "languages": {"ch-CHS": "zh_CN", "zh": "zh_TW"}},
         {"name": "b", "languages": {"pt-POR": "pt_BR"}},
         {"name": "c"}]
+
+
+def test_forge_licensed():
+    """Blocks without a licence take their repository's, unless written
+    before with one not inferred; a GPL -only one is -or-later if the
+    project says so, read once per repository; inferred and unread ones
+    are marked (#4110)."""
+    read = []
+
+    def declared(url, ref):
+        read.append((url, ref))
+        if "broken" in url:
+            raise FetchError(url + ": timed out", transient=True)
+        return ["GPL-3.0-or-later"] if "later" in url else []
+    blocks = [{"name": "own", "url": "https://github.com/o/own", "licence": "MIT"},
+              {"name": "mit", "url": "https://github.com/o/mit"},
+              {"name": "later-ui", "url": "https://github.com/o/later"},
+              {"name": "later-docs", "url": "https://github.com/o/later.git"},
+              {"name": "only", "url": "https://github.com/o/only"},
+              {"name": "before", "url": "https://github.com/o/before"},
+              {"name": "hand", "url": "https://github.com/o/hand"},
+              {"name": "was-inferred", "url": "https://github.com/o/was-inferred"},
+              {"name": "broken", "url": "https://github.com/o/broken"},
+              {"name": "inferred", "url": "https://github.com/o/inferred"},
+              {"name": "unread", "url": "https://github.com/o/unread"},
+              {"name": "none", "url": "https://github.com/o/none"}]
+    licences = {"github.com/o/own": "GPL-2.0-only", "github.com/o/mit": "MIT",
+                "github.com/o/later": "GPL-3.0-only", "github.com/o/only": "GPL-3.0-only",
+                "github.com/o/before": "GPL-2.0-only", "github.com/o/broken": "GPL-3.0-only",
+                "github.com/o/hand": "MIT", "github.com/o/was-inferred": "MIT",
+                "github.com/o/inferred": Inferred("Apache-2.0"), "github.com/o/unread": UNREAD}
+    previous = {"before": {"licence": "GPL-2.0-or-later"}, "hand": {"licence": "Apache-2.0"},
+                "was-inferred": {"licence": "BSD-3-Clause", "licence_inferred": True}}
+    found = generate.forge_licensed(blocks, licences, previous, pause=0, declared=declared)
+    assert [(b["name"], b.get("licence")) for b in found] == [
+        ("own", "MIT"), ("mit", "MIT"), ("later-ui", "GPL-3.0-or-later"),
+        ("later-docs", "GPL-3.0-or-later"), ("only", "GPL-3.0-only"),
+        ("before", "GPL-2.0-or-later"), ("hand", "Apache-2.0"), ("was-inferred", "MIT"),
+        ("broken", None), ("inferred", "Apache-2.0"),
+        ("unread", None), ("none", None)]
+    assert [b["name"] for b in found if b.get("licence_inferred")] == ["inferred"]
+    # Declarations not read now: no licence, for the next run to read.
+    assert [b["name"] for b in found if b.get("licence_unread")] == ["broken", "unread"]
+    assert type(found[1]["licence"]) is str
+    assert read == [("https://github.com/o/later", None), ("https://github.com/o/only", None),
+                    ("https://github.com/o/broken", None)]
 
 
 def test_with_hand_licences():

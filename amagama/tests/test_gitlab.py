@@ -143,6 +143,27 @@ def test_licence_key():
     assert lab.licence_key(project(2, "g/tool")) is None
 
 
+def test_licensed():
+    """A project's stats with its licence: GitLab's key, else inferred from
+    its file, else unread, said so (#4110)."""
+    gpl = "GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007\n"
+    lab = Lab({("projects/1", None, None): {"id": 1, "license": {"key": "mit"}},
+               ("projects/2", None, None): {
+                   "id": 2, "license": {"key": "other"},
+                   "license_url": "https://gitlab.com/g/b/-/blob/main/COPYING"},
+               ("projects/2/repository/files/COPYING", None, None): {
+                   "content": base64.b64encode(gpl.encode("utf-8")).decode("ascii")},
+               ("projects/3", None, None): {
+                   "id": 3, "license": {"key": "other"},
+                   "license_url": "https://gitlab.com/g/c/-/blob/main/COPYING"}})
+    logged = []
+    found = [discovery.licence(gitlab.licensed(lab, project(number, path), logged.append))
+             for number, path in ((1, "g/a"), (2, "g/b"), (3, "g/c"))]
+    assert found == ["MIT", "GPL-3.0-only", ""]
+    assert isinstance(found[1], Inferred) and found[2] is UNREAD
+    assert len(logged) == 1 and logged[0].startswith("Licence file of https://gitlab.com/g/c not read")
+
+
 def test_inferred_licence(tmp_path):
     text = "GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007\n"
 

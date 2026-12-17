@@ -341,6 +341,41 @@ def test_discover_sources(amagama_config, repository, tmp_path, monkeypatch):
     assert found.selection.mask_texts == ["po/{lang}.po", "web/po/{lang}.po"]
 
 
+def test_command_forge_licences(amagama_config, repository, tmp_path, monkeypatch):
+    """Blocks take their repository's licence, and a block written before
+    without one keeps its name (#4110)."""
+    amagama_config(UPDATER_SOURCES=str(tmp_path / "missing.toml"))
+    found = {}
+    monkeypatch.setattr(discovery, "forge_licences", lambda urls, *args, **kwargs: dict(found))
+    output = tmp_path / "transifex.toml"
+    arguments = ("transifex_sources", repository, "--prefix", "tx", "--output", str(output))
+    assert CliRunner().invoke(manage, arguments).exit_code == 0
+    assert [(b.name, b.licence) for b in load_sources(str(output))] == [("tx-repo", None)]
+    # Its name chosen by hand, as a reviewer may.
+    output.write_text(output.read_text().replace('name = "tx-repo"', 'name = "tx-kept"'))
+    amagama_config(UPDATER_SOURCES=str(output))
+    # GPL-family: its name is tried under -only and -or-later too.
+    found[generate.normal_url(repository)] = "GPL-3.0-only"
+    result = CliRunner().invoke(manage, arguments)
+    assert result.exit_code == 0, result.output
+    assert [(b.name, b.licence) for b in load_sources(str(output))] == [
+        ("tx-kept", "GPL-3.0-only")]
+
+
+def test_command_forge_licences_not_covered(amagama_config, repository, tmp_path, monkeypatch):
+    """A repository another block imports isn't asked about (#4110)."""
+    sources = tmp_path / "sources.toml"
+    sources.write_text(block("tool", "git", url="https://git.example/tool", files=["po/{lang}.po"]))
+    amagama_config(UPDATER_SOURCES=str(sources))
+    asked = []
+    monkeypatch.setattr(discovery, "forge_licences",
+                        lambda urls, *args, **kwargs: asked.append(urls) or {})
+    result = CliRunner().invoke(manage, ("transifex_sources", repository, "https://git.example/tool",
+                                         "--prefix", "tx", "--output", str(tmp_path / "tx.toml")))
+    assert result.exit_code == 0, result.output
+    assert asked == [[repository]]
+
+
 def test_command_report(amagama_config, repository, tmp_path):
     sources = tmp_path / "sources.toml"
     sources.write_text('include = ["transifex.toml"]\n')

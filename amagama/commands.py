@@ -980,16 +980,7 @@ def gitlab_stats(signal, prefix, min_stars, pushed_since, token, log, deadline=N
                 unread.add(generate.normal_url(project["web_url"]))
                 continue
             if lab.has_config(project, signal):
-                licence_key = lab.licence_key(project)
-                inferred, licence_unread = None, False
-                if licence_key == gitlab.OTHER:
-                    try:
-                        inferred = lab.inferred_licence(project)
-                    except FetchError as e:
-                        log("Licence file of %s not read: %s" % (project["web_url"], e))
-                        licence_unread = True
-                stats[project["web_url"]] = gitlab.repository(project, licence_key, inferred,
-                                                              licence_unread)
+                stats[project["web_url"]] = gitlab.licensed(lab, project, log)
             else:
                 key = ("repositories", "no %s configuration where it's looked for" % signal)
                 skipped[key] = skipped.get(key, 0) + 1
@@ -998,6 +989,28 @@ def gitlab_stats(signal, prefix, min_stars, pushed_since, token, log, deadline=N
     if unread:
         log("Out of time: %d projects not read." % len(unread))
     return stats, skipped, (set(projects) | regenerated) - unread, bool(unread) or lab.truncated
+
+
+def gitlab_licensed(log=None):
+    """A function of a GitLab.com project's path giving its stats with its
+    licence (gitlab.licensed()), or None if it isn't there; GITLAB_TOKEN's,
+    if set. Licences are cached as gitlab_stats() caches them: its save()
+    keeps what was read."""
+    cache_dir = os.path.expanduser(current_app.config.get('UPDATER_CACHE_DIR'))
+    lab = gitlab.GitLab(os.environ.get("GITLAB_TOKEN"),
+                        os.path.join(cache_dir, "gitlab-discovery.json"))
+    asked = []
+
+    def repository(path):
+        asked.append(path)
+        project = lab.project(path)
+        return gitlab.licensed(lab, project, log) if project else None
+
+    def save():
+        if asked:
+            lab.save()
+    repository.save = save
+    return repository
 
 
 def generated_written(prefix):
@@ -1121,28 +1134,35 @@ def weblate_sources(url, projects, docs, no_verify, min_stars, pushed_since, kee
     if min_stars is None and (pushed_since or keep_hosts):
         raise click.UsageError("--pushed-since and --keep-host go with --min-stars.")
     names, covered, disabled = generated_context(prefix)
-    cut = {}
+    previous = generated_written(prefix)
+    cut, stats = {}, {}
+
+    def log(message):
+        click.echo(message, err=True)
+    gitlab_repository = gitlab_licensed(log)
     try:
         found, skipped = weblate.blocks(weblate.components(url), prefix, projects, docs, covered,
                                         names)
         if min_stars is not None:
-            lab = gitlab.GitLab(os.environ.get("GITLAB_TOKEN"))
-
-            def gitlab_repository(path):
-                project = lab.project(path)
-                return gitlab.repository(project) if project else None
             kept_hosts = {host.lower() for host in keep_hosts}
             urls = sorted({block["url"] for block in found if block.get("url") and (
                 urllib.parse.urlsplit(block["url"]).hostname or "").lower() not in kept_hosts})
             stats = discovery.repository_stats(
-                urls, os.environ.get("GITHUB_TOKEN"), gitlab_repository,
-                log=lambda message: click.echo(message, err=True))
+                urls, os.environ.get("GITHUB_TOKEN"), gitlab_repository, log=log)
             found, cut = discovery.cut_blocks(found, stats, min_stars,
                                               pushed_since.date() if pushed_since else None,
                                               keep_hosts)
+        # A component that states no licence: its repository's (#4110).
+        unlicensed = [block["url"] for block in found
+                      if block.get("url") and not block.get("licence")]
+        if unlicensed:
+            licences = discovery.forge_licences(unlicensed, os.environ.get("GITHUB_TOKEN"),
+                                                gitlab_repository, stats, log=log)
+            found = generate.forge_licensed(found, licences, previous)
     except FetchError as e:
         raise fetch_failed(e)
-    previous = generated_written(prefix)
+    finally:
+        gitlab_repository.save()
     # Before comparing: a mapping added by hand doesn't make a block differ.
     found = generate.with_added_languages(found, previous)
     if not no_verify:
@@ -1248,8 +1268,24 @@ def transifex_sources(repositories, no_verify, from_file, prefix, output, min_ag
     if not repositories:
         raise click.UsageError("Give repositories, or --from-file.")
     names, covered, disabled = generated_context(prefix)
+
+    def log(message):
+        click.echo(message, err=True)
+    gitlab_repository = gitlab_licensed(log)
+    try:
+        # Each repository's licence, as discover_sources reads it (#4110):
+        # not those other blocks import, which aren't written.
+        imported = {generate.normal_url(url) for url in covered}
+        licences = discovery.forge_licences(
+            [url for url in repositories if generate.normal_url(url) not in imported],
+            os.environ.get("GITHUB_TOKEN"), gitlab_repository, log=log)
+    except FetchError as e:
+        raise fetch_failed(e)
+    finally:
+        gitlab_repository.save()
     with unread_repositories() as failed:
-        found, skipped = transifex.blocks(repositories, prefix, covered, names)
+        found, skipped = transifex.blocks(repositories, prefix, covered, names,
+                                          licences=licences)
     found += failed_repositories(prefix, found, failed)
     if no_verify:
         found = generate.add_mirrors(found)

@@ -21,7 +21,7 @@ import time
 import tomllib
 import urllib.parse
 
-from amagama.licences import normalise_licence
+from amagama.licences import UNREAD, Inferred, later_of, normalise_licence, or_later
 from amagama.updater.fetchers import FetchError, Git, run_tool
 from amagama.updater.filemask import compile_mask
 from amagama.updater.formats import is_monolingual, open_store
@@ -150,19 +150,26 @@ def identity(url, ref, template, segment, licence):
     return (normal_url(url), ref or None, template or None, bool(segment), licence)
 
 
+# An identity()'s licence, for a block that had any (#4110).
+ANY_LICENCE = object()
+
+
 def previous_names(blocks):
     """{(identity(), files): name} of loaded sources-file blocks, for Names,
-    and {identity(): name} for an identity only one block has."""
+    and {identity(): name} for an identity only one block has; the same
+    with the licence as ANY_LICENCE, for Names.kept()."""
     previous, shared = {}, set()
     for block in blocks:
         if block.source != "git":
             continue
         key = identity(block.fetcher.settings.get("url", ""), block.fetcher.settings.get("ref"),
                        block.template, block.segment, block.licence)
-        if key in previous:
-            shared.add(key)
-        previous[key] = block.name
-        previous[key, tuple(sorted(block.selection.mask_texts))] = block.name
+        files = tuple(sorted(block.selection.mask_texts))
+        for found in (key, key[:4] + (ANY_LICENCE,)):
+            for entry in (found, (found, files)):
+                if entry in previous:
+                    shared.add(entry)
+                previous[entry] = block.name
     return {key: name for key, name in previous.items() if key not in shared}
 
 
@@ -185,8 +192,14 @@ class Names(object):
 
     def kept(self, identity, files=None):
         """The name a block with identity, and files if given, had before, if
-        it's still free."""
-        name = self.previous.get(identity if files is None else (identity, tuple(sorted(files))))
+        it's still free. One without a licence takes the name of the one
+        block that read the same with any: a generator that gives none may
+        have had it added from the forge (forge_licensed(), #4110)."""
+        def key(identity):
+            return identity if files is None else (identity, tuple(sorted(files)))
+        name = self.previous.get(key(identity))
+        if name is None and isinstance(identity, tuple) and identity[-1] is None:
+            name = self.previous.get(key(identity[:4] + (ANY_LICENCE,)))
         return name if name and name not in self.taken else None
 
     def unique(self, name):
@@ -349,6 +362,69 @@ def with_added_languages(found, previous):
             block = dict(block, languages=dict(sorted(dict(added, **generated).items())))
         merged.append(block)
     return merged
+
+
+def declarations(url, ref):
+    """The texts of the licence declarations in url's repository at ref, or
+    [] if it isn't there; FetchError if it couldn't be read."""
+    with declared_licences([url]) as declared:
+        with clone(url, ref):
+            pass
+    return declared.get(normal_url(url)) or []
+
+
+def forge_licensed(blocks, licences, previous=None, pause=None, declared=None):
+    """blocks, each written without a licence given its repository's:
+    licences maps normal_url() to what discovery.licence() gives. One
+    written before (previous, by name) with a licence not inferred, set by
+    hand or the forge's then, keeps it. One the forge couldn't classify,
+    but read, is marked licence_inferred; one whose licence file couldn't be
+    read is marked licence_unread, for with_hand_licences(). A GPL-family
+    -only licence is -or-later if the project's own files say so (declared,
+    default declarations(); one read per repository, Pacer.of(pause)
+    apart); if they can't be read now, the block is written as if its
+    licence file couldn't be, so the next run reads them. A block's name
+    doesn't change (#4110)."""
+    previous = previous or {}
+    declared = declared or declarations
+    pacer = Pacer.of(pause)
+    read = {}
+    found = []
+    for block in blocks:
+        if block.get("licence"):
+            found.append(block)
+            continue
+        before = previous.get(block.get("name")) or {}
+        if before.get("licence") and not before.get("licence_inferred"):
+            found.append(dict(block, licence=before["licence"]))
+            continue
+        detected = licences.get(normal_url(block.get("url") or ""))
+        if detected is None:
+            found.append(block)
+            continue
+        if detected is UNREAD:
+            found.append(dict(block, licence_unread=True))
+            continue
+        licence = detected
+        if later_of(detected):
+            read_url = block.get("mirror") or block["url"]
+            key = (normal_url(read_url), block.get("ref"))
+            if key not in read:
+                pacer.wait(read_url)
+                try:
+                    read[key] = declared(read_url, block.get("ref"))
+                except FetchError:
+                    read[key] = None
+            if read[key] is None:
+                # Not -only, which a later run would keep as written.
+                found.append(dict(block, licence_unread=True))
+                continue
+            licence = or_later(detected, read[key])
+        block = dict(block, licence=str(licence))
+        if isinstance(detected, Inferred):
+            block["licence_inferred"] = True
+        found.append(block)
+    return found
 
 
 def with_hand_licences(found, previous):

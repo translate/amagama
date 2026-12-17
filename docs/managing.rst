@@ -791,6 +791,15 @@ cuts it the same way::
           --min-stars 100 --pushed-since 2025-01-01 --keep-host salsa.debian.org \
           --output amagama/updater/weblate-hosted.toml
 
+A component that states no licence gets its repository's, as
+``discover_sources`` reads it: the licence GitHub, GitLab.com or Codeberg
+detects (with "or later" if the project's own files say so for a GPL-family
+licence), or one inferred from a licence file the forge couldn't classify,
+marked ``licence_inferred``. A licence written for the block before, not
+inferred (set by hand, or the forge's then), is kept. GitHub's need
+``GITHUB_TOKEN``; without it, their blocks are left without a licence, and
+the run says how many.
+
 When :setting:`UPDATER_CACHE_DIR` exists, the repositories are read through
 its shared git repositories, so a repository a block already fetches isn't
 downloaded again.
@@ -901,7 +910,10 @@ under :file:`vendor/`, :file:`node_modules/` and the like, don't count); resourc
 source isn't English, of a type amaGama doesn't read, or whose files aren't
 in the repository. ``--prefix``, ``--output``, ``--min-age-days``,
 ``--weight`` and ``--tag`` are as for :ref:`weblate_sources <managing#weblate-sources>`.
-Transifex doesn't give a licence: add each block's before including it.
+Transifex doesn't give a licence: each block gets its repository's, as a
+Weblate component that states none does (:ref:`weblate_sources
+<managing#weblate-sources>`); check the blocks without one before including
+them.
 
 
 .. _managing#discover-sources:
