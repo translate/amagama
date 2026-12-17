@@ -1115,11 +1115,14 @@ def write_generated(found, skipped, command, min_age_days, weight, tags, output,
               help="With --min-stars: and pushed on or since this date.")
 @click.option('--keep-host', 'keep_hosts', multiple=True,
               help="With --min-stars: a host whose repositories are all kept; repeatable.")
+@click.option('--min-units', type=click.IntRange(min=0), default=0,
+              help="Leave out a new or changed block with fewer translated units, not fuzzy, "
+              "estimated from the files its check reads; 0: none.")
 @generator_options(("platform",))
 @with_appcontext
 @with_shared_repositories
-def weblate_sources(url, projects, docs, no_verify, min_stars, pushed_since, keep_hosts, prefix,
-                    output, min_age_days, weight, tags, report):
+def weblate_sources(url, projects, docs, no_verify, min_stars, pushed_since, keep_hosts, min_units,
+                    prefix, output, min_age_days, weight, tags, report):
     """Write sources-file blocks for a Weblate instance's projects, for review.
 
     Repositories that blocks in the sources file already import are left out,
@@ -1167,7 +1170,7 @@ def weblate_sources(url, projects, docs, no_verify, min_stars, pushed_since, kee
     found = generate.with_added_languages(found, previous)
     if not no_verify:
         # Only what's new or reads differently since the last run is checked.
-        found, problems = generate.evaluate(found, previous, disabled)
+        found, problems = generate.evaluate(found, previous, disabled, min_units=min_units)
         skipped.update(problems)
     command = ["weblate_sources", url, "--prefix", prefix]
     for pattern in projects:
@@ -1184,6 +1187,8 @@ def weblate_sources(url, projects, docs, no_verify, min_stars, pushed_since, kee
         command += ["--pushed-since", pushed_since.date().isoformat()]
     for host in keep_hosts:
         command += ["--keep-host", host]
+    if min_units:
+        command += ["--min-units", str(min_units)]
     skipped = {("components", reason): count for reason, count in skipped.items()}
     skipped.update(cut)
     write_generated(found, skipped,
@@ -1246,11 +1251,14 @@ def regenerate(ctx, path, report):
               "repositories.")
 @click.option('--from-file', type=click.File(encoding="utf-8"),
               help="File of repository URLs, one per line.")
+@click.option('--min-units', type=click.IntRange(min=0), default=0,
+              help="Leave out a new or changed block with fewer translated units, not fuzzy, "
+              "estimated from the files its check reads; 0: none.")
 @generator_options(("discovered",))
 @with_appcontext
 @with_shared_repositories
-def transifex_sources(repositories, no_verify, from_file, prefix, output, min_age_days, weight, tags,
-                      report):
+def transifex_sources(repositories, no_verify, from_file, min_units, prefix, output, min_age_days,
+                      weight, tags, report):
     """Write sources-file blocks for repositories translated on Transifex, for review.
 
     Each repository's default branch is cloned without its files, and every
@@ -1260,7 +1268,8 @@ def transifex_sources(repositories, no_verify, from_file, prefix, output, min_ag
     """
     command = (["transifex_sources", "--prefix", prefix] + list(repositories)
                + (["--from-file", from_file.name] if from_file else [])
-               + (["--no-verify"] if no_verify else []))
+               + (["--no-verify"] if no_verify else [])
+               + (["--min-units", str(min_units)] if min_units else []))
     repositories = list(repositories)
     if from_file:
         repositories += [line.strip() for line in from_file
@@ -1294,7 +1303,7 @@ def transifex_sources(repositories, no_verify, from_file, prefix, output, min_ag
         # a mapping added by hand doesn't make a block differ.
         previous = generated_written(prefix)
         found = generate.with_added_languages(found, previous)
-        found, problems = generate.evaluate(found, previous, disabled)
+        found, problems = generate.evaluate(found, previous, disabled, min_units=min_units)
         skipped.update({("blocks", reason): count for reason, count in problems.items()})
     write_generated(found, skipped, command, min_age_days, weight, tags, output, disabled,
                     names, report, previous=generated_written(prefix))
@@ -1310,7 +1319,8 @@ def transifex_sources(repositories, no_verify, from_file, prefix, output, min_ag
               help="Leave out repositories not pushed since this date; else 1 January "
               "of last year.")
 @click.option('--min-units', type=click.IntRange(min=0), default=100, show_default=True,
-              help="Fewest translated units, not fuzzy, a block needs (linguas).")
+              help="Fewest translated units, not fuzzy, a block needs: counted in every file "
+              "for linguas, estimated from the files its check reads for the others.")
 @click.option('--search-pause', type=click.FloatRange(min=0), default=6, show_default=True,
               envvar='AMAGAMA_SEARCH_PAUSE',
               help="Seconds between code searches: GitHub allows a token 10 a minute, but "
@@ -1441,7 +1451,9 @@ def discover_sources(signal, no_verify, min_stars, pushed_since, min_units, sear
         # a block differ (#4106).
         previous = generated_written(prefix)
         found = generate.with_added_languages(found, previous)
-        found, problems = generate.evaluate(found, previous, disabled, mirrors=False)
+        # LINGUAS directories were counted whole when found.
+        found, problems = generate.evaluate(found, previous, disabled, mirrors=False,
+                                            min_units=None if signal == "linguas" else min_units)
         skipped.update({("blocks", reason): count for reason, count in problems.items()})
     command = (["discover_sources", signal] + (["--forge", "gitlab"] if forge == "gitlab" else [])
                + ["--prefix", prefix, "--min-stars", str(min_stars)] + given.split()

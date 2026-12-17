@@ -332,8 +332,9 @@ def test_discover_sources(amagama_config, repository, tmp_path, monkeypatch):
         "url": repository, "stargazerCount": 500, "pushedAt": "2026-01-01T00:00:00Z",
         "isArchived": False, "isFork": False, "licenseInfo": {"spdxId": "MIT"}}})
     output = tmp_path / "transifex.toml"
+    # Its fixture's files hold a unit each.
     result = CliRunner().invoke(manage, ("discover_sources", "transifex", "--prefix", "transifex",
-                                         "--output", str(output)))
+                                         "--output", str(output), "--min-units", "1"))
     assert result.exit_code == 0, result.output
     assert queries == ["filename:config path:.tx"]
     [found] = load_sources(str(output))
@@ -374,6 +375,20 @@ def test_command_forge_licences_not_covered(amagama_config, repository, tmp_path
                                          "--prefix", "tx", "--output", str(tmp_path / "tx.toml")))
     assert result.exit_code == 0, result.output
     assert asked == [[repository]]
+
+
+def test_command_min_units(amagama_config, repository, tmp_path):
+    """--min-units leaves out a block with fewer translated units, and is
+    recorded for the next run (#4112)."""
+    amagama_config(UPDATER_SOURCES=str(tmp_path / "missing.toml"))
+    output = tmp_path / "transifex.toml"
+    result = CliRunner().invoke(manage, ("transifex_sources", repository, "--prefix", "tx",
+                                         "--output", str(output), "--min-units", "3"))
+    assert result.exit_code == 0, result.output
+    # Its two files hold one translated unit each.
+    assert "fewer than 3 translated units" in result.output
+    assert load_sources(str(output)) == []
+    assert generator_of(str(output))[-6:-4] == ["--min-units", "3"]
 
 
 def test_command_report(amagama_config, repository, tmp_path):
