@@ -276,3 +276,16 @@ def test_written(tmp_path):
     found = generate.written(load_sources(str(path), disabled=True), "w")
     assert list(found) == ["w-app"]
     assert found["w-app"]["files"] == ["po/{lang}.po"]
+
+
+def test_toml_generator(tmp_path):
+    """The command that wrote the blocks, as a [generator] table that
+    load_sources() leaves alone (#4104)."""
+    text = generate.toml([{"name": "w-app", "title": "App", "url": "u", "files": ["po/{lang}.po"]}],
+                         "Generated",
+                         {"source": "git"}, ["weblate_sources", "https://w.example", "--docs", "*docs"])
+    assert text.startswith('# Generated\n\n[generator]\ncommand = "weblate_sources"\n'
+                           'arguments = ["https://w.example", "--docs", "*docs"]\n\n[defaults]\n')
+    path = tmp_path / "w.toml"
+    path.write_text(text)
+    assert [b.name for b in load_sources(str(path))] == ["w-app"]
