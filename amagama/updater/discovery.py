@@ -512,6 +512,48 @@ def repository_stats(urls, github_token=None, gitlab=None, get=github, codeberg=
     return found
 
 
+def forge_licences(urls, github_token=None, gitlab=None, stats=None, get=github,
+                   codeberg=codeberg_get, pause=1, log=None):
+    """{normal_url(): licence()} of urls' repositories on GitHub, GitLab.com
+    and Codeberg that have one (repository_stats(); gitlab should give a
+    project's licence, as gitlab.licensed() does). stats are those already
+    read, by URL. A licence file GitHub couldn't classify is read
+    (read_licences()). Without github_token, GitHub's are left out, and log,
+    if given, is told how many (#4110)."""
+    urls = sorted({url for url in urls if url})
+    found = {url: (stats or {})[url] for url in urls if url in (stats or {})}
+    missing = [url for url in urls if url not in found]
+    if not github_token:
+        on_github = {github_name(url) for url in missing} - {None}
+        if on_github and log:
+            log("%d repositories on GitHub are left without their licence: set GITHUB_TOKEN."
+                % len(on_github))
+        missing = [url for url in missing if not github_name(url)]
+    if missing:
+        found.update(repository_stats(missing, github_token, gitlab, get=get, codeberg=codeberg,
+                                      pause=pause, log=log))
+    if github_token:
+        # A repository under two URLs is read once, and its licence given to
+        # both.
+        unique = {}
+        for url, repository in found.items():
+            if github_name(url):
+                unique.setdefault(github_name(url).lower(), repository)
+        read_licences(list(unique.values()), github_token, pause, get, log)
+        for url, repository in found.items():
+            if github_name(url):
+                read = unique[github_name(url).lower()]
+                for key in ("licenceText", "licenceUnread"):
+                    if key in read:
+                        repository[key] = read[key]
+    licences = {}
+    for url, repository in found.items():
+        detected = licence(repository)
+        if detected is not None:
+            licences[normal_url(url)] = detected
+    return licences
+
+
 def cut_blocks(blocks, found, min_stars, pushed_since=None, keep_hosts=()):
     """(blocks kept, skipped) of generated blocks by their repositories:
     one on a host of keep_hosts is kept whatever its stats; one whose stats

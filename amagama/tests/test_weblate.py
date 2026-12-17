@@ -19,7 +19,7 @@ from click.testing import CliRunner
 
 from amagama.cli import manage
 from amagama.tests.test_updater import QuietHandler, block
-from amagama.updater import discovery, generate, weblate
+from amagama.updater import discovery, generate, gitlab, weblate
 from amagama.updater.formats import check_format
 from amagama.updater.fetchers import FetchError
 from amagama.updater.sources import load_sources
@@ -345,6 +345,63 @@ def test_command(amagama_config, instance, tmp_path):
     assert "1 blocks." in result.output
     assert "Skipped 1 components: repository imported by another block." in result.output
     assert [(b.name, b.min_age_days) for b in load_sources(str(output))] == [("test-app", 60)]
+
+
+def test_command_forge_licences(amagama_config, tmp_path, monkeypatch):
+    """A component stating no licence gets its repository's; one stating
+    one keeps it, and its repository isn't asked about (#4110)."""
+    amagama_config(UPDATER_SOURCES=str(tmp_path / "missing.toml"))
+    monkeypatch.setattr(weblate, "components", lambda url, *args, **kwargs: [
+        component("app", "ui", "https://git.example/app", "po/*.po", license=""),
+        component("tool", "ui", "https://git.example/tool", "po/*.po")])
+    asked, detected = [], ["GPL-3.0"]
+    monkeypatch.setattr(discovery, "repository_stats", lambda urls, *args, **kwargs: asked.append(
+        urls) or {url: {"url": url, "licenseInfo": {"spdxId": detected[0]}} for url in urls})
+    monkeypatch.setattr(generate, "declarations", lambda url, ref: ["GPL-3.0-or-later"])
+    output = tmp_path / "weblate-test.toml"
+    result = CliRunner().invoke(manage, ("weblate_sources", "https://weblate.example",
+                                         "--prefix", "test", "--output", str(output),
+                                         "--no-verify"))
+    assert result.exit_code == 0, result.output
+    assert asked == [["https://git.example/app"]]
+    assert {b.name: b.licence for b in load_sources(str(output))} == {
+        "test-app": "GPL-3.0-or-later", "test-tool": "GPL-2.0-or-later"}
+    # Its name chosen by hand, as a reviewer may: a rerun keeps it, though
+    # the component it's made from states no licence; and the licence
+    # written, though the forge now detects another.
+    output.write_text(output.read_text().replace('name = "test-app"', 'name = "test-chosen"'))
+    detected[0] = "MIT"
+    amagama_config(UPDATER_SOURCES=str(output))
+    result = CliRunner().invoke(manage, ("weblate_sources", "https://weblate.example",
+                                         "--prefix", "test", "--output", str(output),
+                                         "--no-verify"))
+    assert result.exit_code == 0, result.output
+    assert {b.name: b.licence for b in load_sources(str(output))} == {
+        "test-chosen": "GPL-3.0-or-later", "test-tool": "GPL-2.0-or-later"}
+
+
+def test_command_forge_licences_gitlab(amagama_config, tmp_path, monkeypatch):
+    """GitLab.com's licences are read with its licence lookup, and cached
+    where gitlab_stats caches them (#4110)."""
+    cache = tmp_path / "cache"
+    amagama_config(UPDATER_SOURCES=str(tmp_path / "missing.toml"), UPDATER_CACHE_DIR=str(cache))
+    monkeypatch.setattr(weblate, "components", lambda url, *args, **kwargs: [
+        component("app", "ui", "https://gitlab.com/g/app", "po/*.po", license="")])
+    monkeypatch.setattr(gitlab.GitLab, "project", lambda self, path: {
+        "id": 1, "path_with_namespace": path, "web_url": "https://gitlab.com/" + path,
+        "star_count": 5, "last_activity_at": "2026-11-01T00:00:00Z", "archived": False})
+
+    def licence_key(self, project):
+        self.cache.setdefault("seen", []).append(project["id"])
+        return "mit"
+    monkeypatch.setattr(gitlab.GitLab, "licence_key", licence_key)
+    output = tmp_path / "weblate-test.toml"
+    result = CliRunner().invoke(manage, ("weblate_sources", "https://weblate.example",
+                                         "--prefix", "test", "--output", str(output),
+                                         "--no-verify"))
+    assert result.exit_code == 0, result.output
+    assert {b.name: b.licence for b in load_sources(str(output))} == {"test-app": "MIT"}
+    assert json.loads((cache / "gitlab-discovery.json").read_text())["seen"] == [1]
 
 
 def test_command_weight(amagama_config, instance, tmp_path):

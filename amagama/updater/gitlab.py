@@ -97,6 +97,23 @@ def repository(project, licence_key=None, inferred=None, licence_unread=False):
 INFERRED = "inferred-licences-%d" % INFERENCE
 
 
+def licensed(lab, project, log=None):
+    """repository() of project with its licence: GitLab's key for it, and
+    where GitLab couldn't classify the licence file, the licence inferred
+    from its text; if that can't be read, licence_unread, and log, if given,
+    is told (#4110)."""
+    licence_key = lab.licence_key(project)
+    inferred, licence_unread = None, False
+    if licence_key == OTHER:
+        try:
+            inferred = lab.inferred_licence(project)
+        except FetchError as e:
+            if log:
+                log("Licence file of %s not read: %s" % (project["web_url"], e))
+            licence_unread = True
+    return repository(project, licence_key, inferred, licence_unread)
+
+
 class GitLab(object):
     """GitLab.com's API with a token, requests pause seconds apart; cache_path
     is a JSON file of listings and licences kept between runs."""

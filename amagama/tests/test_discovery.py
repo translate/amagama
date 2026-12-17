@@ -1073,6 +1073,52 @@ def test_repository_stats(monkeypatch):
     assert asked == ["https://codeberg.org/api/v1/repos/c/d"]
 
 
+def test_forge_licences(monkeypatch):
+    """Each repository's licence by normal_url(): stats given are used, the
+    rest read; a licence file GitHub couldn't classify is read once, though
+    under two URLs; none detected is left out (#4110)."""
+    monkeypatch.setattr(discovery.time, "sleep", lambda seconds: None)
+    asked = []
+
+    def get(url, token, data=None):
+        if data is not None:
+            # A fresh answer each: one repository under two URLs, as the
+            # case of a name GitHub ignores gives.
+            found = {}
+            for alias, owner, name in re.findall(
+                    r'(r\d+): repository\(owner: "([^"]+)", name: "([^"]+)"\)', data["query"]):
+                if name.lower() == "gpl":
+                    found[alias] = repo("o/gpl", spdx="NOASSERTION")
+                elif name == "none":
+                    found[alias] = repo("o/none", spdx=None)
+            return {"data": found}
+        asked.append(url)
+        return {"content": base64.b64encode(GPL3.encode("utf-8")).decode("ascii")}
+    licences = discovery.forge_licences(
+        ["https://github.com/o/gpl", "https://github.com/O/GPL.git", "https://github.com/o/none",
+         "https://gitlab.com/g/b", "https://gitlab.com/g/c", "", "https://git.example/x"], "t",
+        gitlab=lambda path: dict(repo("x"), url="https://gitlab.com/" + path,
+                                 licenseInfo={"spdxId": "GPL-2.0-or-later"}),
+        stats={"https://gitlab.com/g/b": dict(repo("x"), licenseInfo={"spdxId": "MIT"})},
+        get=get, codeberg=lambda url: None)
+    assert licences == {"github.com/o/gpl": "GPL-3.0-only", "gitlab.com/g/b": "MIT",
+                        "gitlab.com/g/c": "GPL-2.0-or-later"}
+    assert isinstance(licences["github.com/o/gpl"], Inferred)
+    assert asked == ["https://api.github.com/repos/o/gpl/license"]
+
+
+def test_forge_licences_without_token():
+    """Without a token, GitHub's repositories are left out, and said so."""
+    logged = []
+    licences = discovery.forge_licences(
+        ["https://github.com/o/a", "https://github.com/o/a.git", "https://codeberg.org/c/d"],
+        None, codeberg=lambda url: {"html_url": "https://codeberg.org/c/d",
+                                    "licenses": ["MPL-2.0"]}, log=logged.append)
+    assert licences == {"codeberg.org/c/d": "MPL-2.0"}
+    assert logged[0] == ("1 repositories on GitHub are left without their licence: "
+                         "set GITHUB_TOKEN.")
+
+
 def test_repository_stats_needs_token():
     with pytest.raises(FetchError, match="GITHUB_TOKEN"):
         discovery.repository_stats(["https://github.com/o/a"], None)
