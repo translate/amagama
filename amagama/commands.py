@@ -1147,11 +1147,8 @@ def weblate_sources(url, projects, docs, no_verify, min_stars, pushed_since, kee
     found = generate.with_added_languages(found, previous)
     if not no_verify:
         # Only what's new or reads differently since the last run is checked.
-        kept, rest = generate.unchanged(found, previous, disabled)
-        rest, problems = generate.check(rest)
+        found, problems = generate.evaluate(found, previous, disabled)
         skipped.update(problems)
-        order = {block["name"]: number for number, block in enumerate(found)}
-        found = sorted(kept + generate.add_mirrors(rest), key=lambda block: order[block["name"]])
     command = ["weblate_sources", url, "--prefix", prefix]
     for pattern in projects:
         if pattern != "*":
@@ -1225,12 +1222,14 @@ def regenerate(ctx, path, report):
 
 @click.command('transifex_sources')
 @click.argument('repositories', nargs=-1)
+@click.option('--no-verify', is_flag=True, help="Don't check blocks against their "
+              "repositories.")
 @click.option('--from-file', type=click.File(encoding="utf-8"),
               help="File of repository URLs, one per line.")
 @generator_options(("discovered",))
 @with_appcontext
 @with_shared_repositories
-def transifex_sources(repositories, from_file, prefix, output, min_age_days, weight, tags,
+def transifex_sources(repositories, no_verify, from_file, prefix, output, min_age_days, weight, tags,
                       report):
     """Write sources-file blocks for repositories translated on Transifex, for review.
 
@@ -1240,7 +1239,8 @@ def transifex_sources(repositories, from_file, prefix, output, min_age_days, wei
     this regenerates.
     """
     command = (["transifex_sources", "--prefix", prefix] + list(repositories)
-               + (["--from-file", from_file.name] if from_file else []))
+               + (["--from-file", from_file.name] if from_file else [])
+               + (["--no-verify"] if no_verify else []))
     repositories = list(repositories)
     if from_file:
         repositories += [line.strip() for line in from_file
@@ -1250,14 +1250,24 @@ def transifex_sources(repositories, from_file, prefix, output, min_age_days, wei
     names, covered, disabled = generated_context(prefix)
     with unread_repositories() as failed:
         found, skipped = transifex.blocks(repositories, prefix, covered, names)
-    found = generate.add_mirrors(found)
     found += failed_repositories(prefix, found, failed)
+    if no_verify:
+        found = generate.add_mirrors(found)
+    else:
+        # Only what's new or reads differently since the last run (#4106);
+        # a mapping added by hand doesn't make a block differ.
+        previous = generated_written(prefix)
+        found = generate.with_added_languages(found, previous)
+        found, problems = generate.evaluate(found, previous, disabled)
+        skipped.update({("blocks", reason): count for reason, count in problems.items()})
     write_generated(found, skipped, command, min_age_days, weight, tags, output, disabled,
                     names, report, previous=generated_written(prefix))
 
 
 @click.command('discover_sources')
 @click.argument('signal', type=click.Choice(sorted(discovery.SIGNALS)))
+@click.option('--no-verify', is_flag=True, help="Don't check blocks against their "
+              "repositories.")
 @click.option('--min-stars', type=click.IntRange(min=0), default=100, show_default=True,
               help="Fewest stars a repository needs.")
 @click.option('--pushed-since', type=click.DateTime(formats=["%Y-%m-%d"]),
@@ -1283,8 +1293,9 @@ def transifex_sources(repositories, from_file, prefix, output, min_age_days, wei
 @generator_options(("discovered",))
 @with_appcontext
 @with_shared_repositories
-def discover_sources(signal, min_stars, pushed_since, min_units, search_pause, search_minutes,
-                     bot_prs_days, forge, prefix, output, min_age_days, weight, tags, report):
+def discover_sources(signal, no_verify, min_stars, pushed_since, min_units, search_pause,
+                     search_minutes, bot_prs_days, forge, prefix, output, min_age_days, weight,
+                     tags, report):
     """Write sources-file blocks for repositories that commit a signal's
     localisation configuration, for review.
 
@@ -1388,10 +1399,19 @@ def discover_sources(signal, min_stars, pushed_since, min_units, search_pause, s
         click.echo("Kept %d blocks whose repositories weren't read: %s." % (
             len(unread), ", ".join(block["name"] for block in unread)), err=True)
     found += unread
+    if not no_verify:
+        # Only what's new or reads differently since the last run; the
+        # mirrors are already added, and a mapping added by hand doesn't make
+        # a block differ (#4106).
+        previous = generated_written(prefix)
+        found = generate.with_added_languages(found, previous)
+        found, problems = generate.evaluate(found, previous, disabled, mirrors=False)
+        skipped.update({("blocks", reason): count for reason, count in problems.items()})
     command = (["discover_sources", signal] + (["--forge", "gitlab"] if forge == "gitlab" else [])
                + ["--prefix", prefix, "--min-stars", str(min_stars)] + given.split()
                + ["--min-units", str(min_units)]
-               + (["--bot-prs-days", str(bot_prs_days)] if bot_prs_days else []))
+               + (["--bot-prs-days", str(bot_prs_days)] if bot_prs_days else [])
+               + (["--no-verify"] if no_verify else []))
     write_generated(found, skipped, command, min_age_days, weight, tags, output, disabled,
                     names, report, note=(
                         "Not every project was read this run: new candidates may be missing."

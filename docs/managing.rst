@@ -795,15 +795,19 @@ When :setting:`UPDATER_CACHE_DIR` exists, the repositories are read through
 its shared git repositories, so a repository a block already fetches isn't
 downloaded again.
 
-Weblate's data can be out of date, so each block new or reading differently
-since the file was last written is then checked against its repository, from
-one clone of its file list without the files: a branch that's gone falls back
-to the default branch, masks that match nothing are dropped, and a block left
-with none, or whose template is missing, is left out. So is a block that
-would import nothing: its template has no units, or none of the files read
-has a translation. At most 100 of a block's files are read, spread over them
-and downloaded together. A block that reads as before is kept as written, unchecked.
-``--no-verify`` skips the check.
+Weblate's data can be out of date, and a configuration can name files that
+hold nothing, so every command that writes blocks (``weblate_sources``,
+``transifex_sources`` and ``discover_sources``) then checks each block new or
+reading differently since the file was last written against its repository,
+from one clone of its file list without the files, through its mirror if it
+has one: a branch that's gone falls back to the default branch, masks that
+match nothing are dropped, and a block left with none, or whose template is
+missing, is left out. So is a block that would import nothing: its template
+has no units, or none of the files read has a translation. At most 100 of a
+block's files are read, spread over them and downloaded together. A block
+that reads as before is kept as written, unchecked, and one whose repository
+can't be read now is kept as it was last written (as found, if it's new).
+``--no-verify`` skips the check, and is recorded for the next run.
 
 The commands writing blocks space their requests to each host by a random
 pause of 2 to 6 seconds, so no forge or Weblate gets a burst.
