@@ -132,8 +132,11 @@ class GitLab(object):
         """An API request's JSON, or None for 404; transient errors are tried
         again (fetchers.retrying)."""
         url = "%s/%s?%s" % (API, endpoint, urllib.parse.urlencode(params))
-        request = urllib.request.Request(url, headers={"PRIVATE-TOKEN": self.token,
-                                                       "User-Agent": USER_AGENT})
+        # Without a token, public projects only (#3481).
+        headers = {"User-Agent": USER_AGENT}
+        if self.token:
+            headers["PRIVATE-TOKEN"] = self.token
+        request = urllib.request.Request(url, headers=headers)
 
         def attempt():
             time.sleep(self.pause)

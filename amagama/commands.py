@@ -1089,22 +1089,51 @@ def write_generated(found, skipped, command, min_age_days, weight, tags, output,
               "project/component, imported with segmentation; repeatable.")
 @click.option('--no-verify', is_flag=True, help="Don't check blocks against their "
               "repositories.")
+@click.option('--min-stars', type=click.IntRange(min=0),
+              help="Keep only repositories with at least this many stars, not archived or forks; "
+              "without it, every repository. GitHub's stats need GITHUB_TOKEN.")
+@click.option('--pushed-since', type=click.DateTime(formats=["%Y-%m-%d"]),
+              help="With --min-stars: and pushed on or since this date.")
+@click.option('--keep-host', 'keep_hosts', multiple=True,
+              help="With --min-stars: a host whose repositories are all kept; repeatable.")
 @generator_options(("platform",))
 @with_appcontext
 @with_shared_repositories
-def weblate_sources(url, projects, docs, no_verify, prefix, output, min_age_days, weight, tags,
-                    report):
+def weblate_sources(url, projects, docs, no_verify, min_stars, pushed_since, keep_hosts, prefix,
+                    output, min_age_days, weight, tags, report):
     """Write sources-file blocks for a Weblate instance's projects, for review.
 
     Repositories that blocks in the sources file already import are left out,
-    but for blocks with the same prefix, which this regenerates. Each block new
-    or reading differently since the last run is checked against its
-    repository, and left out if it would import nothing, unless --no-verify.
+    but for blocks with the same prefix, which this regenerates. With
+    --min-stars, a repository on GitHub, GitLab.com or Codeberg is kept if
+    it has that many stars, isn't archived or a fork and was pushed since
+    --pushed-since; one on another host only if --keep-host names it (#3481).
+    Each block new or reading differently since the last run is checked
+    against its repository, and left out if it would import nothing, unless
+    --no-verify.
     """
+    if min_stars is None and (pushed_since or keep_hosts):
+        raise click.UsageError("--pushed-since and --keep-host go with --min-stars.")
     names, covered, disabled = generated_context(prefix)
+    cut = {}
     try:
         found, skipped = weblate.blocks(weblate.components(url), prefix, projects, docs, covered,
                                         names)
+        if min_stars is not None:
+            lab = gitlab.GitLab(os.environ.get("GITLAB_TOKEN"))
+
+            def gitlab_repository(path):
+                project = lab.project(path)
+                return gitlab.repository(project) if project else None
+            kept_hosts = {host.lower() for host in keep_hosts}
+            urls = sorted({block["url"] for block in found if block.get("url") and (
+                urllib.parse.urlsplit(block["url"]).hostname or "").lower() not in kept_hosts})
+            stats = discovery.repository_stats(
+                urls, os.environ.get("GITHUB_TOKEN"), gitlab_repository,
+                log=lambda message: click.echo(message, err=True))
+            found, cut = discovery.cut_blocks(found, stats, min_stars,
+                                              pushed_since.date() if pushed_since else None,
+                                              keep_hosts)
     except FetchError as e:
         raise fetch_failed(e)
     previous = generated_written(prefix)
@@ -1117,10 +1146,15 @@ def weblate_sources(url, projects, docs, no_verify, prefix, output, min_age_days
         skipped.update(problems)
         order = {block["name"]: number for number, block in enumerate(found)}
         found = sorted(kept + generate.add_mirrors(rest), key=lambda block: order[block["name"]])
-    command = "weblate_sources %s --prefix %s%s%s" % (
+    command = "weblate_sources %s --prefix %s%s%s%s%s%s" % (
         url, prefix, "".join(" --project %s" % p for p in projects if p != "*"),
-        "".join(" --docs %s" % d for d in docs))
-    write_generated(found, {("components", reason): count for reason, count in skipped.items()},
+        "".join(" --docs %s" % d for d in docs),
+        " --min-stars %d" % min_stars if min_stars is not None else "",
+        " --pushed-since %s" % pushed_since.date().isoformat() if pushed_since else "",
+        "".join(" --keep-host %s" % host for host in keep_hosts))
+    skipped = {("components", reason): count for reason, count in skipped.items()}
+    skipped.update(cut)
+    write_generated(found, skipped,
                     command, min_age_days, weight, tags, output, disabled, names, report,
                     previous=previous)
 
