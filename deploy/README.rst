@@ -268,7 +268,7 @@ command, such as ``check_units`` or ``update_stats`` below, gets the same
 limits from ``systemd-run``, and one that writes the cache (``fetch_sources
 --block``) takes its lock too::
 
-    sudo systemd-run --pipe --wait --uid=amagama -p MemoryHigh=512M -p Nice=10 \
+    sudo systemd-run --pipe --wait --uid=amagama -p MemoryHigh=1G -p Nice=10 \
         -p IOSchedulingClass=idle -p NoNewPrivileges=yes -p ProtectSystem=strict \
         -p ReadWritePaths=/srv/amagama/cache -p ProtectHome=yes -p PrivateTmp=yes \
         --setenv=HOME=/tmp --setenv=AMAGAMA_CONFIG=/srv/amagama/updater_settings.py \
