@@ -831,6 +831,9 @@ def unused_repositories(blocks, cache_dir):
     from; give every block of the sources file, disabled ones too."""
     store = os.path.join(cache_dir, REPOSITORIES)
     used = {block.fetcher.repository(store) for block in blocks if block.source == "git"}
+    # And the history a block keeps beside it (#4122).
+    used |= {history.repository_path(block.fetcher, store) for block in blocks
+             if block.source == "git" and block.fetcher.settings.get("history")}
     unused = []
     for dirpath, dirnames, filenames in os.walk(store):
         if dirpath.endswith(".git") and "HEAD" in filenames:

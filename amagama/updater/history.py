@@ -40,12 +40,12 @@ HISTORIES = (EVERY_COMMIT,)
 BATCH = 1000
 
 
-def repository_path(git):
-    """Where git's history repository is kept: beside its shared
-    repository, or None for a throwaway one."""
-    if git.store is None:
+def repository_path(git, store=None):
+    """Where git's history repository is kept (in store, default git's):
+    beside its shared repository, or None for a throwaway one."""
+    if (store or git.store) is None:
         return None
-    return git.repository()[:-len(".git")] + ".history.git"
+    return git.repository(store)[:-len(".git")] + ".history.git"
 
 
 @contextlib.contextmanager

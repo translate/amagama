@@ -199,6 +199,8 @@ def test_block_fetch(run, history_repo):  # noqa: F811
     out = run.cache / "a.po"
     compressed.decompress(str(run.cache / "hist/af/a.po.zst"), str(out))
     assert translations(out.read_bytes())[0][("", "Open")] == "Oop"
+    # A full run's clean-up keeps the history, for the next fetch (#4122).
+    assert list(run.cache.glob(".repos/**/*.history.git"))
 
 
 @pytest.mark.parametrize("settings, message", [
