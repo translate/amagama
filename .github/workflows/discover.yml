@@ -108,6 +108,7 @@ jobs:
           amagama/updater/lingui-gitlab.toml
           amagama/updater/inlang-gitlab.toml
           amagama/updater/wlc-gitlab.toml
+          amagama/updater/weblate-hosted.toml
       - name: Push the branch and open the report's issue
         env:
           AMAGAMA_CONFIG: ${{ runner.temp }}/settings.py
