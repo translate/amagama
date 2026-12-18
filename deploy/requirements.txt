@@ -17,7 +17,7 @@ ply==3.11
 psycopg==3.3.10
 psycopg-c==3.3.10
 pycountry==26.2.16
-PyYAML==6.0.4
+PyYAML==6.0.5
 RapidFuzz==3.14.7
 ruamel.yaml==0.19.1
 spdx-license-list==3.29.0
