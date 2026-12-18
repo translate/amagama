@@ -101,6 +101,7 @@ jobs:
           amagama/updater/lingui-github.toml
           amagama/updater/inlang-github.toml
           amagama/updater/wlc-github.toml
+          amagama/updater/localazy-github.toml
           amagama/updater/linguas-gitlab.toml
           amagama/updater/crowdin-gitlab.toml
           amagama/updater/transifex-gitlab.toml

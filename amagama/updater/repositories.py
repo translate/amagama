@@ -250,7 +250,8 @@ def candidates(files, paths, what, nothing):
 
     Each file is a dict: its translations (mask), amaGama format ("po" for
     none), template (a monolingual source), source (a bilingual one, which
-    the mask mustn't take for a translation), language overrides and name.
+    the mask mustn't take for a translation), language overrides and name,
+    and optionally excludes: masks of files the configuration leaves out.
     Files of one format and language overrides share a block, but a
     monolingual file has its own, for its template, named by the file. A
     mask matching no file is dropped; skipped counts the groups left, as
@@ -259,7 +260,8 @@ def candidates(files, paths, what, nothing):
     groups, skipped = {}, collections.Counter()
     for found in files:
         key = (found["format"], found["template"] or "", tuple(sorted(found["languages"].items())))
-        group = groups.setdefault(key, dict(found, masks=set(), sources=set()))
+        group = groups.setdefault(key, dict(found, masks=set(), sources=set(), excluded=set()))
+        group["excluded"].update(found.get("excludes") or ())
         group["masks"].add(found["mask"])
         if found["source"]:
             group["sources"].add(found["source"])
@@ -274,8 +276,9 @@ def candidates(files, paths, what, nothing):
             continue
         candidate = {"suffix": group["name"] if template else None, "files": found_masks}
         # A source file a mask also matches isn't a translation.
-        exclude = sorted(source for source in group["sources"]
-                         if any(matches(mask, source) for mask in found_masks))
+        exclude = sorted({source for source in group["sources"]
+                          if any(matches(mask, source) for mask in found_masks)}
+                         | group["excluded"])
         if exclude:
             candidate["exclude"] = exclude
         candidate["sparse"] = sparse_patterns(found_masks, template)
