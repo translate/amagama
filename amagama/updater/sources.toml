@@ -706,6 +706,7 @@ weight = 0.8
 [[block]]
 name = "translate-mozilla-{version}"
 title = "Mozilla (Translate.org.za)"
+disabled = "superseded by translate-mozilla's history (#4124)"
 source = "git"
 checker = "mozilla"
 url = "https://github.com/translate/mozilla-l10n"
@@ -743,6 +744,7 @@ tags = ["docs"]
 [[block]]
 name = "translate-mozilla-websites-{version}"
 title = "Mozilla websites (Translate.org.za)"
+disabled = "superseded by translate-mozilla-websites' history (#4124)"
 source = "git"
 checker = "mozilla"
 url = "https://github.com/translate/mozilla-lang"

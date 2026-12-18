@@ -782,7 +782,7 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 5101
+        assert len(blocks) == 5091
         ubuntu = {block.name: block for block in blocks if block.name.startswith("ubuntu-")}
         lucid, noble = ubuntu["ubuntu-10.04"], ubuntu["ubuntu-24.04"]
         # GNOME 2.14's and 2.22's too, set up as 10.04 is (#4064).
@@ -1129,9 +1129,12 @@ class TestFetch(object):
 
     def test_mozilla_history(self):
         """translate/mozilla-l10n at each year's end, 2012-2016, frozen at
-        its commit (#4082), every language as the head block takes (#4084)."""
-        blocks = {block.name: block for block in load_sources()}
+        its commit (#4082), every language as the head block takes (#4084);
+        disabled, as the head block's history holds them (#4124)."""
+        blocks = {block.name: block for block in load_sources(disabled=True)}
         old = [blocks["translate-mozilla-%d" % year] for year in range(2012, 2017)]
+        assert blocks["translate-mozilla"].fetcher.settings["history"] == "every-commit"
+        assert all("history" in block.disabled for block in old)
         assert all(fetchers.COMMIT_SHA.match(block.fetcher.settings["ref"]) for block in old)
         assert {(block.fetcher.settings["url"], block.weight, block.licence) for block in old} == {
             (blocks["translate-mozilla"].fetcher.settings["url"], 0.8, "MPL-2.0")}
@@ -1158,10 +1161,13 @@ class TestFetch(object):
 
     def test_mozilla_websites_history(self):
         """translate/mozilla-lang at each year's end, 2012-2016, frozen at
-        its commit, set up as the head block (#4094)."""
-        blocks = {block.name: block for block in load_sources()}
+        its commit, set up as the head block (#4094); disabled, as the head
+        block's history holds them (#4124)."""
+        blocks = {block.name: block for block in load_sources(disabled=True)}
         head = blocks["translate-mozilla-websites"]
         old = [blocks["translate-mozilla-websites-%d" % year] for year in range(2012, 2017)]
+        assert head.fetcher.settings["history"] == "every-commit"
+        assert all("history" in block.disabled for block in old)
         assert len({block.fetcher.settings["ref"] for block in old}) == 5
         assert all(fetchers.COMMIT_SHA.match(block.fetcher.settings["ref"])
                    and block.fetcher.settings["url"] == head.fetcher.settings["url"]

@@ -26,7 +26,7 @@ from amagama.updater.fetchers import FetchError, Git, run_tool
 from amagama.updater.filemask import compile_mask
 from amagama.updater.formats import is_monolingual, open_store
 from amagama.updater.pairing import text
-from amagama.updater.sources import Block, sparse_patterns
+from amagama.updater.sources import Block, _expand, sparse_patterns
 
 
 # Hosts run by and for a community project, whose load a mirror takes off:
@@ -230,7 +230,9 @@ def context(blocks, prefix):
     disabled = {}
     for path in sorted({block.path for block in own if not block.enabled}):
         with open(path, "rb") as f:
-            written = {entry.get("name"): entry for entry in tomllib.load(f).get("block", [])}
+            # A block with versions is one per version, by its name (#4124).
+            written = {one.get("name"): one for entry in tomllib.load(f).get("block", [])
+                       for one in _expand(dict(entry), path)}
         disabled.update((block.name, dict(written[block.name], disabled=block.disabled))
                         for block in own if not block.enabled and block.path == path)
     covered = [url for block in others if block.enabled and block.source in ("git", "svn")

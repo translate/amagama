@@ -101,6 +101,18 @@ def test_context(tmp_path):
 
 
 
+def test_context_disabled_versions(tmp_path):
+    """A disabled block with versions is one disabled block per version,
+    each as loaded (#4124)."""
+    path = tmp_path / "sources.toml"
+    path.write_text('[[block]]\nname = "app-{version}"\ntitle = "App"\nsource = "git"\n'
+                    'url = "https://git.example/app"\nfiles = ["po/{lang}.po"]\n'
+                    'disabled = "superseded"\nversions = [{ version = "1", ref = "v1" }, "2"]\n')
+    names, covered, disabled = generate.context(load_sources(str(path), disabled=True), "app")
+    assert sorted(disabled) == ["app-1", "app-2"]
+    assert (disabled["app-1"]["ref"], disabled["app-1"]["disabled"]) == ("v1", "superseded")
+
+
 def test_context_mirror(tmp_path):
     path = tmp_path / "sources.toml"
     path.write_text(block("other", "git", url="https://codeberg.org/o/app",
