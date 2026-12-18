@@ -1439,6 +1439,10 @@ class TestFetch(object):
         assert len([line for line in missing.splitlines() if line.startswith("?")]) == 1
         assert not fetchers.run_tool("git", "-C", str(clone), "worktree", "list", "--porcelain",
                                      trusted=str(clone)).count("worktree") > 1
+        # gc and maintenance don't run detached under the next fetch (#4143).
+        config = fetchers.run_tool("git", "-C", str(clone), "config", "--list", "--local",
+                                   trusted=str(clone))
+        assert "gc.autodetach=false" in config and "maintenance.autodetach=false" in config
         # A refetch brings the change.
         (repo / "po/af.po").write_text("af changed")
         git("commit", "-q", "-am", "af")
