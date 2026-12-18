@@ -220,6 +220,25 @@ def test_git_host_from_url(monkeypatch, pauses):
     assert pauses == [fetchers.RETRY_WAIT]
 
 
+def test_shallow_race_tried_again(pauses):
+    """A fetch that met another git process rewriting the repository's
+    shallow file is tried once more, its host not marked as failing
+    (#4143)."""
+    answers = [FetchError("git fetch: fatal: shallow file has changed since we read it"), "ok"]
+
+    def attempt():
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+    assert fetchers._again_after_race(attempt) == "ok"
+    assert pauses == [fetchers.RACE_WAIT] and fetchers._failing_hosts == set()
+    # Another error isn't.
+    with pytest.raises(FetchError, match="not found"):
+        fetchers._again_after_race(lambda: (_ for _ in ()).throw(FetchError("repository not found")))
+    assert pauses == [fetchers.RACE_WAIT]
+
+
 def test_git_lasting_failure_not_retried(monkeypatch, pauses):
     calls = []
 

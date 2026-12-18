@@ -72,6 +72,12 @@ TRANSIENT_GIT = re.compile(
     r"could not resolve host|failed to connect|connection reset|timed out"
     r"|early eof|unexpected disconnect|rpc failed|hung up unexpectedly|gnutls|ssl_read"
     r"|the requested url returned error: (?:408|429|5\d\d)", re.IGNORECASE)
+# Another git process (a gc) rewrote a shared repository under a fetch: the
+# repository's, not its host's, so tried again apart from retrying()
+# (#4143).
+SHALLOW_RACE = re.compile(r"shallow file has changed since we read it", re.IGNORECASE)
+# Seconds before that fetch is tried again.
+RACE_WAIT = 5
 # Hosts still failing after their retries in this run: their requests are
 # tried once, so a host that is down doesn't hold up every block on it.
 _failing_hosts = set()
@@ -123,6 +129,18 @@ class HostClosed(FetchError):
                                                     "" if sent else "; not requested"),
             status, transient=True)
         self.host, self.until = host, until
+
+
+def _again_after_race(attempt):
+    """attempt(), tried once more if it met another git process rewriting
+    the repository's shallow file; its host isn't marked as failing."""
+    try:
+        return attempt()
+    except FetchError as e:
+        if not SHALLOW_RACE.search(str(e)):
+            raise
+        time.sleep(RACE_WAIT)
+        return attempt()
 
 
 def rate_limit_wait(headers, default, longest=MAX_WAIT):
@@ -1159,11 +1177,17 @@ class Git(Fetcher):
             self._git("-C", repo, "config", "remote.origin.partialclonefilter", "blob:none",
                       clone=trusted)
         self._git("-C", repo, "remote", "set-url", "origin", url, clone=trusted)
+        # Its gc, and the maintenance a fetch starts, run to the end before
+        # the next block fetches from it: detached, they rewrite its shallow
+        # file under that fetch (#4143).
+        for key in ("gc.autoDetach", "maintenance.autoDetach"):
+            self._git("-C", repo, "config", key, "false", clone=trusted)
         self._git("-C", repo, "worktree", "prune", clone=trusted)
         # Kept as a local ref, so the next fetch sends only what's new.
         local = "refs/fetched/" + ref
-        self._git("-C", repo, "fetch", "--quiet", "--depth", "1", "--filter=blob:none",
-                  "origin", "+%s:%s" % (ref, local), clone=trusted)
+        _again_after_race(lambda: self._git(
+            "-C", repo, "fetch", "--quiet", "--depth", "1", "--filter=blob:none", "origin",
+            "+%s:%s" % (ref, local), clone=trusted))
         self._git("-C", repo, "worktree", "add", "--quiet", "--no-checkout", "--detach",
                   dest, local, clone=trusted)
         try:
