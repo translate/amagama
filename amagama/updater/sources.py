@@ -25,6 +25,7 @@ from amagama.licences import normalise_licence
 from amagama.source_options import MAX_WEIGHT
 from amagama.updater import chromium, compressed, history
 from amagama.updater.fetchers import FETCHERS, FetchError, inside
+from amagama.updater.progress import Progress
 from amagama.updater.filemask import Selection, compile_mask, fill, wildcards
 from amagama.updater.formats import (CHROMIUM, check_csv_options, check_format,
                                      check_xliff_states, is_monolingual)
@@ -459,6 +460,7 @@ class Block(object):
             codes = {}
             # Git keeps one repository per URL here, shared between blocks.
             self.fetcher.store = os.path.join(cache_dir, REPOSITORIES)
+            self.fetcher.label = self.name
             fetched = self.fetcher.fetch(new) if due is None else self.fetcher.fetch(new, due)
             if self.fetcher.settings.get("history"):
                 # Every version of its files, merged over the ref's (#4113).
@@ -561,7 +563,10 @@ class Block(object):
         # includes its .grdp files by path.
         try:
             last = (previous or {}).get("hashes", {})
-            for entry in fresh:
+            # A big checkout's compression takes a while (#4133).
+            progress = Progress(self.name, len(fresh), "files compressed")
+            for done, entry in enumerate(fresh):
+                progress(done)
                 path = os.path.join(new, entry[0])
                 kept = os.path.join(final, entry[0]) + compressed.SUFFIX
                 if last.get(entry[0]) == hashes[entry[0]] and os.path.exists(kept):

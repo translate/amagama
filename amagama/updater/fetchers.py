@@ -47,6 +47,7 @@ from translate.storage import po
 
 from amagama import __version__
 from amagama.updater import compressed
+from amagama.updater.progress import Progress
 
 USER_AGENT = "amaGama-updater/%s (+https://github.com/translate/amagama)" % __version__
 TIMEOUT = 120
@@ -546,6 +547,13 @@ def inside(dest, *parts):
 class Fetcher(object):
     """Settings come from the block's entry in the sources file."""
 
+    # What its progress lines name: the block's name, set by the block.
+    label = None
+
+    def _label(self):
+        return self.label or self.settings.get("url") or self.settings.get("base_url") or \
+            type(self).__name__
+
     required = ()
     optional = ()
     # Whether fetch() knows each file's language without a {lang} filemask.
@@ -608,10 +616,11 @@ class TarballPerLanguage(Fetcher):
 
     def fetch(self, dest, languages=None):
         files = []
+        langs = [lang for lang in self.languages() if languages is None or lang in languages]
+        progress = Progress(self._label(), len(langs), "languages fetched")
         with tempfile.TemporaryDirectory() as tmp:
-            for lang in self.languages():
-                if languages is not None and lang not in languages:
-                    continue
+            for done, lang in enumerate(langs):
+                progress(done)
                 lang_dir = inside(dest, lang)
                 for url in self.urls(lang):
                     path = os.path.join(tmp, "download")
@@ -844,9 +853,10 @@ class HttpPerLanguage(Fetcher):
 
     def fetch(self, dest, languages=None):
         files = []
-        for lang in self.languages():
-            if languages is not None and lang not in languages:
-                continue
+        langs = [lang for lang in self.languages() if languages is None or lang in languages]
+        progress = Progress(self._label(), len(langs), "languages fetched")
+        for done, lang in enumerate(langs):
+            progress(done)
 
             def save(url):
                 path = posixpath.join(lang, posixpath.basename(urllib.parse.unquote(url)))
@@ -1840,10 +1850,13 @@ class UbuntuLanguagePacks(Fetcher):
 
     def fetch(self, dest, languages=None):
         files, unpacked = [], set()
+        packs = [(key, pack) for key, pack in sorted(self.packs().items())
+                 if languages is None or key[0] in languages]
+        # An old release's packs take most of an hour (#4133).
+        progress = Progress(self._label(), len(packs), "language packs fetched")
         with tempfile.TemporaryDirectory() as tmp:
-            for (lang, flavour), (filename, name, digest) in sorted(self.packs().items()):
-                if languages is not None and lang not in languages:
-                    continue
+            for done, ((lang, flavour), (filename, name, digest)) in enumerate(packs):
+                progress(done)
                 url = "%s/%s" % (self.base_url, filename)
                 deb = os.path.join(tmp, "pack.deb")
                 download(url, deb)

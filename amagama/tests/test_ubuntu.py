@@ -95,6 +95,16 @@ def test_fetch(archive, tmp_path):
     assert (dest / "pt" / (MO % ("pt_BR", "apport"))).read_bytes() == b"br"
 
 
+def test_fetch_progress(archive, tmp_path, monkeypatch, capsys):
+    """A release's packs say how far they have got (#4133)."""
+    from amagama.updater import progress
+    monkeypatch.setattr(progress, "INTERVAL", 0)
+    found = fetcher(archive)
+    found.label = "ubuntu-26.04"
+    found.fetch(str(tmp_path / "dest"))
+    assert "ubuntu-26.04: 1 of " in capsys.readouterr().out
+
+
 def test_fetch_some_languages(archive, tmp_path):
     assert fetcher(archive).fetch(str(tmp_path), ["pt"]) == [
         ("pt/" + MO % ("pt", "apport"), "pt"), ("pt/" + MO % ("pt_BR", "apport"), "pt")]
