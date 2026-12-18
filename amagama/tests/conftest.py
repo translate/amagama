@@ -149,4 +149,5 @@ def pauses(monkeypatch):
     monkeypatch.setattr(fetchers, "time",
                         types.SimpleNamespace(sleep=slept.append, monotonic=time.monotonic, time=time.time))
     monkeypatch.setattr(fetchers, "_failing_hosts", set())
+    monkeypatch.setattr(fetchers, "_closed_hosts", {})
     return slept

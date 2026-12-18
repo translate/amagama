@@ -121,6 +121,70 @@ def test_failing_host_tried_once(monkeypatch, pauses):
     assert len(pauses) == fetchers.RETRIES + 1
 
 
+def limited(seconds, code=429):
+    headers = http.client.HTTPMessage()
+    headers["Retry-After"] = str(seconds)
+    return urllib.error.HTTPError("https://example.org/x", code, "limited", headers, None)
+
+
+@pytest.fixture
+def closing():
+    with fetchers.closing_rate_limited_hosts():
+        yield
+
+
+def test_rate_limited_host_closed(monkeypatch, pauses, closing):
+    """In a fetch run, a host asking for a long wait isn't waited for, nor
+    asked again until it's over; other hosts go on (#4129)."""
+    now = [1000.0]
+    monkeypatch.setattr(fetchers.time, "monotonic", lambda: now[0])
+    urlopen, requests = failing([limited(3600)])
+    monkeypatch.setattr(fetchers, "urlopen", urlopen)
+    with pytest.raises(FetchError, match="429"):
+        fetchers.http_text("https://example.org/a")
+    assert pauses == [] and len(requests) == 1
+    # Not asked again: failed at once, unsent, as transient.
+    with pytest.raises(FetchError, match="rate limited") as error:
+        fetchers.http_text("https://example.org/b")
+    assert error.value.transient and len(requests) == 1
+    assert fetchers.http_text("https://other.example/c") == "ok"
+    # The whole hour, not MAX_WAIT.
+    now[0] += fetchers.MAX_WAIT + 1
+    with pytest.raises(FetchError, match="rate limited"):
+        fetchers.http_text("https://example.org/d")
+    now[0] += 3600
+    assert fetchers.http_text("https://example.org/e") == "ok"
+    assert len(requests) == 3
+
+
+@pytest.mark.parametrize("error", [limited(900, 403), limited(900)])
+def test_rate_limited_forbidden_closed(monkeypatch, pauses, error, closing):
+    """A 403 with Retry-After is a rate limit too."""
+    urlopen, requests = failing([error])
+    monkeypatch.setattr(fetchers, "urlopen", urlopen)
+    with pytest.raises(FetchError):
+        fetchers.http_text("https://example.org/a")
+    with pytest.raises(FetchError, match="rate limited"):
+        fetchers.http_text("https://example.org/b")
+    assert len(requests) == 1 and pauses == []
+
+
+def test_long_rate_limit_waited_out_elsewhere(monkeypatch, pauses):
+    """Outside a fetch run (a generator, which must finish) a long wait is
+    slept through, at most MAX_WAIT."""
+    urlopen, requests = failing([limited(3600)])
+    monkeypatch.setattr(fetchers, "urlopen", urlopen)
+    assert fetchers.http_text("https://example.org/a") == "ok"
+    assert pauses == [fetchers.MAX_WAIT] and len(requests) == 2
+
+
+def test_short_rate_limit_slept(monkeypatch, pauses, closing):
+    urlopen, requests = failing([limited(5)])
+    monkeypatch.setattr(fetchers, "urlopen", urlopen)
+    assert fetchers.http_text("https://example.org/a") == "ok"
+    assert pauses == [6] and len(requests) == 2
+
+
 def git_failure(stderr):
     return subprocess.CalledProcessError(128, ["git"], stderr=stderr)
 
@@ -423,3 +487,76 @@ class TestListingFails(object):
         monkeypatch.setattr(block.fetcher, "fetch", lambda dest: [])
         with pytest.raises(FetchError, match="no files fetched"):
             block.fetch(str(tmp_path))
+
+
+def test_fetch_run_closes_rate_limited_hosts(monkeypatch, amagama_config, tmp_path):
+    """fetch_sources fetches its blocks closing rate-limited hosts (#4129)."""
+    from click.testing import CliRunner
+
+    from amagama.cli import manage
+    from amagama.tests.test_updater import block
+    from amagama.updater import sources
+    seen = []
+
+    def fetch(self, cache_dir):
+        seen.append(fetchers._CLOSING.get())
+        raise FetchError("example.org: rate limited")
+    monkeypatch.setattr(sources.Block, "fetch", fetch)
+    path = tmp_path / "sources.toml"
+    path.write_text(block("a", "translationproject"))
+    amagama_config(UPDATER_SOURCES=str(path), UPDATER_CACHE_DIR=str(tmp_path / "cache"),
+                   STATS_FILE=str(tmp_path / "stats.json"))
+    result = CliRunner().invoke(manage, ("fetch_sources",))
+    # The run ends as a run with a failed block does, not with an error.
+    assert (result.exit_code, type(result.exception)) == (1, SystemExit), result.output
+    assert "a: failed: example.org: rate limited" in result.output
+    assert seen == [True] and fetchers._CLOSING.get() is False
+
+
+def test_closed_host_open_outside_a_fetch_run(monkeypatch, pauses):
+    """A host closed by a fetch run isn't closed to a generator after it."""
+    monkeypatch.setattr(fetchers, "_closed_hosts", {"example.org": float("inf")})
+    urlopen, requests = failing([])
+    monkeypatch.setattr(fetchers, "urlopen", urlopen)
+    assert fetchers.http_text("https://example.org/a") == "ok"
+
+
+def test_huge_retry_after_closed_for_a_day(monkeypatch, pauses, closing):
+    urlopen, requests = failing([limited("9" * 400)])
+    monkeypatch.setattr(fetchers, "urlopen", urlopen)
+    with pytest.raises(FetchError, match="429"):
+        fetchers.http_text("https://example.org/a")
+    assert fetchers._closed_hosts["example.org"] <= fetchers.time.monotonic() + fetchers.LONGEST_CLOSE
+
+
+def test_forbidden_with_reset_is_a_rate_limit(monkeypatch, pauses, closing):
+    """A 403 saying when its limit resets, without Retry-After, closes too."""
+    import time as real_time
+    headers = http.client.HTTPMessage()
+    headers["X-RateLimit-Remaining"] = "0"
+    headers["X-RateLimit-Reset"] = str(int(real_time.time()) + 3600)
+    error = urllib.error.HTTPError("https://example.org/x", 403, "limited", headers, None)
+    urlopen, requests = failing([error])
+    monkeypatch.setattr(fetchers, "urlopen", urlopen)
+    with pytest.raises(FetchError) as raised:
+        fetchers.http_text("https://example.org/a")
+    assert raised.value.transient
+    with pytest.raises(FetchError, match="rate limited"):
+        fetchers.http_text("https://example.org/b")
+    assert len(requests) == 1
+
+
+def test_update_closes_rate_limited_hosts(monkeypatch, amagama_config, tmp_path):
+    """update's own fetch closes rate-limited hosts as fetch_sources does."""
+    from click.testing import CliRunner
+
+    from amagama.cli import manage
+    from amagama.updater import pipeline
+    seen = []
+    monkeypatch.setattr(pipeline, "update", lambda *args, **kwargs: seen.append(
+        fetchers._CLOSING.get()) or {})
+    amagama_config(UPDATER_SOURCES=str(tmp_path / "sources.toml"),
+                   UPDATER_CACHE_DIR=str(tmp_path / "cache"))
+    result = CliRunner().invoke(manage, ("update", "-s", "en"))
+    assert result.exit_code == 0, result.output
+    assert seen == [True]

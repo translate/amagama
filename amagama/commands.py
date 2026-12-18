@@ -37,7 +37,8 @@ from amagama.licences import normalise_licence
 from amagama.source_options import MAX_WEIGHT
 from amagama.updater import (discovery, generate, gitlab, languages, retirements, status, transifex,
                              weblate)
-from amagama.updater.fetchers import VCS_DIRECTORIES, FetchError, remembered_commits
+from amagama.updater.fetchers import (VCS_DIRECTORIES, FetchError, closing_rate_limited_hosts,
+                                      remembered_commits)
 from amagama.updater.formats import open_pieces, open_store
 from amagama.updater.repositories import unread_repositories
 from amagama.updater.languages import described, described_retired
@@ -681,42 +682,44 @@ def fetch_sources(block_names, tags, check):
             print("Blocks not fetched yet, left for later runs: %d." % later)
     failed = False
     unchanged = 0
-    for block in blocks:
-        try:
-            if check:
-                if block.changed(cache_dir):
-                    print(block.name)
-            elif not block_names and not block.changed(cache_dir):
-                unchanged += 1
+    # A host that rate-limits the run for long is skipped, not waited for (#4129).
+    with closing_rate_limited_hosts():
+        for block in blocks:
+            try:
+                if check:
+                    if block.changed(cache_dir):
+                        print(block.name)
+                elif not block_names and not block.changed(cache_dir):
+                    unchanged += 1
+                else:
+                    state = block.fetch(cache_dir)
+                    print("%s: %d files, %d languages." % (
+                        block.name, len(state['files']), len({entry[1] for entry in state['files']})))
+                    for code, sources in state['merged_languages'].items():
+                        print("%s: codes merged: %s -> %s" % (block.name, ", ".join(sources), code))
+                    if state['unknown_languages']:
+                        print("%s: not language codes, skipped: %s" % (
+                            block.name, described(state['unknown_languages'])))
+                    if state.get('retired_languages'):
+                        print("%s: retired codes: %s" % (
+                            block.name, described_retired(state['retired_languages'])))
+                    if state.get('outside_links'):
+                        print("%s: symlinks leading outside the block, skipped: %s" % (
+                            block.name, ", ".join(state['outside_links'])))
+                    if state.get('no_template'):
+                        print("%s: no English template, skipped: %s" % (
+                            block.name, ", ".join(state['no_template'])))
+                    if block.mirror_note(cache_dir):
+                        print("%s: %s" % (block.name, block.mirror_note(cache_dir)))
+            except FetchError as e:
+                failures = block.record_failure(cache_dir, e)
+                often = (" (%d runs in a row)" % failures["runs"]
+                         if failures["runs"] >= FAILURES_TO_REPORT else "")
+                print("%s: failed%s: %s" % (block.name, often, e))
+                failed = True
             else:
-                state = block.fetch(cache_dir)
-                print("%s: %d files, %d languages." % (
-                    block.name, len(state['files']), len({entry[1] for entry in state['files']})))
-                for code, sources in state['merged_languages'].items():
-                    print("%s: codes merged: %s -> %s" % (block.name, ", ".join(sources), code))
-                if state['unknown_languages']:
-                    print("%s: not language codes, skipped: %s" % (
-                        block.name, described(state['unknown_languages'])))
-                if state.get('retired_languages'):
-                    print("%s: retired codes: %s" % (
-                        block.name, described_retired(state['retired_languages'])))
-                if state.get('outside_links'):
-                    print("%s: symlinks leading outside the block, skipped: %s" % (
-                        block.name, ", ".join(state['outside_links'])))
-                if state.get('no_template'):
-                    print("%s: no English template, skipped: %s" % (
-                        block.name, ", ".join(state['no_template'])))
-                if block.mirror_note(cache_dir):
-                    print("%s: %s" % (block.name, block.mirror_note(cache_dir)))
-        except FetchError as e:
-            failures = block.record_failure(cache_dir, e)
-            often = (" (%d runs in a row)" % failures["runs"]
-                     if failures["runs"] >= FAILURES_TO_REPORT else "")
-            print("%s: failed%s: %s" % (block.name, often, e))
-            failed = True
-        else:
-            if not check:
-                block.clear_failures(cache_dir)
+                if not check:
+                    block.clear_failures(cache_dir)
     if unchanged:
         print("Unchanged since the last fetch: %d blocks." % unchanged)
     if not (block_names or tags or check):
@@ -1516,13 +1519,16 @@ def update(source_langs, force, fetch):
     failed = False
     try:
         use_retirements(cache_dir)
-        for slang in source_langs:
-            failed |= bool(update_from_sources(
-                slang, cache_dir, current_app.config.get('UPDATER_SOURCES'),
-                current_app.config.get('UPDATER_WORKERS', 4), force,
-                first_fetches=current_app.config.get('UPDATER_FIRST_FETCHES'), fetch=fetch,
-                tags=current_app.config.get('UPDATER_TAGS'),
-                exclude_tags=current_app.config.get('UPDATER_EXCLUDE_TAGS', ())))
+        # Its fetch, as fetch_sources's, skips a host rate-limiting it for
+        # long (#4129).
+        with closing_rate_limited_hosts():
+            for slang in source_langs:
+                failed |= bool(update_from_sources(
+                    slang, cache_dir, current_app.config.get('UPDATER_SOURCES'),
+                    current_app.config.get('UPDATER_WORKERS', 4), force,
+                    first_fetches=current_app.config.get('UPDATER_FIRST_FETCHES'), fetch=fetch,
+                    tags=current_app.config.get('UPDATER_TAGS'),
+                    exclude_tags=current_app.config.get('UPDATER_EXCLUDE_TAGS', ())))
     except (OSError, ValueError, FetchError) as e:
         print(e)
         raise SystemExit(1)

@@ -74,6 +74,28 @@ TRANSIENT_GIT = re.compile(
 # Hosts still failing after their retries in this run: their requests are
 # tried once, so a host that is down doesn't hold up every block on it.
 _failing_hosts = set()
+# Hosts that asked for a wait too long to sleep through in a fetch run (a
+# 429's Retry-After), with when it ends (time.monotonic()): their requests
+# fail at once, unsent, until then (#4129).
+_closed_hosts = {}
+# The longest a host is closed: the fetch unit's own limit, whatever a
+# Retry-After says.
+LONGEST_CLOSE = 24 * 60 * 60
+# Whether such a host is closed: in a fetch run, whose blocks keep their
+# last fetch and are tried again next run; elsewhere (a generator, which
+# must finish) the wait is slept through.
+_CLOSING = contextvars.ContextVar("closing_rate_limited_hosts", default=False)
+
+
+@contextlib.contextmanager
+def closing_rate_limited_hosts():
+    """Within it, a host whose rate limit asks for a long wait is closed
+    rather than waited for (retrying())."""
+    token = _CLOSING.set(True)
+    try:
+        yield
+    finally:
+        _CLOSING.reset(token)
 
 
 class FetchError(Exception):
@@ -85,24 +107,42 @@ class FetchError(Exception):
         self.transient = status in TRANSIENT_STATUSES if transient is None else transient
 
 
-def rate_limit_wait(headers, default):
-    """Seconds until a rate limit resets, from the response's headers."""
+def rate_limit_wait(headers, default, longest=MAX_WAIT):
+    """Seconds until a rate limit resets, from the response's headers, at
+    most longest (None: as long as they say)."""
     if headers.get("Retry-After", "").isdigit():
         # Rounded down: "1" for 1.8 seconds.
-        return min(int(headers["Retry-After"]) + 1, MAX_WAIT)
-    if headers.get("X-RateLimit-Remaining") == "0" and headers.get("X-RateLimit-Reset", "").isdigit():
-        return min(max(int(headers["X-RateLimit-Reset"]) - time.time(), 0) + 1, MAX_WAIT)
-    return default
+        wait = int(headers["Retry-After"]) + 1
+    elif headers.get("X-RateLimit-Remaining") == "0" and headers.get("X-RateLimit-Reset", "").isdigit():
+        wait = max(int(headers["X-RateLimit-Reset"]) - time.time(), 0) + 1
+    else:
+        return default
+    return wait if longest is None else min(wait, longest)
 
 
 def retrying(host, attempt):
     """attempt(), tried again while it raises a transient FetchError; host's
-    requests are tried once while it is failing."""
+    requests are tried once while it is failing. In a fetch run
+    (closing_rate_limited_hosts()), a host that asks, by its rate limit,
+    for a wait longer than RETRY_WAIT isn't waited for: it is closed, and
+    its requests fail at once until the wait is over, so the run goes on
+    with other hosts and its blocks stay due (#4129)."""
+    until = _closed_hosts.get(host) if _CLOSING.get() else None
+    if until is not None:
+        left = until - time.monotonic()
+        if left > 0:
+            raise FetchError("%s: rate limited, not asked again for %d more seconds"
+                             % (host, left), transient=True)
+        del _closed_hosts[host]
     for n in range(RETRIES + 1):
         try:
             result = attempt()
         except FetchError as e:
             if not e.transient:
+                raise
+            asked = rate_limit_wait(e.headers, None, None) if e.status in (429, 403) else None
+            if host and asked is not None and asked > RETRY_WAIT and _CLOSING.get():
+                _closed_hosts[host] = time.monotonic() + min(asked, LONGEST_CLOSE)
                 raise
             if n == RETRIES or host in _failing_hosts:
                 if host:
@@ -178,7 +218,9 @@ def _request(url, method="GET"):
         # A 403 with Retry-After is a rate limit.
         headers = e.headers or {}
         raise FetchError("%s: %s" % (url, e), e.code, headers,
-                         e.code in TRANSIENT_STATUSES or (e.code == 403 and "Retry-After" in headers))
+                         e.code in TRANSIENT_STATUSES
+                         # A 403 whose headers say when a rate limit resets is that limit.
+                         or (e.code == 403 and rate_limit_wait(headers, None) is not None))
     except (urllib.error.URLError, OSError) as e:
         # A network error, not an unknown URL scheme or a bad certificate.
         reason = getattr(e, "reason", e)
