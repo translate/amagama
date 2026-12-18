@@ -340,7 +340,21 @@ def extract_tarball(path, dest):
                     fileobj=lzma_reader(f, lzma.FORMAT_XZ), mode="r|") as tar:
                 tar.extractall(dest, filter=counted)
             return
-        with tarfile.open(path) as tar:
+        # Each compression opened as itself: tarfile's own detection would
+        # read lzma's "alone" format, which has no magic, unlimited (#4139).
+        # A plain tarball whose first name starts as a magic does ("BZh")
+        # is tried as plain too.
+        modes = [mode for prefix, mode in _TAR_MODES if magic.startswith(prefix)] + ["r:"]
+        for mode in modes:
+            try:
+                with tarfile.open(path, mode) as tar:
+                    tar.extractall(dest, filter=counted)
+                return
+            except tarfile.ReadError:
+                continue
+        # Not a tarball as it is: lzma's "alone" format, within LZMA_MEMLIMIT.
+        with open(path, "rb") as f, tarfile.open(
+                fileobj=lzma_reader(f, lzma.FORMAT_ALONE), mode="r|") as tar:
             tar.extractall(dest, filter=counted)
     except (tarfile.TarError, OSError, EOFError, zlib.error, lzma.LZMAError) as e:
         raise FetchError("%s: %s" % (path, e))
@@ -351,6 +365,11 @@ def extract_tarball(path, dest):
 # so a forged one could ask for gigabytes (#4108); xz -9 needs about 65 MiB.
 LZMA_MEMLIMIT = 256 * 2**20
 XZ_MAGIC = b"\xfd7zXZ\x00"
+# The compressions a tarball is opened as by its magic (#4139); zstd where
+# this Python's tarfile reads it.
+_TAR_MODES = tuple((prefix, mode) for prefix, mode in (
+    (b"\x1f\x8b", "r:gz"), (b"BZh", "r:bz2"), (b"\x28\xb5\x2f\xfd", "r:zst"))
+    if mode[2:] in tarfile.TarFile.OPEN_METH)
 
 
 class _LzmaReader(io.RawIOBase):

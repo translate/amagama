@@ -287,6 +287,49 @@ def test_extract_tar_xz_streams(tmp_path):
         fetchers.extract_tarball(str(path), str(tmp_path / "short"))
 
 
+# Fuzz main run 50277527002's input: lzma's "alone" format, properties 0x31,
+# asking for a 4 GiB dictionary, without magic (#4139).
+ALONE_BOMB = b"1" + b"\xff" * 53 + b"\xfe%"
+
+
+def test_extract_lzma_alone_within_limit(tmp_path):
+    """A tarball in lzma's "alone" format goes through the limited reader,
+    not tarfile's own: a forged header is refused, a real one unpacks
+    (#4139)."""
+    path = tmp_path / "bomb.tar.lzma"
+    path.write_bytes(ALONE_BOMB)
+    with pytest.raises(FetchError, match="bomb.tar.lzma: Memory usage limit exceeded"):
+        fetchers.extract_tarball(str(path), str(tmp_path / "out"))
+    data = io.BytesIO()
+    with tarfile.open(fileobj=data, mode="w") as tar:
+        info = tarfile.TarInfo("po/nso.po")
+        info.size = 3
+        tar.addfile(info, io.BytesIO(b"nso"))
+    path = tmp_path / "release.tar.lzma"
+    path.write_bytes(lzma.compress(data.getvalue(), format=lzma.FORMAT_ALONE))
+    fetchers.extract_tarball(str(path), str(tmp_path / "real"))
+    assert (tmp_path / "real/po/nso.po").read_text() == "nso"
+
+
+@pytest.mark.parametrize("mode", ["w:gz", "w:bz2", "w"] + (
+    ["w:zst"] if "zst" in tarfile.TarFile.OPEN_METH else []))
+@pytest.mark.parametrize("name", ["po/ss.po", "BZh/ss.po"])
+def test_extract_tarball_compressions(tmp_path, mode, name):
+    """gzip, bzip2, zstd (where tarfile reads it) and plain tarballs are
+    opened as themselves; a plain one whose first name starts as bzip2's
+    magic does too."""
+    path = tmp_path / "release.tar"
+    with tarfile.open(path, mode) as tar:
+        info = tarfile.TarInfo(name)
+        info.size = 2
+        tar.addfile(info, io.BytesIO(b"ss"))
+    fetchers.extract_tarball(str(path), str(tmp_path / "out"))
+    assert (tmp_path / "out" / name).read_text() == "ss"
+    path.write_bytes(b"not a tarball at all")
+    with pytest.raises(FetchError, match="release.tar"):
+        fetchers.extract_tarball(str(path), str(tmp_path / "none"))
+
+
 def test_extract_zip_lzma(tmp_path):
     """A zip member compressed with LZMA unpacks; one asking for a dictionary
     over the limit is refused before zipfile reads it (#4108)."""
