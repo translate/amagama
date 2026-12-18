@@ -225,7 +225,7 @@ Settings for fetching translations to import, see :ref:`sources`.
 ``UPDATER_SOURCES``
   Default: ``None``
 
-  The sources file to use instead of :file:`amagama/updater/sources.toml`.
+  The sources file to use instead of :file:`amagama/upstreams/sources.toml`.
 
 
 .. setting:: UPDATER_TAGS

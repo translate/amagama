@@ -750,7 +750,7 @@ the translations then come from the repositories, not from Weblate:
 
     $ amagama-manage weblate_sources https://translate.fedoraproject.org \
           --prefix fedora --docs 'fedora-docs-*' \
-          --output amagama/updater/weblate-fedora.toml
+          --output amagama/upstreams/weblate-fedora.toml
     259 blocks.
     Skipped 174 components: glossary (terminology).
     Skipped 14 components: source not English.
@@ -789,7 +789,7 @@ cuts it the same way::
 
     $ amagama-manage weblate_sources https://hosted.weblate.org --prefix hosted \
           --min-stars 100 --pushed-since 2025-01-01 --keep-host salsa.debian.org \
-          --output amagama/updater/weblate-hosted.toml
+          --output amagama/upstreams/weblate-hosted.toml
 
 The monthly run (below) regenerates :file:`weblate-hosted.toml` too, after
 the other files, with the cut its ``[generator]`` table records.
@@ -949,7 +949,7 @@ finds the files; it needs a token, in ``GITHUB_TOKEN``:
 .. code-block:: console
 
     $ GITHUB_TOKEN=$(gh auth token) amagama-manage discover_sources linguas \
-          --prefix linguas --weight 0.8 --output amagama/updater/linguas-github.toml
+          --prefix linguas --weight 0.8 --output amagama/upstreams/linguas-github.toml
 
 Code search allows a token 10 requests a minute (``--search-pause``, default
 6 seconds; a GitHub Actions workflow's token gets about one a minute, so
@@ -1033,7 +1033,7 @@ configuration (:file:`po/LINGUAS` for ``linguas``):
 .. code-block:: console
 
     $ GITLAB_TOKEN=... amagama-manage discover_sources linguas --forge gitlab \
-          --prefix gitlab-linguas --min-stars 25 --output amagama/updater/linguas-gitlab.toml
+          --prefix gitlab-linguas --min-stars 25 --output amagama/upstreams/linguas-gitlab.toml
 
 The prefix mustn't begin with another generated file's prefix and a hyphen:
 a command regenerating ``linguas`` takes every block named ``linguas-...`` as

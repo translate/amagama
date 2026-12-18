@@ -65,8 +65,7 @@ amagama-manage = "amagama.cli:manage"
 packages = ["amagama", "amagama.tests", "amagama.updater", "amagama.vendored", "amagama.views"]
 
 [tool.setuptools.package-data]
-amagama = ["templates/*", "static/**/*", "po/sources/*", "po/web/*"]
-"amagama.updater" = ["*.toml"]
+amagama = ["templates/*", "static/**/*", "po/sources/*", "po/web/*", "upstreams/*.toml"]
 
 [tool.setuptools.dynamic]
 version = { attr = "amagama.__version__" }
