@@ -940,7 +940,8 @@ the signal: ``linguas`` is gettext's :file:`po/LINGUAS`, ``crowdin`` is
 Crowdin's :file:`crowdin.yml`, ``l10n-toml`` Mozilla's :file:`l10n.toml`,
 ``lingui`` Lingui's configuration, ``inlang`` inlang's
 :file:`project.inlang/settings.json`, ``transifex`` Transifex's
-:file:`.tx/config` and ``weblate`` the wlc client's :file:`.weblate`. GitHub's code search
+:file:`.tx/config`, ``weblate`` the wlc client's :file:`.weblate` and
+``localazy`` Localazy's :file:`localazy.json`. GitHub's code search
 finds the files; it needs a token, in ``GITHUB_TOKEN``:
 
 .. code-block:: console
@@ -1119,5 +1120,18 @@ up and written as ``weblate_sources`` would, each on its own branch, named
 and versioned by branch when there are several. Any other instance is
 counted, with its number of components, as a candidate for its own
 ``weblate_sources`` run.
+For ``localazy``, :file:`localazy.json`'s ``upload`` names the English files
+(each of ``upload.files``, under ``upload.folder``; another language's own
+entry is passed over) and its type, and ``download`` where the translations
+are written: each output, for the upload entries its ``conditions`` pick
+(``equals: ${file}, app.json``), under ``download.folder``, with
+``${lang}``, ``${langLsrDash}`` and the like as the language and an upload
+entry's own settings (``${file}``, ``${path}``, or one the project adds, such
+as ``${module}``) filled in. A configuration without ``download`` gives the
+upload entries whose language is ``${autodetectLang}``, their one ``*`` the
+language, less its ``excludes``; one without ``upload``, its outputs without
+``conditions``, English's file their source.
+A monolingual file's English file is its template, and a block is named by
+its remote file, or by its directory when that file is named for English.
 For every signal, a configuration in a test directory (:file:`tests/`, :file:`fixtures/` and the
 like) is left out.

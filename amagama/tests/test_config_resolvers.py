@@ -9,7 +9,7 @@
 import json
 import subprocess
 
-from amagama.updater import inlang, l10ntoml, lingui
+from amagama.updater import inlang, l10ntoml, lingui, localazy
 from amagama.updater.generate import Names, check_block
 
 URL = "https://git.example/org/app"
@@ -221,3 +221,127 @@ def test_read_from_repository(tmp_path):
         found, skipped = module.blocks([repo.as_uri(), gone], "t", names=Names(), pause=0)
         assert [block["files"] for block in found] == [[mask]]
         assert skipped == {("repositories", "not found"): 1}
+
+
+def test_localazy_element():
+    """Element web's: remote files picked by conditions, the language as
+    ${langLsrUnderscore}, a wildcard upload of the translations (#4120)."""
+    config = {
+        "upload": {"type": "json", "files": [
+            {"pattern": "apps/web/src/i18n/strings/en_EN.json", "file": "element-web.json",
+             "lang": "inherited"},
+            {"group": "existing", "pattern": "apps/web/src/i18n/strings/*.json",
+             "file": "element-web.json", "lang": "${autodetectLang}",
+             "excludes": ["apps/web/src/i18n/strings/en_EN.json"]},
+            {"pattern": "apps/desktop/src/i18n/strings/en_EN.json", "file": "element-desktop.json",
+             "lang": "inherited"}]},
+        "download": {"files": [
+            {"conditions": "equals: ${file}, element-web.json",
+             "output": "apps/web/src/i18n/strings/${langLsrUnderscore}.json"},
+            {"conditions": ["equals: ${file}, element-desktop.json"],
+             "output": "apps/desktop/src/i18n/strings/${langLsrUnderscore}.json"}]}}
+    paths = ["localazy.json", "apps/web/src/i18n/strings/en_EN.json",
+             "apps/web/src/i18n/strings/de_DE.json", "apps/web/src/i18n/strings/zh_Hans.json",
+             "apps/desktop/src/i18n/strings/en_EN.json", "apps/desktop/src/i18n/strings/af.json"]
+    found, skipped = generated(localazy, paths, {"localazy.json": json.dumps(config)})
+    assert {name: (b["files"], b["template"], b["format"]) for name, b in found.items()} == {
+        "t-app-element-desktop": (["apps/desktop/src/i18n/strings/{lang}.json"],
+                                  "apps/desktop/src/i18n/strings/en_EN.json", "json"),
+        "t-app-element-web": (["apps/web/src/i18n/strings/{lang}.json"],
+                              "apps/web/src/i18n/strings/en_EN.json", "json")}
+    assert skipped == {}
+
+
+def test_localazy_variants():
+    """Element Call's ${file}, BambuStudio's languages listed one by one
+    under a download folder, Indiekit's own ${module}, quickbox's one
+    output, and a configuration with no download section."""
+    cases = [
+        ({"upload": {"type": "json", "files": [{"pattern": "locales/en/app.json",
+                                                "lang": "inherited"}]},
+          "download": {"files": [{"conditions": ["equals: ${file}, app.json"],
+                                  "output": "locales/${langLsrDash}/${file}"}]}},
+         ["locales/en/app.json", "locales/pt-BR/app.json"],
+         {"t-app-app": (["locales/{lang}/app.json"], "locales/en/app.json")}),
+        ({"upload": {"files": [{"type": "po", "pattern": "bbl/i18n/en/Bambu_en.po", "lang": "en"},
+                               {"type": "po", "pattern": "bbl/i18n/fr/Bambu_fr.po", "lang": "fr"}]},
+          "download": {"folder": "bbl/i18n", "files": {"output": "${lang}/Bambu_${lang}.po"}}},
+         ["bbl/i18n/en/Bambu_en.po", "bbl/i18n/fr/Bambu_fr.po"],
+         {"t-app": (["bbl/i18n/{lang}/Bambu_*.po"], None)}),
+        ({"upload": {"type": "json", "files": [
+            {"file": "en.json", "pattern": "packages/endpoint-auth/locales/en.json",
+             "module": "endpoint-auth"},
+            {"file": "en.json", "pattern": "packages/endpoint-files/locales/en.json",
+             "module": "endpoint-files"}]},
+          "download": {"files": "packages/${module}/locales/${lang}.json"}},
+         ["packages/endpoint-auth/locales/en.json", "packages/endpoint-auth/locales/sr.json",
+          "packages/endpoint-files/locales/en.json", "packages/endpoint-files/locales/sr.json"],
+         {"t-app-endpoint-auth": (["packages/endpoint-auth/locales/{lang}.json"],
+                                  "packages/endpoint-auth/locales/en.json"),
+          "t-app-endpoint-files": (["packages/endpoint-files/locales/{lang}.json"],
+                                   "packages/endpoint-files/locales/en.json")}),
+        ({"upload": {"type": "json", "files": [
+            {"pattern": "lang/lang_en.json", "lang": "en", "file": "lang.json"}]},
+          "download": {"files": "lang/lang_${lang}.json"}},
+         ["lang/lang_en.json", "lang/lang_zu.json"],
+         {"t-app-lang": (["lang/lang_{lang}.json"], "lang/lang_en.json")}),
+        ({"upload": {"type": "json", "files": [
+            {"pattern": "locales/en/app.json", "lang": "inherited"},
+            {"pattern": "locales/*/app.json", "lang": "${autodetectLang}",
+             "excludes": ["locales/en/app.json", "locales/qps/app.json"]}]}},
+         ["locales/en/app.json", "locales/xh/app.json", "locales/qps/app.json"],
+         {"t-app-app": (["locales/{lang}/app.json"], "locales/en/app.json")}),
+        # unsaged's: a download section only.
+        ({"download": {"files": "messages/${lang}.json"}},
+         ["messages/en.json", "messages/nso.json"],
+         {"t-app-messages": (["messages/{lang}.json"], "messages/en.json")}),
+        # Patterns under upload.folder.
+        ({"upload": {"type": "json", "folder": "src", "files": [{"pattern": "en.json"}]},
+          "download": {"folder": "src", "files": "${lang}.json"}},
+         ["src/en.json", "src/tn.json"],
+         {"t-app-messages": (["src/{lang}.json"], "src/en.json")}),
+    ]
+    for config, paths, expected in cases:
+        found, skipped = generated(localazy, ["localazy.json"] + paths,
+                                   {"localazy.json": json.dumps(config)})
+        assert {name: (b["files"], b.get("template")) for name, b in found.items()} == expected
+        assert skipped == {}
+        if any(path.startswith("locales/qps") for path in paths):
+            # Left out by excludes, as Localazy leaves it.
+            assert found["t-app-app"]["exclude"] == ["locales/qps/app.json"]
+
+
+def test_localazy_left_out():
+    path = "localazy.json"
+    source = {"pattern": "l/en.json", "lang": "inherited"}
+    cases = [
+        ("{", "unreadable localazy.json"),
+        ("[]", "unreadable localazy.json"),
+        ({"version": "1.0", "url": "https://x.example/app.zip"}, "not a Localazy configuration"),
+        ({"upload": {"type": ["json"], "files": [source]}},
+         "upload entry with a type or language that isn't text"),
+        ({"upload": {"type": "json", "files": [dict(source, lang={"en": 1})]}},
+         "upload entry with a type or language that isn't text"),
+        ({"download": {"files": [{"conditions": "equals: ${file}, a.json",
+                                  "output": "l/${lang}.json"}]}},
+         "output with conditions, without an upload section"),
+        ({"upload": {"type": "yaml", "files": [source]}}, "type amaGama doesn't read"),
+        ({"upload": {"type": "json", "files": [dict(source, pattern="../x/en.json")]}},
+         "pattern outside the repository"),
+        ({"upload": {"type": "json", "files": [{"pattern": "l/de.json", "lang": "de"}]},
+          "download": {"files": "l/${lang}.json"}}, "no English source file"),
+        ({"upload": {"type": "json", "files": [source]},
+          "download": {"files": [{"conditions": "contains: ${file}, en", "output": "l/${lang}.json"}]}},
+         "condition amaGama doesn't read"),
+        ({"upload": {"type": "json", "files": [source]},
+          "download": {"files": "l/${lang}/${other}.json"}},
+         "output without a language, or with a variable not set"),
+        ({"upload": {"type": "json", "files": [source]}}, "no download output"),
+        ({"upload": {"type": "json", "files": [source]}, "download": {"files": "l/${lang}.json"}},
+         "output matches nothing"),
+    ]
+    for config, reason in cases:
+        text = config if isinstance(config, str) else json.dumps(config)
+        assert generated(localazy, [path, "l/en.json"], {path: text})[1] == {
+            ("patterns", reason): 1}, reason
+    assert generated(localazy, [], {})[1] == {("repositories", "no localazy.json"): 1}
