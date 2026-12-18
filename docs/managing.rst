@@ -941,7 +941,9 @@ Crowdin's :file:`crowdin.yml`, ``l10n-toml`` Mozilla's :file:`l10n.toml`,
 ``lingui`` Lingui's configuration, ``inlang`` inlang's
 :file:`project.inlang/settings.json`, ``transifex`` Transifex's
 :file:`.tx/config`, ``weblate`` the wlc client's :file:`.weblate` and
-``localazy`` Localazy's :file:`localazy.json`. GitHub's code search
+``localazy`` Localazy's :file:`localazy.json` and ``phrase`` Phrase's
+:file:`.phrase.yml` (or :file:`.phrase.yaml`, :file:`.phraseapp.yml`,
+:file:`.phraseapp.yaml`). GitHub's code search
 finds the files; it needs a token, in ``GITHUB_TOKEN``:
 
 .. code-block:: console
@@ -1133,5 +1135,17 @@ language, less its ``excludes``; one without ``upload``, its outputs without
 ``conditions``, English's file their source.
 A monolingual file's English file is its template, and a block is named by
 its remote file, or by its directory when that file is named for English.
+For ``phrase``, ``pull.targets`` give the translations: a file with
+``<locale_name>`` or ``<locale_code>`` (``<tag>`` matching any), or one per
+language whose ``locale_id`` or ``locale_name`` names the code in its path.
+``push.sources`` give English: the file the translations' path gives for
+English; else, for a monolingual format, each English file of the format,
+a block each pairing its own keys with the translations (Phrase merges them
+into one file per language); else the translations' path in English. A
+configuration that only pushes its English files gives each with its
+English code as the language. A file's format is its
+``params.file_format``, else the configuration's ``file_format``, else its
+extension's; a WebExtension's or Android's path says more than Phrase's
+``json`` or ``xml``, and Android's English is the default ``values``.
 For every signal, a configuration in a test directory (:file:`tests/`, :file:`fixtures/` and the
 like) is left out.

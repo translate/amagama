@@ -43,6 +43,7 @@ TOP_LEVEL = {
     "transifex": {".tx"},
     "weblate": {".weblate"},
     "localazy": {"localazy.json"},
+    "phrase": {".phrase.yml", ".phrase.yaml", ".phraseapp.yml", ".phraseapp.yaml"},
 }
 # The pages of 100 GitLab lists projects by offset.
 MAX_PAGES = 500

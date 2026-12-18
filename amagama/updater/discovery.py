@@ -30,7 +30,8 @@ import urllib.request
 import spdx_license_list
 
 from amagama.licences import UNREAD, Inferred, infer_licence
-from amagama.updater import crowdin, inlang, l10ntoml, lingui, linguas, localazy, transifex, wlc
+from amagama.updater import (crowdin, inlang, l10ntoml, lingui, linguas, localazy, phrase,
+                              transifex, wlc)
 from amagama.updater.fetchers import (TIMEOUT, TRANSIENT_STATUSES, USER_AGENT, FetchError,
                                       rate_limit_wait, retrying, urlopen)
 from amagama.updater.generate import normal_url
@@ -66,6 +67,9 @@ SIGNALS = {
     "transifex": {"queries": ["filename:config path:.tx"], "blocks": transifex.blocks},
     "weblate": {"queries": ["filename:.weblate translation"], "blocks": wlc.blocks},
     "localazy": {"queries": ["filename:localazy.json"], "blocks": localazy.blocks},
+    "phrase": {"queries": ["filename:.phrase.yml", "filename:.phrase.yaml",
+                           "filename:.phraseapp.yml", "filename:.phraseapp.yaml"],
+               "blocks": phrase.blocks},
 }
 
 FIELDS = ("url stargazerCount pushedAt isArchived isFork licenseInfo { spdxId } description "
