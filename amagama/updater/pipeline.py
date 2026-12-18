@@ -31,7 +31,7 @@ from amagama.updater.formats import CHROMIUM, is_monolingual, keyed, open_pieces
 from amagama.updater.languages import described, described_retired
 from amagama.updater.pairing import paired_store, without_ids
 from amagama.updater.segment import segmented
-from amagama.updater.fetchers import FetchError
+from amagama.updater.fetchers import FetchError, HostClosed
 from amagama.updater.sources import FAILURES_TO_REPORT, limit_first_fetches, load_sources, select
 
 
@@ -422,6 +422,10 @@ def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=prin
     def checked(block):
         try:
             changed = block.changed(cache_dir)
+        except HostClosed as e:
+            # Not the source's failure (#4141).
+            out("Skipped %s: %s." % (block.name, e))
+            return False
         except FetchError as e:
             failed[block.name] = block.record_failure(cache_dir, e)
             return False
@@ -462,6 +466,9 @@ def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=prin
     for block in changed:
         try:
             state = block.fetch(cache_dir)
+        except HostClosed as e:
+            out("Skipped %s: %s." % (block.name, e))
+            continue
         except FetchError as e:
             failed[block.name] = block.record_failure(cache_dir, e)
             continue

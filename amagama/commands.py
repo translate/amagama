@@ -37,8 +37,8 @@ from amagama.licences import normalise_licence
 from amagama.source_options import MAX_WEIGHT
 from amagama.updater import (discovery, generate, gitlab, languages, retirements, status, transifex,
                              weblate)
-from amagama.updater.fetchers import (VCS_DIRECTORIES, FetchError, closing_rate_limited_hosts,
-                                      remembered_commits)
+from amagama.updater.fetchers import (VCS_DIRECTORIES, FetchError, HostClosed,
+                                      closing_rate_limited_hosts, remembered_commits)
 from amagama.updater.formats import open_pieces, open_store
 from amagama.updater.repositories import unread_repositories
 from amagama.updater.languages import described, described_retired
@@ -711,6 +711,10 @@ def fetch_sources(block_names, tags, check):
                             block.name, ", ".join(state['no_template'])))
                     if block.mirror_note(cache_dir):
                         print("%s: %s" % (block.name, block.mirror_note(cache_dir)))
+            except HostClosed as e:
+                # Not the source's failure: it keeps its last fetch, stays
+                # due, and its failure streak doesn't grow (#4141).
+                print("%s: skipped: %s" % (block.name, e))
             except FetchError as e:
                 failures = block.record_failure(cache_dir, e)
                 often = (" (%d runs in a row)" % failures["runs"]
