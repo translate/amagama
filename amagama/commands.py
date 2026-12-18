@@ -1251,25 +1251,38 @@ def regenerate(ctx, path, report):
               "repositories.")
 @click.option('--from-file', type=click.File(encoding="utf-8"),
               help="File of repository URLs, one per line.")
+@click.option('--min-stars', type=click.IntRange(min=0),
+              help="Keep only repositories with at least this many stars, not archived or forks; "
+              "without it, every repository. GitHub's stats need GITHUB_TOKEN.")
+@click.option('--pushed-since', type=click.DateTime(formats=["%Y-%m-%d"]),
+              help="With --min-stars: and pushed on or since this date.")
+@click.option('--keep-host', 'keep_hosts', multiple=True,
+              help="With --min-stars: a host whose repositories are all kept; repeatable.")
 @click.option('--min-units', type=click.IntRange(min=0), default=0,
               help="Leave out a new or changed block with fewer translated units, not fuzzy, "
               "estimated from the files its check reads; 0: none.")
 @generator_options(("discovered",))
 @with_appcontext
 @with_shared_repositories
-def transifex_sources(repositories, no_verify, from_file, min_units, prefix, output, min_age_days,
-                      weight, tags, report):
+def transifex_sources(repositories, no_verify, from_file, min_stars, pushed_since, keep_hosts,
+                      min_units, prefix, output, min_age_days, weight, tags, report):
     """Write sources-file blocks for repositories translated on Transifex, for review.
 
     Each repository's default branch is cloned without its files, and every
     .tx/config in it read. Repositories that blocks in the sources file
     already import are left out, but for blocks with the same prefix, which
-    this regenerates.
+    this regenerates. With --min-stars, the repositories are cut first, as
+    weblate_sources cuts them (#4118).
     """
+    if min_stars is None and (pushed_since or keep_hosts):
+        raise click.UsageError("--pushed-since and --keep-host go with --min-stars.")
     command = (["transifex_sources", "--prefix", prefix] + list(repositories)
                + (["--from-file", from_file.name] if from_file else [])
                + (["--no-verify"] if no_verify else [])
-               + (["--min-units", str(min_units)] if min_units else []))
+               + (["--min-units", str(min_units)] if min_units else [])
+               + (["--min-stars", str(min_stars)] if min_stars is not None else [])
+               + (["--pushed-since", pushed_since.date().isoformat()] if pushed_since else [])
+               + [argument for host in keep_hosts for argument in ("--keep-host", host)])
     repositories = list(repositories)
     if from_file:
         repositories += [line.strip() for line in from_file
@@ -1281,13 +1294,31 @@ def transifex_sources(repositories, no_verify, from_file, min_units, prefix, out
     def log(message):
         click.echo(message, err=True)
     gitlab_repository = gitlab_licensed(log)
+    imported = {generate.normal_url(url) for url in covered}
+    stats, cut = {}, {}
     try:
+        if min_stars is not None:
+            # Before any clone; those other blocks import stay, to be
+            # counted as such.
+            kept_hosts = {host.lower() for host in keep_hosts}
+            candidates = [url for url in repositories
+                          if generate.normal_url(url) not in imported]
+            stats = discovery.repository_stats(
+                [url for url in candidates
+                 if (urllib.parse.urlsplit(url).hostname or "").lower() not in kept_hosts],
+                os.environ.get("GITHUB_TOKEN"), gitlab_repository, log=log)
+            kept, cut = discovery.cut_blocks([{"url": url} for url in candidates], stats,
+                                             min_stars,
+                                             pushed_since.date() if pushed_since else None,
+                                             keep_hosts)
+            kept = {block["url"] for block in kept}
+            repositories = [url for url in repositories
+                            if url in kept or generate.normal_url(url) in imported]
         # Each repository's licence, as discover_sources reads it (#4110):
         # not those other blocks import, which aren't written.
-        imported = {generate.normal_url(url) for url in covered}
         licences = discovery.forge_licences(
             [url for url in repositories if generate.normal_url(url) not in imported],
-            os.environ.get("GITHUB_TOKEN"), gitlab_repository, log=log)
+            os.environ.get("GITHUB_TOKEN"), gitlab_repository, stats, log=log)
     except FetchError as e:
         raise fetch_failed(e)
     finally:
@@ -1295,6 +1326,8 @@ def transifex_sources(repositories, no_verify, from_file, min_units, prefix, out
     with unread_repositories() as failed:
         found, skipped = transifex.blocks(repositories, prefix, covered, names,
                                           licences=licences)
+    for key, count in cut.items():
+        skipped[key] = skipped.get(key, 0) + count
     found += failed_repositories(prefix, found, failed)
     if no_verify:
         found = generate.add_mirrors(found)

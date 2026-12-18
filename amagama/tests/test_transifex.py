@@ -391,6 +391,63 @@ def test_command_min_units(amagama_config, repository, tmp_path):
     assert generator_of(str(output))[-6:-4] == ["--min-units", "3"]
 
 
+def test_command_min_stars(amagama_config, repository, tmp_path, monkeypatch):
+    """--min-stars cuts the repositories before any is read, as
+    weblate_sources does; one another block imports isn't asked about, and
+    the stats read give the licences (#4118)."""
+    sources = tmp_path / "sources.toml"
+    sources.write_text(block("tool", "git", url="https://github.com/o/tool", files=["po/{lang}.po"]))
+    amagama_config(UPDATER_SOURCES=str(sources))
+    asked, read, given = [], [], []
+
+    def stats(urls, *args, **kwargs):
+        asked.append(sorted(urls))
+        return {"https://github.com/o/big": {
+                    "url": "https://github.com/o/big", "stargazerCount": 500,
+                    "pushedAt": "2026-11-01T00:00:00Z", "isArchived": False, "isFork": False},
+                "https://github.com/o/small": {
+                    "url": "https://github.com/o/small", "stargazerCount": 5,
+                    "pushedAt": "2026-11-01T00:00:00Z", "isArchived": False, "isFork": False},
+                # Enough stars, but not pushed since --pushed-since.
+                "https://github.com/o/stale": {
+                    "url": "https://github.com/o/stale", "stargazerCount": 500,
+                    "pushedAt": "2025-06-01T00:00:00Z", "isArchived": False, "isFork": False}}
+    monkeypatch.setattr(discovery, "repository_stats", stats)
+    monkeypatch.setattr(discovery, "forge_licences", lambda urls, *args, **kwargs: given.append(
+        (sorted(urls), sorted(args[2] or {}))) or {})
+    real = transifex.repository
+    monkeypatch.setattr(transifex, "repository", lambda url: read.append(url) or real(repository))
+    output = tmp_path / "transifex.toml"
+    result = CliRunner().invoke(manage, (
+        "transifex_sources", "https://github.com/o/big", "https://github.com/o/small",
+        "https://github.com/o/stale", "https://github.com/o/tool", "https://git.example/kept", "https://git.example2/cut",
+        "--prefix", "tx", "--output", str(output), "--no-verify",
+        "--min-stars", "100", "--pushed-since", "2026-01-01", "--keep-host", "git.example"))
+    assert result.exit_code == 0, result.output
+    assert asked == [["https://git.example2/cut", "https://github.com/o/big",
+                      "https://github.com/o/small", "https://github.com/o/stale"]]
+    assert "Skipped 1 repositories: fewer than 100 stars." in result.output
+    assert "Skipped 1 repositories: not pushed since 2026-01-01." in result.output
+    assert "Skipped 1 repositories: on git.example2, not a kept host." in result.output
+    assert "Skipped 1 repositories: imported by another block." in result.output
+    # Only those kept are read, and their licences come from the stats.
+    assert read == ["https://github.com/o/big", "https://git.example/kept"]
+    assert given == [(["https://git.example/kept", "https://github.com/o/big"],
+                      ["https://github.com/o/big", "https://github.com/o/small",
+                       "https://github.com/o/stale"])]
+    arguments = generator_of(str(output))
+    start = arguments.index("--min-stars")
+    assert arguments[start:start + 6] == [
+        "--min-stars", "100", "--pushed-since", "2026-01-01", "--keep-host", "git.example"]
+
+
+def test_command_cut_options_need_min_stars(amagama_config, repository, tmp_path):
+    result = CliRunner().invoke(manage, ("transifex_sources", repository, "--prefix", "tx",
+                                         "--keep-host", "git.example"))
+    assert result.exit_code != 0
+    assert "--pushed-since and --keep-host go with --min-stars." in result.output
+
+
 def test_command_report(amagama_config, repository, tmp_path):
     sources = tmp_path / "sources.toml"
     sources.write_text('include = ["transifex.toml"]\n')

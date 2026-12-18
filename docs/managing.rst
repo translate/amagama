@@ -915,7 +915,10 @@ block already imports, or without a :file:`.tx/config` (vendored copies,
 under :file:`vendor/`, :file:`node_modules/` and the like, don't count); resources whose
 source isn't English, of a type amaGama doesn't read, or whose files aren't
 in the repository. ``--prefix``, ``--output``, ``--min-age-days``,
-``--weight`` and ``--tag`` are as for :ref:`weblate_sources <managing#weblate-sources>`.
+``--weight`` and ``--tag`` are as for :ref:`weblate_sources <managing#weblate-sources>`,
+and so are ``--min-stars``, ``--pushed-since`` and ``--keep-host``: the
+repositories are cut by their stats before any is cloned, and the stats read
+give the licences too.
 Transifex doesn't give a licence: each block gets its repository's, as a
 Weblate component that states none does (:ref:`weblate_sources
 <managing#weblate-sources>`); check the blocks without one before including
