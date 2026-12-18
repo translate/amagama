@@ -782,7 +782,7 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 5110
+        assert len(blocks) == 5117
         ubuntu = {block.name: block for block in blocks if block.name.startswith("ubuntu-")}
         lucid, noble = ubuntu["ubuntu-10.04"], ubuntu["ubuntu-24.04"]
         # GNOME 2.14's and 2.22's too, set up as 10.04 is (#4064).
