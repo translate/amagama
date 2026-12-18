@@ -638,6 +638,13 @@ minute and then two minutes later, or after the seconds a ``Retry-After`` gives,
 up to 15 minutes. A host still failing after that has its other requests in the
 run tried once.
 
+``fetch_sources`` says one line per block, when it ends. A step that runs
+for long says how far it has got, at most every five minutes, as each item
+starts: a release's languages or language packs fetched one by one
+(``tarballs``, Damned Lies, ``http``, ``ubuntu-langpacks``) and a big
+block's files compressed. A history says how many file versions it has
+downloaded every 100,000, and how many files it has merged every 5,000.
+
 A block that fails to fetch (its server down, its repository moved) doesn't
 stop the update: it is rebuilt from its last fetch, or left out if it has
 none, and listed at the end with the error. Once it has failed 4 runs in a
