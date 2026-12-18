@@ -640,8 +640,11 @@ run tried once. In a fetch (``fetch_sources``, or ``update``'s own), a host
 whose rate limit asks for longer than a minute (a 429's, or a 403's,
 ``Retry-After``, or ``X-RateLimit-Reset``) isn't waited for: its requests fail
 at once, without being sent, until that time has passed (a day at most), so
-the run goes on with other hosts, and its blocks keep their last fetch and are
-tried again next run. The commands that write sources files still wait a
+the run goes on with other hosts. Its blocks are skipped, not failed
+(``gnome-48: skipped: l10n.gnome.org asked us to wait (HTTP 429) until
+2026-12-18 17:41 UTC; not requested``): they keep their last fetch, are tried again next run,
+and don't add to the runs in a row a failing block is reported after, nor fail
+the run. The commands that write sources files still wait a
 limit out, as they must finish.
 
 ``fetch_sources`` says one line per block, when it ends. A step that runs

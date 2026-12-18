@@ -15,6 +15,7 @@ target languages, and computes a fingerprint cheaply enough to check weekly.
 import bz2
 import contextlib
 import contextvars
+import datetime
 import fnmatch
 import functools
 import gzip
@@ -107,6 +108,23 @@ class FetchError(Exception):
         self.transient = status in TRANSIENT_STATUSES if transient is None else transient
 
 
+class HostClosed(FetchError):
+    """A block's request not sent, or refused, as its host asked the fetch
+    run to wait (closing_rate_limited_hosts()): the block is skipped, not
+    failed (#4141)."""
+
+    def __init__(self, host, until, status=None, sent=False):
+        # Dated: a host can stay closed for a day (LONGEST_CLOSE).
+        when = datetime.datetime.fromtimestamp(until, datetime.timezone.utc).strftime(
+            "%Y-%m-%d %H:%M UTC")
+        asked = "HTTP %d" % status if status else "rate limited"
+        super(HostClosed, self).__init__(
+            "%s asked us to wait (%s) until %s%s" % (host, asked, when,
+                                                    "" if sent else "; not requested"),
+            status, transient=True)
+        self.host, self.until = host, until
+
+
 def rate_limit_wait(headers, default, longest=MAX_WAIT):
     """Seconds until a rate limit resets, from the response's headers, at
     most longest (None: as long as they say)."""
@@ -127,12 +145,11 @@ def retrying(host, attempt):
     for a wait longer than RETRY_WAIT isn't waited for: it is closed, and
     its requests fail at once until the wait is over, so the run goes on
     with other hosts and its blocks stay due (#4129)."""
-    until = _closed_hosts.get(host) if _CLOSING.get() else None
-    if until is not None:
-        left = until - time.monotonic()
-        if left > 0:
-            raise FetchError("%s: rate limited, not asked again for %d more seconds"
-                             % (host, left), transient=True)
+    closed = _closed_hosts.get(host) if _CLOSING.get() else None
+    if closed is not None:
+        until, wall, status = closed
+        if until - time.monotonic() > 0:
+            raise HostClosed(host, wall, status)
         del _closed_hosts[host]
     for n in range(RETRIES + 1):
         try:
@@ -142,8 +159,9 @@ def retrying(host, attempt):
                 raise
             asked = rate_limit_wait(e.headers, None, None) if e.status in (429, 403) else None
             if host and asked is not None and asked > RETRY_WAIT and _CLOSING.get():
-                _closed_hosts[host] = time.monotonic() + min(asked, LONGEST_CLOSE)
-                raise
+                wait = min(asked, LONGEST_CLOSE)
+                _closed_hosts[host] = (time.monotonic() + wait, time.time() + wait, e.status)
+                raise HostClosed(host, time.time() + wait, e.status, sent=True) from e
             if n == RETRIES or host in _failing_hosts:
                 if host:
                     _failing_hosts.add(host)

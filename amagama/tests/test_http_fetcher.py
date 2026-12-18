@@ -140,17 +140,18 @@ def test_rate_limited_host_closed(monkeypatch, pauses, closing):
     monkeypatch.setattr(fetchers.time, "monotonic", lambda: now[0])
     urlopen, requests = failing([limited(3600)])
     monkeypatch.setattr(fetchers, "urlopen", urlopen)
-    with pytest.raises(FetchError, match="429"):
+    with pytest.raises(fetchers.HostClosed, match=r"asked us to wait \(HTTP 429\) until "
+                       r"\d{4}-\d\d-\d\d \d\d:\d\d UTC\Z"):
         fetchers.http_text("https://example.org/a")
     assert pauses == [] and len(requests) == 1
-    # Not asked again: failed at once, unsent, as transient.
-    with pytest.raises(FetchError, match="rate limited") as error:
+    # Not asked again: skipped at once, unsent, as transient.
+    with pytest.raises(fetchers.HostClosed, match="not requested") as error:
         fetchers.http_text("https://example.org/b")
     assert error.value.transient and len(requests) == 1
     assert fetchers.http_text("https://other.example/c") == "ok"
     # The whole hour, not MAX_WAIT.
     now[0] += fetchers.MAX_WAIT + 1
-    with pytest.raises(FetchError, match="rate limited"):
+    with pytest.raises(fetchers.HostClosed, match="not requested"):
         fetchers.http_text("https://example.org/d")
     now[0] += 3600
     assert fetchers.http_text("https://example.org/e") == "ok"
@@ -164,7 +165,7 @@ def test_rate_limited_forbidden_closed(monkeypatch, pauses, error, closing):
     monkeypatch.setattr(fetchers, "urlopen", urlopen)
     with pytest.raises(FetchError):
         fetchers.http_text("https://example.org/a")
-    with pytest.raises(FetchError, match="rate limited"):
+    with pytest.raises(FetchError, match="not requested"):
         fetchers.http_text("https://example.org/b")
     assert len(requests) == 1 and pauses == []
 
@@ -515,7 +516,7 @@ def test_fetch_run_closes_rate_limited_hosts(monkeypatch, amagama_config, tmp_pa
 
 def test_closed_host_open_outside_a_fetch_run(monkeypatch, pauses):
     """A host closed by a fetch run isn't closed to a generator after it."""
-    monkeypatch.setattr(fetchers, "_closed_hosts", {"example.org": float("inf")})
+    monkeypatch.setattr(fetchers, "_closed_hosts", {"example.org": (float("inf"), 0, 429)})
     urlopen, requests = failing([])
     monkeypatch.setattr(fetchers, "urlopen", urlopen)
     assert fetchers.http_text("https://example.org/a") == "ok"
@@ -526,7 +527,8 @@ def test_huge_retry_after_closed_for_a_day(monkeypatch, pauses, closing):
     monkeypatch.setattr(fetchers, "urlopen", urlopen)
     with pytest.raises(FetchError, match="429"):
         fetchers.http_text("https://example.org/a")
-    assert fetchers._closed_hosts["example.org"] <= fetchers.time.monotonic() + fetchers.LONGEST_CLOSE
+    assert fetchers._closed_hosts["example.org"][0] <= \
+        fetchers.time.monotonic() + fetchers.LONGEST_CLOSE
 
 
 def test_forbidden_with_reset_is_a_rate_limit(monkeypatch, pauses, closing):
@@ -541,7 +543,7 @@ def test_forbidden_with_reset_is_a_rate_limit(monkeypatch, pauses, closing):
     with pytest.raises(FetchError) as raised:
         fetchers.http_text("https://example.org/a")
     assert raised.value.transient
-    with pytest.raises(FetchError, match="rate limited"):
+    with pytest.raises(FetchError, match="not requested"):
         fetchers.http_text("https://example.org/b")
     assert len(requests) == 1
 
@@ -560,3 +562,28 @@ def test_update_closes_rate_limited_hosts(monkeypatch, amagama_config, tmp_path)
     result = CliRunner().invoke(manage, ("update", "-s", "en"))
     assert result.exit_code == 0, result.output
     assert seen == [True]
+
+
+def test_fetch_run_skips_closed_host(monkeypatch, amagama_config, tmp_path):
+    """A block whose host is closed is skipped, not failed: no failure
+    recorded, the run doesn't fail (#4141)."""
+    from click.testing import CliRunner
+
+    from amagama.cli import manage
+    from amagama.tests.test_updater import block
+    from amagama.updater import sources
+
+    def fetch(self, cache_dir):
+        raise fetchers.HostClosed("l10n.gnome.org", 0, 429)
+    monkeypatch.setattr(sources.Block, "fetch", fetch)
+    path = tmp_path / "sources.toml"
+    path.write_text(block("a", "translationproject"))
+    cache = tmp_path / "cache"
+    amagama_config(UPDATER_SOURCES=str(path), UPDATER_CACHE_DIR=str(cache),
+                   STATS_FILE=str(tmp_path / "stats.json"))
+    result = CliRunner().invoke(manage, ("fetch_sources",))
+    assert result.exit_code == 0, result.output
+    assert ("a: skipped: l10n.gnome.org asked us to wait (HTTP 429) until 1970-01-01 00:00 UTC; "
+            "not requested") in result.output
+    [a] = sources.load_sources(str(path))
+    assert a.failures(str(cache)) is None
