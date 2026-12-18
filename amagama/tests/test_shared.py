@@ -60,15 +60,18 @@ def test_unused_repositories(tmp_path):
     path.write_text(block("a", "git", url="https://git.example/org/a", files=["po/{lang}.po"])
                     + block("b", "git", url="https://git.example/org/b", files=["po/{lang}.po"],
                             disabled="kept for later")
-                    + block("c", "translationproject"))
+                    + block("c", "translationproject")
+                    + block("h", "git", url="https://git.example/org/h", files=["po/{lang}.po"],
+                            history="every-commit"))
     store = tmp_path / "cache/.repos/git.example/org"
-    for name in ("a.git", "b.git", "gone.git"):
+    # A block's history is used while it has history on (#4122).
+    for name in ("a.git", "b.git", "gone.git", "h.git", "h.history.git", "a.history.git"):
         (store / name).mkdir(parents=True)
         (store / name / "HEAD").write_text("ref: refs/heads/main\n")
     (store / "gone.git/refs").mkdir()
     (store / "gone.git/refs/HEAD").write_text("not a repository")
     assert unused_repositories(load_sources(str(path), disabled=True), str(tmp_path / "cache")) \
-        == [str(store / "gone.git")]
+        == [str(store / "a.history.git"), str(store / "gone.git")]
 
 
 def test_fetch_sources_prunes(run, git_repo):  # noqa: F811 - fixture
