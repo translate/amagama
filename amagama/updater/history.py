@@ -38,6 +38,15 @@ HISTORIES = (EVERY_COMMIT,)
 
 # Blob ids asked for in one fetch: command-line arguments.
 BATCH = 1000
+# The history repository's own settings (#4132).
+SETTINGS = (("gc.auto", "0"), ("maintenance.auto", "false"),
+            ("core.packedGitLimit", "128m"), ("core.packedGitWindowSize", "4m"),
+            ("core.deltaBaseCacheLimit", "32m"))
+
+# How often a long history step says how far it has got: every so many
+# batches downloaded, and files merged.
+PROGRESS_BATCHES = 100
+PROGRESS_FILES = 5000
 
 
 def repository_path(git, store=None):
@@ -75,6 +84,12 @@ def history_repository(git):
             git._git("-C", path, "config", "remote.origin.partialclonefilter", "blob:none",
                      clone=path)
         git._git("-C", path, "remote", "set-url", "origin", url, clone=path)
+        # Within the fetch's memory (#4132): no gc or maintenance started
+        # by a fetch, which repacks a million objects in the background
+        # (the multi-pack index is what reading needs), and the packs read
+        # through small windows.
+        for key, value in SETTINGS:
+            git._git("-C", path, "config", key, value, clone=path)
         local = "refs/fetched/" + ref
         git._git("-C", path, "fetch", "--quiet", "--no-tags", "--filter=blob:none", "origin",
                  "+%s:%s" % (ref, local), clone=path)
@@ -108,9 +123,10 @@ def _records(repository, *args):
 
 
 def file_versions(repository, commit, wanted):
-    """{path: [blob id, ...]}, oldest first, of each file wanted(path) that
-    a commit of commit's history added or changed, a merge's resolution
-    included (-m). Ids are 20 bytes."""
+    """{path: blob ids}, oldest first, of each file wanted(path) that a
+    commit of commit's history added or changed, a merge's resolution
+    included (-m): one byte string of 20-byte ids each, as a million ids
+    as objects of their own take hundreds of MB (#4132)."""
     versions = {}
     records = _records(repository, "log", "--reverse", "--no-renames", "--raw", "--no-abbrev",
                        "-m", "-z", "--format=", commit)
@@ -124,21 +140,46 @@ def file_versions(repository, commit, wanted):
         if len(fields) < 5 or fields[4][:1] not in (b"A", b"M") or not wanted(path):
             continue
         blob = bytes.fromhex(fields[3].decode("ascii"))
-        found = versions.setdefault(path, [])
-        if not found or found[-1] != blob:
-            found.append(blob)
-    return versions
+        found = versions.setdefault(path, bytearray())
+        if found[-20:] != blob:
+            found += blob
+    return {path: bytes(found) for path, found in versions.items()}
 
 
-def present_blobs(repository):
-    """The ids of the blobs repository has, as 20 bytes."""
-    present = set()
-    for line in run_lines(repository, "cat-file", "--batch-all-objects",
-                          "--batch-check=%(objecttype) %(objectname)"):
-        kind, _, name = line.partition(" ")
-        if kind == "blob":
-            present.add(bytes.fromhex(name))
-    return present
+def ids(found):
+    """The 20-byte ids in a byte string of them."""
+    return [found[start:start + 20] for start in range(0, len(found), 20)]
+
+
+def missing_blobs(repository, versions):
+    """The ids among versions' that repository lacks, packed into one byte
+    string in id order. Neither is held as objects (#4132): the wanted ids
+    are sorted by sort(1), as hex, and walked beside git's own listing of
+    what it has, which is in id order."""
+    missing = bytearray()
+    with tempfile.TemporaryFile() as wanted:
+        for found in versions.values():
+            wanted.write(b"".join(found[start:start + 20].hex().encode("ascii") + b"\n"
+                                  for start in range(0, len(found), 20)))
+        wanted.seek(0)
+        sorter = subprocess.Popen(("sort", "-u", "-S", "32M"), stdin=wanted, stdout=subprocess.PIPE,
+                                  env=dict(tool_env(), LC_ALL="C"), cwd=tempfile.gettempdir())
+        have = run_lines(repository, "cat-file", "--batch-all-objects",
+                         "--batch-check=%(objectname)")
+        current = next(have, None)
+        for line in sorter.stdout:
+            want = line.strip().decode("ascii")
+            while current is not None and current < want:
+                current = next(have, None)
+            if current != want:
+                missing += bytes.fromhex(want)
+        sorter.stdout.close()
+        if sorter.wait() != 0:
+            raise FetchError("sort of the file versions failed")
+        # The rest of git's listing, so it ends as it should.
+        for _ in have:
+            pass
+    return bytes(missing)
 
 
 def run_lines(repository, *args):
@@ -156,13 +197,35 @@ def run_lines(repository, *args):
 
 
 def fetch_blobs(git, repository, blobs):
-    """Download blobs (20-byte ids) repository lacks, BATCH at a time."""
-    blobs = sorted(blobs)
-    for start in range(0, len(blobs), BATCH):
+    """Download blobs repository lacks (20-byte ids packed into one byte
+    string), BATCH at a time, saying how far it has got. Each batch comes
+    as a pack of its own: index_packs() before reading them."""
+    count = len(blobs) // 20
+    for start in range(0, count, BATCH):
+        batch = ids(blobs[start * 20:(start + BATCH) * 20])
         git._git("-C", repository, "-c", "fetch.negotiationAlgorithm=noop", "fetch", "--quiet",
                  "--no-tags", "--no-write-fetch-head", "--recurse-submodules=no",
-                 "--filter=blob:none", "origin",
-                 *(blob.hex() for blob in blobs[start:start + BATCH]), clone=repository)
+                 "--filter=blob:none", "origin", *(blob.hex() for blob in batch),
+                 clone=repository)
+        done = min(start + BATCH, count)
+        if done % (BATCH * PROGRESS_BATCHES) == 0 and done < count:
+            progress("%s: downloaded %d of %d file versions" % (git.settings["url"], done, count))
+
+
+def index_packs(git, repository):
+    """Write repository's multi-pack index, so a read looks an object up
+    once, not in each of the hundreds of packs batches and refetches leave
+    (#4132); not for a repository whose objects are all loose, which git
+    refuses."""
+    pack = os.path.join(repository, "objects", "pack")
+    if os.path.isdir(pack) and any(name.endswith(".pack") for name in os.listdir(pack)):
+        git._git("-C", repository, "multi-pack-index", "write", clone=repository)
+
+
+def progress(message):
+    """Say how far a long history step has got, as fetch_sources reports
+    its blocks: in the journal."""
+    print(message, flush=True)
 
 
 class BlobReader(object):
@@ -260,18 +323,22 @@ def harvest(git, dest, wanted):
     """Write into dest, at its path, each file wanted(path) of git's ref's
     history merged from all its versions (merged()); one with no
     translation isn't written. Gives the paths written."""
+    url = git.settings["url"]
     with history_repository(git) as (repository, commit):
         versions = file_versions(repository, commit, wanted)
-        missing = {blob for found in versions.values() for blob in found} - \
-            present_blobs(repository)
+        missing = missing_blobs(repository, versions)
         if missing:
-            logging.info("%s: downloading %d file versions", git.settings["url"], len(missing))
+            progress("%s: downloading %d file versions" % (url, len(missing) // 20))
             fetch_blobs(git, repository, missing)
+            del missing
+        index_packs(git, repository)
         reader = BlobReader(repository)
         written = []
         try:
-            for path in sorted(versions):
-                data = merged(reader.read(blob) for blob in versions[path])
+            for number, path in enumerate(sorted(versions), 1):
+                data = merged(reader.read(blob) for blob in ids(versions[path]))
+                if number % PROGRESS_FILES == 0:
+                    progress("%s: merged %d of %d files" % (url, number, len(versions)))
                 if data is None:
                     continue
                 target = _target(dest, path)

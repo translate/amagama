@@ -161,6 +161,55 @@ def test_harvest_after_stopped_setup(history_repo, tmp_path):
         "af/a.po", "af/old.po"]
 
 
+def test_missing_blobs(history_repo, tmp_path):
+    """The ids a repository lacks, found beside git's sorted listing of what
+    it has, without a set of every blob (#4132)."""
+    repo, commit = history_repo
+    git = Git({"url": repo.as_uri()})
+    git.store = str(tmp_path / "store")
+    with history.history_repository(git) as (repository, head):
+        versions = history.file_versions(repository, head, lambda path: path.startswith("af/"))
+        assert all(isinstance(found, bytes) and len(found) % 20 == 0
+                   for found in versions.values())
+        wanted = sorted({blob for found in versions.values() for blob in history.ids(found)})
+        # Packed, in id order.
+        assert history.missing_blobs(repository, versions) == b"".join(wanted)
+        history.fetch_blobs(git, repository, b"".join(wanted[:2]))
+        assert history.missing_blobs(repository, versions) == b"".join(wanted[2:])
+
+
+def test_index_packs_loose(tmp_path):
+    """A repository whose objects are all loose gets no multi-pack index,
+    which git refuses to write."""
+    repo = tmp_path / "loose.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(repo)], check=True)
+    history.index_packs(Git({"url": "https://git.example/r"}), str(repo))
+    assert not os.path.exists(repo / "objects/pack/multi-pack-index")
+
+
+def test_harvest_progress(history_repo, tmp_path, monkeypatch, capsys):
+    """A long history step says how far it has got, and indexes its packs."""
+    repo, commit = history_repo
+    monkeypatch.setattr(history, "BATCH", 2)
+    monkeypatch.setattr(history, "PROGRESS_BATCHES", 1)
+    monkeypatch.setattr(history, "PROGRESS_FILES", 1)
+    git = Git({"url": repo.as_uri()})
+    git.store = str(tmp_path / "store")
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    history.harvest(git, str(dest), lambda path: path.startswith("af/"))
+    out = capsys.readouterr().out
+    assert "%s: downloading 5 file versions" % repo.as_uri() in out
+    assert "downloaded 2 of 5 file versions" in out and "downloaded 4 of 5" in out
+    assert "merged 1 of 3 files" in out
+    pack = os.path.join(history.repository_path(git), "objects", "pack")
+    assert "multi-pack-index" in os.listdir(pack)
+    # No gc or maintenance a fetch would start (#4132).
+    config = subprocess.run(["git", "--git-dir", history.repository_path(git), "config", "--list",
+                             "--local"], capture_output=True, text=True, check=True).stdout
+    assert "gc.auto=0" in config and "maintenance.auto=false" in config
+
+
 def test_harvest_shared(history_repo, tmp_path, monkeypatch):
     """With a store, the history repository is kept and a refetch downloads
     only the new versions."""
@@ -170,7 +219,7 @@ def test_harvest_shared(history_repo, tmp_path, monkeypatch):
     asked = []
     fetch_blobs = history.fetch_blobs
     monkeypatch.setattr(history, "fetch_blobs", lambda git, repository, blobs: asked.append(
-        len(blobs)) or fetch_blobs(git, repository, blobs))
+        len(blobs) // 20) or fetch_blobs(git, repository, blobs))
     dest = tmp_path / "one"
     dest.mkdir()
     history.harvest(git, str(dest), lambda path: path.startswith("af/"))
