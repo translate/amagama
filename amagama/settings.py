@@ -41,7 +41,7 @@ DB_MAX_CONNECTIONS = 20
 
 # Updater config
 #
-# The sources file (None: the one in amagama/updater) and where fetched
+# The sources file (None: the one in amagama/upstreams) and where fetched
 # translations are kept.
 UPDATER_SOURCES = None
 UPDATER_CACHE_DIR = "~/.cache/amagama-updater"

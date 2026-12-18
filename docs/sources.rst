@@ -4,7 +4,7 @@ Translation sources
 *******************
 
 The translations amaGama imports are listed in a sources file,
-:file:`amagama/updater/sources.toml` unless :setting:`UPDATER_SOURCES` names
+:file:`amagama/upstreams/sources.toml` unless :setting:`UPDATER_SOURCES` names
 another. Each ``[[block]]`` is a set of files fetched and imported together,
 such as one GNOME release:
 

@@ -18,7 +18,7 @@ repos:
       - id: check-merge-conflict
       - id: check-added-large-files
         # Generated sources files: reviewed text, not binaries.
-        exclude: ^amagama/updater/(weblate|linguas)-.*\.toml$
+        exclude: ^amagama/upstreams/(weblate|linguas)-.*\.toml$
       - id: check-ast
       - id: debug-statements
 
@@ -41,7 +41,7 @@ repos:
       - id: codespell
         # Generated sources files, and the titles template from them: project
         # and file names, not prose.
-        exclude: ^amagama/(updater/(weblate-.*|.*-git(hub|lab))\.toml|po/sources/sources\.pot)$
+        exclude: ^amagama/(upstreams/(weblate-.*|.*-git(hub|lab))\.toml|po/sources/sources\.pot)$
 
   - repo: https://github.com/jorisroovers/gitlint
     rev: v0.19.1

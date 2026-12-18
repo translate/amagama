@@ -607,7 +607,7 @@ class TestSourcesFile(object):
         block it replaces: replacements.toml has no defaults for them, and a
         merge that drops them loses no error (#3981)."""
         import tomllib
-        path = os.path.join(os.path.dirname(sources.__file__), "replacements.toml")
+        path = os.path.join(os.path.dirname(sources.DEFAULT_SOURCES), "replacements.toml")
         with open(path, "rb") as f:
             blocks = tomllib.load(f)["block"]
         assert blocks

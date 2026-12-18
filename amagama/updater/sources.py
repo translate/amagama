@@ -30,7 +30,9 @@ from amagama.updater.formats import (CHROMIUM, check_csv_options, check_format,
                                      check_xliff_states, is_monolingual)
 from amagama.updater.languages import is_android_locale, map_language, retirement
 
-DEFAULT_SOURCES = os.path.join(os.path.dirname(__file__), "sources.toml")
+# The sources files are kept apart from the code (#4128).
+DEFAULT_SOURCES = os.path.join(os.path.dirname(os.path.dirname(__file__)), "upstreams",
+                               "sources.toml")
 STATE_FILE = "fetched.json"
 # Beside a block's directory: its failed runs in a row.
 FAILED_SUFFIX = ".failed"
