@@ -2163,6 +2163,7 @@ licence = "AGPL-3.0-only"
 [[block]]
 name = "crowdin-Kreate-plurals"
 title = "Kreate"
+disabled = "files moved upstream: kreate3 split its resources into android/, composeApp/ and tv/ (#4144)"
 url = "https://github.com/knighthat/Kreate"
 files = ["app/src/crowdin/res/values-{lang}/plurals.xml"]
 sparse = ["app/src/crowdin/res/values-*/plurals.xml", "app/src/main/res/values/plurals.xml"]
@@ -2173,6 +2174,7 @@ licence = "GPL-3.0-only"
 [[block]]
 name = "crowdin-Kreate-strings"
 title = "Kreate"
+disabled = "files moved upstream: kreate3 split its resources into android/, composeApp/ and tv/ (#4144)"
 url = "https://github.com/knighthat/Kreate"
 files = ["app/src/crowdin/res/values-{lang}/*.strings.xml"]
 sparse = ["app/src/crowdin/res/values-*/*.strings.xml", "app/src/main/res/values/*.strings.xml"]
@@ -2182,7 +2184,7 @@ licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-Kreate-strings-2"
-disabled = "composeApp is no longer in the repository: its strings moved to app/src/main/res, which crowdin-Kreate-strings imports"
+disabled = "files moved upstream: kreate3 split its resources into android/, composeApp/ and tv/, as for crowdin-Kreate-strings (#4144)"
 title = "Kreate"
 url = "https://github.com/knighthat/Kreate"
 files = ["app/src/patreon/res/values-{lang}/*.strings.xml"]

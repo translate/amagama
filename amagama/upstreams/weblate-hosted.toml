@@ -12918,6 +12918,7 @@ licence = "GPL-3.0-or-later"
 [[block]]
 name = "hosted-neos-9.3-neosnodetypescolumnlayouts-nodetypesthreecolumn-93"
 title = "Neos"
+disabled = "imports nothing: its ThreeColumn.xlf has no text to translate (#4144)"
 url = "https://github.com/neos/neos-development-collection.git"
 version = "9.3"
 ref = "9.3"

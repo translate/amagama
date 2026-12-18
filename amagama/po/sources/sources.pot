@@ -6336,10 +6336,6 @@ msgid "Kodama"
 msgstr ""
 
 #. The name of a project amaGama has translations from. Translate or transliterate it only where that's usual.
-msgid "Kreate"
-msgstr ""
-
-#. The name of a project amaGama has translations from. Translate or transliterate it only where that's usual.
 msgid "Kvaesitso"
 msgstr ""
 
