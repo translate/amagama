@@ -791,6 +791,9 @@ cuts it the same way::
           --min-stars 100 --pushed-since 2025-01-01 --keep-host salsa.debian.org \
           --output amagama/updater/weblate-hosted.toml
 
+The monthly run (below) regenerates :file:`weblate-hosted.toml` too, after
+the other files, with the cut its ``[generator]`` table records.
+
 A component that states no licence gets its repository's, as
 ``discover_sources`` reads it: the licence GitHub, GitLab.com or Codeberg
 detects (with "or later" if the project's own files say so for a GPL-family
