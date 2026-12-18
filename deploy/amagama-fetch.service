@@ -44,5 +44,7 @@ RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 Nice=10
 IOSchedulingClass=idle
 # Reclaim its own page cache, then slow down, before squeezing the web app.
-MemoryHigh=512M
+# As the update's: they share the cache lock, so never run at once, and a
+# repository's history takes about 500 MB to merge (#4135).
+MemoryHigh=1G
 TimeoutStartSec=24h
