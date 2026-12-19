@@ -445,8 +445,8 @@ name = "fedora-docs-l10n-badges"
 title = "fedora-docs-l10n/badges"
 url = "https://forge.fedoraproject.org/localization-docs/badges.git"
 ref = "main"
-files = ["po/{lang}/master/antora.yml.po", "po/{lang}/master/nav.po", "po/{lang}/master/pages/_partials/attributes.po", "po/{lang}/master/pages/design-badges.po", "po/{lang}/master/pages/index.po", "po/{lang}/master/pages/join.po", "po/{lang}/master/pages/push-badges.po"]
-sparse = ["po/*/master/antora.yml.po", "po/*/master/nav.po", "po/*/master/pages/_partials/attributes.po", "po/*/master/pages/design-badges.po", "po/*/master/pages/index.po", "po/*/master/pages/join.po", "po/*/master/pages/push-badges.po"]
+files = ["po/{lang}/master/antora.yml.po", "po/{lang}/master/nav.po", "po/{lang}/master/pages/_partials/attributes.po", "po/{lang}/master/pages/badges2.0-guide.po", "po/{lang}/master/pages/design-badges.po", "po/{lang}/master/pages/index.po", "po/{lang}/master/pages/join.po", "po/{lang}/master/pages/push-badges.po"]
+sparse = ["po/*/master/antora.yml.po", "po/*/master/nav.po", "po/*/master/pages/_partials/attributes.po", "po/*/master/pages/badges2.0-guide.po", "po/*/master/pages/design-badges.po", "po/*/master/pages/index.po", "po/*/master/pages/join.po", "po/*/master/pages/push-badges.po"]
 segment = true
 licence = "CC-BY-SA-4.0"
 
@@ -884,6 +884,16 @@ licence = "CC-BY-SA-4.0"
 name = "fedora-docs-l10n-gaming"
 title = "fedora-docs-l10n/gaming"
 url = "https://forge.fedoraproject.org/localization-docs/gaming.git"
+ref = "main"
+files = ["po/{lang}/**/*.po"]
+sparse = ["po/*/**/*.po"]
+segment = true
+licence = "CC-BY-SA-3.0"
+
+[[block]]
+name = "fedora-docs-l10n-i3"
+title = "fedora-docs-l10n/i3"
+url = "https://forge.fedoraproject.org/localization-docs/i3.git"
 ref = "main"
 files = ["po/{lang}/**/*.po"]
 sparse = ["po/*/**/*.po"]

@@ -360,6 +360,7 @@ files = ["application-numbered-content-figures/application-numbered-content-figu
 sparse = ["application-numbered-content-figures/application-numbered-content-figures-api/src/main/resources/ApplicationResources.properties", "application-numbered-content-figures/application-numbered-content-figures-api/src/main/resources/ApplicationResources_*.properties"]
 format = "xwiki-properties"
 template = "application-numbered-content-figures/application-numbered-content-figures-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
 
 [[block]]
 name = "xwiki-contrib-application-numbered-content-headings-api"
@@ -799,6 +800,28 @@ files = ["figure-macro/src/main/resources/ApplicationResources_{lang}.properties
 sparse = ["figure-macro/src/main/resources/ApplicationResources.properties", "figure-macro/src/main/resources/ApplicationResources_*.properties"]
 format = "xwiki-properties"
 template = "figure-macro/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-contrib-guided-tour-application-webjar"
+title = "XWiki Contrib"
+url = "https://github.com/xwiki-contrib/guided-tour"
+ref = "main"
+files = ["guidedtour-webjar/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["guidedtour-webjar/src/main/resources/ApplicationResources.properties", "guidedtour-webjar/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "guidedtour-webjar/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-contrib-guided-tour-application-ui"
+title = "XWiki Contrib"
+url = "https://github.com/xwiki-contrib/guided-tour"
+ref = "main"
+files = ["guidedtour-ui/src/main/resources/GuidedTour/Code/Translations.{lang}.xml"]
+sparse = ["guidedtour-ui/src/main/resources/GuidedTour/Code/Translations.*.xml", "guidedtour-ui/src/main/resources/GuidedTour/Code/Translations.xml"]
+format = "xwiki-page"
+template = "guidedtour-ui/src/main/resources/GuidedTour/Code/Translations.xml"
 licence = "LGPL-2.1-only"
 
 [[block]]
@@ -3702,6 +3725,18 @@ template = "xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknot
 licence = "LGPL-2.1-only"
 
 [[block]]
+name = "xwiki-platform-stable-18.4.x-xwiki-platform-blocknote-webjar-184x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform.git"
+version = "stable-18.4.x"
+ref = "stable-18.4.x"
+files = ["xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknote-webjar/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknote-webjar/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknote-webjar/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknote-webjar/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
 name = "xwiki-platform-stable-18.4.x-xwiki-platform-component-wiki-184x"
 title = "XWiki Platform"
 url = "https://github.com/xwiki/xwiki-platform.git"
@@ -5075,6 +5110,7 @@ files = ["xwiki-rendering-api/src/main/resources/ApplicationResources_{lang}.pro
 sparse = ["xwiki-rendering-api/src/main/resources/ApplicationResources.properties", "xwiki-rendering-api/src/main/resources/ApplicationResources_*.properties"]
 format = "xwiki-properties"
 template = "xwiki-rendering-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
 
 [[block]]
 name = "xwiki-rendering-stable-17.10.x-xwiki-rendering-macro-content-1710x"
@@ -5086,6 +5122,7 @@ files = ["xwiki-rendering-macros/xwiki-rendering-macro-content/src/main/resource
 sparse = ["xwiki-rendering-macros/xwiki-rendering-macro-content/src/main/resources/ApplicationResources.properties", "xwiki-rendering-macros/xwiki-rendering-macro-content/src/main/resources/ApplicationResources_*.properties"]
 format = "xwiki-properties"
 template = "xwiki-rendering-macros/xwiki-rendering-macro-content/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
 
 [[block]]
 name = "xwiki-rendering-stable-17.10.x-xwiki-rendering-macro-message-1710x"
@@ -5097,6 +5134,7 @@ files = ["xwiki-rendering-macros/xwiki-rendering-macro-message/src/main/resource
 sparse = ["xwiki-rendering-macros/xwiki-rendering-macro-message/src/main/resources/ApplicationResources.properties", "xwiki-rendering-macros/xwiki-rendering-macro-message/src/main/resources/ApplicationResources_*.properties"]
 format = "xwiki-properties"
 template = "xwiki-rendering-macros/xwiki-rendering-macro-message/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
 
 [[block]]
 name = "xwiki-rendering-stable-17.10.x-xwiki-rendering-transformation-macro-1710x"
@@ -5108,6 +5146,7 @@ files = ["xwiki-rendering-transformations/xwiki-rendering-transformation-macro/s
 sparse = ["xwiki-rendering-transformations/xwiki-rendering-transformation-macro/src/main/resources/ApplicationResources.properties", "xwiki-rendering-transformations/xwiki-rendering-transformation-macro/src/main/resources/ApplicationResources_*.properties"]
 format = "xwiki-properties"
 template = "xwiki-rendering-transformations/xwiki-rendering-transformation-macro/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
 
 [[block]]
 name = "xwiki-rendering-stable-18.4.x-xwiki-rendering-18-4-x"

@@ -90,6 +90,7 @@ url = "https://github.com/openSUSE/cnf"
 ref = "main"
 files = ["i18n/po/{lang}/cnf.po"]
 sparse = ["i18n/po/*/cnf.po"]
+licence = "MIT"
 
 [[block]]
 name = "opensuse-cockpit-cockpit-ansible"
@@ -338,6 +339,8 @@ files = ["frontend/src/locales/strings.{lang}.json"]
 sparse = ["frontend/src/locales/strings.*.json", "frontend/src/locales/strings.en.json"]
 format = "json"
 template = "frontend/src/locales/strings.en.json"
+licence = "Apache-2.0"
+licence_inferred = true
 
 [[block]]
 name = "opensuse-libgettextdemo"
@@ -427,6 +430,7 @@ url = "https://github.com/openSUSE/quiz.git"
 ref = "main"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
+licence = "MIT"
 
 [[block]]
 name = "opensuse-release-notes-opensuse-Leap_15.2"
@@ -459,6 +463,7 @@ ref = "Leap_15.4"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 segment = true
+licence = "GFDL-1.3-only"
 
 [[block]]
 name = "opensuse-release-notes-opensuse-Leap_15.5"
@@ -469,6 +474,7 @@ ref = "Leap_15.5"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 segment = true
+licence = "GFDL-1.3-only"
 
 [[block]]
 name = "opensuse-release-notes-opensuse-Leap_15.6"
@@ -479,6 +485,7 @@ ref = "Leap_15.6"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 segment = true
+licence = "GFDL-1.3-only"
 
 [[block]]
 name = "opensuse-release-notes-opensuse-master"
@@ -560,6 +567,7 @@ url = "https://github.com/openSUSE/susedialog.git"
 ref = "main"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
+licence = "MIT"
 
 [[block]]
 name = "opensuse-uyuni-manager-4.3"
@@ -731,6 +739,7 @@ url = "https://github.com/uyuni-project/uyuni-tools.git"
 ref = "weblate-main"
 files = ["locale/mgrctl/{lang}.po", "locale/mgrpxy/{lang}.po", "locale/shared/{lang}.po"]
 sparse = ["locale/mgrctl/*.po", "locale/mgrpxy/*.po", "locale/shared/*.po"]
+licence = "Apache-2.0"
 
 [[block]]
 name = "opensuse-uyuni-uyuni-tools-mgradm"

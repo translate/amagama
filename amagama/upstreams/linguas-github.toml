@@ -276,9 +276,10 @@ name = "linguas-ModemManager"
 disabled = "duplicates Damned Lies module ModemManager"
 title = "ModemManager"
 url = "https://gitlab.freedesktop.org/mobile-broadband/ModemManager"
+mirror = "https://github.com/linux-mobile-broadband/ModemManager"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "GPL-2.0-only"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-NetworkManager"
@@ -449,6 +450,14 @@ licence = "GPL-3.0-only"
 name = "linguas-alarm-clock"
 title = "alarm-clock"
 url = "https://github.com/alarm-clock-applet/alarm-clock"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-2.0-only"
+
+[[block]]
+name = "linguas-alsa-utils"
+title = "alsa-utils"
+url = "https://github.com/alsa-project/alsa-utils"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 licence = "GPL-2.0-only"
@@ -1675,6 +1684,14 @@ licence = "GPL-3.0-or-later"
 licence_inferred = true
 
 [[block]]
+name = "linguas-mediastreamer2"
+title = "mediastreamer2"
+url = "git://git.linphone.org/mediastreamer2.git"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "AGPL-3.0-only"
+
+[[block]]
 name = "linguas-meld"
 disabled = "duplicates Damned Lies module meld"
 title = "meld"
@@ -1683,6 +1700,14 @@ mirror = "https://github.com/GNOME/meld"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 licence = "GPL-2.0-or-later"
+
+[[block]]
+name = "linguas-mimick"
+title = "mimick"
+url = "https://github.com/nicx17/mimick"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "linguas-moksha"
@@ -1725,6 +1750,14 @@ url = "https://github.com/marlam/msmtp"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 licence = "GPL-3.0-or-later"
+
+[[block]]
+name = "linguas-muffin"
+title = "muffin"
+url = "https://github.com/linuxmint/muffin"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-multi-delogo"
@@ -1986,6 +2019,14 @@ licence_inferred = true
 name = "linguas-powertop"
 title = "powertop"
 url = "https://github.com/fenrus75/powertop"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-2.0-only"
+
+[[block]]
+name = "linguas-powervlc"
+title = "powervlc"
+url = "https://github.com/Olsro/powervlc"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 licence = "GPL-2.0-only"
@@ -2338,8 +2379,6 @@ title = "uim"
 url = "https://github.com/uim/uim"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "BSD-3-Clause"
-licence_inferred = true
 
 [[block]]
 name = "linguas-util-linux"
