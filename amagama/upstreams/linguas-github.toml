@@ -1689,7 +1689,7 @@ title = "mediastreamer2"
 url = "git://git.linphone.org/mediastreamer2.git"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "AGPL-3.0-only"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "linguas-meld"
