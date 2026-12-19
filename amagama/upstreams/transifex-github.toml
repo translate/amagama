@@ -221,6 +221,16 @@ languages = {"ms-rMY" = "ms", "pt" = "pt_PT"}
 licence = "GPL-3.0-or-later"
 
 [[block]]
+name = "transifex-Anka"
+title = "Anka"
+url = "https://github.com/EddizEge/Anka"
+files = ["dist/languages/{lang}.ts"]
+exclude = ["dist/languages/en.ts"]
+sparse = ["dist/languages/*.ts"]
+format = "ts"
+licence = "GPL-3.0-or-later"
+
+[[block]]
 name = "transifex-ArrowDL"
 title = "ArrowDL"
 url = "https://github.com/setvisible/ArrowDL"
@@ -261,6 +271,16 @@ sparse = ["languages/awesome-support-*.po"]
 licence = "GPL-2.0-or-later"
 
 [[block]]
+name = "transifex-B1Admin-b1admin"
+title = "B1Admin"
+url = "https://github.com/ChurchApps/B1Admin"
+files = ["public/locales/{lang}.json"]
+sparse = ["public/locales/*.json", "public/locales/en.json"]
+format = "json"
+template = "public/locales/en.json"
+licence = "MIT"
+
+[[block]]
 name = "transifex-BlueWallet-loc-en-json--master"
 title = "BlueWallet"
 url = "https://github.com/BlueWallet/BlueWallet"
@@ -291,8 +311,6 @@ title = "CDDA-Game-Launcher"
 url = "https://github.com/Fris0uman/CDDA-Game-Launcher"
 files = ["cddagl/locale/{lang}/LC_MESSAGES/cddagl.po"]
 sparse = ["cddagl/locale/*/LC_MESSAGES/cddagl.po"]
-licence = "MIT"
-licence_inferred = true
 
 [[block]]
 name = "transifex-Cataclysm-TLG"
@@ -302,6 +320,16 @@ files = ["lang/po/{lang}.po"]
 sparse = ["lang/po/*.po"]
 
 [[block]]
+name = "transifex-CheezyEmu"
+title = "CheezyEmu"
+url = "https://github.com/CheezerWheezer/CheezyEmu"
+files = ["dist/languages/{lang}.ts"]
+exclude = ["dist/languages/en.ts"]
+sparse = ["dist/languages/*.ts"]
+format = "ts"
+licence = "GPL-3.0-or-later"
+
+[[block]]
 name = "transifex-Cockatrice"
 title = "Cockatrice"
 url = "https://github.com/Cockatrice/Cockatrice"
@@ -309,6 +337,16 @@ files = ["cockatrice/translations/cockatrice_{lang}.ts", "oracle/translations/or
 sparse = ["cockatrice/translations/cockatrice_*.ts", "oracle/translations/oracle_*.ts"]
 format = "ts"
 licence = "GPL-2.0-only"
+
+[[block]]
+name = "transifex-Eglantine"
+title = "Eglantine"
+url = "https://github.com/Eglantine-Community/Eglantine"
+files = ["dist/languages/{lang}.ts"]
+exclude = ["dist/languages/en.ts"]
+sparse = ["dist/languages/*.ts"]
+format = "ts"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-Elgg"
@@ -644,6 +682,26 @@ licence = "GPL-2.0-or-later"
 licence_inferred = true
 
 [[block]]
+name = "transifex-Lemon-Project"
+title = "Lemon-Project"
+url = "https://github.com/Ghael-V/Lemon-Project"
+files = ["dist/languages/{lang}.ts"]
+exclude = ["dist/languages/en.ts"]
+sparse = ["dist/languages/*.ts"]
+format = "ts"
+licence = "GPL-3.0-or-later"
+
+[[block]]
+name = "transifex-Lichii"
+title = "Lichii"
+url = "https://github.com/zortos293/Lichii"
+files = ["dist/languages/{lang}.ts"]
+exclude = ["dist/languages/en.ts"]
+sparse = ["dist/languages/*.ts"]
+format = "ts"
+licence = "GPL-3.0-or-later"
+
+[[block]]
 name = "transifex-Mayan-EDMS"
 title = "Mayan-EDMS"
 url = "https://github.com/mayan-edms/Mayan-EDMS"
@@ -662,6 +720,17 @@ exclude = ["data/i18n/MediaElch_en.ts"]
 sparse = ["data/i18n/MediaElch_*.ts"]
 format = "ts"
 licence = "LGPL-3.0-only"
+
+[[block]]
+name = "transifex-MuseScore"
+title = "MuseScore"
+url = "https://github.com/musescore/MuseScore"
+files = ["share/locale/instruments_{lang}.ts", "share/locale/musescore_{lang}.ts"]
+exclude = ["share/locale/instruments_en.ts", "share/locale/musescore_en.ts"]
+sparse = ["share/locale/instruments_*.ts", "share/locale/musescore_*.ts"]
+format = "ts"
+licence = "GPL-3.0-only"
+licence_inferred = true
 
 [[block]]
 name = "transifex-NodeBB-admin-admin"
@@ -1817,6 +1886,13 @@ sparse = ["i18n/*.po"]
 licence = "MIT"
 
 [[block]]
+name = "transifex-PrimedGun"
+title = "PrimedGun"
+url = "https://github.com/Nobbie248/PrimedGun"
+files = ["Languages/po/{lang}.po"]
+sparse = ["Languages/po/*.po"]
+
+[[block]]
 name = "transifex-QField"
 title = "QField"
 url = "https://github.com/opengisch/QField"
@@ -1905,6 +1981,16 @@ sparse = ["i18n/reos_*.ts"]
 format = "ts"
 licence = "GPL-2.0-or-later"
 licence_inferred = true
+
+[[block]]
+name = "transifex-STORM_SWITCH"
+title = "STORM_SWITCH"
+url = "https://github.com/ReiKatari/STORM_SWITCH"
+files = ["dist/languages/{lang}.ts"]
+exclude = ["dist/languages/en.ts"]
+sparse = ["dist/languages/*.ts"]
+format = "ts"
+licence = "GPL-3.0-only"
 
 [[block]]
 name = "transifex-Spirit"
@@ -2502,6 +2588,15 @@ sparse = ["newsletter/locale/*/LC_MESSAGES/django.po", "newsletter/locale/*/LC_M
 licence = "AGPL-3.0-or-later"
 
 [[block]]
+name = "transifex-django-oscar"
+title = "django-oscar"
+url = "https://github.com/django-oscar/django-oscar"
+files = ["src/oscar/locale/{lang}/LC_MESSAGES/django.po"]
+exclude = ["src/oscar/locale/en/LC_MESSAGES/django.po"]
+sparse = ["src/oscar/locale/*/LC_MESSAGES/django.po"]
+licence = "BSD-3-Clause"
+
+[[block]]
 name = "transifex-django-rest-framework"
 title = "django-rest-framework"
 url = "https://github.com/encode/django-rest-framework"
@@ -2568,6 +2663,20 @@ sparse = ["djangocms_blog/locale/*/LC_MESSAGES/django.po"]
 licence = "BSD-3-Clause"
 
 [[block]]
+name = "transifex-dolphin"
+title = "dolphin"
+url = "https://github.com/dolphin-emu/dolphin"
+files = ["Languages/po/{lang}.po"]
+sparse = ["Languages/po/*.po"]
+
+[[block]]
+name = "transifex-dolphin-ios"
+title = "dolphin-ios"
+url = "https://github.com/OatmealDome/dolphin-ios"
+files = ["Languages/po/{lang}.po"]
+sparse = ["Languages/po/*.po"]
+
+[[block]]
 name = "transifex-dtkwidget"
 title = "dtkwidget"
 url = "https://github.com/linuxdeepin/dtkwidget"
@@ -2583,6 +2692,16 @@ title = "dupeguru"
 url = "https://github.com/arsenetar/dupeguru"
 files = ["locale/{lang}/LC_MESSAGES/columns.po", "locale/{lang}/LC_MESSAGES/core.po", "locale/{lang}/LC_MESSAGES/ui.po"]
 sparse = ["locale/*/LC_MESSAGES/columns.po", "locale/*/LC_MESSAGES/core.po", "locale/*/LC_MESSAGES/ui.po"]
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "transifex-eden-duo"
+title = "eden-duo"
+url = "https://github.com/igawa6/eden-duo"
+files = ["dist/languages/{lang}.ts"]
+exclude = ["dist/languages/en.ts"]
+sparse = ["dist/languages/*.ts"]
+format = "ts"
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -2644,36 +2763,6 @@ sparse = ["src/main/resources/com/thaiopensource/datatype/xsd/resources/Messages
 format = "properties-utf8"
 template = "src/main/resources/com/thaiopensource/datatype/xsd/resources/Messages.properties"
 licence = "BSD-3-Clause"
-
-[[block]]
-name = "transifex-evolution-core_global"
-title = "evolution"
-url = "https://github.com/evocms-community/evolution"
-files = ["core/lang/{lang}/global.php"]
-sparse = ["core/lang/*/global.php", "core/lang/en/global.php"]
-format = "php"
-template = "core/lang/en/global.php"
-licence = "GPL-3.0-only"
-
-[[block]]
-name = "transifex-evolution-manager_country"
-title = "evolution"
-url = "https://github.com/evocms-community/evolution"
-files = ["manager/includes/lang/country/{lang}_country.inc.php"]
-sparse = ["manager/includes/lang/country/*_country.inc.php", "manager/includes/lang/country/en_country.inc.php"]
-format = "php"
-template = "manager/includes/lang/country/en_country.inc.php"
-licence = "GPL-3.0-only"
-
-[[block]]
-name = "transifex-evolution-manager_errormsg"
-title = "evolution"
-url = "https://github.com/evocms-community/evolution"
-files = ["manager/includes/lang/errormsg/{lang}.inc.php"]
-sparse = ["manager/includes/lang/errormsg/*.inc.php", "manager/includes/lang/errormsg/en.inc.php"]
-format = "php"
-template = "manager/includes/lang/errormsg/en.inc.php"
-licence = "GPL-3.0-only"
 
 [[block]]
 name = "transifex-explore.ipld.io-explore-json"
@@ -3202,6 +3291,24 @@ sparse = ["mezzanine/accounts/locale/*/LC_MESSAGES/django.po", "mezzanine/blog/l
 licence = "BSD-2-Clause"
 
 [[block]]
+name = "transifex-mirror"
+title = "mirror"
+url = "https://github.com/eden-emulator/mirror"
+files = ["dist/languages/{lang}.ts"]
+exclude = ["dist/languages/en.ts"]
+sparse = ["dist/languages/*.ts"]
+format = "ts"
+licence = "GPL-3.0-or-later"
+
+[[block]]
+name = "transifex-mixxx"
+title = "mixxx"
+url = "https://github.com/mixxxdj/mixxx"
+files = ["res/translations/mixxx_{lang}.ts"]
+sparse = ["res/translations/mixxx_*.ts"]
+format = "ts"
+
+[[block]]
 name = "transifex-modoboa"
 title = "modoboa"
 url = "https://github.com/modoboa/modoboa"
@@ -3260,6 +3367,15 @@ format = "ts"
 licence = "MIT"
 
 [[block]]
+name = "transifex-netbox"
+title = "netbox"
+url = "https://github.com/netbox-community/netbox"
+files = ["netbox/translations/{lang}/LC_MESSAGES/django.po"]
+exclude = ["netbox/translations/en/LC_MESSAGES/django.po"]
+sparse = ["netbox/translations/*/LC_MESSAGES/django.po"]
+licence = "Apache-2.0"
+
+[[block]]
 name = "transifex-news-android-android-news"
 title = "news-android"
 url = "https://github.com/nextcloud/news-android"
@@ -3279,6 +3395,14 @@ sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/stri
 format = "android"
 template = "app/src/main/res/values/strings.xml"
 languages = {"ar-rEG" = "ar_EG", "ar-rKW" = "ar_KW", "ar-rMA" = "ar_MA", "ar-rOM" = "ar_OM", "b+en+001" = "en_GB", "en-rpirate" = "en@pirate", "kok-rIN" = "kok_IN", "ms-rMY" = "ms_MY", "my" = "my_MM", "sr-rSP" = "sr@latin", "uz-rUZ" = "uz_UZ", "zh-rBG" = "zh_CN", "zh-rMO" = "zh_MO", "zh-rTW" = "zh_TW"}
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "transifex-nfoview"
+title = "nfoview"
+url = "https://github.com/otsaloma/nfoview"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -3683,6 +3807,16 @@ sparse = ["po/*.po"]
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "transifex-qBittorrent"
+title = "qBittorrent"
+url = "https://github.com/qbittorrent/qBittorrent"
+files = ["src/lang/qbittorrent_{lang}.ts", "src/webui/www/translations/webui_{lang}.ts"]
+exclude = ["src/lang/qbittorrent_en.ts", "src/webui/www/translations/webui_en.ts"]
+sparse = ["src/lang/qbittorrent_*.ts", "src/webui/www/translations/webui_*.ts"]
+format = "ts"
+languages = {"pt_PT" = "pt", "zh_CN" = "zh"}
+
+[[block]]
 name = "transifex-qucs_s"
 title = "qucs_s"
 url = "https://github.com/ra3xdh/qucs_s"
@@ -3980,6 +4114,16 @@ sparse = ["translations/tiled_*.ts"]
 format = "ts"
 
 [[block]]
+name = "transifex-traccar-web-web"
+title = "traccar-web"
+url = "https://github.com/traccar/traccar-web"
+files = ["src/resources/l10n/{lang}.json"]
+sparse = ["src/resources/l10n/*.json", "src/resources/l10n/en.json"]
+format = "json"
+template = "src/resources/l10n/en.json"
+licence = "Apache-2.0"
+
+[[block]]
 name = "transifex-tremotesf2"
 title = "tremotesf2"
 url = "https://github.com/equeim/tremotesf2"
@@ -4067,6 +4211,27 @@ languages = {"fi" = "fi_FI"}
 licence = "GPL-3.0-or-later"
 
 [[block]]
+name = "transifex-umap"
+title = "umap"
+url = "https://github.com/umap-project/umap"
+files = ["umap/locale/{lang}/LC_MESSAGES/django.po"]
+exclude = ["umap/locale/en/LC_MESSAGES/django.po"]
+sparse = ["umap/locale/*/LC_MESSAGES/django.po"]
+licence = "AGPL-3.0-or-later"
+licence_inferred = true
+
+[[block]]
+name = "transifex-umap-frontend"
+title = "umap"
+url = "https://github.com/umap-project/umap"
+files = ["umap/static/umap/locale/{lang}.json"]
+sparse = ["umap/static/umap/locale/*.json", "umap/static/umap/locale/en.json"]
+format = "json"
+template = "umap/static/umap/locale/en.json"
+licence = "AGPL-3.0-or-later"
+licence_inferred = true
+
+[[block]]
 name = "transifex-urbackup_frontend_wx"
 title = "urbackup_frontend_wx"
 url = "https://github.com/uroni/urbackup_frontend_wx"
@@ -4097,6 +4262,24 @@ url = "https://github.com/visualboyadvance-m/visualboyadvance-m"
 files = ["po/wxvbam/{lang}.po"]
 sparse = ["po/wxvbam/*.po"]
 licence = "GPL-2.0-only"
+
+[[block]]
+name = "transifex-vlc-android"
+title = "vlc-android"
+url = "https://github.com/videolan/vlc-android"
+files = ["buildsystem/automation/framing/locale/{lang}.po"]
+exclude = ["buildsystem/automation/framing/locale/en.po"]
+sparse = ["buildsystem/automation/framing/locale/*.po"]
+licence = "GPL-2.0-only"
+
+[[block]]
+name = "transifex-wagtail"
+title = "wagtail"
+url = "https://github.com/wagtail/wagtail"
+files = ["wagtail/admin/locale/{lang}/LC_MESSAGES/django.po", "wagtail/admin/locale/{lang}/LC_MESSAGES/djangojs.po", "wagtail/contrib/forms/locale/{lang}/LC_MESSAGES/django.po", "wagtail/contrib/redirects/locale/{lang}/LC_MESSAGES/django.po", "wagtail/contrib/search_promotions/locale/{lang}/LC_MESSAGES/django.po", "wagtail/contrib/settings/locale/{lang}/LC_MESSAGES/django.po", "wagtail/contrib/simple_translation/locale/{lang}/LC_MESSAGES/django.po", "wagtail/contrib/styleguide/locale/{lang}/LC_MESSAGES/django.po", "wagtail/contrib/table_block/locale/{lang}/LC_MESSAGES/django.po", "wagtail/contrib/typed_table_block/locale/{lang}/LC_MESSAGES/django.po", "wagtail/documents/locale/{lang}/LC_MESSAGES/django.po", "wagtail/embeds/locale/{lang}/LC_MESSAGES/django.po", "wagtail/images/locale/{lang}/LC_MESSAGES/django.po", "wagtail/locale/{lang}/LC_MESSAGES/django.po", "wagtail/locales/locale/{lang}/LC_MESSAGES/django.po", "wagtail/search/locale/{lang}/LC_MESSAGES/django.po", "wagtail/sites/locale/{lang}/LC_MESSAGES/django.po", "wagtail/snippets/locale/{lang}/LC_MESSAGES/django.po", "wagtail/users/locale/{lang}/LC_MESSAGES/django.po"]
+exclude = ["wagtail/admin/locale/en/LC_MESSAGES/django.po", "wagtail/admin/locale/en/LC_MESSAGES/djangojs.po", "wagtail/contrib/forms/locale/en/LC_MESSAGES/django.po", "wagtail/contrib/redirects/locale/en/LC_MESSAGES/django.po", "wagtail/contrib/search_promotions/locale/en/LC_MESSAGES/django.po", "wagtail/contrib/settings/locale/en/LC_MESSAGES/django.po", "wagtail/contrib/simple_translation/locale/en/LC_MESSAGES/django.po", "wagtail/contrib/styleguide/locale/en/LC_MESSAGES/django.po", "wagtail/contrib/table_block/locale/en/LC_MESSAGES/django.po", "wagtail/contrib/typed_table_block/locale/en/LC_MESSAGES/django.po", "wagtail/documents/locale/en/LC_MESSAGES/django.po", "wagtail/embeds/locale/en/LC_MESSAGES/django.po", "wagtail/images/locale/en/LC_MESSAGES/django.po", "wagtail/locale/en/LC_MESSAGES/django.po", "wagtail/locales/locale/en/LC_MESSAGES/django.po", "wagtail/search/locale/en/LC_MESSAGES/django.po", "wagtail/sites/locale/en/LC_MESSAGES/django.po", "wagtail/snippets/locale/en/LC_MESSAGES/django.po", "wagtail/users/locale/en/LC_MESSAGES/django.po"]
+sparse = ["wagtail/admin/locale/*/LC_MESSAGES/django.po", "wagtail/admin/locale/*/LC_MESSAGES/djangojs.po", "wagtail/contrib/forms/locale/*/LC_MESSAGES/django.po", "wagtail/contrib/redirects/locale/*/LC_MESSAGES/django.po", "wagtail/contrib/search_promotions/locale/*/LC_MESSAGES/django.po", "wagtail/contrib/settings/locale/*/LC_MESSAGES/django.po", "wagtail/contrib/simple_translation/locale/*/LC_MESSAGES/django.po", "wagtail/contrib/styleguide/locale/*/LC_MESSAGES/django.po", "wagtail/contrib/table_block/locale/*/LC_MESSAGES/django.po", "wagtail/contrib/typed_table_block/locale/*/LC_MESSAGES/django.po", "wagtail/documents/locale/*/LC_MESSAGES/django.po", "wagtail/embeds/locale/*/LC_MESSAGES/django.po", "wagtail/images/locale/*/LC_MESSAGES/django.po", "wagtail/locale/*/LC_MESSAGES/django.po", "wagtail/locales/locale/*/LC_MESSAGES/django.po", "wagtail/search/locale/*/LC_MESSAGES/django.po", "wagtail/sites/locale/*/LC_MESSAGES/django.po", "wagtail/snippets/locale/*/LC_MESSAGES/django.po", "wagtail/users/locale/*/LC_MESSAGES/django.po"]
+licence = "BSD-3-Clause"
 
 [[block]]
 name = "transifex-wagtail-localize"
