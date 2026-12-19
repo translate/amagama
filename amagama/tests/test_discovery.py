@@ -897,10 +897,13 @@ def test_command_search_minutes(amagama_config, tmp_path, monkeypatch):
     amagama_config(UPDATER_SOURCES=str(tmp_path / "missing.toml"))
     monkeypatch.setenv("GITHUB_TOKEN", "t")
     monkeypatch.setenv("AMAGAMA_SEARCH_MINUTES", "180")
-    deadlines = []
+    # The workflow's jobs leave searches for each other (#4162).
+    monkeypatch.setenv("AMAGAMA_SEARCH_RESERVE", "3")
+    deadlines, reserves = [], []
 
-    def search(query, token, pause=6, deadline=None, log=None):
+    def search(query, token, pause=6, deadline=None, log=None, reserve=0):
         deadlines.append(deadline)
+        reserves.append(reserve)
         log("searched")
         return [], True
     monkeypatch.setattr(discovery, "search", search)
@@ -913,6 +916,7 @@ def test_command_search_minutes(amagama_config, tmp_path, monkeypatch):
     assert result.exit_code == 0, result.output
     [deadline] = deadlines
     assert started + 180 * 60 <= deadline <= time.monotonic() + 180 * 60
+    assert reserves == [3]
     assert "searched\n" in result.output
     assert report.read_text().splitlines()[2] == (
         "Code search didn't give all its results this run: new candidates may be missing.")
@@ -922,7 +926,8 @@ def test_command_no_search_minutes(amagama_config, tmp_path, monkeypatch):
     amagama_config(UPDATER_SOURCES=str(tmp_path / "missing.toml"))
     monkeypatch.setenv("GITHUB_TOKEN", "t")
     deadlines = []
-    monkeypatch.setattr(discovery, "search", lambda query, token, pause=6, deadline=None, log=None:
+    monkeypatch.setattr(discovery, "search",
+                        lambda query, token, pause=6, deadline=None, log=None, reserve=0:
                         deadlines.append(deadline) or ([], False))
     monkeypatch.setattr(discovery, "stats", lambda names, token: {})
     report = tmp_path / "report.md"
@@ -1244,3 +1249,71 @@ def test_select_keeps_existing_renamed():
     assert [r["url"] for r in kept] == ["https://github.com/New/Proj"]
     assert skipped == {}
     assert held == {"https://github.com/New/Proj": "fewer than 100 stars"}
+
+
+class HeadedResponse(Response):
+    """A response with headers, as urlopen()'s has."""
+
+    def __init__(self, body, **headers):
+        super().__init__(body)
+        self.headers = {key.replace("_", "-"): value for key, value in headers.items()}
+
+
+def test_github_notes_limits(monkeypatch):
+    """Each response's rate limit is kept by its API path, a refusal's too
+    (#4162)."""
+    monkeypatch.setattr(discovery, "LIMITS", {})
+    answers = [HeadedResponse(b'{"ok": 1}', X_RateLimit_Remaining="7", X_RateLimit_Reset="1060"),
+               http_error(403, X_RateLimit_Remaining="0", X_RateLimit_Reset="1120"),
+               HeadedResponse(b'{"ok": 2}')]
+
+    def urlopen(request, timeout):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(discovery, "urlopen", urlopen)
+    monkeypatch.setattr(discovery, "time", types.SimpleNamespace(sleep=lambda seconds: None))
+    discovery.github("https://api.github.com/search/code?q=a", "t")
+    assert discovery.LIMITS == {"/search/code": (7, 1060)}
+    # Refused, then answered without the headers: the refusal's stays.
+    discovery.github("https://api.github.com/search/issues?q=b", "t")
+    assert discovery.LIMITS == {"/search/code": (7, 1060), "/search/issues": (0, 1120)}
+
+
+@pytest.mark.parametrize("limit, reserve, expected", [
+    (None, 0, 0), ((5, 1030), 3, 0), ((3, 1030), 3, 31), ((0, 1030), 0, 31),
+    # A reset already past: a second, in case the clocks differ; never longer
+    # than LIMIT_WAIT.
+    ((0, 990), 0, 1), ((0, 9000), 0, discovery.LIMIT_WAIT)])
+def test_limit_wait(monkeypatch, limit, reserve, expected):
+    monkeypatch.setattr(discovery, "LIMITS", {"/search/code": limit} if limit else {})
+    monkeypatch.setattr(discovery, "time", types.SimpleNamespace(time=lambda: 1000))
+    assert discovery.limit_wait("https://api.github.com/search/code?q=x", reserve) == expected
+
+
+def test_search_paces_by_limit(monkeypatch):
+    """With no more than reserve searches left of the token's limit, a
+    search waits for its reset; then the pause again (#4162)."""
+    clock = Clock()
+    clock.time = lambda: 1000 + clock.now
+    monkeypatch.setattr(discovery, "time", clock)
+    monkeypatch.setattr(discovery, "LIMITS", {"/search/code": (3, 1030)})
+    get, asked = searcher({"0..63": 1, "64..127": 1})
+
+    def counted(url, token):
+        # Other processes used the rest; then a fresh minute.
+        data = get(url, token)
+        discovery.LIMITS["/search/code"] = (9, 1000 + int(clock.now) + 60)
+        return data
+
+    logged = []
+    discovery.search("filename:LINGUAS", "t", pause=6, get=counted, reserve=3, log=logged.append)
+    assert clock.slept[0] == 31 and clock.slept[1:] == [6] * (len(asked) - 1)
+    assert logged[0] == "3 searches left of the token's limit: waiting 31 s for its reset"
+    # No reserve: only the pause, from the second request.
+    clock.slept.clear()
+    discovery.LIMITS["/search/code"] = (3, int(clock.time()) + 30)
+    discovery.search("filename:LINGUAS", "t", pause=6, get=get)
+    assert clock.slept == [6] * (len(asked) // 2 - 1)
