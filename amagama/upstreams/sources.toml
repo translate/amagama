@@ -1273,3 +1273,334 @@ template = "manager/includes/lang/errormsg/en.inc.php"
 licence = "GPL-3.0-only"
 min_age_days = 60
 weight = 0.8
+
+# Projects that left their translation tool (#4154): their regenerated files
+# no longer find them, and their translations are still in their
+# repositories. Kept by hand under the names their generated files gave them.
+# Translated by people since, as written:
+
+[[block]]
+name = "hosted-opentoonz"
+title = "OpenToonz"
+source = "git"
+url = "https://github.com/opentoonz/opentoonz"
+ref = "master"
+files = ["toonz/sources/translations/{lang}/colorfx.ts", "toonz/sources/translations/{lang}/image.ts", "toonz/sources/translations/{lang}/tnzcore.ts", "toonz/sources/translations/{lang}/tnztools.ts", "toonz/sources/translations/{lang}/toonz.ts", "toonz/sources/translations/{lang}/toonzlib.ts", "toonz/sources/translations/{lang}/toonzqt.ts"]
+sparse = ["toonz/sources/translations/*/colorfx.ts", "toonz/sources/translations/*/image.ts", "toonz/sources/translations/*/tnzcore.ts", "toonz/sources/translations/*/tnztools.ts", "toonz/sources/translations/*/toonz.ts", "toonz/sources/translations/*/toonzlib.ts", "toonz/sources/translations/*/toonzqt.ts"]
+format = "ts"
+licence = "BSD-3-Clause"
+min_age_days = 60
+
+[[block]]
+name = "hosted-clifm"
+title = "clifm"
+source = "git"
+url = "https://github.com/leo-arch/clifm"
+ref = "master"
+files = ["translations/{lang}/*.po"]
+sparse = ["translations/*/*.po"]
+licence = "GPL-2.0-or-later"
+min_age_days = 60
+
+[[block]]
+name = "transifex-django-photologue"
+title = "django-photologue"
+source = "git"
+url = "https://github.com/richardbarran/django-photologue"
+files = ["photologue/locale/{lang}/LC_MESSAGES/django.po"]
+exclude = ["photologue/locale/en_US/LC_MESSAGES/django.po"]
+sparse = ["photologue/locale/*/LC_MESSAGES/django.po"]
+licence = "BSD-3-Clause"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-avatar-compressor"
+title = "avatar-compressor"
+source = "git"
+url = "https://github.com/Limitex/avatar-compressor"
+files = ["Editor/Common/Localization/{lang}.po"]
+sparse = ["Editor/Common/Localization/*.po", "Editor/Common/Localization/en-US.po"]
+format = "po-mono"
+template = "Editor/Common/Localization/en-US.po"
+licence = "MIT"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-Mochy-Music-app_language"
+title = "Mochy-Music"
+source = "git"
+url = "https://github.com/realidkroo/Mochy-Music"
+files = ["app/src/main/res/values-{lang}/app_language.xml"]
+sparse = ["app/src/main/res/values-*/app_language.xml", "app/src/main/res/values/app_language.xml"]
+format = "android"
+template = "app/src/main/res/values/app_language.xml"
+licence = "GPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-Mochy-Music-audiopass_strings"
+title = "Mochy-Music"
+source = "git"
+url = "https://github.com/realidkroo/Mochy-Music"
+files = ["app/src/main/res/values-{lang}/audiopass_strings.xml"]
+sparse = ["app/src/main/res/values-*/audiopass_strings.xml", "app/src/main/res/values/audiopass_strings.xml"]
+format = "android"
+template = "app/src/main/res/values/audiopass_strings.xml"
+licence = "GPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-Mochy-Music-mochy_strings"
+title = "Mochy-Music"
+source = "git"
+url = "https://github.com/realidkroo/Mochy-Music"
+files = ["app/src/main/res/values-{lang}/mochy_strings.xml"]
+sparse = ["app/src/main/res/values-*/mochy_strings.xml", "app/src/main/res/values/mochy_strings.xml"]
+format = "android"
+template = "app/src/main/res/values/mochy_strings.xml"
+licence = "GPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-Mochy-Music-modules_strings"
+title = "Mochy-Music"
+source = "git"
+url = "https://github.com/realidkroo/Mochy-Music"
+files = ["app/src/main/res/values-{lang}/modules_strings.xml"]
+sparse = ["app/src/main/res/values-*/modules_strings.xml", "app/src/main/res/values/modules_strings.xml"]
+format = "android"
+template = "app/src/main/res/values/modules_strings.xml"
+licence = "GPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-Mochy-Music-player_bedside_strings"
+title = "Mochy-Music"
+source = "git"
+url = "https://github.com/realidkroo/Mochy-Music"
+files = ["app/src/main/res/values-{lang}/player_bedside_strings.xml"]
+sparse = ["app/src/main/res/values-*/player_bedside_strings.xml", "app/src/main/res/values/player_bedside_strings.xml"]
+format = "android"
+template = "app/src/main/res/values/player_bedside_strings.xml"
+licence = "GPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-Mochy-Music-settings_language"
+title = "Mochy-Music"
+source = "git"
+url = "https://github.com/realidkroo/Mochy-Music"
+files = ["app/src/main/res/values-{lang}/settings_language.xml"]
+sparse = ["app/src/main/res/values-*/settings_language.xml", "app/src/main/res/values/settings_language.xml"]
+format = "android"
+template = "app/src/main/res/values/settings_language.xml"
+licence = "GPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-Mochy-Music-strings"
+title = "Mochy-Music"
+source = "git"
+url = "https://github.com/realidkroo/Mochy-Music"
+files = ["app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
+format = "android"
+template = "app/src/main/res/values/strings.xml"
+licence = "GPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-Mochy-Music-updater_strings"
+title = "Mochy-Music"
+source = "git"
+url = "https://github.com/realidkroo/Mochy-Music"
+files = ["app/src/main/res/values-{lang}/updater_strings.xml"]
+sparse = ["app/src/main/res/values-*/updater_strings.xml", "app/src/main/res/values/updater_strings.xml"]
+format = "android"
+template = "app/src/main/res/values/updater_strings.xml"
+licence = "GPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+# Translated since in bulk by their maintainers, partly or wholly by machine:
+# pinned to the last commit with the tool's translations.
+
+[[block]]
+name = "crowdin-Citrine-strings"
+title = "Citrine"
+source = "git"
+url = "https://github.com/greenart7c3/Citrine"
+ref = "aadb5ec8fdd564c3a553093b9b98e1c666915fe4"
+files = ["app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
+format = "android"
+template = "app/src/main/res/values/strings.xml"
+languages = {"es" = "es_ES", "zh" = "zh_CN"}
+licence = "MIT"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-CrossWatch-locales"
+title = "CrossWatch"
+source = "git"
+url = "https://github.com/cenodude/CrossWatch"
+ref = "6610dcd0befc69dcaffd3e1419c0998b9d31476b"
+files = ["assets/locales/{lang}/*.json"]
+sparse = ["assets/locales/*/*.json", "assets/locales/en/*.json"]
+format = "json"
+template = "assets/locales/en/*.json"
+licence = "AGPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-Flare-changelog"
+title = "Flare"
+source = "git"
+url = "https://github.com/flaresocialapp/Flare"
+ref = "71a65c77b66a16676deaee723e528b88d7de25f5"
+files = ["**/values-{lang}/changelog.xml"]
+sparse = ["**/values-*/changelog.xml", "**/values/changelog.xml"]
+format = "android"
+template = "**/values/changelog.xml"
+licence = "AGPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-Flare-strings"
+title = "Flare"
+source = "git"
+url = "https://github.com/flaresocialapp/Flare"
+ref = "71a65c77b66a16676deaee723e528b88d7de25f5"
+files = ["**/values-{lang}/strings.xml"]
+sparse = ["**/values-*/strings.xml", "**/values/strings.xml"]
+format = "android"
+template = "**/values/strings.xml"
+licence = "AGPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-amethyst-strings"
+title = "amethyst"
+source = "git"
+url = "https://github.com/vitorpamplona/amethyst"
+ref = "6a4666e14e55a0139431ceb5891bf8ccf8e247bb"
+files = ["amethyst/src/main/res/values-{lang}/strings.xml"]
+sparse = ["amethyst/src/main/res/values-*/strings.xml", "amethyst/src/main/res/values/strings.xml"]
+format = "android"
+template = "amethyst/src/main/res/values/strings.xml"
+languages = {"sw" = "sw_KE"}
+licence = "MIT"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-amethyst-strings-2"
+title = "amethyst"
+source = "git"
+url = "https://github.com/vitorpamplona/amethyst"
+ref = "6a4666e14e55a0139431ceb5891bf8ccf8e247bb"
+files = ["commonsUI/src/commonMain/composeResources/values-{lang}/strings.xml"]
+sparse = ["commonsUI/src/commonMain/composeResources/values-*/strings.xml", "commonsUI/src/commonMain/composeResources/values/strings.xml"]
+format = "compose"
+template = "commonsUI/src/commonMain/composeResources/values/strings.xml"
+languages = {"sw" = "sw_KE"}
+licence = "MIT"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-futureboard-studio-locales"
+title = "futureboard-studio"
+source = "git"
+url = "https://github.com/futureboard/futureboard-studio"
+ref = "5a2973d8372420162693387dec76dbc926987a3a"
+files = ["packages/shared/locales/{lang}/*.ftl"]
+sparse = ["packages/shared/locales/*/*.ftl", "packages/shared/locales/en-US/*.ftl"]
+format = "fluent"
+template = "packages/shared/locales/en-US/*.ftl"
+licence = "MIT"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-opencollective-frontend-en"
+title = "opencollective-frontend"
+source = "git"
+url = "https://github.com/opencollective/opencollective-frontend"
+ref = "edc3718429e8b152b50a338c25edae0ec7953ab3"
+files = ["lang/{lang}.json"]
+sparse = ["lang/*.json", "lang/en.json"]
+format = "json"
+template = "lang/en.json"
+licence = "MIT"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-rallly-locales"
+title = "rallly"
+source = "git"
+url = "https://github.com/lukevella/rallly"
+ref = "520e8795c3abf8ea4a872262070131276c020f78"
+files = ["apps/landing/public/locales/{lang}/*.json"]
+sparse = ["apps/landing/public/locales/*/*.json", "apps/landing/public/locales/en/*.json"]
+format = "json"
+template = "apps/landing/public/locales/en/*.json"
+licence = "AGPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-rallly-locales-2"
+title = "rallly"
+source = "git"
+url = "https://github.com/lukevella/rallly"
+ref = "520e8795c3abf8ea4a872262070131276c020f78"
+files = ["apps/web/public/locales/{lang}/*.json"]
+sparse = ["apps/web/public/locales/*/*.json", "apps/web/public/locales/en/*.json"]
+format = "json"
+template = "apps/web/public/locales/en/*.json"
+licence = "AGPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-rallly-locales-3"
+title = "rallly"
+source = "git"
+url = "https://github.com/lukevella/rallly"
+ref = "520e8795c3abf8ea4a872262070131276c020f78"
+files = ["packages/emails/locales/{lang}/*.json"]
+sparse = ["packages/emails/locales/*/*.json", "packages/emails/locales/en/*.json"]
+format = "json"
+template = "packages/emails/locales/en/*.json"
+licence = "AGPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-ytDownloader-en"
+title = "ytDownloader"
+source = "git"
+url = "https://github.com/aandrew-me/ytDownloader"
+ref = "c85e2517df2d163a9f447c94cd38fb3e53c89f85"
+files = ["translations/{lang}.json"]
+sparse = ["translations/*.json", "translations/en.json"]
+format = "json"
+template = "translations/en.json"
+licence = "GPL-3.0-only"
+min_age_days = 60
+weight = 0.8
