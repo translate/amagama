@@ -1158,3 +1158,89 @@ def test_cut_blocks():
                        ("repositories", "archived"): 1,
                        ("repositories", "no stars to read on github.com"): 1,
                        ("repositories", "on framagit.org, not a kept host"): 1}
+
+
+def test_select_keeps_existing():
+    """A repository that already has a block is kept whatever its stats,
+    with why a new one would be left out; asked by name, URL, or another
+    case (#4153)."""
+    found = {"o/old": repo("o/old", pushed="2024-12-31T23:00:00Z"),
+             "o/arch": repo("o/arch", archived=True), "o/few": repo("o/few", stars=5),
+             "o/nolic": repo("o/nolic", spdx=None), "o/fork": repo("o/fork", fork=True),
+             "o/new": repo("o/new", stars=5)}
+    held = {}
+    kept, skipped = discovery.select(
+        found, 100, datetime.date(2025, 1, 1), held=held,
+        existing={"https://github.com/o/old", "https://github.com/O/Arch.git",
+                  "https://github.com/o/few/", "https://github.com/o/nolic",
+                  "https://github.com/o/fork"})
+    assert sorted(r["url"] for r in kept) == [
+        "https://github.com/o/arch", "https://github.com/o/few", "https://github.com/o/fork",
+        "https://github.com/o/nolic", "https://github.com/o/old"]
+    assert skipped == {("repositories", "fewer than 100 stars"): 1}
+    assert held == {"https://github.com/o/old": "not pushed since 2025-01-01",
+                    "https://github.com/o/arch": "archived",
+                    "https://github.com/o/few": "fewer than 100 stars",
+                    "https://github.com/o/nolic": "no licence file",
+                    "https://github.com/o/fork": "fork"}
+
+
+def test_cut_blocks_keeps_existing():
+    """A block's repository is kept whatever its stats, or with none to read
+    (#4153)."""
+    blocks = [{"name": n, "url": u} for n, u in [
+        ("few", "https://github.com/o/few"), ("gone", "https://github.com/o/gone"),
+        ("framagit", "https://framagit.org/g/h"), ("new", "https://github.com/o/new")]]
+    found = {"https://github.com/o/few": repo_stats("https://github.com/o/few", stars=5),
+             "https://github.com/o/new": repo_stats("https://github.com/o/new", stars=5)}
+    held = {}
+    kept, skipped = discovery.cut_blocks(
+        blocks, found, 100, held=held,
+        existing={"https://github.com/o/few", "https://github.com/o/gone",
+                  "https://framagit.org/g/h.git"})
+    assert [block["name"] for block in kept] == ["few", "gone", "framagit"]
+    assert skipped == {("repositories", "fewer than 100 stars"): 1}
+    assert held == {"https://github.com/o/few": "fewer than 100 stars",
+                    "https://github.com/o/gone": "no stars to read on github.com",
+                    "https://framagit.org/g/h": "on framagit.org, not a kept host"}
+
+
+def test_command_keeps_existing(amagama_config, repository, tmp_path, monkeypatch):  # noqa: F811
+    """A block's repository, archived since, keeps it, and the report says
+    so; a new archived one is left out (#4153)."""
+    sources = tmp_path / "sources.toml"
+    sources.write_text('include = ["linguas.toml"]\n')
+    output = tmp_path / "linguas.toml"
+    output.write_text('[[block]]\nname = "linguas-mine"\ntitle = "repo"\nsource = "git"\n'
+                      'url = "%s"\nfiles = ["po/{lang}.po"]\n' % repository.as_uri())
+    amagama_config(UPDATER_SOURCES=str(sources))
+    monkeypatch.setenv("GITHUB_TOKEN", "t")
+    monkeypatch.setattr(discovery, "search",
+                        lambda query, token, pause=6, **kwargs: (["org/repo", "org/new"], False))
+    monkeypatch.setattr(discovery, "stats", lambda names, token: {
+        "org/repo": dict(repo("org/repo", archived=True), url=repository.as_uri()),
+        "org/new": repo("org/new", archived=True)})
+    report = tmp_path / "report.md"
+    result = CliRunner().invoke(manage, ("discover_sources", "linguas", "--prefix", "linguas",
+                                         "--no-verify", "--output", str(output),
+                                         "--report", str(report)))
+    assert result.exit_code == 0, result.output
+    assert "Skipped 1 repositories: archived." in result.output
+    assert "Kept 1 repositories that already had blocks" in result.output
+    assert [b.name for b in load_sources(str(sources))] == ["linguas-mine"]
+    text = report.read_text()
+    assert "## Kept, though new candidates like them would be left out (1)" in text
+    assert "- %s: archived" % repository.as_uri() in text
+    assert "## Gone" not in text
+
+
+def test_select_keeps_existing_renamed():
+    """A renamed repository keeps its block though its new name comes first
+    and it fails the cuts now (#4153)."""
+    found = {"New/Proj": repo("New/Proj", stars=5), "old/proj": repo("New/Proj", stars=5)}
+    held = {}
+    kept, skipped = discovery.select(found, 100, existing={"https://github.com/old/proj"},
+                                     held=held)
+    assert [r["url"] for r in kept] == ["https://github.com/New/Proj"]
+    assert skipped == {}
+    assert held == {"https://github.com/New/Proj": "fewer than 100 stars"}

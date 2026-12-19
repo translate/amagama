@@ -953,12 +953,13 @@ def generated_urls(prefix, host):
     return found
 
 
-def gitlab_stats(signal, prefix, min_stars, pushed_since, token, log, deadline=None):
+def gitlab_stats(signal, prefix, min_stars, pushed_since, token, log, deadline=None, held=None):
     """(stats as discovery.stats() gives them, skipped, normal_url() of the
     repositories read, whether some weren't) of GitLab.com's public projects
     with min_stars that commit signal's configuration, and of the blocks being
     regenerated. Once deadline (a time.monotonic()) has passed, no more
-    projects are read."""
+    projects are read. A block's project is read whatever its stats, held
+    getting those the cuts would leave out (#4153)."""
     cache_dir = os.path.expanduser(current_app.config.get('UPDATER_CACHE_DIR'))
     lab = gitlab.GitLab(token, os.path.join(cache_dir, "gitlab-discovery.json"))
     try:
@@ -979,7 +980,7 @@ def gitlab_stats(signal, prefix, min_stars, pushed_since, token, log, deadline=N
         # Only those select() keeps, its licence aside, are read.
         kept, skipped = discovery.select(
             {url: gitlab.repository(project) for url, project in projects.items()},
-            min_stars, pushed_since, licensed=False)
+            min_stars, pushed_since, licensed=False, existing=regenerated, held=held)
         stats, unread = {}, set()
         for kept_repository in kept:
             project = projects[generate.normal_url(kept_repository["url"])]
@@ -1026,6 +1027,13 @@ def generated_written(prefix):
     return generate.written(generated_sources(), prefix)
 
 
+def existing_urls(written):
+    """The repository URLs, and mirrors, of generated_written()'s blocks:
+    kept whatever their stats (#4153)."""
+    return {settings[key] for settings in written.values() for key in ("url", "mirror")
+            if settings.get(key)}
+
+
 def failed_repositories(prefix, found, failed):
     """The blocks written with prefix, not in found, whose repositories (or
     mirrors) are in failed: couldn't be read this time, so kept as they were."""
@@ -1051,7 +1059,7 @@ def generated_repositories(prefix):
 
 
 def write_generated(found, skipped, command, min_age_days, weight, tags, output, disabled=None,
-                    names=None, report=None, note=None, by_name=False, previous=None):
+                    names=None, report=None, note=None, by_name=False, previous=None, held=None):
     """Write found blocks for review, then report them and skipped:
     {(what, reason): count}. A block named in disabled stays disabled, with
     its reason; one not found again is kept as it was, so it doesn't come
@@ -1060,8 +1068,10 @@ def write_generated(found, skipped, command, min_age_days, weight, tags, output,
     by hand, is kept, and so is a licence set by hand
     (generate.with_hand_licences()). names is the generate.Names of the last run's
     blocks; report a Markdown file to write of what changed since then, with
-    note, if given, under its first line. by_name writes the blocks sorted by
-    name, the disabled ones too."""
+    note, if given, under its first line, and held, {URL: reason}, the
+    repositories kept as they already had blocks though the cuts would leave
+    them out now (#4153). by_name writes the blocks sorted by name, the
+    disabled ones too."""
     # The command as data, which regenerate reruns (#4104): a list, so an
     # argument with a space stays one.
     generator = list(command) + ["--min-age-days", str(min_age_days)]
@@ -1079,6 +1089,12 @@ def write_generated(found, skipped, command, min_age_days, weight, tags, output,
     if tags:
         defaults["tags"] = list(tags)
     disabled = disabled or {}
+    # Only those whose blocks are written: a repository kept past the cuts
+    # can still lose its block (its configuration gone, say).
+    written_urls = {generate.normal_url(block[key]) for block in found
+                    for key in ("url", "mirror") if block.get(key)}
+    held = {url: reason for url, reason in (held or {}).items()
+            if generate.normal_url(url) in written_urls}
     # A disabled block's hand mapping and licence too, so enabling it later
     # keeps them.
     written = dict(disabled, **(previous or {}))
@@ -1102,9 +1118,12 @@ def write_generated(found, skipped, command, min_age_days, weight, tags, output,
     click.echo("%d new and %d gone since the last run." % (len(new), len(gone)), err=True)
     if report:
         with open(report, "w", encoding="utf-8") as f:
-            f.write(generate.report(found, previous, disabled, " ".join(command), note))
+            f.write(generate.report(found, previous, disabled, " ".join(command), note, held))
     for (what, reason), count in sorted(skipped.items()):
         click.echo("Skipped %d %s: %s." % (count, what, reason), err=True)
+    if held:
+        click.echo("Kept %d repositories that already had blocks, though the cuts would leave "
+                   "them out now (#4153)." % len(held), err=True)
 
 
 @click.command('weblate_sources')
@@ -1145,7 +1164,7 @@ def weblate_sources(url, projects, docs, no_verify, min_stars, pushed_since, kee
         raise click.UsageError("--pushed-since and --keep-host go with --min-stars.")
     names, covered, disabled = generated_context(prefix)
     previous = generated_written(prefix)
-    cut, stats = {}, {}
+    cut, stats, held = {}, {}, {}
 
     def log(message):
         click.echo(message, err=True)
@@ -1161,7 +1180,7 @@ def weblate_sources(url, projects, docs, no_verify, min_stars, pushed_since, kee
                 urls, os.environ.get("GITHUB_TOKEN"), gitlab_repository, log=log)
             found, cut = discovery.cut_blocks(found, stats, min_stars,
                                               pushed_since.date() if pushed_since else None,
-                                              keep_hosts)
+                                              keep_hosts, existing_urls(previous), held)
         # A component that states no licence: its repository's (#4110).
         unlicensed = [block["url"] for block in found
                       if block.get("url") and not block.get("licence")]
@@ -1200,7 +1219,7 @@ def weblate_sources(url, projects, docs, no_verify, min_stars, pushed_since, kee
     skipped.update(cut)
     write_generated(found, skipped,
                     command, min_age_days, weight, tags, output, disabled, names, report,
-                    previous=previous)
+                    previous=previous, held=held)
 
 
 # The commands a generated file's [generator] table may name.
@@ -1302,7 +1321,7 @@ def transifex_sources(repositories, no_verify, from_file, min_stars, pushed_sinc
         click.echo(message, err=True)
     gitlab_repository = gitlab_licensed(log)
     imported = {generate.normal_url(url) for url in covered}
-    stats, cut = {}, {}
+    stats, cut, held = {}, {}, {}
     try:
         if min_stars is not None:
             # Before any clone; those other blocks import stay, to be
@@ -1317,7 +1336,8 @@ def transifex_sources(repositories, no_verify, from_file, min_stars, pushed_sinc
             kept, cut = discovery.cut_blocks([{"url": url} for url in candidates], stats,
                                              min_stars,
                                              pushed_since.date() if pushed_since else None,
-                                             keep_hosts)
+                                             keep_hosts, existing_urls(generated_written(prefix)),
+                                             held)
             kept = {block["url"] for block in kept}
             repositories = [url for url in repositories
                             if url in kept or generate.normal_url(url) in imported]
@@ -1346,7 +1366,7 @@ def transifex_sources(repositories, no_verify, from_file, min_stars, pushed_sinc
         found, problems = generate.evaluate(found, previous, disabled, min_units=min_units)
         skipped.update({("blocks", reason): count for reason, count in problems.items()})
     write_generated(found, skipped, command, min_age_days, weight, tags, output, disabled,
-                    names, report, previous=generated_written(prefix))
+                    names, report, previous=generated_written(prefix), held=held)
 
 
 @click.command('discover_sources')
@@ -1416,11 +1436,12 @@ def discover_sources(signal, no_verify, min_stars, pushed_since, min_units, sear
     def log(message):
         click.echo(message, err=True)
 
+    held = {}
     try:
         names, incomplete = set(), False
         if forge == "gitlab":
             found_stats, skipped_before, read, incomplete = gitlab_stats(
-                signal, prefix, min_stars, pushed_since, token, log, deadline)
+                signal, prefix, min_stars, pushed_since, token, log, deadline, held)
         else:
             for query in discovery.SIGNALS[signal]["queries"]:
                 found, missing = discovery.search(query, token, pause=search_pause,
@@ -1438,7 +1459,8 @@ def discover_sources(signal, no_verify, min_stars, pushed_since, min_units, sear
                 names |= merged
             # Code search's results differ from run to run: the blocks being
             # regenerated are read again whether it found them or not.
-            previous = generated_repositories(prefix) - names
+            regenerated = generated_repositories(prefix)
+            previous = regenerated - names
             click.echo("%d repositories found%s%s." % (
                 len(names), ", some of the search's results missing" if incomplete else "",
                 ", and %d more from the blocks being regenerated" % len(previous)
@@ -1446,7 +1468,13 @@ def discover_sources(signal, no_verify, min_stars, pushed_since, min_units, sear
             names = sorted(names | previous)
             read = {generate.normal_url("https://github.com/" + name) for name in names}
             found_stats, skipped_before = discovery.stats(names, token), {}
-        kept, skipped = discovery.select(found_stats, min_stars, pushed_since)
+        # The blocks being regenerated keep their repositories, whatever their
+        # stats now (#4153).
+        existing = existing_urls(generated_written(prefix))
+        if forge != "gitlab":
+            existing |= {"https://github.com/" + name for name in regenerated}
+        kept, skipped = discovery.select(found_stats, min_stars, pushed_since,
+                                         existing=existing, held=held)
         if forge == "github":
             discovery.read_licences(kept, token, log=log)
         for key, count in skipped_before.items():
@@ -1506,7 +1534,7 @@ def discover_sources(signal, no_verify, min_stars, pushed_since, min_units, sear
                         if forge == "gitlab" else "Code search didn't give all its results this "
                         "run: new candidates may be missing.") if incomplete else None,
                     # Read most stars first, but written by name: stars change every run.
-                    by_name=True, previous=generated_written(prefix))
+                    by_name=True, previous=generated_written(prefix), held=held)
 
 @click.command('update')
 @source_language_option

@@ -796,7 +796,11 @@ importing with ``--min-stars``: a repository on GitHub, GitLab.com or
 Codeberg is kept with at least that many stars, not archived or a fork, and
 pushed since ``--pushed-since`` (a date), if given; one on another host only if
 ``--keep-host`` (repeatable) names it, which keeps a host's repositories
-whole (salsa.debian.org, gitlab.gnome.org). The stats are read as
+whole (salsa.debian.org, gitlab.gnome.org). The cut is for new candidates:
+a repository that already has a block in the file is kept whatever its stats,
+as a quiet or archived project's translations are still of use, and the
+report lists those a new candidate's stats would have left out, to disable by
+hand if the project is no use any more. The stats are read as
 ``discover_sources`` reads them, GitHub's with the token in
 ``GITHUB_TOKEN``, GitLab.com's with ``GITLAB_TOKEN`` if set; Codeberg's
 "pushed" is its last update, which a change of settings moves too. The
@@ -993,7 +997,10 @@ committed (``crowdin``: "New Crowdin updates"); one without a configuration is
 counted, not made a block. Each
 repository's stats then select it: not archived or a fork, at least
 ``--min-stars`` stars (default 100), pushed since ``--pushed-since`` (default
-1 January of last year), and a licence file. The licence GitHub detected
+1 January of last year), and a licence file. These select new candidates
+only: a repository that already has a block keeps it, whatever its stats,
+while its configuration and files are still there, and the report lists it
+under "Kept, though new candidates like them would be left out". The licence GitHub detected
 becomes the block's, unless it couldn't classify the file (``NOASSERTION``,
 below). GitHub gives ``GPL-3.0`` and its like, which SPDX defines as
 ``GPL-3.0-only``, since a licence file doesn't say "or later". For these,

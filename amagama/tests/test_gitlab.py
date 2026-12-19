@@ -403,11 +403,15 @@ def test_command_rereads_regenerated(amagama_config, tmp_path, monkeypatch):
         "discover_sources", "linguas", "--forge", "gitlab", "--prefix", "linguas-gitlab",
         "--min-stars", "25", "--output", str(tmp_path / "out.toml")))
     assert result.exit_code == 0, result.output
-    # A block being regenerated is looked up though it has too few stars now, and dropped.
+    # A block being regenerated is looked up though it has too few stars now,
+    # and kept past the cut (#4153), but dropped with its configuration gone.
     assert looked_up == ["g/few"]
     assert "0 projects with at least 25 stars, and 1 more from the blocks being regenerated." \
         in result.output
-    assert "Skipped 1 repositories: fewer than 25 stars." in result.output
+    assert "Skipped 1 repositories: no linguas configuration where it's looked for." \
+        in result.output
+    assert "fewer than 25 stars" not in result.output
+    assert "Kept 1 repositories" not in result.output
     assert "linguas-gitlab-few" not in (tmp_path / "out.toml").read_text()
 
 

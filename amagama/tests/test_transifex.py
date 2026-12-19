@@ -544,3 +544,28 @@ def test_command_no_verify(amagama_config, repository, tmp_path, monkeypatch):
     assert result.exit_code == 0, result.output
     assert "--no-verify" in generator_of(str(output))
     assert [found.name for found in load_sources(str(output))] == ["tx-repo"]
+
+
+def test_command_min_stars_keeps_existing(amagama_config, repository, tmp_path, monkeypatch):
+    """A repository that already has a block is read whatever its stars
+    (#4153)."""
+    sources = tmp_path / "sources.toml"
+    sources.write_text('include = ["transifex.toml"]\n')
+    output = tmp_path / "transifex.toml"
+    output.write_text('[[block]]\nname = "tx-small"\ntitle = "small"\nsource = "git"\n'
+                      'url = "https://github.com/o/small"\nfiles = ["po/{lang}.po"]\n')
+    amagama_config(UPDATER_SOURCES=str(sources))
+    monkeypatch.setattr(discovery, "repository_stats", lambda urls, *args, **kwargs: {
+        url: {"url": url, "stargazerCount": 5, "pushedAt": "2026-11-01T00:00:00Z",
+              "isArchived": False, "isFork": False} for url in urls})
+    monkeypatch.setattr(discovery, "forge_licences", lambda urls, *args, **kwargs: {})
+    read = []
+    real = transifex.repository
+    monkeypatch.setattr(transifex, "repository", lambda url: read.append(url) or real(repository))
+    result = CliRunner().invoke(manage, (
+        "transifex_sources", "https://github.com/o/small", "https://github.com/o/new",
+        "--prefix", "tx", "--output", str(output), "--no-verify", "--min-stars", "100"))
+    assert result.exit_code == 0, result.output
+    assert read == ["https://github.com/o/small"]
+    assert "Skipped 1 repositories: fewer than 100 stars." in result.output
+    assert "Kept 1 repositories that already had blocks" in result.output
