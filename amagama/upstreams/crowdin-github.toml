@@ -2564,6 +2564,17 @@ languages = {"nb" = "no", "zh" = "zh_CN", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "crowdin-Metrolist-strings"
+title = "Metrolist"
+url = "https://github.com/MetrolistGroup/Metrolist"
+files = ["shared/src/commonMain/composeResources/values-{lang}/strings.xml"]
+sparse = ["shared/src/commonMain/composeResources/values-*/strings.xml", "shared/src/commonMain/composeResources/values/strings.xml"]
+format = "compose"
+template = "shared/src/commonMain/composeResources/values/strings.xml"
+languages = {"nb-rNO" = "nb", "nn" = "nn_NO", "sr" = "sr_CS", "zh-rTW" = "zh_TW"}
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "crowdin-MiCTS-strings"
 title = "MiCTS"
 url = "https://github.com/parallelcc/MiCTS"

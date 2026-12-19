@@ -1431,6 +1431,19 @@ licence = "GPL-3.0-only"
 min_age_days = 60
 weight = 0.8
 
+[[block]]
+name = "hosted-alternc"
+title = "AlternC"
+source = "git"
+url = "https://github.com/AlternC/AlternC"
+files = ["bureau/locales/{lang}/LC_MESSAGES/alternc", "bureau/locales/{lang}/LC_MESSAGES/*.po", "awstats/bureau/locales/{lang}/LC_MESSAGES/*.po"]
+exclude = ["bureau/locales/en_US/LC_MESSAGES/alternc", "bureau/locales/en_US/LC_MESSAGES/*.po", "awstats/bureau/locales/en_US/LC_MESSAGES/*.po"]
+sparse = ["bureau/locales/*/LC_MESSAGES/alternc", "bureau/locales/*/LC_MESSAGES/*.po", "awstats/bureau/locales/*/LC_MESSAGES/*.po"]
+format = "po"
+licence = "GPL-2.0-or-later"
+min_age_days = 60
+weight = 0.8
+
 # Translated since in bulk by their maintainers, partly or wholly by machine:
 # pinned to the last commit with the tool's translations.
 
