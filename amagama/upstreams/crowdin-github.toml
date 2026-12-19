@@ -1894,6 +1894,36 @@ template = "src/language/locales/en/catalog.json"
 licence = "MIT"
 
 [[block]]
+name = "crowdin-GroceryGenius-categories"
+title = "GroceryGenius"
+url = "https://github.com/DanielRendox/GroceryGenius"
+files = ["assets/category/{lang}/categories.json"]
+sparse = ["assets/category/*/categories.json", "assets/category/categories.json"]
+format = "json"
+template = "assets/category/categories.json"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-GroceryGenius-default_products"
+title = "GroceryGenius"
+url = "https://github.com/DanielRendox/GroceryGenius"
+files = ["assets/product/{lang}/default_products.json"]
+sparse = ["assets/product/*/default_products.json", "assets/product/default_products.json"]
+format = "json"
+template = "assets/product/default_products.json"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-GroceryGenius-strings"
+title = "GroceryGenius"
+url = "https://github.com/DanielRendox/GroceryGenius"
+files = ["app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
+format = "android"
+template = "app/src/main/res/values/strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "crowdin-Guide-WiiU-en_US"
 title = "Guide-WiiU"
 url = "https://github.com/hacks-guide/Guide-WiiU"
