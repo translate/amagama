@@ -2843,6 +2843,14 @@ sparse = ["followthemoney/translations/*/LC_MESSAGES/followthemoney.po"]
 licence = "MIT"
 
 [[block]]
+name = "transifex-formcreator"
+title = "formcreator"
+url = "https://github.com/pluginsGLPI/formcreator"
+files = ["locales/{lang}.po"]
+sparse = ["locales/*.po"]
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "transifex-fusiondirectory"
 title = "fusiondirectory"
 url = "https://github.com/fusiondirectory/fusiondirectory"

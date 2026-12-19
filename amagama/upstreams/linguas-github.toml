@@ -1921,6 +1921,14 @@ sparse = ["po/*.po"]
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "linguas-pavucontrol"
+title = "pavucontrol"
+url = "https://github.com/pulseaudio/pavucontrol"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-2.0-or-later"
+
+[[block]]
 name = "linguas-penguin-mail"
 title = "penguin-mail"
 url = "https://github.com/c9dev/penguin-mail"
