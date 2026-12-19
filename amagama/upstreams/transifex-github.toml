@@ -222,6 +222,7 @@ licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-Anka"
+disabled = "duplicates transifex-mirror: a fork on Eden's own Transifex project"
 title = "Anka"
 url = "https://github.com/EddizEge/Anka"
 files = ["dist/languages/{lang}.ts"]
@@ -321,6 +322,7 @@ sparse = ["lang/po/*.po"]
 
 [[block]]
 name = "transifex-CheezyEmu"
+disabled = "duplicates transifex-mirror: a fork on Eden's own Transifex project"
 title = "CheezyEmu"
 url = "https://github.com/CheezerWheezer/CheezyEmu"
 files = ["dist/languages/{lang}.ts"]
@@ -340,6 +342,7 @@ licence = "GPL-2.0-only"
 
 [[block]]
 name = "transifex-Eglantine"
+disabled = "duplicates transifex-mirror: a fork on Eden's own Transifex project"
 title = "Eglantine"
 url = "https://github.com/Eglantine-Community/Eglantine"
 files = ["dist/languages/{lang}.ts"]
@@ -683,6 +686,7 @@ licence_inferred = true
 
 [[block]]
 name = "transifex-Lemon-Project"
+disabled = "duplicates transifex-mirror: a fork on Eden's own Transifex project"
 title = "Lemon-Project"
 url = "https://github.com/Ghael-V/Lemon-Project"
 files = ["dist/languages/{lang}.ts"]
@@ -693,6 +697,7 @@ licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-Lichii"
+disabled = "duplicates transifex-mirror: a fork on Eden's own Transifex project"
 title = "Lichii"
 url = "https://github.com/zortos293/Lichii"
 files = ["dist/languages/{lang}.ts"]
@@ -1887,6 +1892,7 @@ licence = "MIT"
 
 [[block]]
 name = "transifex-PrimedGun"
+disabled = "duplicates transifex-dolphin: a fork on Dolphin's own Transifex project"
 title = "PrimedGun"
 url = "https://github.com/Nobbie248/PrimedGun"
 files = ["Languages/po/{lang}.po"]
@@ -1984,6 +1990,7 @@ licence_inferred = true
 
 [[block]]
 name = "transifex-STORM_SWITCH"
+disabled = "duplicates transifex-mirror: a fork on Eden's own Transifex project"
 title = "STORM_SWITCH"
 url = "https://github.com/ReiKatari/STORM_SWITCH"
 files = ["dist/languages/{lang}.ts"]
@@ -2668,9 +2675,11 @@ title = "dolphin"
 url = "https://github.com/dolphin-emu/dolphin"
 files = ["Languages/po/{lang}.po"]
 sparse = ["Languages/po/*.po"]
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "transifex-dolphin-ios"
+disabled = "duplicates transifex-dolphin: a fork on Dolphin's own Transifex project"
 title = "dolphin-ios"
 url = "https://github.com/OatmealDome/dolphin-ios"
 files = ["Languages/po/{lang}.po"]
@@ -2696,6 +2705,7 @@ licence = "GPL-3.0-only"
 
 [[block]]
 name = "transifex-eden-duo"
+disabled = "duplicates transifex-mirror: a fork on Eden's own Transifex project"
 title = "eden-duo"
 url = "https://github.com/igawa6/eden-duo"
 files = ["dist/languages/{lang}.ts"]
@@ -3307,6 +3317,7 @@ url = "https://github.com/mixxxdj/mixxx"
 files = ["res/translations/mixxx_{lang}.ts"]
 sparse = ["res/translations/mixxx_*.ts"]
 format = "ts"
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "transifex-modoboa"
@@ -3815,6 +3826,7 @@ exclude = ["src/lang/qbittorrent_en.ts", "src/webui/www/translations/webui_en.ts
 sparse = ["src/lang/qbittorrent_*.ts", "src/webui/www/translations/webui_*.ts"]
 format = "ts"
 languages = {"pt_PT" = "pt", "zh_CN" = "zh"}
+licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "transifex-qucs_s"
