@@ -21,8 +21,10 @@ in batches, and a refetch downloads only what's new.
 """
 
 import contextlib
+import datetime
 import logging
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -34,7 +36,35 @@ from amagama.updater.fetchers import FetchError, inside, tool_env
 
 # The values history may have.
 EVERY_COMMIT = "every-commit"
-HISTORIES = (EVERY_COMMIT,)
+SNAPSHOTS = "snapshots"
+HISTORIES = (EVERY_COMMIT, SNAPSHOTS)
+# The calendar periods history_period may be (#4116); or "N days".
+PERIODS = ("year", "quarter", "month", "week", "day")
+DAYS = re.compile(r"\A([1-9][0-9]*) days?\Z")
+
+
+def period_key(period):
+    """A function of a commit's time (seconds since 1970) giving the period
+    it falls in, in UTC: a calendar period of PERIODS, or "N days" counted
+    from 1970-01-01, so a period's bounds don't move between runs.
+    ValueError if period is neither."""
+    def date(seconds):
+        return datetime.datetime.fromtimestamp(seconds, datetime.timezone.utc)
+    if period == "year":
+        return lambda seconds: date(seconds).year
+    if period == "quarter":
+        return lambda seconds: (date(seconds).year, (date(seconds).month - 1) // 3)
+    if period == "month":
+        return lambda seconds: (date(seconds).year, date(seconds).month)
+    if period == "week":
+        return lambda seconds: tuple(date(seconds).isocalendar()[:2])
+    if period == "day":
+        return lambda seconds: date(seconds).date()
+    match = DAYS.match(period) if isinstance(period, str) else None
+    if match:
+        length = int(match.group(1)) * 24 * 60 * 60
+        return lambda seconds: seconds // length
+    raise ValueError('history_period must be one of %s, or "N days"' % ", ".join(PERIODS))
 
 # Blob ids asked for in one fetch: command-line arguments.
 BATCH = 1000
@@ -122,17 +152,24 @@ def _records(repository, *args):
             raise FetchError("git %s: %s" % (args[0], error.strip()))
 
 
-def file_versions(repository, commit, wanted):
+def file_versions(repository, commit, wanted, period=None):
     """{path: blob ids}, oldest first, of each file wanted(path) that a
     commit of commit's history added or changed, a merge's resolution
     included (-m): one byte string of 20-byte ids each, as a million ids
-    as objects of their own take hundreds of MB (#4132)."""
-    versions = {}
+    as objects of their own take hundreds of MB (#4132). With period (a
+    history_period), only each file's last version in each period, by its
+    commit's time (#4116)."""
+    key = period_key(period) if period else None
+    versions, last_period, current = {}, {}, None
     records = _records(repository, "log", "--reverse", "--no-renames", "--raw", "--no-abbrev",
-                       "-m", "-z", "--format=", commit)
+                       "-m", "-z", "--format=%x01%ct", commit)
     for record in records:
-        # ":old-mode new-mode old-id new-id status", then the path.
+        # A commit's time, then for each file ":old-mode new-mode old-id
+        # new-id status" and its path.
         record = record.lstrip(b"\n")
+        if record.startswith(b"\x01"):
+            current = key(int(record[1:])) if key else None
+            continue
         if not record.startswith(b":"):
             continue
         fields = record.split()
@@ -141,8 +178,14 @@ def file_versions(repository, commit, wanted):
             continue
         blob = bytes.fromhex(fields[3].decode("ascii"))
         found = versions.setdefault(path, bytearray())
-        if found[-20:] != blob:
+        if found[-20:] == blob:
+            continue
+        if key and found and last_period.get(path) == current:
+            # A later version in the same period replaces the earlier.
+            found[-20:] = blob
+        else:
             found += blob
+        last_period[path] = current
     return {path: bytes(found) for path, found in versions.items()}
 
 
@@ -325,7 +368,9 @@ def harvest(git, dest, wanted):
     translation isn't written. Gives the paths written."""
     url = git.settings["url"]
     with history_repository(git) as (repository, commit):
-        versions = file_versions(repository, commit, wanted)
+        period = git.settings.get("history_period") \
+            if git.settings.get("history") == SNAPSHOTS else None
+        versions = file_versions(repository, commit, wanted, period)
         missing = missing_blobs(repository, versions)
         if missing:
             progress("%s: downloading %d file versions" % (url, len(missing) // 20))

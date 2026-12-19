@@ -140,6 +140,8 @@ class Block(object):
                 format not in (None, "po") or not files
                 or not all(mask.endswith(".po") for mask in files)):
             raise ValueError("history reads PO files only: files must end in .po")
+        if "history_period" in self.fetcher.settings:
+            history.period_key(self.fetcher.settings["history_period"])
         if source == "git" and "sparse" not in settings:
             # Clone only the files the block reads.
             # Without a template, the .grd files give each .xtb's language.

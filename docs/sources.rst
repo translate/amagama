@@ -537,6 +537,22 @@ Source types
   are downloaded, so a refetch takes only what's new. Turning it on or off
   fetches the block again.
 
+  ``history = "snapshots"`` reads, for each file, only its last version in
+  each ``history_period``, and merges those the same way: a calendar
+  ``"year"``, ``"quarter"``, ``"month"``, ``"week"`` or ``"day"`` (UTC), or
+  ``"N days"`` counted from 1970-01-01, so a period's bounds don't move between
+  runs. A translation that lived only within a period, changed again before
+  its end, is left out; a file deleted in a period keeps that period's last
+  version. It costs a fraction of ``"every-commit"`` on a busy repository:
+  ``"day"`` is close to it for most translation repositories.
+  ``history_period`` is required with ``"snapshots"`` and refused with any
+  other ``history``; changing it fetches the block again.
+
+  .. code-block:: toml
+
+      history = "snapshots"
+      history_period = "quarter"
+
 ``http``
   One file per language under a directory listing, such as Debian's
   compendia: ``base_url`` is the listing, whose subdirectories are the
