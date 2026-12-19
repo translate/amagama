@@ -1063,7 +1063,7 @@ class Git(Fetcher):
     source = None
 
     required = ("url",)
-    optional = ("ref", "sparse", "mirror", "history")
+    optional = ("ref", "sparse", "mirror", "history", "history_period")
     gives_language = False
 
     def __init__(self, settings):
@@ -1081,13 +1081,20 @@ class Git(Fetcher):
                                    or mirror == settings["url"]):
             raise ValueError("mirror must be the URL of a copy of url")
         history = settings.get("history")
-        if history is not None and history != "every-commit":
-            raise ValueError('history must be "every-commit"')
+        if history is not None and history not in ("every-commit", "snapshots"):
+            raise ValueError('history must be "every-commit" or "snapshots"')
+        if (history == "snapshots") != ("history_period" in settings):
+            raise ValueError('history_period goes with history = "snapshots", and it with one')
 
     def selected(self):
         # A block's files read differently with its history.
         history = self.settings.get("history")
-        return {"history": history} if history else None
+        if not history:
+            return None
+        selected = {"history": history}
+        if self.settings.get("history_period"):
+            selected["history_period"] = self.settings["history_period"]
+        return selected
 
     def _git(self, *args, clone=None):
         return run_tool("git", *args, trusted=clone,

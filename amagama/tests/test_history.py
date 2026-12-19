@@ -269,3 +269,86 @@ def test_selected():
     assert Git({"url": "https://git.example/r"}).selected() is None
     assert Git({"url": "https://git.example/r", "history": "every-commit"}).selected() == {
         "history": "every-commit"}
+
+
+def dated_repo(tmp_path):
+    """A repository whose af file changes at set times: a translation that
+    lived only in March 2020, then each year's own."""
+    repo = tmp_path / "dated"
+    repo.mkdir()
+
+    def commit(text, when):
+        (repo / "af").mkdir(exist_ok=True)
+        (repo / "af/a.po").write_text(HEADER + text, encoding="utf-8")
+        env = dict(os.environ, GIT_AUTHOR_DATE=when, GIT_COMMITTER_DATE=when)
+        subprocess.run(["sh", "-c", "git add -A && git -c user.name=t -c user.email=t@example.org "
+                        "commit -q -m c"], cwd=repo, check=True, env=env)
+    subprocess.run(["git", "init", "-q", "-b", "main", str(repo)], check=True)
+    for config in (("uploadpack.allowfilter", "true"), ("uploadpack.allowanysha1inwant", "true")):
+        subprocess.run(["git", "-C", str(repo), "config", *config], check=True)
+    commit(entry("Draft", "Konsep") + entry("Save", "Stoor"), "2020-03-01T00:00:00Z")
+    commit(entry("Save", "Stoor"), "2020-03-02T00:00:00Z")
+    commit(entry("Save", "Bewaar"), "2020-11-01T00:00:00Z")
+    commit(entry("Save", "Berg"), "2021-05-01T00:00:00Z")
+    return repo
+
+
+def test_snapshots(tmp_path):
+    """Each file's last version in each period, merged: a translation that
+    lived only within a period is left out, as every commit keeps it (#4116)."""
+    repo = dated_repo(tmp_path)
+    found = {}
+    for settings in ({"history": "every-commit"},
+                     {"history": "snapshots", "history_period": "year"},
+                     {"history": "snapshots", "history_period": "day"}):
+        git = Git(dict({"url": repo.as_uri()}, **settings))
+        dest = tmp_path / ("dest-" + settings.get("history_period", "all"))
+        dest.mkdir()
+        history.harvest(git, str(dest), lambda path: path.endswith(".po"))
+        found[settings.get("history_period", "all")] = translations(
+            (dest / "af/a.po").read_bytes())[0]
+    assert found["all"] == {("", "Draft"): "Konsep", ("", "Save"): "Berg"}
+    # 2020's last (Bewaar), then 2021's (Berg): no Draft.
+    assert found["year"] == {("", "Save"): "Berg"}
+    # Each day's last: the 1 March version holds Draft.
+    assert found["day"] == found["all"]
+
+
+def test_snapshot_versions(tmp_path):
+    """Versions within one period collapse to its last."""
+    repo = dated_repo(tmp_path)
+    git = Git({"url": repo.as_uri()})
+    with history.history_repository(git) as (repository, commit):
+        def count(period):
+            versions = history.file_versions(repository, commit, lambda path: True, period)
+            return len(versions["af/a.po"]) // 20
+        assert (count(None), count("year"), count("quarter"), count("2 days")) == (4, 2, 3, 3)
+
+
+@pytest.mark.parametrize("period, seconds, key", [
+    ("year", 1609459199, 2020), ("quarter", 1585699200, (2020, 1)),
+    ("month", 1585699200, (2020, 4)), ("week", 1585699200, (2020, 14)),
+    ("14 days", 14 * 86400 * 3 + 5, 3), ("1 day", 86400, 1)])
+def test_period_key(period, seconds, key):
+    assert history.period_key(period)(seconds) == key
+
+
+@pytest.mark.parametrize("period", ["fortnight", "0 days", "-3 days", "", None, 7])
+def test_period_key_refused(period):
+    with pytest.raises(ValueError, match="history_period must be"):
+        history.period_key(period)
+
+
+@pytest.mark.parametrize("settings, message", [
+    ({"history": "snapshots"}, "history_period goes with"),
+    ({"history": "every-commit", "history_period": "year"}, "history_period goes with"),
+    ({"history": "snapshots", "history_period": "fortnight"}, "history_period must be"),
+    ({"history": "snapshots", "history_period": None}, "history_period must be"),
+])
+def test_snapshot_settings(settings, message):
+    settings = dict({"files": ["{lang}/*.po"], "url": "https://git.example/r"}, **settings)
+    with pytest.raises(ValueError, match=message):
+        sources.Block("b", "B", "git", **settings)
+    assert Git({"url": "https://git.example/r", "history": "snapshots",
+                "history_period": "month"}).selected() == {
+        "history": "snapshots", "history_period": "month"}
