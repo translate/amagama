@@ -102,6 +102,32 @@ def _message(error):
         return ""
 
 
+# The rate limits GitHub's last responses gave, by API path: (requests
+# remaining, its reset in seconds since 1970). A token's limit is shared by
+# every process using it, so searches pace by it (#4162).
+LIMITS = {}
+# The longest a search waits for its limit's reset: a search's resets every
+# minute.
+LIMIT_WAIT = 120
+
+
+def _note_limit(url, headers):
+    """Record the rate limit a response to url gave in its headers."""
+    remaining, reset = headers.get("X-RateLimit-Remaining", ""), headers.get("X-RateLimit-Reset", "")
+    if remaining.isdigit() and reset.isdigit():
+        LIMITS[urllib.parse.urlsplit(url).path] = (int(remaining), int(reset))
+
+
+def limit_wait(url, reserve=0):
+    """Seconds to wait before a request to url so its rate limit keeps
+    reserve requests for the token's other users: until the reset once no
+    more than reserve remain, by the last response's headers; else 0."""
+    found = LIMITS.get(urllib.parse.urlsplit(url).path)
+    if found is None or found[0] > reserve:
+        return 0
+    return min(max(found[1] - time.time(), 0) + 1, LIMIT_WAIT)
+
+
 def github(url, token, data=None, retries=6, wait=60):
     """A GitHub API request's JSON, POSTing data if given; waits out rate
     limits, and retries server errors and timeouts."""
@@ -112,8 +138,10 @@ def github(url, token, data=None, retries=6, wait=60):
         request = urllib.request.Request(url, data=body, headers=headers)
         try:
             with urlopen(request, timeout=TIMEOUT) as response:
+                _note_limit(url, getattr(response, "headers", None) or {})
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
+            _note_limit(url, e.headers or {})
             # A secondary rate limit can say so only in its message.
             limited = e.code == 429 or (e.code == 403 and (
                 "Retry-After" in e.headers or e.headers.get("X-RateLimit-Remaining") == "0"
@@ -131,13 +159,16 @@ def github(url, token, data=None, retries=6, wait=60):
             raise FetchError("%s: %s" % (url, e))
 
 
-def _search(url, token, parts, text, split, pause, get, deadline=None, log=None):
+def _search(url, token, parts, text, split, pause, get, deadline=None, log=None, reserve=0):
     """(items, whether any part gave only some of its results, or wasn't
     searched) of a GitHub search over parts, in order: text(part) is a part's
     query, and split(part) its halves when it has more than 1,000 results, or
     None if it can't split. It stops before a request once deadline (a
     time.monotonic()) has passed, and when one is still rate limited after
-    its retries; log, if given, is told of each request."""
+    its retries; log, if given, is told of each request. Requests are pause
+    seconds apart at least, and once the token's limit has no more than
+    reserve left, wait for its reset (limit_wait()), so other processes
+    searching with the token aren't refused."""
     items, incomplete, requests, stopped = [], False, 0, None
 
     def page(query, number):
@@ -146,7 +177,18 @@ def _search(url, token, parts, text, split, pause, get, deadline=None, log=None)
         if deadline is not None and time.monotonic() >= deadline:
             stopped = "Out of time"
             return None
-        if requests:
+        limited = limit_wait(url, reserve)
+        if deadline is not None and time.monotonic() + max(
+                limited, pause if requests else 0) >= deadline:
+            # The wait would end past the deadline: stop now, not after it.
+            stopped = "Out of time"
+            return None
+        if limited > (pause if requests else 0):
+            if log:
+                log("%d searches left of the token's limit: waiting %.0f s for its reset" % (
+                    LIMITS[urllib.parse.urlsplit(url).path][0], limited))
+            time.sleep(limited)
+        elif requests:
             time.sleep(pause)
         requests += 1
         started = time.monotonic()
@@ -206,7 +248,7 @@ def _search(url, token, parts, text, split, pause, get, deadline=None, log=None)
     return items, incomplete
 
 
-def search(query, token, pause=6, get=github, deadline=None, log=None):
+def search(query, token, pause=6, get=github, deadline=None, log=None, reserve=0):
     """(sorted "owner/name" of the repositories with a file query matches,
     whether any part gave only some of its results, or wasn't searched).
     Largest files first: the projects with the most languages, should the
@@ -220,11 +262,12 @@ def search(query, token, pause=6, get=github, deadline=None, log=None):
     parts = list(zip(SIZES, [size - 1 for size in SIZES[1:]] + [MAX_SIZE]))[::-1]
     items, incomplete = _search(SEARCH, token, parts,
                                 lambda part: "%s size:%d..%d" % ((query,) + part), split, pause, get,
-                                deadline, log)
+                                deadline, log, reserve)
     return sorted({item["repository"]["full_name"] for item in items}), incomplete
 
 
-def search_prs(query, token, since, until=None, pause=2, get=github, deadline=None, log=None):
+def search_prs(query, token, since, until=None, pause=2, get=github, deadline=None, log=None,
+               reserve=0):
     """(sorted "owner/name" of the repositories with a pull request matching
     query merged from since to until (default today), whether any part gave
     only some of its results, or wasn't searched). A merge pushes, so the
@@ -239,7 +282,7 @@ def search_prs(query, token, since, until=None, pause=2, get=github, deadline=No
         ISSUES, token, [(since, until or datetime.date.today())],
         lambda part: "%s is:pr is:merged merged:%s..%s" % (query, part[0].isoformat(),
                                                          part[1].isoformat()),
-        split, pause, get, deadline, log)
+        split, pause, get, deadline, log, reserve)
     return sorted({item["repository_url"].split("/repos/", 1)[-1] for item in items}), incomplete
 
 
