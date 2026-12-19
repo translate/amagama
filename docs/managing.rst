@@ -884,9 +884,14 @@ Markdown file of the blocks new since the file was last written, those gone,
 and those disabled with their reasons; it also prints how many are new and
 gone. Rerun a file with ``regenerate`` and propose the diff in a pull request
 with the report as its description. The monthly
-:file:`.github/workflows/discover.yml` reruns each file it lists with
-:file:`devsupport/regenerate-sources.sh`, through ``regenerate``, then
-``amagama-manage sources_pot`` and the block count in ``test_shipped_sources``.
+:file:`.github/workflows/discover.yml` reruns each file it lists in a job of
+its own, four at a time, with :file:`devsupport/regenerate-sources.sh`,
+through ``regenerate``, so a slow file costs only itself; a last job gathers
+the files and reports and, when it publishes, runs ``amagama-manage
+sources_pot`` and the block count in ``test_shipped_sources``. A file whose job stopped before its end is
+kept as it was, and the report says so. Run by hand, it takes ``files`` (some of
+its files, by name without ``.toml``) and ``publish`` (off: print what changed
+and the reports, push nothing), to try a change on a few files.
 When a file changed, it pushes the result to the ``discovered-sources`` branch
 and opens an issue with the reports. A rerun replaces the branch, updates that
 issue, and starts the tests of a pull request already open on the branch; if
@@ -975,8 +980,9 @@ Code search allows a token 10 requests a minute (``--search-pause``, default
 6 seconds; a GitHub Actions workflow's token gets about one a minute, so
 :file:`.github/workflows/discover.yml` searches with a token from the
 ``DISCOVER_TOKEN`` secret when it's set and works, and otherwise, with a
-warning if it's set, with its own token and ``AMAGAMA_SEARCH_PAUSE`` set to
-61)
+warning if it's set, with its own token; its four jobs at a time each pause
+four times as long, ``AMAGAMA_SEARCH_PAUSE`` 24 seconds, or 244 with the
+workflow's token)
 and gives at most 1,000 results a query, so the query is split by file size
 until each part is under that; a part that can't be split further is reported
 as incomplete. A part's count can also grow as its pages come in, which
@@ -984,9 +990,9 @@ means code search left some of its results out (a project's own repository,
 among its copies): its pages are read by the latest count, and it is split
 again until its count holds. Each request is logged with how long it took, waits for the
 rate limit included. ``--search-minutes`` stops the search after that long and
-reads what it found, the largest files (the most languages) first; the
-workflow's commands share 180 minutes of searching, so the run ends within
-the job's time limit.
+reads what it found, the largest files (the most languages) first; each of
+the workflow's jobs searches for at most 180 minutes, so it ends within its
+time limit.
 A request still rate limited after its retries stops the search the same way.
 Either way, the report says new candidates may be missing. Code search
 gives a different set of results each run, so the repositories of the blocks

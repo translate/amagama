@@ -10,6 +10,15 @@ on:
     # The 3rd of each month, 04:17 UTC.
     - cron: "17 4 3 * *"
   workflow_dispatch:
+    inputs:
+      files:
+        description: "Only these files (names without .toml, space-separated); all if empty"
+        required: false
+        default: ""
+      publish:
+        description: "Push the branch and update the report's issue"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -19,9 +28,124 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  discover:
+  # The files to regenerate: all, or a dispatch's choice.
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      files: ${{ steps.files.outputs.files }}
+    steps:
+      - id: files
+        env:
+          CHOSEN: ${{ inputs.files }}
+        run: |
+          all=(weblate-fedora weblate-inkscape weblate-opensuse weblate-lxqt weblate-xwiki linguas-github transifex-github crowdin-github l10n-toml-github lingui-github inlang-github wlc-github localazy-github phrase-github linguas-gitlab crowdin-gitlab transifex-gitlab l10n-toml-gitlab lingui-gitlab inlang-gitlab wlc-gitlab weblate-hosted)
+          read -ra chosen <<< "$CHOSEN"
+          for file in "${chosen[@]}"; do
+            [[ " ${all[*]} " == *" $file "* ]] || { echo "::error::$file isn't a file this workflow regenerates"; exit 1; }
+          done
+          # None given (or only spaces): all of them.
+          [ ${#chosen[@]} -gt 0 ] || chosen=("${all[@]}")
+          printf 'files=%s\n' "$(printf '%s\n' "${chosen[@]}" | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+
+  # Each file in a job of its own, so a slow one costs only its own file
+  # (#4149): one run took the whole 270 minutes on 7 of its 22 files.
+  regenerate:
+    needs: plan
+    runs-on: ubuntu-latest
+    # A hosted runner's job stops at 360 minutes; the step stops first, so
+    # what it has is uploaded.
+    timeout-minutes: 330
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      # Code search allows a token about 10 requests a minute however many
+      # jobs share it: four at a time, each pausing four times as long. Their
+      # reading of repositories, the longer part, overlaps.
+      max-parallel: 4
+      matrix:
+        file: ${{ fromJSON(needs.plan.outputs.files) }}
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: amagama
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -e ".[recommended]"
+      - name: Settings
+        # The commands connect to a database, though generating needs none.
+        run: printf 'DB_HOST = "localhost"\nSECRET_KEY = "%s"\n' "$(openssl rand -hex 24)" > "$RUNNER_TEMP/settings.py"
+      - name: Check DISCOVER_TOKEN
+        id: token
+        env:
+          DISCOVER_TOKEN: ${{ secrets.DISCOVER_TOKEN }}
+        # An expired or revoked token would fail every search.
+        run: |
+          if [ -z "$DISCOVER_TOKEN" ]; then
+            echo "works=false" >> "$GITHUB_OUTPUT"
+          elif curl --connect-timeout 10 --max-time 30 -fsS -o /dev/null \
+              -H "Authorization: Bearer $DISCOVER_TOKEN" https://api.github.com/rate_limit; then
+            echo "works=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::DISCOVER_TOKEN doesn't work: renew it. Searching with the workflow's token."
+            echo "works=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Regenerate
+        timeout-minutes: 300
+        env:
+          AMAGAMA_CONFIG: ${{ runner.temp }}/settings.py
+          # Code search, issue search and GraphQL work with the workflow's token,
+          # but its code search allows about one request a minute; a token in
+          # DISCOVER_TOKEN (public read access is enough) allows 10. Paused
+          # for max-parallel jobs searching at once.
+          GITHUB_TOKEN: ${{ steps.token.outputs.works == 'true' && secrets.DISCOVER_TOKEN || secrets.GITHUB_TOKEN }}
+          AMAGAMA_SEARCH_PAUSE: ${{ steps.token.outputs.works == 'true' && '24' || '244' }}
+          # Stop searching in time to read what was found within the step.
+          AMAGAMA_SEARCH_MINUTES: "180"
+          # GitLab.com's projects API, for the *-gitlab files: a fine-grained
+          # token with Project: Read.
+          GITLAB_TOKEN: ${{ secrets.DISCOVER_GITLAB_TOKEN }}
+          FILE: ${{ matrix.file }}
+        run: devsupport/regenerate-sources.sh "$RUNNER_TEMP/out" "amagama/upstreams/$FILE.toml"
+      - name: Keep the file and its report
+        if: always()
+        env:
+          FILE: ${{ matrix.file }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          if [ ! -f "$RUNNER_TEMP/out/$FILE.md" ]; then
+            printf 'Not regenerated: its job stopped before the end; see the workflow log.\n' \
+                > "$RUNNER_TEMP/out/$FILE.md"
+            git checkout -- "amagama/upstreams/$FILE.toml"
+          fi
+          cp "amagama/upstreams/$FILE.toml" "$RUNNER_TEMP/out/"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regenerated-${{ matrix.file }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 7
+
+  publish:
+    needs: regenerate
+    # Whatever came of each file: the ones regenerated land.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       # Push the branch, find its pull request (and start the tests of one
       # already open), and open the report's issue.
@@ -53,65 +177,31 @@ jobs:
       - name: Settings
         # The commands connect to a database, though generating needs none.
         run: printf 'DB_HOST = "localhost"\nSECRET_KEY = "%s"\n' "$(openssl rand -hex 24)" > "$RUNNER_TEMP/settings.py"
-      - name: Check DISCOVER_TOKEN
-        id: token
-        env:
-          DISCOVER_TOKEN: ${{ secrets.DISCOVER_TOKEN }}
-        # An expired or revoked token would fail every search.
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: regenerated-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/regenerated
+      - name: Gather the files and reports
         run: |
-          if [ -z "$DISCOVER_TOKEN" ]; then
-            echo "works=false" >> "$GITHUB_OUTPUT"
-          elif curl --connect-timeout 10 --max-time 30 -fsS -o /dev/null \
-              -H "Authorization: Bearer $DISCOVER_TOKEN" https://api.github.com/rate_limit; then
-            echo "works=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::DISCOVER_TOKEN doesn't work: renew it. Searching with the workflow's token."
-            echo "works=false" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Regenerate
-        id: regenerate
-        continue-on-error: true
-        # Stopped in time for the pull request of the files regenerated so far.
-        timeout-minutes: 270
-        env:
-          AMAGAMA_CONFIG: ${{ runner.temp }}/settings.py
-          # Code search, issue search and GraphQL work with the workflow's token,
-          # but its code search allows about one request a minute; a token in
-          # DISCOVER_TOKEN (public read access is enough) allows 10.
-          GITHUB_TOKEN: ${{ steps.token.outputs.works == 'true' && secrets.DISCOVER_TOKEN || secrets.GITHUB_TOKEN }}
-          AMAGAMA_SEARCH_PAUSE: ${{ steps.token.outputs.works == 'true' && '6' || '61' }}
-          # The workflow's token waits minutes at a time for the rate limit:
-          # stop searching in time to read what was found within the step's
-          # 270. The discover_sources commands share these minutes.
-          AMAGAMA_SEARCH_MINUTES: "180"
-          # GitLab.com's projects API, for the *-gitlab files: a fine-grained
-          # token with Project: Read.
-          GITLAB_TOKEN: ${{ secrets.DISCOVER_GITLAB_TOKEN }}
-        run: >-
-          devsupport/regenerate-sources.sh "$RUNNER_TEMP/reports"
-          amagama/upstreams/weblate-fedora.toml
-          amagama/upstreams/weblate-inkscape.toml
-          amagama/upstreams/weblate-opensuse.toml
-          amagama/upstreams/weblate-lxqt.toml
-          amagama/upstreams/weblate-xwiki.toml
-          amagama/upstreams/linguas-github.toml
-          amagama/upstreams/transifex-github.toml
-          amagama/upstreams/crowdin-github.toml
-          amagama/upstreams/l10n-toml-github.toml
-          amagama/upstreams/lingui-github.toml
-          amagama/upstreams/inlang-github.toml
-          amagama/upstreams/wlc-github.toml
-          amagama/upstreams/localazy-github.toml
-          amagama/upstreams/phrase-github.toml
-          amagama/upstreams/linguas-gitlab.toml
-          amagama/upstreams/crowdin-gitlab.toml
-          amagama/upstreams/transifex-gitlab.toml
-          amagama/upstreams/l10n-toml-gitlab.toml
-          amagama/upstreams/lingui-gitlab.toml
-          amagama/upstreams/inlang-gitlab.toml
-          amagama/upstreams/wlc-gitlab.toml
-          amagama/upstreams/weblate-hosted.toml
+          mkdir -p "$RUNNER_TEMP/reports"
+          for file in "$RUNNER_TEMP"/regenerated/*.toml; do
+            cp "$file" amagama/upstreams/
+          done
+          cp "$RUNNER_TEMP"/regenerated/*.md "$RUNNER_TEMP/reports/"
+      - name: What changed
+        # A scheduled run has no inputs: one missing compares equal to false.
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
+        run: |
+          git diff --stat
+          for report in "$RUNNER_TEMP"/reports/*.md; do
+            printf '### %s\n\n' "$(basename "$report" .md)"
+            cat "$report"
+            echo
+          done
       - name: Push the branch and open the report's issue
+        # A scheduled run publishes; a dispatch unless asked not to.
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish }}
         env:
           AMAGAMA_CONFIG: ${{ runner.temp }}/settings.py
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -236,5 +326,5 @@ jobs:
             gh workflow run test.yml --ref "$branch"
           fi
       - name: Fail if a file couldn't be regenerated
-        if: steps.regenerate.outcome == 'failure'
+        if: needs.regenerate.result != 'success'
         run: exit 1
