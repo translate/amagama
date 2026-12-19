@@ -2025,6 +2025,7 @@ licence = "GPL-2.0-only"
 
 [[block]]
 name = "linguas-powervlc"
+disabled = "duplicates linguas-vlc: a VLC fork carrying VLC's strings"
 title = "powervlc"
 url = "https://github.com/Olsro/powervlc"
 files = ["po/{lang}.po"]
