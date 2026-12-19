@@ -133,7 +133,7 @@ jobs:
             git checkout -- "amagama/upstreams/$FILE.toml"
           fi
           cp "amagama/upstreams/$FILE.toml" "$RUNNER_TEMP/out/"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: regenerated-${{ matrix.file }}
@@ -177,7 +177,7 @@ jobs:
       - name: Settings
         # The commands connect to a database, though generating needs none.
         run: printf 'DB_HOST = "localhost"\nSECRET_KEY = "%s"\n' "$(openssl rand -hex 24)" > "$RUNNER_TEMP/settings.py"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: regenerated-*
           merge-multiple: true
