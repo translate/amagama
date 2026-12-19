@@ -395,36 +395,55 @@ def default_pushed_since(today=None):
     return datetime.date((today or datetime.date.today()).year - 1, 1, 1)
 
 
-def select(found, min_stars=100, pushed_since=None, licensed=True):
+def select(found, min_stars=100, pushed_since=None, licensed=True, existing=(), held=None):
     """(repositories kept, skipped) of stats(): kept are the stats of those
     not archived or forks, with at least min_stars, pushed since the date
     and (if licensed) a licence or a licence file the forge couldn't
     classify (its licence read later, by read_licences()), most stars first; skipped counts the rest,
     {("repositories", reason): count}. A repository found under two names
-    is kept once."""
+    is kept once. One of existing (URLs of repositories that already have a
+    block) is kept whatever its stats, as a quiet or archived project's
+    translations are still of use (#4153); held, a dict if given, gets
+    {URL: reason} of those it would have skipped."""
     kept, skipped, seen = [], {}, set()
+    existing = {normal_url(url) for url in existing}
+    # Every name or URL each repository was asked by (a renamed one answers
+    # its old name too), gathered before one is skipped as seen.
+    aliases = {}
+    for key, repository in found.items():
+        aliases.setdefault(normal_url(repository["url"]), set()).update(
+            {normal_url(key), normal_url("https://github.com/" + key)})
 
     def skip(reason):
         skipped["repositories", reason] = skipped.get(("repositories", reason), 0) + 1
 
     for repository in found.values():
-        if normal_url(repository["url"]) in seen:
+        url = normal_url(repository["url"])
+        if url in seen:
             continue
-        seen.add(normal_url(repository["url"]))
+        seen.add(url)
         pushed = repository.get("pushedAt")
         pushed = datetime.date.fromisoformat(pushed[:10]) if pushed else None
         if repository.get("isArchived"):
-            skip("archived")
+            reason = "archived"
         elif repository.get("isFork"):
-            skip("fork")
+            reason = "fork"
         elif repository.get("stargazerCount", 0) < min_stars:
-            skip("fewer than %d stars" % min_stars)
+            reason = "fewer than %d stars" % min_stars
         elif pushed_since and (pushed is None or pushed < pushed_since):
-            skip("not pushed since %s" % pushed_since.isoformat())
+            reason = "not pushed since %s" % pushed_since.isoformat()
         elif licensed and not unclassified(repository) and not licence(repository):
-            skip("no licence file")
+            reason = "no licence file"
         else:
+            reason = None
+        if reason is None:
             kept.append(repository)
+        elif ({url} | aliases[url]) & existing:
+            kept.append(repository)
+            if held is not None:
+                held[repository["url"]] = reason
+        else:
+            skip(reason)
     kept.sort(key=lambda repository: (-repository.get("stargazerCount", 0), repository["url"].lower()))
     return kept, skipped
 
@@ -559,15 +578,19 @@ def forge_licences(urls, github_token=None, gitlab=None, stats=None, get=github,
     return licences
 
 
-def cut_blocks(blocks, found, min_stars, pushed_since=None, keep_hosts=()):
+def cut_blocks(blocks, found, min_stars, pushed_since=None, keep_hosts=(), existing=(), held=None):
     """(blocks kept, skipped) of generated blocks by their repositories:
     one on a host of keep_hosts is kept whatever its stats; one whose stats
     (found, by its URL, as repository_stats() gives them) select() keeps,
     without asking for a licence (the generator gives one), is kept; the
     others are skipped, {("repositories", reason): count}, a repository
-    counted once (#3481)."""
+    counted once (#3481). One of existing (URLs that already have a block)
+    is kept whatever its stats, or with none to read; held, a dict if given,
+    gets {URL: reason} of those that would have been skipped (#4153)."""
     keep_hosts = {host.lower() for host in keep_hosts}
-    passed, skipped = select(found, min_stars, pushed_since, licensed=False)
+    existing = {normal_url(url) for url in existing}
+    passed, skipped = select(found, min_stars, pushed_since, licensed=False,
+                             existing=existing, held=held)
     passed = {normal_url(repository["url"]) for repository in passed}
     unread, kept = set(), []
     for block in blocks:
@@ -576,6 +599,11 @@ def cut_blocks(blocks, found, min_stars, pushed_since=None, keep_hosts=()):
         repository = found.get(url)
         if host in keep_hosts or (repository and normal_url(repository["url"]) in passed):
             kept.append(block)
+        elif normal_url(url) in existing:
+            kept.append(block)
+            if held is not None and repository is None:
+                held.setdefault(url, "no stars to read on %s" % host if host in (
+                    "github.com", "gitlab.com", CODEBERG) else "on %s, not a kept host" % host)
         elif repository is None and normal_url(url) not in unread:
             unread.add(normal_url(url))
             key = ("repositories", "no stars to read on %s" % host if host in (

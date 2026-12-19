@@ -371,3 +371,14 @@ def test_toml_generator(tmp_path):
     path = tmp_path / "w.toml"
     path.write_text(text)
     assert [b.name for b in load_sources(str(path))] == ["w-app"]
+
+
+def test_report_held():
+    """The repositories kept though the cuts would leave them out (#4153)."""
+    text = generate.report([], set(), {}, "cmd", held={"https://x/b": "archived",
+                                                       "https://x/a": "fewer than 100 stars"})
+    assert ("## Kept, though new candidates like them would be left out (2)\n\n"
+            "Their blocks stay while their files are there; disable one by hand if its "
+            "project is no use any more.\n\n"
+            "- https://x/a: fewer than 100 stars\n- https://x/b: archived\n") in text
+    assert "Kept, though" not in generate.report([], set(), {}, "cmd")

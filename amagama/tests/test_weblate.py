@@ -1072,3 +1072,26 @@ def test_linked_component_branch_scp_repository():
     assert {name: (b["url"], b["ref"], b["files"]) for name, b in found.items()} == {
         "test-panel": ("https://git.example/panel.git", "master",
                        ["clock/{lang}.ts", "panel/{lang}.ts"])}
+
+
+def test_command_cut_keeps_existing(amagama_config, instance, tmp_path, monkeypatch):
+    """Blocks already written keep their repositories whatever the cut, and
+    the report lists them (#4153)."""
+    sources = tmp_path / "sources.toml"
+    sources.write_text('include = ["weblate-test.toml"]\n')
+    amagama_config(UPDATER_SOURCES=str(sources))
+    output = tmp_path / "weblate-test.toml"
+    output.write_text("")
+    monkeypatch.setattr(discovery, "repository_stats", lambda urls, *args, **kwargs: {})
+    result = CliRunner().invoke(manage, ("weblate_sources", instance, "--prefix", "test",
+                                         "--output", str(output), "--no-verify"))
+    assert result.exit_code == 0, result.output
+    before = {b.name for b in load_sources(str(sources))}
+    report = tmp_path / "report.md"
+    result = CliRunner().invoke(manage, ("weblate_sources", instance, "--prefix", "test",
+                                         "--output", str(output), "--no-verify",
+                                         "--min-stars", "100", "--report", str(report)))
+    assert result.exit_code == 0, result.output
+    assert "not a kept host" not in result.output
+    assert {b.name for b in load_sources(str(sources))} == before
+    assert "- https://git.example/app: on git.example, not a kept host" in report.read_text()
