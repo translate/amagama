@@ -1229,3 +1229,47 @@ format = "csv"
 columns = ["source", "", "target"]
 header_row = "Source Term"
 languages.es-LATAM = "es_419"
+
+# Evolution CMS left Transifex in Dec 2026 (its .tx/config deleted, nothing in
+# its place), so discover_sources no longer finds it; its translations are still
+# in the repository. Kept as transifex-github.toml wrote them, names and all,
+# now chosen by hand (#4152).
+
+[[block]]
+name = "transifex-evolution-core_global"
+title = "evolution"
+source = "git"
+url = "https://github.com/evocms-community/evolution"
+files = ["core/lang/{lang}/global.php"]
+sparse = ["core/lang/*/global.php", "core/lang/en/global.php"]
+format = "php"
+template = "core/lang/en/global.php"
+licence = "GPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "transifex-evolution-manager_country"
+title = "evolution"
+source = "git"
+url = "https://github.com/evocms-community/evolution"
+files = ["manager/includes/lang/country/{lang}_country.inc.php"]
+sparse = ["manager/includes/lang/country/*_country.inc.php", "manager/includes/lang/country/en_country.inc.php"]
+format = "php"
+template = "manager/includes/lang/country/en_country.inc.php"
+licence = "GPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "transifex-evolution-manager_errormsg"
+title = "evolution"
+source = "git"
+url = "https://github.com/evocms-community/evolution"
+files = ["manager/includes/lang/errormsg/{lang}.inc.php"]
+sparse = ["manager/includes/lang/errormsg/*.inc.php", "manager/includes/lang/errormsg/en.inc.php"]
+format = "php"
+template = "manager/includes/lang/errormsg/en.inc.php"
+licence = "GPL-3.0-only"
+min_age_days = 60
+weight = 0.8
