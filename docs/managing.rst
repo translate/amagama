@@ -992,7 +992,12 @@ again until its count holds. Each request is logged with how long it took, waits
 rate limit included. ``--search-minutes`` stops the search after that long and
 reads what it found, the largest files (the most languages) first; each of
 the workflow's jobs searches for at most 180 minutes, so it ends within its
-time limit.
+time limit. Each response says how many searches the token has left in its
+minute: ``--search-reserve`` (``AMAGAMA_SEARCH_RESERVE``, default 0) waits for
+the minute's reset once no more than that many are left, so processes
+searching with one token at once don't have requests refused; the workflow
+sets it to 3, for its other jobs. The pause is still the least wait between
+requests.
 A request still rate limited after its retries stops the search the same way.
 Either way, the report says new candidates may be missing. Code search
 gives a different set of results each run, so the repositories of the blocks

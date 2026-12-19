@@ -1385,6 +1385,10 @@ def transifex_sources(repositories, no_verify, from_file, min_stars, pushed_sinc
               envvar='AMAGAMA_SEARCH_PAUSE',
               help="Seconds between code searches: GitHub allows a token 10 a minute, but "
               "a workflow's token about one.")
+@click.option('--search-reserve', type=click.IntRange(min=0), default=0, show_default=True,
+              envvar='AMAGAMA_SEARCH_RESERVE',
+              help="Wait for the token's search limit to reset once no more than this many "
+              "searches are left of it, for others searching with the token at once.")
 @click.option('--search-minutes', type=click.FloatRange(min=0), default=0,
               envvar='AMAGAMA_SEARCH_MINUTES',
               help="Stop searching after this long and read what was found, the largest "
@@ -1400,8 +1404,8 @@ def transifex_sources(repositories, no_verify, from_file, min_stars, pushed_sinc
 @with_appcontext
 @with_shared_repositories
 def discover_sources(signal, no_verify, min_stars, pushed_since, min_units, search_pause,
-                     search_minutes, bot_prs_days, forge, prefix, output, min_age_days, weight,
-                     tags, report):
+                     search_reserve, search_minutes, bot_prs_days, forge, prefix, output,
+                     min_age_days, weight, tags, report):
     """Write sources-file blocks for repositories that commit a signal's
     localisation configuration, for review.
 
@@ -1445,14 +1449,15 @@ def discover_sources(signal, no_verify, min_stars, pushed_since, min_units, sear
         else:
             for query in discovery.SIGNALS[signal]["queries"]:
                 found, missing = discovery.search(query, token, pause=search_pause,
-                                                  deadline=deadline, log=log)
+                                                  deadline=deadline, log=log,
+                                                  reserve=search_reserve)
                 names, incomplete = names | set(found), incomplete or missing
             if bot_prs_days:
                 since = datetime.date.today() - datetime.timedelta(days=bot_prs_days)
                 merged = set()
                 for query in bot_prs:
                     found, missing = discovery.search_prs(query, token, since, deadline=deadline,
-                                                          log=log)
+                                                          log=log, reserve=search_reserve)
                     merged, incomplete = merged | set(found), incomplete or missing
                 click.echo("%d repositories with a bot's pull request, %d of them not found by "
                            "code search." % (len(merged), len(merged - names)), err=True)

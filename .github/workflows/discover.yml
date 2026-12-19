@@ -114,6 +114,9 @@ jobs:
           # for max-parallel jobs searching at once.
           GITHUB_TOKEN: ${{ steps.token.outputs.works == 'true' && secrets.DISCOVER_TOKEN || secrets.GITHUB_TOKEN }}
           AMAGAMA_SEARCH_PAUSE: ${{ steps.token.outputs.works == 'true' && '24' || '244' }}
+          # The token's limit is the jobs': once no more searches are left of
+          # it than the three others could take, wait for its reset (#4162).
+          AMAGAMA_SEARCH_RESERVE: "3"
           # Stop searching in time to read what was found within the step.
           AMAGAMA_SEARCH_MINUTES: "180"
           # GitLab.com's projects API, for the *-gitlab files: a fine-grained
