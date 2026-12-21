@@ -900,7 +900,10 @@ nothing, so merge or close it first. A maintainer reviews the branch and opens
 its pull request when it's ready; merging it closes the issue.
 In review, keep a new
 candidate, or reject it with ``disabled = "<reason>"``, which keeps it out of
-every later run. Check each licence marked ``licence_inferred = true``
+every later run. A block moved by hand into a file no generator writes, such
+as :file:`sources.toml`, keeps its generated name there; the generator leaves
+that name out of its own file, so a project that comes back to its tool isn't
+named twice. Check each licence marked ``licence_inferred = true``
 against the repository: correct it if need be and take the mark out, which
 makes it a licence set by hand, and set the licence of a candidate written
 without one. Changes to blocks already imported are the updater's to
