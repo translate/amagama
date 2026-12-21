@@ -1116,3 +1116,15 @@ def test_command_leaves_out_hand_kept(amagama_config, instance, tmp_path):
     assert "Left out 1 blocks kept in another file: test-app." in result.output
     names = [b.name for b in load_sources(str(sources))]
     assert names.count("test-app") == 1 and "test-tool" in names
+
+
+@pytest.mark.parametrize("source, kept", [
+    ("en", True), ("en_devel", True), ("en_US", True), ("en_GB", True),
+    ("de", False), ("zh_Hans", False)])
+def test_english_variant_source(source, kept):
+    """A source in an English variant is English: immich's is en_devel
+    (#4170)."""
+    found, skipped = weblate.blocks(
+        [component("app", "ui", "https://git.example/app", "po/*.po", source=source)], "test")
+    assert bool(found) == kept
+    assert skipped == ({} if kept else {"source not English": 1})
