@@ -751,3 +751,22 @@ def test_keyed_template():
     # A keyed POT has no English to pair with.
     assert not formats.keyed_template("en.po", keyed_po(*[(key, "") for key in KEYS]))
     assert not formats.keyed_template("en.po", keyed_po(*[("Open %d" % n, "") for n in range(6)]))
+
+
+def test_po_plural_with_plain_msgstr():
+    """A plural entry with a plain msgstr, as Crowdin writes a language of one
+    plural form, is read as its msgstr[0]; Translate Toolkit failed on the
+    whole file (#4176)."""
+    data = ('msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n'
+            '"Plural-Forms: nplurals=1; plural=0;\\n"\n\n'
+            '#, php-format\nmsgid "%s min"\nmsgid_plural "%s mins"\nmsgstr "%s분"\n\n'
+            'msgid "Save"\nmsgstr "저장"\n\n'
+            # A tab after the keyword, as PO allows.
+            'msgid "%s day"\nmsgid_plural "%s days"\nmsgstr\t"%s일"\n\n'
+            'msgid "%s hour"\nmsgid_plural "%s hours"\nmsgstr[0] "%s시간"\n').encode("utf-8")
+    store = formats._read_po("ko.po", data)
+    units = {unit.source: unit for unit in store.units if not unit.isheader()}
+    assert units["%s min"].hasplural() and list(units["%s min"].target.strings) == ["%s분"]
+    assert units["Save"].target == "저장"
+    assert list(units["%s hour"].target.strings) == ["%s시간"]
+    assert list(units["%s day"].target.strings) == ["%s일"]
