@@ -22,6 +22,7 @@ import re
 
 from amagama.updater import repositories
 from amagama.updater.formats import is_monolingual
+from amagama.updater.generate import clone
 from amagama.updater.languages import normalise_language
 from amagama.updater.repositories import blocks as repository_blocks
 from amagama.updater.repositories import candidates as repository_candidates
@@ -150,8 +151,23 @@ def configs(paths):
 
 
 def repository(url):
-    """repositories.read() of url's .tx/config files."""
-    return repositories.read(url, CONFIG)
+    """(paths, {config: text}, {PO source file: "po-mono"}) of url's .tx/config
+    files, as repositories.read(); the third names the PO source files keyed
+    by id, read from the clone (repositories.po_format(), #4177)."""
+    with clone(url, None) as cloned:
+        if cloned is None:
+            return None
+        directory, paths = cloned
+        texts = {path: repositories.read_file(directory, path) for path in configs(paths)}
+        keyed = {}
+        for config, text in texts.items():
+            if text is None:
+                continue
+            for resource in resources(text, posixpath.dirname(posixpath.dirname(config)))[0]:
+                source = resource["source"]
+                if resource["format"] == "po" and source and source not in keyed:
+                    keyed[source] = repositories.po_format(directory, source, paths)
+        return paths, texts, {source: found for source, found in keyed.items() if found}
 
 
 def blocks(repositories, prefix, covered=(), names=None, pause=1, read=None, licences=None,
@@ -169,7 +185,8 @@ def blocks(repositories, prefix, covered=(), names=None, pause=1, read=None, lic
         read_back = (read or repository)(url)
         if read_back is None:
             return None
-        paths, texts = read_back
+        paths, texts, *rest = read_back
+        keyed = rest[0] if rest else {}
         if not texts:
             return [], {("repositories", "no .tx/config"): 1}
         skipped = collections.Counter()
@@ -180,9 +197,13 @@ def blocks(repositories, prefix, covered=(), names=None, pause=1, read=None, lic
                 continue
             found_resources, reasons = resources(text, posixpath.dirname(posixpath.dirname(config)))
             skipped.update({("resources", reason): count for reason, count in reasons.items()})
-            entries += [dict(resource, name=resource["resource"],
-                           format=FORMATS[resource["format"]] or "po")
-                      for resource in found_resources]
+            for resource in found_resources:
+                entry = dict(resource, name=resource["resource"],
+                             format=FORMATS[resource["format"]] or "po")
+                if resource["format"] == "po" and keyed.get(resource["source"]) == "po-mono":
+                    # Keyed by id: its English is the source file's (#4177).
+                    entry.update(format="po-mono", template=resource["source"], source=None)
+                entries.append(entry)
         found, reasons = repository_candidates(entries, paths, "resources",
                                                "file_filter matches nothing")
         for candidate in found:
