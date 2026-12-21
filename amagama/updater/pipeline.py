@@ -19,6 +19,7 @@ import os
 import tempfile
 
 import psycopg
+from translate.misc.multistring import multistring
 from flask import current_app
 
 from amagama import measure, stats
@@ -48,7 +49,7 @@ def template_store(path, format):
 
 
 def import_file(path, slang, tlang, block, licence, format=None, template=None, exclude_ids=(),
-                reader_options=None, segment=False, language_in_ids=False):
+                reader_options=None, segment=False, language_in_ids=False, repair=None):
     """Import one file into the build schema.
 
     The cache keeps the file compressed (path + compressed.SUFFIX); it is
@@ -57,7 +58,7 @@ def import_file(path, slang, tlang, block, licence, format=None, template=None, 
     (STORE_ERRORS); other database errors raise.
     """
     args = (slang, tlang, block, licence, format, template, exclude_ids, reader_options, segment,
-            language_in_ids)
+            language_in_ids, repair)
     if os.path.exists(path) or not os.path.exists(path + compressed.SUFFIX):
         return _import_file(path, path, *args)
     with tempfile.TemporaryDirectory() as tmp:
@@ -70,7 +71,7 @@ def import_file(path, slang, tlang, block, licence, format=None, template=None, 
 
 
 def _import_file(path, recorded, slang, tlang, block, licence, format, template, exclude_ids,
-                 reader_options, segment, language_in_ids):
+                 reader_options, segment, language_in_ids, repair=None):
     """import_file() reading path, recorded as recorded."""
     tmdb = current_app.tmdb
     if not lang_to_table(tlang):
@@ -112,6 +113,9 @@ def _import_file(path, recorded, slang, tlang, block, licence, format, template,
             in_context = first is not None and _in_context(first)
             if in_context:
                 return IN_CONTEXT % in_context
+        # Whatever the format, Chromium's too (#4181).
+        if repair:
+            stores = (repaired(store, repair) for store in stores)
     except Exception as e:
         return "%s: %s" % (type(e).__name__, e)
     # The row goes first, so the targets can link to it.
@@ -123,6 +127,28 @@ def _import_file(path, recorded, slang, tlang, block, licence, format, template,
         # like one that can't be read, and the update goes on.
         tmdb.forget_import(slang, iid)
         return "%s: %s" % (type(e).__name__, e)
+
+
+def repaired(store, mapping):
+    """store with mapping's text replaced in its targets, every plural form's
+    (a block's repair for the file's language, #4181)."""
+    def fix(text):
+        for wrong, right in mapping.items():
+            text = text.replace(wrong, right)
+        return text
+    for unit in store.units:
+        try:
+            target = unit.target
+        except ValueError:
+            continue
+        if not target:
+            continue
+        strings = getattr(target, "strings", None)
+        if strings is not None and len(strings) > 1:
+            unit.target = multistring([fix(str(form)) for form in strings])
+        else:
+            unit.target = fix(str(target))
+    return store
 
 
 # Why a monolingual file fetched before its block had a template is left out.
@@ -559,7 +585,7 @@ def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=prin
             block_tasks = [(os.path.join(directory, path), slang, lang, block.name, block.licence,
                             block.format, os.path.join(directory, *template) if template else None,
                             block.exclude_ids, block.reader_options, block.segment,
-                            block.language_in_ids)
+                            block.language_in_ids, block.repair.get(lang))
                            for path, lang, *template in state["files"]]
             # Files sharing an English template in a row, so each worker reads it once.
             tasks += sorted(block_tasks, key=lambda task: (task[6] or "", task[0]))

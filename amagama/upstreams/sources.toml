@@ -60,6 +60,8 @@ files = ["**/*.po"]
 licence = "LGPL-2.1-only"
 max_age_days = 0
 weight = 0.8
+# Its Afrikaans has ê and ï as ISO-8859-2 read them (Lęer for Lêer, #4181).
+repair = {af = {"ę" = "ê", "ď" = "ï"}}
 
 [[block]]
 name = "translate-org-za-kde-3.2.0"

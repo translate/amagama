@@ -26,7 +26,7 @@ from click.testing import CliRunner
 
 from amagama.cli import manage
 from amagama.source_options import SourceOptions
-from amagama.updater import compressed, fetchers, sources
+from amagama.updater import compressed, fetchers, pipeline, sources
 from amagama.updater.fetchers import DamnedLies, FetchError, Git, combine
 from amagama.updater.languages import map_language
 from amagama.updater.sources import load_sources, select, sparse_patterns
@@ -2193,3 +2193,31 @@ def test_carry_with_template_fetched_again(tmp_path):
     assert sources._carry(str(final), str(new), entry, {}) is True
     assert (new / ("res/af.properties" + compressed.SUFFIX)).read_bytes() == b"af"
     assert (new / "eng/en.properties").read_text() == "a=File\n"
+
+
+@pytest.mark.parametrize("repair", [
+    "ę=ê", {"af": "ę=ê"}, {"af": {}}, {"af": {"": "ê"}}, {"af": {"ę": 1}}, ["af"]])
+def test_repair_setting_refused(repair):
+    with pytest.raises(ValueError, match="repair must map languages"):
+        sources.Block("b", "B", "git", url="https://git.example/b", files=["po/{lang}.po"],
+                      repair=repair)
+
+
+def test_repaired():
+    """A block's repair replaces text in its language's targets, every plural
+    form's, and nothing else (#4181)."""
+    block = sources.Block("b", "B", "git", url="https://git.example/b", files=["po/{lang}.po"],
+                          repair={"af": {"ę": "ê", "ď": "ï"}})
+    assert block.repair == {"af": {"ę": "ê", "ď": "ï"}}
+    from translate.storage import po
+    store = po.pofile(('msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n\n'
+                       'msgid "File"\nmsgstr "Lęer"\n\n'
+                       'msgid "%d file"\nmsgid_plural "%d files"\nmsgstr[0] "%d lęer"\n'
+                       'msgstr[1] "%d lęers"\n\n'
+                       'msgid "Naive"\nmsgstr "Naďef"\n\nmsgid "Empty"\nmsgstr ""\n').encode("utf-8"))
+    pipeline.repaired(store, block.repair["af"])
+    units = {unit.source: unit for unit in store.units if not unit.isheader()}
+    assert str(units["File"].target) == "Lêer"
+    assert list(units["%d file"].target.strings) == ["%d lêer", "%d lêers"]
+    assert str(units["Naive"].target) == "Naïef"
+    assert not units["Empty"].target

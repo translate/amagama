@@ -345,6 +345,17 @@ files it includes); a block's own settings take precedence. ``name`` and
   template's ids has the same English code is left out of each id before a
   translation is matched with its English.
 
+``repair``
+  Text to replace in one language's targets, for a source whose letters
+  went through the wrong charset where it came from: a table of
+  replacements per language, as amaGama stores the language's code. Only
+  that block's targets in that language change.
+
+  .. code-block:: toml
+
+      # Its Afrikaans has ê and ï as ISO-8859-2 read them.
+      repair = {af = {"ę" = "ê", "ď" = "ï"}}
+
 Templates (:file:`.pot`) are never imported.
 
 Every language code is turned into one form, language with optional
