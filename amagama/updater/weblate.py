@@ -22,6 +22,7 @@ import urllib.parse
 from amagama.updater.fetchers import FetchError, http_text
 from amagama.updater.filemask import compile_mask
 from amagama.updater.generate import Names, Pacer, check_block, identity, normal_url
+from amagama.updater import repositories
 from amagama.updater.sources import sparse_patterns
 
 # Weblate file formats amaGama reads, and the format setting each needs.
@@ -176,7 +177,8 @@ def readable(component):
         return "glossary (terminology)"
     # Older Weblate gives the source language per project only.
     source = component.get("source_language") or component["project"].get("source_language")
-    if (source or {}).get("code") != "en":
+    # An English variant is English (en_devel, en_US; #4170).
+    if not repositories.is_english((source or {}).get("code")):
         return "source not English"
     if weblate_format not in FORMATS:
         return "format %s" % weblate_format
