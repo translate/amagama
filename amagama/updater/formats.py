@@ -250,12 +250,35 @@ def _without_obsolete(data):
     return b"".join(kept)
 
 
+# A plain msgstr keyword: any whitespace, or none, before its string.
+_PLAIN_MSGSTR = re.compile(rb'msgstr[ \t]*"')
+
+
+def _indexed_plurals(data):
+    """data with a plural entry's plain msgstr as its msgstr[0].
+
+    Crowdin writes a language of one plural form that way; Translate Toolkit
+    fails on the whole file (pocommon's set_state_n(), #4176), where gettext
+    reads it as the one form.
+    """
+    kept = []
+    for entry in _po_entries(data.splitlines(keepends=True)):
+        if any(line.startswith(b"msgid_plural") for line in entry) and \
+                not any(line.startswith(b"msgstr[") for line in entry):
+            entry = [b"msgstr[0]" + line[len(b"msgstr"):] if _PLAIN_MSGSTR.match(line)
+                     else line for line in entry]
+        kept.append(b"".join(entry) + _newline(entry))
+    return b"".join(kept)
+
+
 def _read_po(path, data):
     """The PO file's store; undecodable counts the entries left out."""
     # Translate Toolkit splits lines on the first msgid's ending only.
     data = _PO_DOMAIN.sub(b"", data).replace(b"\r\n", b"\n")
     if b"#~" in data:
         data = _without_obsolete(data)
+    if b"msgid_plural" in data:
+        data = _indexed_plurals(data)
     store = po.pofile()
     store.filename = path
     store.undecodable = 0
