@@ -92,7 +92,7 @@ class Block(object):
                  exclude_ids=None, columns=None, header_row=None, xliff_states=None,
                  max_age_days=30, min_age_days=0, segment=False, weight=1, tags=None,
                  mirror_lag_days=14, language_in_ids=False, checker=None, licence_inferred=False,
-                 **settings):
+                 repair=None, **settings):
         self.name = name
         self.title = title
         self.version = version
@@ -156,6 +156,15 @@ class Block(object):
         if language_in_ids and not template:
             raise ValueError("language_in_ids is for blocks with a template")
         self.language_in_ids = language_in_ids
+        # Text to replace in a language's targets: a file's letters gone
+        # through the wrong charset at its source (#4181).
+        if repair is not None and not (isinstance(repair, dict) and all(
+                isinstance(lang, str) and isinstance(mapping, dict) and mapping and all(
+                    isinstance(wrong, str) and wrong and isinstance(right, str)
+                    for wrong, right in mapping.items())
+                for lang, mapping in repair.items())):
+            raise ValueError("repair must map languages to tables of text to replace")
+        self.repair = repair or {}
         check_csv_options(format, columns, header_row)
         check_xliff_states(format, xliff_states)
         self.reader_options = {"columns": columns, "header_row": header_row or False,

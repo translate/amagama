@@ -1215,3 +1215,19 @@ class TestCheckedOnce(object):
         assert result.exit_code == 0, result.output
         assert "Loaded legacy-2019" in result.output
         assert lookup("af", "Close the window") == ["Sluit die venster"]
+
+
+def test_repair_only_its_language(run, tmp_path, site, pg_connection):
+    """A block's repair changes its language's targets as they are imported,
+    and no other language's (#4181)."""
+    _, url = site
+    sources = tmp_path / "repair.toml"
+    sources.write_text(
+        block("legacy-2019", "snapshot", snapshot="legacy")
+        + block("gnome-51", "damned-lies", release="gnome-51", base_url=url, max_age_days=0,
+                licence="GPL-2.0-or-later")
+        + 'repair = {af = {"lêer" = "LEER", "ifayela" = "X"}}\n', encoding="utf-8")
+    assert run("update", "-s", "en", UPDATER_SOURCES=str(sources)).exit_code == 0
+    targets = {(lang, target) for _, target, lang, _, _ in block_rows(pg_connection, "en", "gnome-51")}
+    assert ("af", "Maak LEER oop") in targets
+    assert ("zu", "Vula ifayela") in targets
