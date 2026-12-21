@@ -262,8 +262,10 @@ def repository(tmp_path):
 
 
 def test_repository(repository, tmp_path):
-    paths, texts = transifex.repository(repository)
+    paths, texts, keyed = transifex.repository(repository)
     assert sorted(texts) == [".tx/config", "web/.tx/config"]
+    # No source_file: nothing to read for keys (#4177).
+    assert keyed == {}
     assert "web/po/af.po" in paths
     assert transifex.repository((tmp_path / "nothing").as_uri()) is None
 
@@ -569,3 +571,37 @@ def test_command_min_stars_keeps_existing(amagama_config, repository, tmp_path, 
     assert read == ["https://github.com/o/small"]
     assert "Skipped 1 repositories: fewer than 100 stars." in result.output
     assert "Kept 1 repositories that already had blocks" in result.output
+
+
+def keyed_repository(tmp_path, keyed):
+    """A local Transifex repository whose PO source file is keyed by id, or
+    not."""
+    repo = tmp_path / ("keyed" if keyed else "plain")
+    (repo / ".tx").mkdir(parents=True)
+    (repo / ".tx/config").write_text("[p.r]\nfile_filter = po/<lang>.po\nsource_file = po/en.po\n"
+                                     "source_lang = en\ntype = PO\n")
+    (repo / "po").mkdir()
+    names = ["File", "Edit", "View", "Help", "Quit", "Save"]
+    ids = ["app.menu.%s" % name.lower() for name in names] if keyed else names
+    (repo / "po/en.po").write_text("".join(
+        'msgid "%s"\nmsgstr "%s"\n\n' % (key, name) for key, name in zip(ids, names)))
+    (repo / "po/af.po").write_text("".join(
+        'msgid "%s"\nmsgstr "x%s"\n\n' % (key, name) for key, name in zip(ids, names)))
+    subprocess.run(["sh", "-c", "git init -q -b main && git add . && git -c user.name=t "
+                    "-c user.email=t@example.org commit -q -m t"], cwd=repo, check=True)
+    return repo.as_uri()
+
+
+@pytest.mark.parametrize("keyed", [True, False])
+def test_blocks_keyed_po(tmp_path, keyed):
+    """A PO resource whose source file is keyed by id is read as po-mono,
+    with that file as its template (#4177)."""
+    url = keyed_repository(tmp_path, keyed)
+    paths, texts, found_keyed = transifex.repository(url)
+    assert found_keyed == ({"po/en.po": "po-mono"} if keyed else {})
+    found, _ = transifex.blocks([url], "tx", pause=0, read=transifex.repository)
+    [block] = found
+    if keyed:
+        assert (block["format"], block["template"]) == ("po-mono", "po/en.po")
+    else:
+        assert "format" not in block and "template" not in block
