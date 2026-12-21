@@ -361,7 +361,9 @@ def upstream(repository):
     description = repository.get("description") or ""
     mirror = "mirror" in description.lower()
     if mirror or not repository.get("hasIssuesEnabled", True):
-        links += re.findall(r"(?:https?|git)://[^\s,;()<>\[\]]+", description)
+        # Not git:// ones: unauthenticated, and often blocked or retired
+        # (git.linphone.org, #4173); the GitHub repository is kept instead.
+        links += re.findall(r"https?://[^\s,;()<>\[\]]+", description)
         homepage = repository.get("homepageUrl")
         if homepage and (mirror or _forge(urllib.parse.urlsplit(homepage).hostname)):
             links.append(homepage)
@@ -369,7 +371,7 @@ def upstream(repository):
     for link in links:
         parts = urllib.parse.urlsplit(link.rstrip(".").rstrip("/"))
         path = parts.path.strip("/")
-        if parts.scheme in ("http", "https", "git") and parts.hostname not in (None, "github.com") \
+        if parts.scheme in ("http", "https") and parts.hostname not in (None, "github.com") \
                 and path.removesuffix(".git").rsplit("/", 1)[-1].lower() == name \
                 and _repository_link(parts.scheme, parts.hostname, path):
             return "%s://%s/%s" % (parts.scheme, parts.netloc, path)

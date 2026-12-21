@@ -361,8 +361,13 @@ def test_read_licences():
      "https://code.videolan.org/videolan/vlc"),
     ("https://github.com/o/app", "A mirror (https://git.example/o/app.git/)", None, True,
      "https://git.example/o/app.git"),
+    # A git:// link isn't followed: unauthenticated, often blocked or retired;
+    # the GitHub repository stays (#4173).
     ("https://github.com/madnight/nano", "Mirror of git://git.sv.gnu.org/nano.git",
-     "https://nano-editor.org", False, "git://git.sv.gnu.org/nano.git"),
+     "https://nano-editor.org", False, None),
+    ("https://github.com/BelledonneCommunications/mediastreamer2",
+     "Linphone.org mirror for mediastreamer2 (git://git.linphone.org/mediastreamer2.git)",
+     "http://linphone.org", True, None),
     ("https://github.com/GeopJr/Collision", "[MIRROR] Check hashes for your files",
      "https://codeberg.org/GeopJr/Collision", False, "https://codeberg.org/GeopJr/Collision"),
     # Not mirrors: a website, a link to another project, issues on.
