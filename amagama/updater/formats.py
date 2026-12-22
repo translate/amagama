@@ -271,7 +271,59 @@ def _indexed_plurals(data):
     return b"".join(kept)
 
 
-def _read_po(path, data):
+# Charsets, as codecs names them, a PO header may name that a file written as
+# UTF-8 often claims by mistake (#4186).
+_LATIN = {"iso8859-1", "iso8859-15", "cp1252"}
+_MULTIBYTE = re.compile(rb"[\xc2-\xf4][\x80-\xbf]")
+
+
+def _latin_charset(data):
+    """The span of data's PO header's charset if it names a Latin-1 one, or
+    None: only the header entry is looked in."""
+    entry = next(_po_entries(data.splitlines(keepends=True)), None)
+    if not entry or not _is_header(entry):
+        return None
+    start = data.find(entry[0])
+    header = b"".join(entry)
+    match = _PO_CHARSET.search(header)
+    if not match:
+        return None
+    try:
+        name = codecs.lookup(match.group(1).decode("ascii")).name
+    except (LookupError, UnicodeDecodeError):
+        return None
+    return (start + match.start(1), start + match.end(1)) if name in _LATIN else None
+
+
+def utf8_written(chunks):
+    """Whether chunks of bytes are valid UTF-8 with multibyte characters: a
+    file written as UTF-8. A genuine Latin-1 file is almost never valid
+    UTF-8 with such sequences."""
+    decoder = codecs.getincrementaldecoder("utf-8")()
+    multibyte, last = False, b""
+    try:
+        for chunk in chunks:
+            decoder.decode(chunk)
+            multibyte = multibyte or bool(_MULTIBYTE.search(last[-1:] + chunk))
+            last = chunk
+        decoder.decode(b"", final=True)
+    except UnicodeDecodeError:
+        return False
+    return multibyte
+
+
+def _utf8_as_declared(data, utf8=None):
+    """data with its header's Latin-1 charset named UTF-8 when the file is
+    written as UTF-8 (utf8, decided for the whole file, else
+    utf8_written(data)): read as its header says, it would be mojibake
+    (tÅ¡a for tša)."""
+    span = _latin_charset(data)
+    if span is None or not (utf8_written([data]) if utf8 is None else utf8):
+        return data
+    return data[:span[0]] + b"UTF-8" + data[span[1]:]
+
+
+def _read_po(path, data, utf8=None):
     """The PO file's store; undecodable counts the entries left out."""
     # Translate Toolkit splits lines on the first msgid's ending only.
     data = _PO_DOMAIN.sub(b"", data).replace(b"\r\n", b"\n")
@@ -279,6 +331,7 @@ def _read_po(path, data):
         data = _without_obsolete(data)
     if b"msgid_plural" in data:
         data = _indexed_plurals(data)
+    data = _utf8_as_declared(data, utf8)
     store = po.pofile()
     store.filename = path
     store.undecodable = 0
@@ -690,6 +743,11 @@ def open_pieces(path, format=None, columns=None, header_row=False, xliff_states=
     size = size or globals()[setting]
     if os.path.getsize(path) <= size:
         return None
+    if read is _read_po:
+        # Written as UTF-8 under a Latin-1 header or not: decided once, for
+        # every piece (#4186).
+        with open(path, "rb") as f:
+            read = functools.partial(read, utf8=utf8_written(iter(lambda: f.read(1 << 20), b"")))
     for piece in pieces(path, size):
         read(path, piece)
     return (read(path, piece) for piece in pieces(path, size))
