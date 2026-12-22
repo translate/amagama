@@ -16,6 +16,7 @@ import subprocess
 import tarfile
 import threading
 import time
+import types
 import urllib.error
 
 import pytest
@@ -606,3 +607,207 @@ def test_fetch_run_skips_closed_host(monkeypatch, amagama_config, tmp_path):
             "not requested") in result.output
     [a] = sources.load_sources(str(path))
     assert a.failures(str(cache)) is None
+
+
+@pytest.mark.parametrize("wait, refuse_again, tried", [
+    (120, False, True),
+    (120, True, True),
+    (3600, False, False),
+])
+def test_fetch_run_fetches_late(monkeypatch, amagama_config, tmp_path, wait, refuse_again,
+                                tried):
+    """Blocks skipped for a closed host whose wait is over, or nearly, by the
+    end of the run are fetched then, once, in the order they were skipped; a
+    host that refuses again isn't tried again, and one with longer to wait
+    isn't tried (#4166). Through the fetchers' own closing and reopening."""
+    import time
+
+    from click.testing import CliRunner
+
+    from amagama.cli import manage
+    from amagama.tests.test_updater import block
+    from amagama.updater import sources
+    sent = []
+
+    def attempt(name):
+        sent.append(name)
+        if len(sent) == 1 or refuse_again:
+            raise fetchers.FetchError("HTTP Error 429", 429, {"Retry-After": str(wait)})
+        return {"files": [], "merged_languages": {}, "unknown_languages": []}
+
+    def fetch(self, cache_dir):
+        return fetchers.retrying("l10n.gnome.org", lambda: attempt(self.name))
+    # The clocks move by what's slept.
+    slept, wall, steady = [], time.time, time.monotonic
+    monkeypatch.setattr(sources.Block, "fetch", fetch)
+    monkeypatch.setattr(time, "sleep", slept.append)
+    monkeypatch.setattr(time, "time", lambda: wall() + sum(slept))
+    monkeypatch.setattr(time, "monotonic", lambda: steady() + sum(slept))
+    # The fetchers have their own clock (the pauses fixture's): the same one.
+    monkeypatch.setattr(fetchers, "time", types.SimpleNamespace(
+        sleep=slept.append, time=time.time, monotonic=time.monotonic))
+    path = tmp_path / "sources.toml"
+    path.write_text(block("a", "translationproject") + block("b", "translationproject"))
+    amagama_config(UPDATER_SOURCES=str(path), UPDATER_CACHE_DIR=str(tmp_path / "cache"),
+                   STATS_FILE=str(tmp_path / "stats.json"))
+    result = CliRunner().invoke(manage, ("fetch_sources",))
+    assert result.exit_code == 0, result.output
+    if not tried:
+        # b's request not even sent.
+        assert sent == ["a"] and slept == []
+        assert "Tried again" not in result.output
+        assert "l10n.gnome.org" in fetchers._closed_hosts
+    elif refuse_again:
+        # a's sent again and refused: b isn't tried, and the host stays closed.
+        assert sent == ["a", "a"] and len(slept) == 1
+        assert ("Tried again after their hosts' waits: 1 blocks: 0 fetched, 0 unchanged, "
+                "0 failed; 2 still skipped.") in result.output
+        assert "l10n.gnome.org" in fetchers._closed_hosts
+    else:
+        assert sent == ["a", "a", "b"] and len(slept) == 1
+        assert ("Tried again after their hosts' waits: 2 blocks: 2 fetched, 0 unchanged, "
+                "0 failed; 0 still skipped.") in result.output
+
+
+
+def test_fetch_run_fetches_once_wait_is_over(monkeypatch, amagama_config, tmp_path):
+    """A block skipped for a closed host is fetched as soon as the host's
+    wait is over, before the run goes on, not at its end (#4166)."""
+    import time
+
+    from click.testing import CliRunner
+
+    from amagama.cli import manage
+    from amagama.tests.test_updater import block
+    from amagama.updater import sources
+    hosts = {"a": "l10n.gnome.org", "b": "example.org", "c": "example.org"}
+    sent = []
+    slept, wall, steady = [], time.time, time.monotonic
+
+    def attempt(name):
+        sent.append(name)
+        if sent == ["a"]:
+            raise fetchers.FetchError("HTTP Error 429", 429, {"Retry-After": "120"})
+        if name == "b":
+            # A long block: the wait passes meanwhile.
+            slept.append(150)
+        return {"files": [], "merged_languages": {}, "unknown_languages": []}
+
+    def fetch(self, cache_dir):
+        return fetchers.retrying(hosts[self.name], lambda: attempt(self.name))
+    monkeypatch.setattr(sources.Block, "fetch", fetch)
+    monkeypatch.setattr(time, "sleep", slept.append)
+    monkeypatch.setattr(time, "time", lambda: wall() + sum(slept))
+    monkeypatch.setattr(time, "monotonic", lambda: steady() + sum(slept))
+    monkeypatch.setattr(fetchers, "time", types.SimpleNamespace(
+        sleep=slept.append, time=time.time, monotonic=time.monotonic))
+    path = tmp_path / "sources.toml"
+    path.write_text("".join(block(name, "translationproject") for name in "abc"))
+    amagama_config(UPDATER_SOURCES=str(path), UPDATER_CACHE_DIR=str(tmp_path / "cache"),
+                   STATS_FILE=str(tmp_path / "stats.json"))
+    result = CliRunner().invoke(manage, ("fetch_sources",))
+    assert result.exit_code == 0, result.output
+    # a again right after b, before c; nothing waited for.
+    assert sent == ["a", "b", "a", "c"] and slept == [150]
+    lines = result.output.splitlines()
+    assert lines.index("a: 0 files, 0 languages.") < lines.index("c: 0 files, 0 languages.")
+    assert ("Tried again after their hosts' waits: 1 blocks: 1 fetched, 0 unchanged, "
+            "0 failed; 0 still skipped.") in result.output
+
+
+def run_with_clock(monkeypatch, amagama_config, tmp_path, names, attempt, host):
+    """fetch_sources over translationproject blocks named names, each
+    fetch going through fetchers.retrying(host(name), attempt(name)), the
+    clocks moving by what's slept; its output and what was slept."""
+    import time
+
+    from click.testing import CliRunner
+
+    from amagama.cli import manage
+    from amagama.tests.test_updater import block
+    from amagama.updater import sources
+    slept, wall, steady = [], time.time, time.monotonic
+
+    def fetch(self, cache_dir):
+        return fetchers.retrying(host(self.name), lambda: attempt(self.name, slept))
+    monkeypatch.setattr(sources.Block, "fetch", fetch)
+    monkeypatch.setattr(time, "sleep", slept.append)
+    monkeypatch.setattr(time, "time", lambda: wall() + sum(slept))
+    monkeypatch.setattr(time, "monotonic", lambda: steady() + sum(slept))
+    monkeypatch.setattr(fetchers, "time", types.SimpleNamespace(
+        sleep=slept.append, time=time.time, monotonic=time.monotonic))
+    path = tmp_path / "sources.toml"
+    path.write_text("".join(block(name, "translationproject") for name in names))
+    amagama_config(UPDATER_SOURCES=str(path), UPDATER_CACHE_DIR=str(tmp_path / "cache"),
+                   STATS_FILE=str(tmp_path / "stats.json"))
+    result = CliRunner().invoke(manage, ("fetch_sources",))
+    assert result.exit_code == 0, result.output
+    return result.output, slept
+
+
+def test_fetch_run_end_pass_looks_again(monkeypatch, amagama_config, tmp_path):
+    """A block passed over at the end of a run, its wait over five minutes,
+    is tried once waiting out a later block's wait brings it within them
+    (#4166)."""
+    sent = []
+    waits = {"a": 360, "b": 240}
+
+    def attempt(name, slept):
+        sent.append(name)
+        if sent.count(name) == 1:
+            raise fetchers.FetchError("HTTP Error 429", 429, {"Retry-After": str(waits[name])})
+        return {"files": [], "merged_languages": {}, "unknown_languages": []}
+    output, slept = run_with_clock(monkeypatch, amagama_config, tmp_path, "ab", attempt,
+                                   {"a": "one.example", "b": "two.example"}.get)
+    assert sent == ["a", "b", "b", "a"] and len(slept) == 2
+    assert ("Tried again after their hosts' waits: 2 blocks: 2 fetched, 0 unchanged, "
+            "0 failed; 0 still skipped.") in output
+
+
+def test_fetch_run_refuses_host_that_asked(monkeypatch, amagama_config, tmp_path):
+    """A retried block refused by another host than the one it was skipped
+    for leaves that host's blocks untried in the run (#4166)."""
+    sent = []
+
+    def attempt(name, slept):
+        sent.append(name)
+        if name == "c":
+            slept.append(150)
+        elif sent.count(name) == 1 or name == "a":
+            raise fetchers.FetchError("HTTP Error 429", 429, {"Retry-After": "120"})
+        return {"files": [], "merged_languages": {}, "unknown_languages": []}
+
+    def host(name):
+        # a's first fetch reaches one.example, its second two.example.
+        return "one.example" if name == "a" and "a" not in sent else {
+            "a": "two.example", "b": "two.example", "c": "three.example"}[name]
+    output, slept = run_with_clock(monkeypatch, amagama_config, tmp_path, "abc", attempt, host)
+    # a again after c, refused by two.example: b, two.example's, not sent.
+    assert sent == ["a", "b", "c", "a"]
+    assert ("Tried again after their hosts' waits: 1 blocks: 0 fetched, 0 unchanged, "
+            "0 failed; 2 still skipped.") in output
+
+
+def test_fetch_check_doesnt_wait(monkeypatch, amagama_config, tmp_path):
+    """--check fetches nothing, so it doesn't wait for a closed host
+    (#4166)."""
+    import time
+
+    from click.testing import CliRunner
+
+    from amagama.cli import manage
+    from amagama.tests.test_updater import block
+    from amagama.updater import sources
+
+    def changed(self, cache_dir):
+        raise fetchers.HostClosed("l10n.gnome.org", time.time() + 60, 429)
+    slept = []
+    monkeypatch.setattr(sources.Block, "changed", changed)
+    monkeypatch.setattr(time, "sleep", slept.append)
+    path = tmp_path / "sources.toml"
+    path.write_text(block("a", "translationproject"))
+    amagama_config(UPDATER_SOURCES=str(path), UPDATER_CACHE_DIR=str(tmp_path / "cache"),
+                   STATS_FILE=str(tmp_path / "stats.json"))
+    result = CliRunner().invoke(manage, ("fetch_sources", "--check"))
+    assert result.exit_code == 0, result.output
+    assert slept == [] and "Tried again" not in result.output
