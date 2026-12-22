@@ -1685,6 +1685,7 @@ licence_inferred = true
 
 [[block]]
 name = "linguas-mediastreamer2"
+disabled = "moved into linphone-sdk (linphone-sdk-mediastreamer2); its git:// remote is unreachable (#4172)"
 title = "mediastreamer2"
 url = "git://git.linphone.org/mediastreamer2.git"
 files = ["po/{lang}.po"]
@@ -1919,14 +1920,6 @@ url = "https://github.com/pablo-s/passes"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 licence = "GPL-3.0-only"
-
-[[block]]
-name = "linguas-pavucontrol"
-title = "pavucontrol"
-url = "https://github.com/pulseaudio/pavucontrol"
-files = ["po/{lang}.po"]
-sparse = ["po/*.po"]
-licence = "GPL-2.0-or-later"
 
 [[block]]
 name = "linguas-penguin-mail"

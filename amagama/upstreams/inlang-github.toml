@@ -172,7 +172,7 @@ licence = "AGPL-3.0-only"
 [[block]]
 name = "inlang-compress.lol-messages"
 title = "compress.lol"
-url = "https://github.com/sowahq/compress.lol"
+url = "https://github.com/anclavehq/compress.lol"
 files = ["messages/{lang}.json"]
 sparse = ["messages/*.json", "messages/en.json"]
 format = "json"
@@ -247,7 +247,6 @@ sparse = ["assets/translations/*.i18n.json", "assets/translations/en.i18n.json"]
 format = "json"
 template = "assets/translations/en.i18n.json"
 licence = "GPL-3.0-only"
-licence_inferred = true
 
 [[block]]
 name = "inlang-hollama-messages"
@@ -437,6 +436,16 @@ licence = "MIT"
 name = "inlang-shadcn-svelte-extras-messages"
 title = "shadcn-svelte-extras"
 url = "https://github.com/ieedan/shadcn-svelte-extras"
+files = ["messages/{lang}.json"]
+sparse = ["messages/*.json", "messages/en.json"]
+format = "json"
+template = "messages/en.json"
+licence = "MIT"
+
+[[block]]
+name = "inlang-snapp-messages"
+title = "snapp"
+url = "https://github.com/urania-dev/snapp"
 files = ["messages/{lang}.json"]
 sparse = ["messages/*.json", "messages/en.json"]
 format = "json"

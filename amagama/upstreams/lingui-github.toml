@@ -181,9 +181,9 @@ licence = "MIT"
 name = "lingui-bramble"
 title = "bramble"
 url = "https://github.com/bramble-sh/bramble"
-files = ["packages/core/src/locales/{lang}/messages.po"]
-exclude = ["packages/core/src/locales/en/messages.po"]
-sparse = ["packages/core/src/locales/*/messages.po"]
+files = ["clients/cli/src/locales/{lang}/messages.po", "packages/core/src/locales/{lang}/messages.po"]
+exclude = ["clients/cli/src/locales/en/messages.po", "packages/core/src/locales/en/messages.po"]
+sparse = ["clients/cli/src/locales/*/messages.po", "packages/core/src/locales/*/messages.po"]
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -241,6 +241,16 @@ url = "https://github.com/crosshare-org/crosshare"
 files = ["app/locales/{lang}/messages.po"]
 exclude = ["app/locales/en/messages.po"]
 sparse = ["app/locales/*/messages.po"]
+licence = "AGPL-3.0-only"
+
+[[block]]
+name = "lingui-documenso"
+disabled = "duplicates crowdin-documenso: the same files, translated on Crowdin"
+title = "documenso"
+url = "https://github.com/documenso/documenso"
+files = ["packages/lib/translations/{lang}/web.po"]
+exclude = ["packages/lib/translations/en/web.po"]
+sparse = ["packages/lib/translations/*/web.po"]
 licence = "AGPL-3.0-only"
 
 [[block]]
@@ -399,6 +409,14 @@ sparse = ["apps/web/locales/*.po", "apps/web/locales/en.po"]
 format = "po-mono"
 template = "apps/web/locales/en.po"
 licence = "MIT"
+
+[[block]]
+name = "lingui-journiv-app"
+title = "journiv-app"
+url = "https://github.com/journiv/journiv-app"
+files = ["frontend/src/locales/{lang}.po"]
+exclude = ["frontend/src/locales/en.po"]
+sparse = ["frontend/src/locales/*.po"]
 
 [[block]]
 name = "lingui-js-lingui"
@@ -608,8 +626,8 @@ licence = "MIT"
 
 [[block]]
 name = "lingui-subtitle-translator-electron"
-title = "subtitle-translator-electron"
-url = "https://github.com/gnehs/subtitle-translator-electron"
+title = "subtitle-translator"
+url = "https://github.com/gnehs/subtitle-translator"
 files = ["src/locales/{lang}.po"]
 sparse = ["src/locales/*.po", "src/locales/en-US.po"]
 format = "po-mono"
@@ -651,6 +669,16 @@ files = ["web/src/locales/{lang}/messages.po"]
 exclude = ["web/src/locales/en/messages.po"]
 sparse = ["web/src/locales/*/messages.po"]
 licence = "Zlib"
+
+[[block]]
+name = "lingui-twenty"
+title = "twenty"
+url = "https://github.com/twentyhq/twenty"
+files = ["packages/twenty-emails/src/locales/{lang}.po", "packages/twenty-front/src/locales/{lang}.po", "packages/twenty-server/src/engine/core-modules/i18n/locales/{lang}.po", "packages/twenty-website/src/locales/{lang}.po"]
+exclude = ["packages/twenty-emails/src/locales/en.po", "packages/twenty-front/src/locales/en.po", "packages/twenty-server/src/engine/core-modules/i18n/locales/en.po", "packages/twenty-website/src/locales/en.po"]
+sparse = ["packages/twenty-emails/src/locales/*.po", "packages/twenty-front/src/locales/*.po", "packages/twenty-server/src/engine/core-modules/i18n/locales/*.po", "packages/twenty-website/src/locales/*.po"]
+licence = "AGPL-3.0-only"
+licence_inferred = true
 
 [[block]]
 name = "lingui-upcount"
