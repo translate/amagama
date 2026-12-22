@@ -770,3 +770,47 @@ def test_po_plural_with_plain_msgstr():
     assert units["Save"].target == "저장"
     assert list(units["%s hour"].target.strings) == ["%s시간"]
     assert list(units["%s day"].target.strings) == ["%s일"]
+
+
+@pytest.mark.parametrize("charset", ["ISO-8859-1", "iso-8859-15", "CP1252", "latin1", "L1"])
+def test_po_utf8_declared_latin1(charset):
+    """A PO file written as UTF-8 under a Latin-1 header is read as UTF-8;
+    a genuine Latin-1 one as Latin-1 (#4186)."""
+    def po(text_bytes):
+        return (b'msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=' + charset.encode()
+                + b'\\n"\n\nmsgid "Files"\nmsgstr "' + text_bytes + b'"\n')
+    utf8 = formats._read_po("nso.po", po("Difaele tša".encode("utf-8")))
+    latin = formats._read_po("af.po", po("Lêers".encode("latin-1")))
+    assert [str(u.target) for u in utf8.units if not u.isheader()] == ["Difaele tša"]
+    assert [str(u.target) for u in latin.units if not u.isheader()] == ["Lêers"]
+
+
+def test_po_utf8_declared_header_only():
+    """Only a header's charset is read: a file without one keeps its text,
+    a charset in it included (#4186)."""
+    data = 'msgid "charset=ISO-8859-1"\nmsgstr "tša"\n'.encode("utf-8")
+    assert formats._utf8_as_declared(data) == data
+
+
+@pytest.mark.parametrize("utf8", [True, False])
+def test_po_utf8_declared_in_pieces(tmp_path, utf8):
+    """A file read in pieces is taken as UTF-8 or not as a whole: a genuine
+    Latin-1 one whose piece happens to hold a valid UTF-8 pair stays
+    Latin-1 (#4186)."""
+    header = b'msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=ISO-8859-1\\n"\n\n'
+    if utf8:
+        entries = ['msgid "File %d"\nmsgstr "Lêer %d"\n' % (n, n) for n in range(40)]
+        data = header + "\n".join(entries).encode("utf-8")
+        expected = ["Lêer %d" % n for n in range(40)]
+    else:
+        # A piece of Â and a no-break space (C2 A0, valid UTF-8), another of ê.
+        entries = [b'msgid "A %d"\nmsgstr "\xc2\xa0%d"\n' % (n, n) for n in range(20)] + \
+                  [b'msgid "B %d"\nmsgstr "L\xeaer %d"\n' % (n, n) for n in range(20)]
+        data = header + b"\n".join(entries)
+        expected = ["\u00c2\u00a0%d" % n for n in range(20)] + ["Lêer %d" % n for n in range(20)]
+    path = tmp_path / "af.po"
+    path.write_bytes(data)
+    pieces = formats.open_pieces(str(path), size=200)
+    assert pieces is not None
+    targets = [str(unit.target) for store in pieces for unit in store.units if not unit.isheader()]
+    assert targets == expected
