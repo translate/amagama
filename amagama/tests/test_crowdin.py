@@ -435,3 +435,32 @@ def test_files_name_from_wildcard_stem():
               "translation: '/res/values-%android_code%/%original_file_name%'}]")
     [entry] = crowdin.files(config)[0]
     assert entry["name"] == "strings"
+
+
+def test_blocks_new_block_keeps_off_previous_name():
+    """A new block read before one generated before doesn't take its name
+    (pob-redux's new plugin took -3 from the next one, which became -4,
+    #4199)."""
+    previous = {identity("https://github.com/org/app", None, "web/locale/en/*.json", False, None):
+                "crowdin-app"}
+    found, _ = generated(["https://github.com/org/app"], names=Names(previous=previous))
+    assert [(b["name"], b["files"]) for b in found] == [
+        ("crowdin-app-2", ["po/{lang}.po"]),
+        ("crowdin-app-strings", ["res/values-{lang}/strings.xml"]),
+        ("crowdin-app", ["web/locale/{lang}/*.json"])]
+
+
+def test_blocks_invalid_kept_block_takes_no_name():
+    """A block generated before that isn't valid now doesn't hold its name
+    from a new sibling (#4199)."""
+    url = "https://git.example/o/app"
+    previous = {(identity(url, None, None, False, None), ("x/{lang}.po",)): "t-app"}
+
+    def resolve(url):
+        return [{"suffix": None, "files": ["po/{lang}.po"]},
+                {"suffix": "x", "files": ["x/{lang}.po"], "format": "no-such-format"}], {}
+    found, skipped = repositories.blocks([url], "t", resolve, "files", pause=0,
+                                         names=Names(previous=previous))
+    assert [b["name"] for b in found] == ["t-app"]
+    assert list(skipped) == [("files", next(iter(skipped))[1])]
+    assert "not a valid block" in next(iter(skipped))[1]

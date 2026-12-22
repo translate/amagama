@@ -1535,6 +1535,7 @@ def discover_sources(signal, no_verify, min_stars, pushed_since, min_units, sear
         click.echo("%d mirrors: their blocks use the repositories they copy." % len(mirrors),
                    err=True)
     names, covered, disabled = generated_context(prefix)
+    names.renamed = discovery.renamed(found_stats)
     with unread_repositories() as failed:
         found, resolved = discovery.SIGNALS[signal]["blocks"](
             urls, prefix, covered, names,
