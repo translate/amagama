@@ -1231,3 +1231,46 @@ def test_repair_only_its_language(run, tmp_path, site, pg_connection):
     targets = {(lang, target) for _, target, lang, _, _ in block_rows(pg_connection, "en", "gnome-51")}
     assert ("af", "Maak LEER oop") in targets
     assert ("zu", "Vula ifayela") in targets
+
+
+def all_block_rows(pg_connection, schema):
+    """block_rows() of every block schema has imports of."""
+    blocks = [row[0] for row in query(pg_connection,
+                                      "SELECT DISTINCT block FROM %s.imports" % schema)]
+    return {block: block_rows(pg_connection, schema, block) for block in sorted(blocks)}
+
+
+def test_build_only(run, tmp_path, pg_connection, monkeypatch):
+    """--build-only builds as a rebuild does and stops before the swap: the
+    live data, its rollback copy, the rebuild's records and the statistics
+    are as they were; --workers reaches the import (#4195)."""
+    assert run("update", "-s", "en").exit_code == 0
+    assert run("update", "-s", "en", "--force").exit_code == 0
+    assert {"en", "_old_en"} <= schemas(pg_connection)
+    live = all_block_rows(pg_connection, "en")
+    old = all_block_rows(pg_connection, "_old_en")
+    assert {"gnome-51", "tp"} <= set(live)
+    cache = tmp_path / "cache"
+    record = (cache / ".built-en").read_text()
+    stats_file = cache / "stats.json"
+    stats_before = stats_file.read_bytes() if stats_file.exists() else None
+    workers = []
+    import_files = pipeline.import_files
+
+    def spied(tasks, count, *args, **kwargs):
+        workers.append(count)
+        return import_files(tasks, count, *args, **kwargs)
+    monkeypatch.setattr(pipeline, "import_files", spied)
+    result = run("update", "-s", "en", "--build-only", "--force", "--workers", "2")
+    assert result.exit_code == 0, result.output
+    # The setting says 1; the option's 2 reached the import.
+    assert workers and set(workers) == {2}
+    assert "Built 'en' as _build_en; not swapped in (--build-only)." in result.output
+    assert "Swapped in" not in result.output
+    assert {"en", "_old_en", "_build_en"} <= schemas(pg_connection)
+    assert all_block_rows(pg_connection, "en") == live
+    assert all_block_rows(pg_connection, "_old_en") == old
+    assert all_block_rows(pg_connection, "_build_en") == live
+    assert (cache / ".built-en").read_text() == record
+    assert not (cache / ".rebuild-en").exists()
+    assert (stats_file.read_bytes() if stats_file.exists() else None) == stats_before
