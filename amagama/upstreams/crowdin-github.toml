@@ -748,6 +748,16 @@ template = "ime/remote/src/main/res/values/strings.xml"
 licence = "Apache-2.0"
 
 [[block]]
+name = "crowdin-Apollo-en"
+title = "Apollo"
+url = "https://github.com/ClassicOldSong/Apollo"
+files = ["src_assets/common/assets/web/public/assets/locale/{lang}.json"]
+sparse = ["src_assets/common/assets/web/public/assets/locale/*.json", "src_assets/common/assets/web/public/assets/locale/en.json"]
+format = "json"
+template = "src_assets/common/assets/web/public/assets/locale/en.json"
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "crowdin-Apps2Samsung-en"
 title = "Apps2Samsung"
 url = "https://github.com/Apps2Samsung/Apps2Samsung"
@@ -785,6 +795,15 @@ files = ["common/src/main/resources/assets/armourers_workshop/lang/{lang}.json"]
 sparse = ["common/src/main/resources/assets/armourers_workshop/lang/*.json", "common/src/main/resources/assets/armourers_workshop/lang/en_us.json"]
 format = "json"
 template = "common/src/main/resources/assets/armourers_workshop/lang/en_us.json"
+
+[[block]]
+name = "crowdin-Ars-Nouveau-en_us"
+title = "Ars-Nouveau"
+url = "https://github.com/baileyholl/Ars-Nouveau"
+files = ["src/main/resources/assets/ars_nouveau/lang/{lang}.json"]
+sparse = ["src/generated/resources/assets/ars_nouveau/lang/en_us.json", "src/main/resources/assets/ars_nouveau/lang/*.json"]
+format = "json"
+template = "src/generated/resources/assets/ars_nouveau/lang/en_us.json"
 
 [[block]]
 name = "crowdin-Asterics-AAC-i18n.en"
@@ -896,6 +915,16 @@ sparse = ["_locales/*/messages.json", "_locales/en/messages.json"]
 format = "webextension"
 template = "_locales/en/messages.json"
 licence = "MIT"
+
+[[block]]
+name = "crowdin-AutoHook-UIStrings"
+title = "AutoHook"
+url = "https://github.com/InitialDet/AutoHook"
+files = ["AutoHook/Resources/Localization/UIStrings.{lang}.resx"]
+sparse = ["AutoHook/Resources/Localization/UIStrings.*.resx", "AutoHook/Resources/Localization/UIStrings.resx"]
+format = "resx"
+template = "AutoHook/Resources/Localization/UIStrings.resx"
+licence = "BSD-3-Clause"
 
 [[block]]
 name = "crowdin-Axolotl-locales"
@@ -1023,6 +1052,16 @@ exclude = ["core/frontend/src/i18n/en.po"]
 sparse = ["core/frontend/src/i18n/*.po"]
 
 [[block]]
+name = "crowdin-BookStack-lang"
+title = "BookStack"
+url = "https://github.com/BookStackApp/BookStack"
+files = ["lang/{lang}/*.php"]
+sparse = ["lang/*/*.php", "lang/en/*.php"]
+format = "php"
+template = "lang/en/*.php"
+licence = "MIT"
+
+[[block]]
 name = "crowdin-Break-This-Repo-en_us"
 disabled = "a repository that merges any pull request; its fabric-api is a copy of FabricMC's, which crowdin-fabric-api-en_us imports"
 title = "Break-This-Repo"
@@ -1083,8 +1122,26 @@ files = ["**/Resources.{lang}.resx"]
 sparse = ["**/Resources.*.resx", "**/Resources.resx"]
 format = "resx"
 template = "**/Resources.resx"
-licence = "MIT"
-licence_inferred = true
+
+[[block]]
+name = "crowdin-CPosed-strings"
+title = "CPosed"
+url = "https://github.com/qx-software/CPosed"
+files = ["app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
+format = "android"
+template = "app/src/main/res/values/strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-CPosed-strings-2"
+title = "CPosed"
+url = "https://github.com/qx-software/CPosed"
+files = ["daemon/src/main/res/values-{lang}/strings.xml"]
+sparse = ["daemon/src/main/res/values-*/strings.xml", "daemon/src/main/res/values/strings.xml"]
+format = "android"
+template = "daemon/src/main/res/values/strings.xml"
+licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-CTFd"
@@ -1138,6 +1195,16 @@ template = "_locales/en/*.json"
 licence = "MPL-2.0"
 
 [[block]]
+name = "crowdin-Captura-en"
+title = "Captura"
+url = "https://github.com/MathewSachin/Captura"
+files = ["src/Captura.Loc/Languages/{lang}.json"]
+sparse = ["src/Captura.Loc/Languages/*.json", "src/Captura.Loc/Languages/en.json"]
+format = "json"
+template = "src/Captura.Loc/Languages/en.json"
+licence = "MIT"
+
+[[block]]
 name = "crowdin-Carbon-messages-en_US"
 title = "Carbon"
 url = "https://github.com/Hexaoxide/Carbon"
@@ -1186,6 +1253,16 @@ sparse = ["src/main/resources/assets/carpetskyadditions/lang/*.json", "src/main/
 format = "json"
 template = "src/main/resources/assets/carpetskyadditions/lang/en_us.json"
 licence = "MIT"
+
+[[block]]
+name = "crowdin-Cashiro-strings"
+title = "Cashiro"
+url = "https://github.com/ritesh-kanwar/Cashiro"
+files = ["app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
+format = "android"
+template = "app/src/main/res/values/strings.xml"
+licence = "AGPL-3.0-only"
 
 [[block]]
 name = "crowdin-ChoreOps-en"
@@ -1260,6 +1337,16 @@ sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/stri
 format = "android"
 template = "app/src/main/res/values/strings.xml"
 licence = "Apache-2.0"
+
+[[block]]
+name = "crowdin-CodeOnTheGo-strings"
+title = "CodeOnTheGo"
+url = "https://github.com/appdevforall/CodeOnTheGo"
+files = ["resources/src/main/res/values-{lang}/*strings.xml"]
+sparse = ["resources/src/main/res/values-*/*strings.xml", "resources/src/main/res/values/*strings.xml"]
+format = "android"
+template = "resources/src/main/res/values/*strings.xml"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-Coffee-strings"
@@ -1812,6 +1899,26 @@ format = "json"
 template = "frontend/src/locales/en/translation.json"
 
 [[block]]
+name = "crowdin-GZCTF-Program"
+title = "GZCTF"
+url = "https://github.com/GZTimeWalker/GZCTF"
+files = ["src/GZCTF/Resources/Program.{lang}.resx"]
+sparse = ["src/GZCTF/Resources/Program.*.resx", "src/GZCTF/Resources/Program.resx"]
+format = "resx"
+template = "src/GZCTF/Resources/Program.resx"
+licence = "AGPL-3.0-only"
+
+[[block]]
+name = "crowdin-GZCTF-locales"
+title = "GZCTF"
+url = "https://github.com/GZTimeWalker/GZCTF"
+files = ["src/GZCTF/ClientApp/src/locales/{lang}/*.json"]
+sparse = ["src/GZCTF/ClientApp/src/locales/*/*.json", "src/GZCTF/ClientApp/src/locales/en-US/*.json"]
+format = "json"
+template = "src/GZCTF/ClientApp/src/locales/en-US/*.json"
+licence = "AGPL-3.0-only"
+
+[[block]]
 name = "crowdin-Gesturefy-messages"
 title = "Gesturefy"
 url = "https://github.com/Robbendebiene/Gesturefy"
@@ -1831,6 +1938,17 @@ sparse = ["browser_extension/app/public/_locales/*/messages.json", "browser_exte
 format = "webextension"
 template = "browser_extension/app/public/_locales/en/messages.json"
 languages = {"en" = "en_US"}
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-Ghost-Downloader-3-strings"
+title = "Ghost-Downloader-3"
+url = "https://github.com/XiaoYouChR/Ghost-Downloader-3"
+files = ["android/app/src/main/res/values-{lang}/strings*.xml"]
+sparse = ["android/app/src/main/res/values-*/strings*.xml", "android/app/src/main/res/values/strings*.xml"]
+format = "android"
+template = "android/app/src/main/res/values/strings*.xml"
+languages = {"en" = "en_US", "es" = "es_ES", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -2015,6 +2133,26 @@ template = "frontend/app/i18n/locales/en.json"
 licence = "MIT"
 
 [[block]]
+name = "crowdin-Harbor-en"
+title = "Harbor"
+url = "https://github.com/HarborCommunity/Harbor"
+files = ["i18n/{lang}.json"]
+sparse = ["i18n/*.json", "i18n/en.json"]
+format = "json"
+template = "i18n/en.json"
+licence = "MIT"
+
+[[block]]
+name = "crowdin-Hermes-en"
+title = "Hermes"
+url = "https://github.com/Open-Pantheon/Hermes"
+files = ["src_assets/common/assets/web/public/assets/locale/{lang}.json"]
+sparse = ["src_assets/common/assets/web/public/assets/locale/*.json", "src_assets/common/assets/web/public/assets/locale/en.json"]
+format = "json"
+template = "src_assets/common/assets/web/public/assets/locale/en.json"
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "crowdin-HyperBridge-strings"
 title = "HyperBridge"
 url = "https://github.com/D4vidDf/HyperBridge"
@@ -2192,24 +2330,34 @@ licence = "AGPL-3.0-only"
 
 [[block]]
 name = "crowdin-Kreate-plurals"
-title = "Kreate"
 disabled = "files moved upstream: kreate3 split its resources into android/, composeApp/ and tv/ (#4144)"
+title = "Kreate"
 url = "https://github.com/knighthat/Kreate"
-files = ["app/src/crowdin/res/values-{lang}/plurals.xml"]
-sparse = ["app/src/crowdin/res/values-*/plurals.xml", "app/src/main/res/values/plurals.xml"]
+files = ["composeApp/src/androidMain/res/values-{lang}/plurals.xml"]
+sparse = ["composeApp/src/androidMain/res/values-*/plurals.xml", "composeApp/src/androidMain/res/values/plurals.xml"]
 format = "android"
-template = "app/src/main/res/values/plurals.xml"
+template = "composeApp/src/androidMain/res/values/plurals.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-Kreate-plurals-2"
+title = "Kreate"
+url = "https://github.com/knighthat/Kreate"
+files = ["composeApp/src/commonMain/composeResources/values-{lang}/plurals.xml"]
+sparse = ["composeApp/src/commonMain/composeResources/values-*/plurals.xml", "composeApp/src/commonMain/composeResources/values/plurals.xml"]
+format = "compose"
+template = "composeApp/src/commonMain/composeResources/values/plurals.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-Kreate-strings"
-title = "Kreate"
 disabled = "files moved upstream: kreate3 split its resources into android/, composeApp/ and tv/ (#4144)"
+title = "Kreate"
 url = "https://github.com/knighthat/Kreate"
-files = ["app/src/crowdin/res/values-{lang}/*.strings.xml"]
-sparse = ["app/src/crowdin/res/values-*/*.strings.xml", "app/src/main/res/values/*.strings.xml"]
+files = ["android/src/patreon/res/values-{lang}/*.strings.xml"]
+sparse = ["android/src/patreon/res/values-*/*.strings.xml", "android/src/patreon/res/values/*.strings.xml"]
 format = "android"
-template = "app/src/main/res/values/*.strings.xml"
+template = "android/src/patreon/res/values/*.strings.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -2217,10 +2365,20 @@ name = "crowdin-Kreate-strings-2"
 disabled = "files moved upstream: kreate3 split its resources into android/, composeApp/ and tv/, as for crowdin-Kreate-strings (#4144)"
 title = "Kreate"
 url = "https://github.com/knighthat/Kreate"
-files = ["app/src/patreon/res/values-{lang}/*.strings.xml"]
-sparse = ["app/src/patreon/res/values-*/*.strings.xml", "app/src/patreon/res/values/*.strings.xml"]
+files = ["composeApp/src/androidMain/res/values-{lang}/*.strings.xml"]
+sparse = ["composeApp/src/androidMain/res/values-*/*.strings.xml", "composeApp/src/androidMain/res/values/*.strings.xml"]
 format = "android"
-template = "app/src/patreon/res/values/*.strings.xml"
+template = "composeApp/src/androidMain/res/values/*.strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-Kreate-strings-4"
+title = "Kreate"
+url = "https://github.com/knighthat/Kreate"
+files = ["composeApp/src/commonMain/composeResources/values-{lang}/*.strings.xml"]
+sparse = ["composeApp/src/commonMain/composeResources/values-*/*.strings.xml", "composeApp/src/commonMain/composeResources/values/*.strings.xml"]
+format = "compose"
+template = "composeApp/src/commonMain/composeResources/values/*.strings.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -2255,6 +2413,26 @@ template = "manager/src/main/res/values/strings.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "crowdin-LSPosed-Irena-strings"
+title = "LSPosed-Irena"
+url = "https://github.com/re-zero001/LSPosed-Irena"
+files = ["app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
+format = "android"
+template = "app/src/main/res/values/strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-LSPosed-Irena-strings-2"
+title = "LSPosed-Irena"
+url = "https://github.com/re-zero001/LSPosed-Irena"
+files = ["daemon/src/main/res/values-{lang}/strings.xml"]
+sparse = ["daemon/src/main/res/values-*/strings.xml", "daemon/src/main/res/values/strings.xml"]
+format = "android"
+template = "daemon/src/main/res/values/strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "crowdin-LastWave-Native-strings"
 title = "LastWave-Native"
 url = "https://github.com/Clash-Projects/LastWave-Native"
@@ -2268,7 +2446,7 @@ licence = "GPL-3.0-only"
 [[block]]
 name = "crowdin-Legacy-Minecraft-en_us"
 title = "Legacy-Minecraft"
-url = "https://github.com/Wilyicaro/Legacy-Minecraft"
+url = "https://github.com/Nostalgica-Reverie/Legacy-Minecraft"
 files = ["src/main/resources/assets/legacy/lang/{lang}.json"]
 sparse = ["src/main/resources/assets/legacy/lang/*.json", "src/main/resources/assets/legacy/lang/en_us.json"]
 format = "json"
@@ -2352,6 +2530,26 @@ sparse = ["Lumafly/Localizations/Resources.*.resx", "Lumafly/Resources.resx"]
 format = "resx"
 template = "Lumafly/Resources.resx"
 licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-LyricsX-LyricsX"
+title = "LyricsX"
+url = "https://github.com/ddddxxx/LyricsX"
+files = ["LyricsX/{lang}.lproj/*.strings"]
+sparse = ["LyricsX/*.lproj/*.strings", "LyricsX/en.lproj/*.strings"]
+format = "strings"
+template = "LyricsX/en.lproj/*.strings"
+licence = "MPL-2.0"
+
+[[block]]
+name = "crowdin-LyricsX-Supporting-Files"
+title = "LyricsX"
+url = "https://github.com/ddddxxx/LyricsX"
+files = ["LyricsX/Supporting Files/{lang}.lproj/*.strings"]
+sparse = ["LyricsX/Supporting Files/*.lproj/*.strings", "LyricsX/Supporting Files/en.lproj/*.strings"]
+format = "strings"
+template = "LyricsX/Supporting Files/en.lproj/*.strings"
+licence = "MPL-2.0"
 
 [[block]]
 name = "crowdin-M3-Play-archivetune_strings"
@@ -2547,7 +2745,7 @@ title = "Meshtastic-Android"
 url = "https://github.com/meshtastic/Meshtastic-Android"
 files = ["**/composeResources/values-{lang}/schema_strings.xml"]
 sparse = ["**/composeResources/values-*/schema_strings.xml", "**/composeResources/values/schema_strings.xml"]
-format = "android"
+format = "compose"
 template = "**/composeResources/values/schema_strings.xml"
 languages = {"nb" = "no", "zh" = "zh_CN", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
@@ -2558,7 +2756,7 @@ title = "Meshtastic-Android"
 url = "https://github.com/meshtastic/Meshtastic-Android"
 files = ["**/composeResources/values-{lang}/strings.xml"]
 sparse = ["**/composeResources/values-*/strings.xml", "**/composeResources/values/strings.xml"]
-format = "android"
+format = "compose"
 template = "**/composeResources/values/strings.xml"
 languages = {"nb" = "no", "zh" = "zh_CN", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
@@ -2753,6 +2951,17 @@ template = "core/ui/src/commonMain/composeResources/values/strings.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "crowdin-MyHOME-en"
+title = "MyHOME"
+url = "https://github.com/OpenWebNet-HA/MyHOME"
+files = ["custom_components/myhome/translations/{lang}.json"]
+sparse = ["custom_components/myhome/translations/*.json", "custom_components/myhome/translations/en.json"]
+format = "json"
+template = "custom_components/myhome/translations/en.json"
+languages = {"sr-Latn" = "sr_CS"}
+licence = "Apache-2.0"
+
+[[block]]
 name = "crowdin-MySpeed-en"
 title = "MySpeed"
 url = "https://github.com/gnmyt/MySpeed"
@@ -2837,6 +3046,16 @@ template = "TMessagesProj/src/main/res/values/strings_n*.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "crowdin-Nekogram-strings_neko"
+title = "Nekogram"
+url = "https://github.com/Nekogram/Nekogram"
+files = ["TMessagesProj/src/main/res/values-{lang}/strings_neko.xml"]
+sparse = ["TMessagesProj/src/main/res/values-*/strings_neko.xml", "TMessagesProj/src/main/res/values/strings_neko.xml"]
+format = "android"
+template = "TMessagesProj/src/main/res/values/strings_neko.xml"
+licence = "GPL-2.0-only"
+
+[[block]]
 name = "crowdin-NekokoLPA2-app_en"
 title = "NekokoLPA2"
 url = "https://github.com/iebb/NekokoLPA2"
@@ -2855,6 +3074,17 @@ sparse = ["src/main/resources/assets/neoforge/lang/*.json", "src/main/resources/
 format = "json"
 template = "src/main/resources/assets/neoforge/lang/en_us.json"
 licence = "LGPL-2.1-only"
+
+[[block]]
+name = "crowdin-Nexis"
+title = "Nexis"
+url = "https://github.com/s4solutionsllc/Nexis"
+files = ["shared/translations/nexis_{lang}.ts"]
+exclude = ["shared/translations/nexis_en.ts"]
+sparse = ["shared/translations/nexis_*.ts"]
+format = "ts"
+languages = {"ca-es" = "ca"}
+licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-Nexterm-en"
@@ -2916,6 +3146,16 @@ sparse = ["src/Ombi/wwwroot/translations/*.json", "src/Ombi/wwwroot/translations
 format = "json"
 template = "src/Ombi/wwwroot/translations/en.json"
 licence = "GPL-2.0-only"
+
+[[block]]
+name = "crowdin-Omnidroid-strings"
+title = "Omnidroid"
+url = "https://github.com/Ahmed-Abousaif/Omnidroid"
+files = ["**/src/main/res/values-{lang}/strings.xml"]
+sparse = ["**/src/main/res/values-*/strings.xml", "**/src/main/res/values/strings.xml"]
+format = "android"
+template = "**/src/main/res/values/strings.xml"
+licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-OnlineGo-app_name"
@@ -3006,6 +3246,16 @@ sparse = ["OnlyT/Properties/Resources.*.resx", "OnlyT/Properties/Resources.resx"
 format = "resx"
 template = "OnlyT/Properties/Resources.resx"
 licence = "MIT"
+
+[[block]]
+name = "crowdin-Open-Shen-locales"
+title = "Open-Shen"
+url = "https://github.com/KingRainbow44/Open-Shen"
+files = ["locales/{lang}/*.ftl"]
+sparse = ["locales/*/*.ftl", "locales/en-US/*.ftl"]
+format = "fluent"
+template = "locales/en-US/*.ftl"
+licence = "AGPL-3.0-only"
 
 [[block]]
 name = "crowdin-OpenEmu-Silicon"
@@ -3152,6 +3402,26 @@ sparse = ["util/src/main/i18n/templates/*.properties", "util/src/main/i18n/trans
 format = "properties"
 template = "util/src/main/i18n/templates/*.properties"
 licence = "AGPL-3.0-only"
+
+[[block]]
+name = "crowdin-PS4SX2"
+title = "PS4SX2"
+url = "https://github.com/iHaiDeeZ/PS4SX2"
+files = ["pcsx2-qt/Translations/pcsx2-qt_{lang}.ts"]
+exclude = ["pcsx2-qt/Translations/pcsx2-qt_en.ts"]
+sparse = ["pcsx2-qt/Translations/pcsx2-qt_*.ts"]
+format = "ts"
+licence = "GPL-3.0-or-later"
+
+[[block]]
+name = "crowdin-PS5SX2"
+title = "PS5SX2"
+url = "https://github.com/Swordpdf/PS5SX2"
+files = ["pcsx2-qt/Translations/pcsx2-qt_{lang}.ts"]
+exclude = ["pcsx2-qt/Translations/pcsx2-qt_en.ts"]
+sparse = ["pcsx2-qt/Translations/pcsx2-qt_*.ts"]
+format = "ts"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-PWAsForFirefox-localization"
@@ -3546,14 +3816,12 @@ template = "app/feature/viewer/src/commonMain/composeResources/values/strings.xm
 licence = "Apache-2.0"
 
 [[block]]
-name = "crowdin-RebootNya-strings"
-title = "RebootNya"
-url = "https://github.com/daisukiKaffuChino/RebootNya"
-files = ["app/src/main/res/values-{lang}/strings.xml"]
-sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
-format = "android"
-template = "app/src/main/res/values/strings.xml"
-licence = "Apache-2.0"
+name = "crowdin-Red-DiscordBot"
+title = "Red-DiscordBot"
+url = "https://github.com/Cog-Creators/Red-DiscordBot"
+files = ["redbot/cogs/**/{lang}.po", "redbot/core/**/{lang}.po"]
+sparse = ["redbot/cogs/**/*.po", "redbot/core/**/*.po"]
+licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-RetroArch-googleplay_us"
@@ -3576,6 +3844,16 @@ format = "json"
 template = "intl/steam_us.json"
 licence = "GPL-3.0-only"
 languages = {"chs" = "zh_CN", "cht" = "zh_TW", "val" = "ca@valencia"}
+
+[[block]]
+name = "crowdin-RetroMusicPlayer-strings"
+title = "RetroMusicPlayer"
+url = "https://github.com/RetroMusicPlayer/RetroMusicPlayer"
+files = ["app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
+format = "android"
+template = "app/src/main/res/values/strings.xml"
+licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-RiPlay-strings"
@@ -4019,6 +4297,16 @@ template = "src/main/resources/langs/en/*.json"
 licence = "Unlicense"
 
 [[block]]
+name = "crowdin-Snap.Hutao-SH"
+title = "Snap.Hutao"
+url = "https://github.com/wangdage12/Snap.Hutao"
+files = ["src/Snap.Hutao/Snap.Hutao/Resource/Localization/SH.{lang}.resx"]
+sparse = ["src/Snap.Hutao/Snap.Hutao/Resource/Localization/SH.*.resx", "src/Snap.Hutao/Snap.Hutao/Resource/Localization/SH.resx"]
+format = "resx"
+template = "src/Snap.Hutao/Snap.Hutao/Resource/Localization/SH.resx"
+licence = "MIT"
+
+[[block]]
 name = "crowdin-Snap.Hutao.Remastered-SH"
 title = "Snap.Hutao.Remastered"
 url = "https://github.com/SnapHutaoRemasteringProject/Snap.Hutao.Remastered"
@@ -4056,6 +4344,17 @@ files = ["app/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
 format = "android"
 template = "app/src/main/res/values/strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-SpeedBackup-en"
+title = "SpeedBackup"
+url = "https://github.com/YAWAsau/SpeedBackup"
+files = ["i18n/{lang}.json"]
+sparse = ["i18n/*.json", "i18n/en.json"]
+format = "json"
+template = "i18n/en.json"
+languages = {"en" = "en_GB"}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -4810,6 +5109,16 @@ languages = {"zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "crowdin-Velocity-messages"
+title = "Velocity"
+url = "https://github.com/PaperMC/Velocity"
+files = ["proxy/src/main/resources/com/velocitypowered/proxy/l10n/messages_{lang}.properties"]
+sparse = ["proxy/src/main/resources/com/velocitypowered/proxy/l10n/messages.properties", "proxy/src/main/resources/com/velocitypowered/proxy/l10n/messages_*.properties"]
+format = "properties"
+template = "proxy/src/main/resources/com/velocitypowered/proxy/l10n/messages.properties"
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "crowdin-Velune-strings"
 title = "Velune"
 url = "https://github.com/nikhilvishwakarma00/Velune"
@@ -5263,6 +5572,17 @@ format = "android"
 template = "localization/src/main/res/values/strings.xml"
 
 [[block]]
+name = "crowdin-api-en-2"
+title = "api"
+url = "https://github.com/unraid/api"
+files = ["web/src/locales/{lang}.json"]
+sparse = ["web/src/locales/*.json", "web/src/locales/en.json"]
+format = "json"
+template = "web/src/locales/en.json"
+licence = "GPL-2.0-or-later"
+licence_inferred = true
+
+[[block]]
 name = "crowdin-apitable-backend.en-US"
 title = "apitable"
 url = "https://github.com/apitable/apitable"
@@ -5615,6 +5935,16 @@ files = ["app/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
 format = "android"
 template = "app/src/main/res/values/strings.xml"
+
+[[block]]
+name = "crowdin-bitshares-ui-locale-en"
+title = "bitshares-ui"
+url = "https://github.com/bitshares/bitshares-ui"
+files = ["app/assets/locales/locale-{lang}.json"]
+sparse = ["app/assets/locales/locale-*.json", "app/assets/locales/locale-en.json"]
+format = "json"
+template = "app/assets/locales/locale-en.json"
+licence = "MIT"
 
 [[block]]
 name = "crowdin-bluemusic-strings"
@@ -6140,6 +6470,51 @@ sparse = ["src/bin/clapper-app/po/*.po", "src/lib/clapper-gtk/po/*.po"]
 licence = "GPL-3.0-or-later"
 
 [[block]]
+name = "crowdin-clients-copy"
+title = "clients"
+url = "https://github.com/bitwarden/clients"
+files = ["apps/browser/store/locales/{lang}/copy.resx"]
+sparse = ["apps/browser/store/locales/*/copy.resx", "apps/browser/store/locales/en/copy.resx"]
+format = "resx"
+template = "apps/browser/store/locales/en/copy.resx"
+licence = "GPL-3.0-only"
+licence_inferred = true
+
+[[block]]
+name = "crowdin-clients-messages"
+title = "clients"
+url = "https://github.com/bitwarden/clients"
+files = ["apps/desktop/src/locales/{lang}/messages.json"]
+sparse = ["apps/desktop/src/locales/*/messages.json", "apps/desktop/src/locales/en/messages.json"]
+format = "json"
+template = "apps/desktop/src/locales/en/messages.json"
+licence = "GPL-3.0-only"
+licence_inferred = true
+
+[[block]]
+name = "crowdin-clients-messages-2"
+title = "clients"
+url = "https://github.com/bitwarden/clients"
+files = ["apps/web/src/locales/{lang}/messages.json"]
+sparse = ["apps/web/src/locales/*/messages.json", "apps/web/src/locales/en/messages.json"]
+format = "json"
+template = "apps/web/src/locales/en/messages.json"
+languages = {"sr_CY" = "sr"}
+licence = "GPL-3.0-only"
+licence_inferred = true
+
+[[block]]
+name = "crowdin-clients-messages-3"
+title = "clients"
+url = "https://github.com/bitwarden/clients"
+files = ["apps/browser/src/_locales/{lang}/messages.json"]
+sparse = ["apps/browser/src/_locales/*/messages.json", "apps/browser/src/_locales/en/messages.json"]
+format = "webextension"
+template = "apps/browser/src/_locales/en/messages.json"
+licence = "GPL-3.0-only"
+licence_inferred = true
+
+[[block]]
 name = "crowdin-clock-panel-grafana-clock-panel"
 title = "clock-panel"
 url = "https://github.com/grafana/clock-panel"
@@ -6157,6 +6532,42 @@ files = ["languages/{lang}.po"]
 sparse = ["languages/*.po"]
 
 [[block]]
+name = "crowdin-code-locales"
+title = "code"
+url = "https://github.com/modrinth/code"
+files = ["apps/app-frontend/src/locales/{lang}/*.json"]
+sparse = ["apps/app-frontend/src/locales/*/*.json", "apps/app-frontend/src/locales/en-US/*.json"]
+format = "json"
+template = "apps/app-frontend/src/locales/en-US/*.json"
+
+[[block]]
+name = "crowdin-code-locales-2"
+title = "code"
+url = "https://github.com/modrinth/code"
+files = ["apps/frontend/src/locales/{lang}/*.json"]
+sparse = ["apps/frontend/src/locales/*/*.json", "apps/frontend/src/locales/en-US/*.json"]
+format = "json"
+template = "apps/frontend/src/locales/en-US/*.json"
+
+[[block]]
+name = "crowdin-code-locales-3"
+title = "code"
+url = "https://github.com/modrinth/code"
+files = ["packages/moderation/src/locales/{lang}/*.json"]
+sparse = ["packages/moderation/src/locales/*/*.json", "packages/moderation/src/locales/en-US/*.json"]
+format = "json"
+template = "packages/moderation/src/locales/en-US/*.json"
+
+[[block]]
+name = "crowdin-code-locales-4"
+title = "code"
+url = "https://github.com/modrinth/code"
+files = ["packages/ui/src/locales/{lang}/*.json"]
+sparse = ["packages/ui/src/locales/*/*.json", "packages/ui/src/locales/en-US/*.json"]
+format = "json"
+template = "packages/ui/src/locales/en-US/*.json"
+
+[[block]]
 name = "crowdin-confluencebuilder"
 title = "confluencebuilder"
 url = "https://github.com/sphinx-contrib/confluencebuilder"
@@ -6164,6 +6575,16 @@ files = ["sphinxcontrib/confluencebuilder/locale/{lang}/LC_MESSAGES/*.po"]
 sparse = ["sphinxcontrib/confluencebuilder/locale/*/LC_MESSAGES/*.po"]
 languages = {"zh_CH" = "zh_CN"}
 licence = "BSD-2-Clause"
+
+[[block]]
+name = "crowdin-console-locales"
+title = "console"
+url = "https://github.com/kubestellar/console"
+files = ["web/src/locales/{lang}/*.json"]
+sparse = ["web/src/locales/*/*.json", "web/src/locales/en/*.json"]
+format = "json"
+template = "web/src/locales/en/*.json"
+licence = "Apache-2.0"
 
 [[block]]
 name = "crowdin-cospend-nc"
@@ -6201,6 +6622,25 @@ sparse = ["locale/*.po"]
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "crowdin-createaddition-en_us"
+title = "createaddition"
+url = "https://github.com/mrh0/createaddition"
+files = ["src/main/resources/assets/createaddition/lang/{lang}.json"]
+sparse = ["src/main/resources/assets/createaddition/lang/*.json", "src/main/resources/assets/createaddition/lang/en_us.json"]
+format = "json"
+template = "src/main/resources/assets/createaddition/lang/en_us.json"
+licence = "MIT"
+licence_inferred = true
+
+[[block]]
+name = "crowdin-crm"
+title = "crm"
+url = "https://github.com/frappe/crm"
+files = ["crm/locale/{lang}.po"]
+sparse = ["crm/locale/*.po"]
+licence = "AGPL-3.0-only"
+
+[[block]]
 name = "crowdin-croc-app-strings"
 title = "croc-app"
 url = "https://github.com/Dking08/croc-app"
@@ -6209,13 +6649,6 @@ sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/stri
 format = "android"
 template = "app/src/main/res/values/strings.xml"
 licence = "MIT"
-
-[[block]]
-name = "crowdin-crown"
-title = "crown"
-url = "https://github.com/crownengine/crown"
-files = ["tools/po/{lang}.po"]
-sparse = ["tools/po/*.po"]
 
 [[block]]
 name = "crowdin-crust-wiki-en"
@@ -6262,7 +6695,7 @@ licence = "MIT"
 [[block]]
 name = "crowdin-cs-unplugged"
 title = "cs-unplugged"
-url = "https://github.com/uccser/cs-unplugged"
+url = "https://github.com/unplugged-fellowship/cs-unplugged"
 files = ["csunplugged/locale/{lang}/LC_MESSAGES/*.po"]
 exclude = ["csunplugged/locale/en/LC_MESSAGES/*.po"]
 sparse = ["csunplugged/locale/*/LC_MESSAGES/*.po"]
@@ -6394,6 +6827,15 @@ files = ["apps/client/public/locales/{lang}/translation.json"]
 sparse = ["apps/client/public/locales/*/translation.json", "apps/client/public/locales/en-US/translation.json"]
 format = "json"
 template = "apps/client/public/locales/en-US/translation.json"
+licence = "AGPL-3.0-only"
+
+[[block]]
+name = "crowdin-documenso"
+title = "documenso"
+url = "https://github.com/documenso/documenso"
+files = ["packages/lib/translations/{lang}/web.po"]
+exclude = ["packages/lib/translations/en/web.po"]
+sparse = ["packages/lib/translations/*/web.po"]
 licence = "AGPL-3.0-only"
 
 [[block]]
@@ -6681,8 +7123,8 @@ licence = "CC-BY-4.0"
 name = "crowdin-ext-solr"
 title = "ext-solr"
 url = "https://github.com/TYPO3-Solr/ext-solr"
-files = ["Resources/Private/Language/{lang}.locallang*.xlf"]
-sparse = ["Resources/Private/Language/*.locallang*.xlf"]
+files = ["Resources/Private/Language/Modules/{lang}.*.xlf", "Resources/Private/Language/{lang}.locallang*.xlf"]
+sparse = ["Resources/Private/Language/*.locallang*.xlf", "Resources/Private/Language/Modules/*.*.xlf"]
 format = "xliff"
 licence = "GPL-3.0-only"
 
@@ -6784,6 +7226,36 @@ sparse = ["client/src/javascript/i18n/strings/*.json", "client/src/javascript/i1
 format = "json"
 template = "client/src/javascript/i18n/strings/en.json"
 licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-florisboard-strings"
+title = "florisboard"
+url = "https://github.com/florisboard/florisboard"
+files = ["app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
+format = "android"
+template = "app/src/main/res/values/strings.xml"
+languages = {"ast-rES" = "ast", "es" = "es_ES", "pt" = "pt_PT", "sv" = "sv_SE"}
+licence = "Apache-2.0"
+
+[[block]]
+name = "crowdin-flycast"
+title = "flycast"
+url = "https://github.com/flyinghead/flycast"
+files = ["resources/i18n/{lang}.po"]
+sparse = ["resources/i18n/*.po"]
+licence = "GPL-2.0-only"
+
+[[block]]
+name = "crowdin-flycast-strings"
+title = "flycast"
+url = "https://github.com/flyinghead/flycast"
+files = ["shell/android-studio/flycast/src/main/res/values-{lang}/strings.xml"]
+sparse = ["shell/android-studio/flycast/src/main/res/values-*/strings.xml", "shell/android-studio/flycast/src/main/res/values/strings.xml"]
+format = "android"
+template = "shell/android-studio/flycast/src/main/res/values/strings.xml"
+languages = {"zh-rTW" = "zh_TW"}
+licence = "GPL-2.0-only"
 
 [[block]]
 name = "crowdin-foot-cream"
@@ -6903,17 +7375,6 @@ template = "packages/ui-core/i18n/assets/i18n/en.json"
 licence = "AGPL-3.0-only"
 
 [[block]]
-name = "crowdin-genshin-impact-wish-gacha-analyzer-app_en"
-title = "genshin-impact-wish-gacha-analyzer"
-url = "https://github.com/GoneTone/genshin-impact-wish-gacha-analyzer"
-files = ["lib/l10n/app_{lang}.arb"]
-sparse = ["lib/l10n/app_*.arb", "lib/l10n/app_en.arb"]
-format = "arb"
-template = "lib/l10n/app_en.arb"
-languages = {"zh" = "zh_TW"}
-licence = "MIT"
-
-[[block]]
 name = "crowdin-genshin-impact-wish-gacha-analyzer-app_zh"
 disabled = "its Crowdin source is Chinese, not English (#3935)"
 title = "genshin-impact-wish-gacha-analyzer"
@@ -6968,6 +7429,16 @@ template = "app/src/main/res/values/strings.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "crowdin-gitea-locale_en-US"
+title = "gitea"
+url = "https://github.com/go-gitea/gitea"
+files = ["options/locale/locale_{lang}.json"]
+sparse = ["options/locale/locale_*.json", "options/locale/locale_en-US.json"]
+format = "json"
+template = "options/locale/locale_en-US.json"
+licence = "MIT"
+
+[[block]]
 name = "crowdin-github-emoji-picker-locales"
 title = "github-emoji-picker"
 url = "https://github.com/rickstaa/github-emoji-picker"
@@ -6976,6 +7447,16 @@ sparse = ["public/locales/*/*.json", "public/locales/en/*.json"]
 format = "json"
 template = "public/locales/en/*.json"
 licence = "MIT"
+
+[[block]]
+name = "crowdin-gitlabhq"
+title = "gitlabhq"
+url = "https://github.com/gitlabhq/gitlabhq"
+files = ["locale/{lang}/gitlab.po"]
+sparse = ["locale/*/gitlab.po"]
+languages = {"es" = "es_ES"}
+licence = "MIT"
+licence_inferred = true
 
 [[block]]
 name = "crowdin-gitpay-en"
@@ -7005,6 +7486,17 @@ files = ["plugin/l10n/{lang}/help.po", "plugin/l10n/{lang}/labels.po"]
 sparse = ["plugin/l10n/*/help.po", "plugin/l10n/*/labels.po"]
 languages = {"af_ZA" = "af", "bg_BG" = "bg", "es" = "es_ES", "ga" = "ga_IE", "it_IT" = "it", "ko_KR" = "ko", "lt_LT" = "lt", "nb_NO" = "nb", "nl_NL" = "nl", "nn" = "nn_NO", "si" = "si_LK", "sv" = "sv_SE", "ur" = "ur_IN"}
 licence = "AGPL-3.0-or-later"
+
+[[block]]
+name = "crowdin-global-icon-pack-android-strings"
+title = "global-icon-pack-android"
+url = "https://github.com/RichardLuo0/global-icon-pack-android"
+files = ["**/src/main/res/values-{lang}/strings.xml"]
+sparse = ["**/src/main/res/values-*/strings.xml", "**/src/main/res/values/strings.xml"]
+format = "android"
+template = "**/src/main/res/values/strings.xml"
+licence = "GPL-3.0-or-later"
+licence_inferred = true
 
 [[block]]
 name = "crowdin-goldendict-ng"
@@ -7305,6 +7797,16 @@ template = "custom_components/powercalc/translations/en.json"
 licence = "MIT"
 
 [[block]]
+name = "crowdin-homepage-locales"
+title = "homepage"
+url = "https://github.com/gethomepage/homepage"
+files = ["public/locales/{lang}/*.json"]
+sparse = ["public/locales/*/*.json", "public/locales/en/*.json"]
+format = "json"
+template = "public/locales/en/*.json"
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "crowdin-hoverzoom-_locales"
 title = "hoverzoom"
 url = "https://github.com/extesy/hoverzoom"
@@ -7313,6 +7815,14 @@ sparse = ["_locales/*/*.json", "_locales/en/*.json"]
 format = "json"
 template = "_locales/en/*.json"
 licence = "MIT"
+
+[[block]]
+name = "crowdin-hrms"
+title = "hrms"
+url = "https://github.com/frappe/hrms"
+files = ["hrms/locale/{lang}.po"]
+sparse = ["hrms/locale/*.po"]
+licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-huawei_solar-strings"
@@ -7460,6 +7970,14 @@ url = "https://github.com/frappe/insights"
 files = ["insights/locale/{lang}.po"]
 sparse = ["insights/locale/*.po"]
 licence = "AGPL-3.0-only"
+
+[[block]]
+name = "crowdin-interface"
+title = "interface"
+url = "https://github.com/aave/interface"
+files = ["src/locales/{lang}/messages.po"]
+exclude = ["src/locales/en/messages.po"]
+sparse = ["src/locales/*/messages.po"]
 
 [[block]]
 name = "crowdin-intergalactic-en"
@@ -7655,30 +8173,10 @@ licence = "MIT"
 name = "crowdin-intergalactic-en-27"
 title = "intergalactic"
 url = "https://github.com/semrush/intergalactic"
-files = ["semcore/link/src/translations/{lang}.json"]
-sparse = ["semcore/link/src/translations/*.json", "semcore/link/src/translations/en.json"]
+files = ["semcore/limits-mf-provider/src/translations/{lang}.json"]
+sparse = ["semcore/limits-mf-provider/src/translations/*.json", "semcore/limits-mf-provider/src/translations/en.json"]
 format = "json"
-template = "semcore/link/src/translations/en.json"
-licence = "MIT"
-
-[[block]]
-name = "crowdin-intergalactic-en-28"
-title = "intergalactic"
-url = "https://github.com/semrush/intergalactic"
-files = ["semcore/modal/src/translations/{lang}.json"]
-sparse = ["semcore/modal/src/translations/*.json", "semcore/modal/src/translations/en.json"]
-format = "json"
-template = "semcore/modal/src/translations/en.json"
-licence = "MIT"
-
-[[block]]
-name = "crowdin-intergalactic-en-29"
-title = "intergalactic"
-url = "https://github.com/semrush/intergalactic"
-files = ["semcore/pagination/src/translations/{lang}.json"]
-sparse = ["semcore/pagination/src/translations/*.json", "semcore/pagination/src/translations/en.json"]
-format = "json"
-template = "semcore/pagination/src/translations/en.json"
+template = "semcore/limits-mf-provider/src/translations/en.json"
 licence = "MIT"
 
 [[block]]
@@ -7689,96 +8187,6 @@ files = ["semcore/base-trigger/src/translations/{lang}.json"]
 sparse = ["semcore/base-trigger/src/translations/*.json", "semcore/base-trigger/src/translations/en.json"]
 format = "json"
 template = "semcore/base-trigger/src/translations/en.json"
-licence = "MIT"
-
-[[block]]
-name = "crowdin-intergalactic-en-30"
-title = "intergalactic"
-url = "https://github.com/semrush/intergalactic"
-files = ["semcore/select/src/translations/{lang}.json"]
-sparse = ["semcore/select/src/translations/*.json", "semcore/select/src/translations/en.json"]
-format = "json"
-template = "semcore/select/src/translations/en.json"
-licence = "MIT"
-
-[[block]]
-name = "crowdin-intergalactic-en-31"
-title = "intergalactic"
-url = "https://github.com/semrush/intergalactic"
-files = ["semcore/side-panel/src/translations/{lang}.json"]
-sparse = ["semcore/side-panel/src/translations/*.json", "semcore/side-panel/src/translations/en.json"]
-format = "json"
-template = "semcore/side-panel/src/translations/en.json"
-licence = "MIT"
-
-[[block]]
-name = "crowdin-intergalactic-en-32"
-title = "intergalactic"
-url = "https://github.com/semrush/intergalactic"
-files = ["semcore/skeleton/src/translations/{lang}.json"]
-sparse = ["semcore/skeleton/src/translations/*.json", "semcore/skeleton/src/translations/en.json"]
-format = "json"
-template = "semcore/skeleton/src/translations/en.json"
-licence = "MIT"
-
-[[block]]
-name = "crowdin-intergalactic-en-33"
-title = "intergalactic"
-url = "https://github.com/semrush/intergalactic"
-files = ["semcore/spin/src/translations/{lang}.json"]
-sparse = ["semcore/spin/src/translations/*.json", "semcore/spin/src/translations/en.json"]
-format = "json"
-template = "semcore/spin/src/translations/en.json"
-licence = "MIT"
-
-[[block]]
-name = "crowdin-intergalactic-en-34"
-title = "intergalactic"
-url = "https://github.com/semrush/intergalactic"
-files = ["semcore/tag/src/translations/{lang}.json"]
-sparse = ["semcore/tag/src/translations/*.json", "semcore/tag/src/translations/en.json"]
-format = "json"
-template = "semcore/tag/src/translations/en.json"
-licence = "MIT"
-
-[[block]]
-name = "crowdin-intergalactic-en-35"
-title = "intergalactic"
-url = "https://github.com/semrush/intergalactic"
-files = ["semcore/time-picker/src/translations/{lang}.json"]
-sparse = ["semcore/time-picker/src/translations/*.json", "semcore/time-picker/src/translations/en.json"]
-format = "json"
-template = "semcore/time-picker/src/translations/en.json"
-licence = "MIT"
-
-[[block]]
-name = "crowdin-intergalactic-en-36"
-title = "intergalactic"
-url = "https://github.com/semrush/intergalactic"
-files = ["semcore/widget-empty/src/Error/translations/{lang}.json"]
-sparse = ["semcore/widget-empty/src/Error/translations/*.json", "semcore/widget-empty/src/Error/translations/en.json"]
-format = "json"
-template = "semcore/widget-empty/src/Error/translations/en.json"
-licence = "MIT"
-
-[[block]]
-name = "crowdin-intergalactic-en-37"
-title = "intergalactic"
-url = "https://github.com/semrush/intergalactic"
-files = ["semcore/widget-empty/src/NoData/translations/{lang}.json"]
-sparse = ["semcore/widget-empty/src/NoData/translations/*.json", "semcore/widget-empty/src/NoData/translations/en.json"]
-format = "json"
-template = "semcore/widget-empty/src/NoData/translations/en.json"
-licence = "MIT"
-
-[[block]]
-name = "crowdin-intergalactic-en-38"
-title = "intergalactic"
-url = "https://github.com/semrush/intergalactic"
-files = ["semcore/wizard/src/translations/{lang}.json"]
-sparse = ["semcore/wizard/src/translations/*.json", "semcore/wizard/src/translations/en.json"]
-format = "json"
-template = "semcore/wizard/src/translations/en.json"
 licence = "MIT"
 
 [[block]]
@@ -7918,6 +8326,66 @@ sparse = ["jablib/src/main/resources/l10n/JabRef_*.properties", "jablib/src/main
 format = "properties"
 template = "jablib/src/main/resources/l10n/JabRef_en.properties"
 licence = "MIT"
+
+[[block]]
+name = "crowdin-jak-project-game_custom_text_en-US"
+title = "jak-project"
+url = "https://github.com/open-goal/jak-project"
+files = ["game/assets/jak1/text/game_custom_text_{lang}.json"]
+sparse = ["game/assets/jak1/text/game_custom_text_*.json", "game/assets/jak1/text/game_custom_text_en-US.json"]
+format = "json"
+template = "game/assets/jak1/text/game_custom_text_en-US.json"
+licence = "ISC"
+
+[[block]]
+name = "crowdin-jak-project-game_custom_text_en-US-2"
+title = "jak-project"
+url = "https://github.com/open-goal/jak-project"
+files = ["game/assets/jak2/text/game_custom_text_{lang}.json"]
+sparse = ["game/assets/jak2/text/game_custom_text_*.json", "game/assets/jak2/text/game_custom_text_en-US.json"]
+format = "json"
+template = "game/assets/jak2/text/game_custom_text_en-US.json"
+licence = "ISC"
+
+[[block]]
+name = "crowdin-jak-project-game_custom_text_en-US-3"
+title = "jak-project"
+url = "https://github.com/open-goal/jak-project"
+files = ["game/assets/jak3/text/game_custom_text_{lang}.json"]
+sparse = ["game/assets/jak3/text/game_custom_text_*.json", "game/assets/jak3/text/game_custom_text_en-US.json"]
+format = "json"
+template = "game/assets/jak3/text/game_custom_text_en-US.json"
+licence = "ISC"
+
+[[block]]
+name = "crowdin-jak-project-subtitle_lines_en-US"
+title = "jak-project"
+url = "https://github.com/open-goal/jak-project"
+files = ["game/assets/jak1/subtitle/subtitle_lines_{lang}.json"]
+sparse = ["game/assets/jak1/subtitle/subtitle_lines_*.json", "game/assets/jak1/subtitle/subtitle_lines_en-US.json"]
+format = "json"
+template = "game/assets/jak1/subtitle/subtitle_lines_en-US.json"
+licence = "ISC"
+
+[[block]]
+name = "crowdin-jak-project-subtitle_lines_en-US-2"
+title = "jak-project"
+url = "https://github.com/open-goal/jak-project"
+files = ["game/assets/jak2/subtitle/subtitle_lines_{lang}.json"]
+sparse = ["game/assets/jak2/subtitle/subtitle_lines_*.json", "game/assets/jak2/subtitle/subtitle_lines_en-US.json"]
+format = "json"
+template = "game/assets/jak2/subtitle/subtitle_lines_en-US.json"
+licence = "ISC"
+
+[[block]]
+name = "crowdin-jak-project-subtitle_lines_en-US-3"
+title = "jak-project"
+url = "https://github.com/open-goal/jak-project"
+files = ["game/assets/jak3/subtitle/subtitle_lines_{lang}.json"]
+sparse = ["game/assets/jak3/subtitle/subtitle_lines_*.json", "game/assets/jak3/subtitle/subtitle_lines_en-US.json"]
+format = "json"
+template = "game/assets/jak3/subtitle/subtitle_lines_en-US.json"
+licence = "ISC"
 
 [[block]]
 name = "crowdin-jellyfin-plugin-streamyfin-Strings"
@@ -8258,6 +8726,17 @@ sparse = ["languages/*.po"]
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "crowdin-kuma-mieru-en-US"
+title = "kuma-mieru"
+url = "https://github.com/Alice39s/kuma-mieru"
+files = ["apps/web/messages/{lang}.json"]
+sparse = ["apps/web/messages/*.json", "apps/web/messages/en-US.json"]
+format = "json"
+template = "apps/web/messages/en-US.json"
+languages = {"ar-SA" = "ar", "de-DE" = "de", "hi-IN" = "hi"}
+licence = "MPL-2.0"
+
+[[block]]
 name = "crowdin-lagrange-reader-strings"
 title = "lagrange-reader"
 url = "https://github.com/van-geaux/lagrange-reader"
@@ -8305,8 +8784,6 @@ files = ["lang/{lang}.json"]
 sparse = ["lang/*.json", "lang/en.json"]
 format = "json"
 template = "lang/en.json"
-licence = "MIT"
-licence_inferred = true
 
 [[block]]
 name = "crowdin-launcher-en-US"
@@ -8378,6 +8855,16 @@ template = "workspaces/liferay-osbfaro-workspace/modules/osb-faro-web/src/main/r
 languages = {"es" = "es_ES"}
 
 [[block]]
+name = "crowdin-lila-"
+title = "lila"
+url = "https://github.com/lichess-org/lila"
+files = ["translation/dest/*/{lang}.xml"]
+sparse = ["translation/dest/*/*.xml", "translation/source/*.xml"]
+format = "android"
+template = "translation/source/*.xml"
+licence = "AGPL-3.0-only"
+
+[[block]]
 name = "crowdin-linkwarden-common"
 title = "linkwarden"
 url = "https://github.com/linkwarden/linkwarden"
@@ -8396,6 +8883,16 @@ exclude = ["lisp/i18n/ts/en/*.ts"]
 sparse = ["lisp/i18n/ts/*/*.ts"]
 format = "ts"
 licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-lishogi-"
+title = "lishogi"
+url = "https://github.com/WandererXII/lishogi"
+files = ["translation/dest/*/{lang}.xml"]
+sparse = ["translation/dest/*/*.xml", "translation/source/*.xml"]
+format = "android"
+template = "translation/source/*.xml"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-lms"
@@ -8474,6 +8971,16 @@ sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/stri
 format = "android"
 template = "app/src/main/res/values/strings.xml"
 licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-madamiru-en-US"
+title = "madamiru"
+url = "https://github.com/mtkennerly/madamiru"
+files = ["lang/{lang}.ftl"]
+sparse = ["lang/*.ftl", "lang/en-US.ftl"]
+format = "fluent"
+template = "lang/en-US.ftl"
+licence = "MIT"
 
 [[block]]
 name = "crowdin-magda-core-en"
@@ -8597,6 +9104,16 @@ template = "mastodon/src/main/res/values/strings.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "crowdin-mastodon-en"
+title = "mastodon"
+url = "https://github.com/mastodon/mastodon"
+files = ["app/javascript/mastodon/locales/{lang}.json"]
+sparse = ["app/javascript/mastodon/locales/*.json", "app/javascript/mastodon/locales/en.json"]
+format = "json"
+template = "app/javascript/mastodon/locales/en.json"
+licence = "AGPL-3.0-or-later"
+
+[[block]]
 name = "crowdin-mealie-en-US"
 title = "mealie"
 url = "https://github.com/mealie-recipes/mealie"
@@ -8675,6 +9192,15 @@ sparse = ["crates/memospot/i18n/*/memospot.ftl", "crates/memospot/i18n/en/memosp
 format = "fluent"
 template = "crates/memospot/i18n/en/memospot.ftl"
 licence = "BlueOak-1.0.0"
+
+[[block]]
+name = "crowdin-metamask-extension-messages"
+title = "metamask-extension"
+url = "https://github.com/MetaMask/metamask-extension"
+files = ["app/_locales/{lang}/messages.json"]
+sparse = ["app/_locales/*/messages.json", "app/_locales/en/messages.json"]
+format = "webextension"
+template = "app/_locales/en/messages.json"
 
 [[block]]
 name = "crowdin-metamask-mobile-en"
@@ -8905,6 +9431,28 @@ format = "xliff"
 licence = "GPL-3.0-or-later"
 
 [[block]]
+name = "crowdin-mullvadvpn-app-plurals"
+title = "mullvadvpn-app"
+url = "https://github.com/mullvad/mullvadvpn-app"
+files = ["android/lib/ui/resource/src/main/res/values-{lang}/plurals.xml"]
+sparse = ["android/lib/ui/resource/src/main/res/values-*/plurals.xml", "android/lib/ui/resource/src/main/res/values/plurals.xml"]
+format = "android"
+template = "android/lib/ui/resource/src/main/res/values/plurals.xml"
+languages = {"zh-rTW" = "zh_TW"}
+licence = "GPL-3.0-or-later"
+
+[[block]]
+name = "crowdin-mullvadvpn-app-strings"
+title = "mullvadvpn-app"
+url = "https://github.com/mullvad/mullvadvpn-app"
+files = ["android/lib/ui/resource/src/main/res/values-{lang}/strings.xml"]
+sparse = ["android/lib/ui/resource/src/main/res/values-*/strings.xml", "android/lib/ui/resource/src/main/res/values/strings.xml"]
+format = "android"
+template = "android/lib/ui/resource/src/main/res/values/strings.xml"
+languages = {"zh-rTW" = "zh_TW"}
+licence = "GPL-3.0-or-later"
+
+[[block]]
 name = "crowdin-music-player-strings"
 title = "music-player"
 url = "https://github.com/Anrimian/music-player"
@@ -8963,8 +9511,6 @@ files = ["client/ui/i18n/locales/{lang}/common.json"]
 sparse = ["client/ui/i18n/locales/*/common.json", "client/ui/i18n/locales/en/common.json"]
 format = "webextension"
 template = "client/ui/i18n/locales/en/common.json"
-licence = "BSD-3-Clause"
-licence_inferred = true
 
 [[block]]
 name = "crowdin-nina-Locale"
@@ -9393,6 +9939,16 @@ template = "mobile/src/main/res/values/strings.xml"
 licence = "EPL-2.0"
 
 [[block]]
+name = "crowdin-openhab-android-strings-6"
+title = "openhab-android"
+url = "https://github.com/openhab/openhab-android"
+files = ["wear/src/main/res/values-{lang}/strings.xml"]
+sparse = ["wear/src/main/res/values-*/strings.xml", "wear/src/main/res/values/strings.xml"]
+format = "android"
+template = "wear/src/main/res/values/strings.xml"
+licence = "EPL-2.0"
+
+[[block]]
 name = "crowdin-openhab-webui"
 title = "openhab-webui"
 url = "https://github.com/openhab/openhab-webui"
@@ -9530,6 +10086,24 @@ template = "lib/l10n/intl_en.arb"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "crowdin-paperless-ngx"
+title = "paperless-ngx"
+url = "https://github.com/paperless-ngx/paperless-ngx"
+files = ["src/locale/{lang}/LC_MESSAGES/django.po"]
+exclude = ["src/locale/en_US/LC_MESSAGES/django.po"]
+sparse = ["src/locale/*/LC_MESSAGES/django.po"]
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-paperless-ngx-2"
+title = "paperless-ngx"
+url = "https://github.com/paperless-ngx/paperless-ngx"
+files = ["src-ui/src/locale/messages.{lang}.xlf"]
+sparse = ["src-ui/src/locale/messages.*.xlf"]
+format = "xliff"
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "crowdin-passbolt_api"
 title = "passbolt_api"
 url = "https://github.com/passbolt/passbolt_api"
@@ -9575,6 +10149,16 @@ url = "https://github.com/pcsx-redux/pcsx-redux"
 files = ["i18n/{lang}.po"]
 sparse = ["i18n/*.po"]
 licence = "GPL-2.0-only"
+
+[[block]]
+name = "crowdin-pcsx2"
+title = "pcsx2"
+url = "https://github.com/PCSX2/pcsx2"
+files = ["pcsx2-qt/Translations/pcsx2-qt_{lang}.ts"]
+exclude = ["pcsx2-qt/Translations/pcsx2-qt_en.ts"]
+sparse = ["pcsx2-qt/Translations/pcsx2-qt_*.ts"]
+format = "ts"
+licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-pelican-panel-lang"
@@ -9756,18 +10340,7 @@ files = ["lang/{lang}/auth.php"]
 sparse = ["lang/*/auth.php", "lang/en-US/auth.php"]
 format = "php"
 template = "lang/en-US/auth.php"
-languages = {"en-x-pirate" = "en_PT", "tlh" = "tlh_AA"}
-licence = "AGPL-3.0-only"
-
-[[block]]
-name = "crowdin-pixelfed-exception"
-title = "pixelfed"
-url = "https://github.com/pixelfed/pixelfed"
-files = ["lang/{lang}/exception.php"]
-sparse = ["lang/*/exception.php", "lang/en-US/exception.php"]
-format = "php"
-template = "lang/en-US/exception.php"
-languages = {"en-x-pirate" = "en_PT", "tlh" = "tlh_AA"}
+languages = {"bo" = "bo_BT", "en-x-pirate" = "en_PT", "la" = "la_LA", "nb-NO" = "no", "sr-Latn" = "sr_CS", "tlh" = "tlh_AA"}
 licence = "AGPL-3.0-only"
 
 [[block]]
@@ -9778,7 +10351,7 @@ files = ["lang/{lang}/helpcenter.php"]
 sparse = ["lang/*/helpcenter.php", "lang/en-US/helpcenter.php"]
 format = "php"
 template = "lang/en-US/helpcenter.php"
-languages = {"en-x-pirate" = "en_PT", "tlh" = "tlh_AA"}
+languages = {"bo" = "bo_BT", "en-x-pirate" = "en_PT", "la" = "la_LA", "nb-NO" = "no", "sr-Latn" = "sr_CS", "tlh" = "tlh_AA"}
 licence = "AGPL-3.0-only"
 
 [[block]]
@@ -9789,7 +10362,7 @@ files = ["lang/{lang}/navmenu.php"]
 sparse = ["lang/*/navmenu.php", "lang/en-US/navmenu.php"]
 format = "php"
 template = "lang/en-US/navmenu.php"
-languages = {"en-x-pirate" = "en_PT", "tlh" = "tlh_AA"}
+languages = {"bo" = "bo_BT", "en-x-pirate" = "en_PT", "la" = "la_LA", "nb-NO" = "no", "sr-Latn" = "sr_CS", "tlh" = "tlh_AA"}
 licence = "AGPL-3.0-only"
 
 [[block]]
@@ -9800,7 +10373,7 @@ files = ["lang/{lang}/notification.php"]
 sparse = ["lang/*/notification.php", "lang/en-US/notification.php"]
 format = "php"
 template = "lang/en-US/notification.php"
-languages = {"en-x-pirate" = "en_PT", "tlh" = "tlh_AA"}
+languages = {"bo" = "bo_BT", "en-x-pirate" = "en_PT", "la" = "la_LA", "nb-NO" = "no", "sr-Latn" = "sr_CS", "tlh" = "tlh_AA"}
 licence = "AGPL-3.0-only"
 
 [[block]]
@@ -9811,7 +10384,7 @@ files = ["lang/{lang}/passwords.php"]
 sparse = ["lang/*/passwords.php", "lang/en-US/passwords.php"]
 format = "php"
 template = "lang/en-US/passwords.php"
-languages = {"en-x-pirate" = "en_PT", "tlh" = "tlh_AA"}
+languages = {"bo" = "bo_BT", "en-x-pirate" = "en_PT", "la" = "la_LA", "nb-NO" = "no", "sr-Latn" = "sr_CS", "tlh" = "tlh_AA"}
 licence = "AGPL-3.0-only"
 
 [[block]]
@@ -9822,7 +10395,7 @@ files = ["lang/{lang}/profile.php"]
 sparse = ["lang/*/profile.php", "lang/en-US/profile.php"]
 format = "php"
 template = "lang/en-US/profile.php"
-languages = {"en-x-pirate" = "en_PT", "tlh" = "tlh_AA"}
+languages = {"bo" = "bo_BT", "en-x-pirate" = "en_PT", "la" = "la_LA", "nb-NO" = "no", "sr-Latn" = "sr_CS", "tlh" = "tlh_AA"}
 licence = "AGPL-3.0-only"
 
 [[block]]
@@ -9833,7 +10406,7 @@ files = ["lang/{lang}/settings.php"]
 sparse = ["lang/*/settings.php", "lang/en-US/settings.php"]
 format = "php"
 template = "lang/en-US/settings.php"
-languages = {"en-x-pirate" = "en_PT", "tlh" = "tlh_AA"}
+languages = {"bo" = "bo_BT", "en-x-pirate" = "en_PT", "la" = "la_LA", "nb-NO" = "no", "sr-Latn" = "sr_CS", "tlh" = "tlh_AA"}
 licence = "AGPL-3.0-only"
 
 [[block]]
@@ -9844,18 +10417,7 @@ files = ["lang/{lang}/site.php"]
 sparse = ["lang/*/site.php", "lang/en-US/site.php"]
 format = "php"
 template = "lang/en-US/site.php"
-languages = {"en-x-pirate" = "en_PT", "tlh" = "tlh_AA"}
-licence = "AGPL-3.0-only"
-
-[[block]]
-name = "crowdin-pixelfed-timeline"
-title = "pixelfed"
-url = "https://github.com/pixelfed/pixelfed"
-files = ["lang/{lang}/timeline.php"]
-sparse = ["lang/*/timeline.php", "lang/en-US/timeline.php"]
-format = "php"
-template = "lang/en-US/timeline.php"
-languages = {"en-x-pirate" = "en_PT", "tlh" = "tlh_AA"}
+languages = {"bo" = "bo_BT", "en-x-pirate" = "en_PT", "la" = "la_LA", "nb-NO" = "no", "sr-Latn" = "sr_CS", "tlh" = "tlh_AA"}
 licence = "AGPL-3.0-only"
 
 [[block]]
@@ -9866,7 +10428,7 @@ files = ["lang/{lang}/web.php"]
 sparse = ["lang/*/web.php", "lang/en-US/web.php"]
 format = "php"
 template = "lang/en-US/web.php"
-languages = {"en-x-pirate" = "en_PT", "tlh" = "tlh_AA"}
+languages = {"bo" = "bo_BT", "en-x-pirate" = "en_PT", "la" = "la_LA", "nb-NO" = "no", "sr-Latn" = "sr_CS", "tlh" = "tlh_AA"}
 licence = "AGPL-3.0-only"
 
 [[block]]
@@ -10165,6 +10727,15 @@ template = "custom_components/proxmoxve_custom/translations/en.json"
 licence = "MIT"
 
 [[block]]
+name = "crowdin-ps_facebook-ui"
+title = "ps_facebook"
+url = "https://github.com/PrestaShopCorp/ps_facebook"
+files = ["_dev/src/assets/json/translations/{lang}/**/ui.json"]
+sparse = ["_dev/src/assets/json/translations/*/**/ui.json", "_dev/src/assets/json/translations/en/**/ui.json"]
+format = "json"
+template = "_dev/src/assets/json/translations/en/**/ui.json"
+
+[[block]]
 name = "crowdin-puNES"
 title = "puNES"
 url = "https://github.com/punesemu/puNES"
@@ -10302,6 +10873,16 @@ sparse = ["docs/locale/*/LC_MESSAGES/*.po"]
 licence = "Apache-2.0"
 
 [[block]]
+name = "crowdin-remix-project-locales"
+title = "remix-project"
+url = "https://github.com/remix-project-org/remix-project"
+files = ["apps/remix-ide/src/app/tabs/locales/{lang}/*.json"]
+sparse = ["apps/remix-ide/src/app/tabs/locales/*/*.json", "apps/remix-ide/src/app/tabs/locales/en/*.json"]
+format = "json"
+template = "apps/remix-ide/src/app/tabs/locales/en/*.json"
+licence = "Apache-2.0"
+
+[[block]]
 name = "crowdin-retro-board-common"
 title = "retro-board"
 url = "https://github.com/antoinejaussoin/retro-board"
@@ -10426,6 +11007,42 @@ exclude = ["localization/rssguard_en.ts"]
 sparse = ["localization/rssguard_*.ts"]
 format = "ts"
 licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-ruffle-messages"
+title = "ruffle"
+url = "https://github.com/ruffle-rs/ruffle"
+files = ["web/packages/extension/assets/_locales/{lang}/messages.json"]
+sparse = ["web/packages/extension/assets/_locales/*/messages.json", "web/packages/extension/assets/_locales/en/messages.json"]
+format = "webextension"
+template = "web/packages/extension/assets/_locales/en/messages.json"
+
+[[block]]
+name = "crowdin-ruffle-texts"
+title = "ruffle"
+url = "https://github.com/ruffle-rs/ruffle"
+files = ["core/assets/texts/{lang}/*.ftl"]
+sparse = ["core/assets/texts/*/*.ftl", "core/assets/texts/en-US/*.ftl"]
+format = "fluent"
+template = "core/assets/texts/en-US/*.ftl"
+
+[[block]]
+name = "crowdin-ruffle-texts-2"
+title = "ruffle"
+url = "https://github.com/ruffle-rs/ruffle"
+files = ["desktop/assets/texts/{lang}/*.ftl"]
+sparse = ["desktop/assets/texts/*/*.ftl", "desktop/assets/texts/en-US/*.ftl"]
+format = "fluent"
+template = "desktop/assets/texts/en-US/*.ftl"
+
+[[block]]
+name = "crowdin-ruffle-texts-3"
+title = "ruffle"
+url = "https://github.com/ruffle-rs/ruffle"
+files = ["web/packages/core/texts/{lang}/*.ftl"]
+sparse = ["web/packages/core/texts/*/*.ftl", "web/packages/core/texts/en-US/*.ftl"]
+format = "fluent"
+template = "web/packages/core/texts/en-US/*.ftl"
 
 [[block]]
 name = "crowdin-runtipi-en"
@@ -10777,6 +11394,17 @@ template = "src/_locales/en/messages.json"
 licence = "MPL-2.0"
 
 [[block]]
+name = "crowdin-site-en"
+title = "site"
+url = "https://github.com/HytaleModding/site"
+files = ["messages/{lang}.json"]
+sparse = ["messages/*.json", "messages/en.json"]
+format = "json"
+template = "messages/en.json"
+licence = "MIT"
+licence_inferred = true
+
+[[block]]
 name = "crowdin-skyra-languages"
 title = "skyra"
 url = "https://github.com/skyra-project/skyra"
@@ -10881,6 +11509,16 @@ sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/stri
 format = "android"
 template = "app/src/main/res/values/strings.xml"
 licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-snipe-it-lang"
+title = "snipe-it"
+url = "https://github.com/grokability/snipe-it"
+files = ["resources/lang/{lang}/**/*.php"]
+sparse = ["resources/lang/*/**/*.php", "resources/lang/en-US/**/*.php"]
+format = "php"
+template = "resources/lang/en-US/**/*.php"
+licence = "AGPL-3.0-only"
 
 [[block]]
 name = "crowdin-snort-en"
@@ -11068,6 +11706,15 @@ sparse = ["suite/drive/locale/*.po"]
 licence = "AGPL-3.0-only"
 
 [[block]]
+name = "crowdin-tabbycat"
+title = "tabbycat"
+url = "https://github.com/TabbycatDebate/tabbycat"
+files = ["docs/locale/{lang}/LC_MESSAGES/**/*.po", "tabbycat/**/locale/{lang}/LC_MESSAGES/*.po"]
+exclude = ["docs/locale/en/LC_MESSAGES/**/*.po", "tabbycat/**/locale/en/LC_MESSAGES/*.po"]
+sparse = ["docs/locale/*/LC_MESSAGES/**/*.po", "tabbycat/**/locale/*/LC_MESSAGES/*.po"]
+licence = "AGPL-3.0-only"
+
+[[block]]
 name = "crowdin-tabwrangler-messages"
 title = "tabwrangler"
 url = "https://github.com/tabwrangler/tabwrangler"
@@ -11088,6 +11735,15 @@ template = "tango/locales/en-US/**/*.ftl"
 licence = "GPL-3.0-or-later"
 
 [[block]]
+name = "crowdin-teable-locales"
+title = "teable"
+url = "https://github.com/teableio/teable"
+files = ["packages/common-i18n/src/locales/{lang}/*.json"]
+sparse = ["packages/common-i18n/src/locales/*/*.json", "packages/common-i18n/src/locales/en/*.json"]
+format = "json"
+template = "packages/common-i18n/src/locales/en/*.json"
+
+[[block]]
 name = "crowdin-teams-en"
 disabled = "an example app's strings (packages/toolkit/examples/next-boilerplate-ixartz), not Ever Teams'"
 title = "teams"
@@ -11099,6 +11755,16 @@ template = "packages/toolkit/examples/next-boilerplate-ixartz/src/locales/en.jso
 licence = "AGPL-3.0-only"
 
 [[block]]
+name = "crowdin-tellery-en_US"
+title = "tellery"
+url = "https://github.com/tellery/tellery"
+files = ["packages/web/src/locales/{lang}.json"]
+sparse = ["packages/web/src/locales/*.json", "packages/web/src/locales/en_US.json"]
+format = "json"
+template = "packages/web/src/locales/en_US.json"
+licence = "Apache-2.0"
+
+[[block]]
 name = "crowdin-tinyauth-en"
 title = "tinyauth"
 url = "https://github.com/tinyauthapp/tinyauth"
@@ -11107,6 +11773,16 @@ sparse = ["frontend/src/lib/i18n/locales/*.json", "frontend/src/lib/i18n/locales
 format = "json"
 template = "frontend/src/lib/i18n/locales/en.json"
 licence = "AGPL-3.0-only"
+
+[[block]]
+name = "crowdin-tokn-strings"
+title = "tokn"
+url = "https://github.com/tokn-authenticator/tokn"
+files = ["**/src/main/res/values-{lang}/strings.xml"]
+sparse = ["**/src/main/res/values-*/strings.xml", "**/src/main/res/values/strings.xml"]
+format = "android"
+template = "**/src/main/res/values/strings.xml"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-tracker-control-android-strings"
@@ -11148,6 +11824,18 @@ sparse = ["websites/ribbons/src/i18n/*.json", "websites/ribbons/src/i18n/en.json
 format = "json"
 template = "websites/ribbons/src/i18n/en.json"
 licence = "MIT"
+
+[[block]]
+name = "crowdin-twilightforest-fabric-en_us"
+title = "twilightforest-fabric"
+url = "https://github.com/TeamTwilight/twilightforest-fabric"
+files = ["src/main/resources/assets/twilightforest/lang/{lang}.json"]
+sparse = ["src/generated/resources/assets/twilightforest/lang/en_us.json", "src/main/resources/assets/twilightforest/lang/*.json"]
+format = "json"
+template = "src/generated/resources/assets/twilightforest/lang/en_us.json"
+languages = {"af_za" = "af", "ar_sa" = "ar", "ast_es" = "ast", "az_az" = "az", "ba_ru" = "ba", "be_by" = "be", "bg_bg" = "bg", "bs_ba" = "bs", "ca_es" = "ca", "cs_cz" = "cs", "cy_gb" = "cy", "da_dk" = "da", "de_de" = "de", "el_gr" = "el", "eo_uy" = "eo", "et_ee" = "et", "eu_es" = "eu", "fa_ir" = "fa", "fi_fi" = "fi", "fil_ph" = "fil", "fo_fo" = "fo", "fr_fr" = "fr", "gd_gb" = "gd", "gl_es" = "gl", "got_de" = "got", "gv_im" = "gv", "haw_us" = "haw", "he_il" = "he", "hi_in" = "hi", "hr_hr" = "hr", "hu_hu" = "hu", "id_id" = "id", "ig_ng" = "ig", "io_en" = "io", "is_is" = "is", "it_it" = "it", "ja_jp" = "ja", "jbo_en" = "jbo", "ka_ge" = "ka", "kk_kz" = "kk", "kn_in" = "kn", "ko_kr" = "ko", "kw_gb" = "kw", "la_va" = "la_LA", "lb_lu" = "lb", "li_li" = "li", "lol_us" = "lol", "lt_lt" = "lt", "lv_lv" = "lv", "mi_nz" = "mi", "mk_mk" = "mk", "mn_mn" = "mn", "moh_ca" = "moh", "ms_my" = "ms", "mt_mt" = "mt", "nb_no" = "nb", "nds_de" = "nds", "nl_nl" = "nl", "oc_fr" = "oc", "oj_ca" = "oj", "pl_pl" = "pl", "ro_ro" = "ro", "ru_ru" = "ru", "se_no" = "se", "sk_sk" = "sk", "sl_si" = "sl", "so_so" = "so", "sq_al" = "sq", "sr_sp" = "sr", "ta_in" = "ta", "th_th" = "th", "tl_ph" = "tl", "tr_tr" = "tr", "uk_ua" = "uk", "vec_it" = "vec", "vi_vn" = "vi", "yi_de" = "yi", "yo_ng" = "yo"}
+licence = "LGPL-2.1-or-later"
+licence_inferred = true
 
 [[block]]
 name = "crowdin-twine-strings"
@@ -11298,6 +11986,26 @@ sparse = ["Vienna/**/*.lproj/*.strings", "Vienna/**/en.lproj/*.strings"]
 format = "strings"
 template = "Vienna/**/en.lproj/*.strings"
 licence = "Apache-2.0"
+
+[[block]]
+name = "crowdin-vikunja-en"
+title = "vikunja"
+url = "https://github.com/go-vikunja/vikunja"
+files = ["frontend/src/i18n/lang/{lang}.json"]
+sparse = ["frontend/src/i18n/lang/*.json", "frontend/src/i18n/lang/en.json"]
+format = "json"
+template = "frontend/src/i18n/lang/en.json"
+licence = "AGPL-3.0-or-later"
+
+[[block]]
+name = "crowdin-vikunja-en-2"
+title = "vikunja"
+url = "https://github.com/go-vikunja/vikunja"
+files = ["pkg/i18n/lang/{lang}.json"]
+sparse = ["pkg/i18n/lang/*.json", "pkg/i18n/lang/en.json"]
+format = "json"
+template = "pkg/i18n/lang/en.json"
+licence = "AGPL-3.0-or-later"
 
 [[block]]
 name = "crowdin-vision-mobile-en-US"
@@ -11532,6 +12240,16 @@ sparse = ["locales/*/translation.json", "locales/en/translation.json"]
 format = "json"
 template = "locales/en/translation.json"
 licence = "GPL-3.0-only"
+
+[[block]]
+name = "crowdin-whatomate-en"
+title = "whatomate"
+url = "https://github.com/shridarpatil/whatomate"
+files = ["frontend/src/i18n/locales/{lang}.json"]
+sparse = ["frontend/src/i18n/locales/*.json", "frontend/src/i18n/locales/en.json"]
+format = "json"
+template = "frontend/src/i18n/locales/en.json"
+licence = "AGPL-3.0-only"
 
 [[block]]
 name = "crowdin-who-owns-what"

@@ -1303,7 +1303,7 @@ files = ["translations/{lang}/*.po"]
 sparse = ["translations/*/*.po"]
 licence = "GPL-2.0-or-later"
 min_age_days = 60
-
+languages = {"chinese" = "zh_CN", "french" = "fr", "german" = "de", "italian" = "it", "japanese" = "ja", "norwegian" = "nb", "portuguese" = "pt", "spanish" = "es"}
 [[block]]
 name = "transifex-django-photologue"
 title = "django-photologue"

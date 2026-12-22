@@ -2148,8 +2148,19 @@ licence = "LGPL-3.0-only"
 name = "transifex-aimeos-core"
 title = "aimeos-core"
 url = "https://github.com/aimeos/aimeos-core"
-files = ["i18n/country/{lang}.po", "i18n/currency/{lang}.po", "i18n/language/{lang}.po", "i18n/mshop/code/{lang}.po", "i18n/mshop/{lang}.po"]
-sparse = ["i18n/country/*.po", "i18n/currency/*.po", "i18n/language/*.po", "i18n/mshop/*.po", "i18n/mshop/code/*.po"]
+files = ["i18n/country/{lang}.po", "i18n/currency/{lang}.po", "i18n/language/{lang}.po", "i18n/mshop/{lang}.po"]
+sparse = ["i18n/country/*.po", "i18n/currency/*.po", "i18n/language/*.po", "i18n/mshop/*.po"]
+licence = "LGPL-3.0-only"
+licence_inferred = true
+
+[[block]]
+name = "transifex-aimeos-core-core-mshop-code"
+title = "aimeos-core"
+url = "https://github.com/aimeos/aimeos-core"
+files = ["i18n/mshop/code/{lang}.po"]
+sparse = ["i18n/mshop/code/*.po", "i18n/mshop/code/source.pot"]
+format = "po-mono"
+template = "i18n/mshop/code/source.pot"
 licence = "LGPL-3.0-only"
 licence_inferred = true
 
@@ -3168,6 +3179,16 @@ languages = {"ar-rEG" = "ar_EG", "sr" = "sr_RS", "zh-rTW" = "zh_TW"}
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "transifex-kadas-albireo2"
+title = "kadas-albireo2"
+url = "https://github.com/kadas-albireo/kadas-albireo2"
+files = ["i18n/kadas_{lang}.ts", "share/python/plugins/kadas_about/i18n/kadas_about_{lang}.ts", "share/python/plugins/kadas_ephem/i18n/kadas_ephem_{lang}.ts", "share/python/plugins/kadas_gpkg/i18n/kadas_gpkg_{lang}.ts", "share/python/plugins/kadas_print/i18n/kadas_print_{lang}.ts"]
+exclude = ["i18n/kadas_en.ts", "share/python/plugins/kadas_about/i18n/kadas_about_en.ts", "share/python/plugins/kadas_ephem/i18n/kadas_ephem_en.ts", "share/python/plugins/kadas_gpkg/i18n/kadas_gpkg_en.ts", "share/python/plugins/kadas_print/i18n/kadas_print_en.ts"]
+sparse = ["i18n/kadas_*.ts", "share/python/plugins/kadas_about/i18n/kadas_about_*.ts", "share/python/plugins/kadas_ephem/i18n/kadas_ephem_*.ts", "share/python/plugins/kadas_gpkg/i18n/kadas_gpkg_*.ts", "share/python/plugins/kadas_print/i18n/kadas_print_*.ts"]
+format = "ts"
+licence = "GPL-2.0-only"
+
+[[block]]
 name = "transifex-katello"
 title = "katello"
 url = "https://github.com/Katello/katello"
@@ -3948,6 +3969,16 @@ template = "media/seafile-editor/locales/en/seafile-editor.json"
 languages = {"lv" = "lv_LV"}
 licence = "Apache-2.0"
 licence_inferred = true
+
+[[block]]
+name = "transifex-selevet-eglantine"
+title = "selevet-eglantine"
+url = "https://github.com/sylvieistaken/selevet-eglantine"
+files = ["dist/languages/{lang}.ts"]
+exclude = ["dist/languages/en.ts"]
+sparse = ["dist/languages/*.ts"]
+format = "ts"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "transifex-shotcut"
