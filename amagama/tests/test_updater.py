@@ -2221,3 +2221,16 @@ def test_repaired():
     assert list(units["%d file"].target.strings) == ["%d lêer", "%d lêers"]
     assert str(units["Naive"].target) == "Naïef"
     assert not units["Empty"].target
+
+
+def test_punes_leaves_out_qt_copies():
+    """puNES keeps copies of Qt's own translations beside its own; only its
+    own are read (#4179)."""
+    punes = {block.name: block for block in load_sources()}["crowdin-puNES"]
+    folder = "src/gui/designer/translations/"
+    own = ["ar_AR", "de_DE", "es_ES", "fr_FR", "hu_HU", "it_IT", "pl_PL", "pt_BR", "ru_RU",
+           "tr_TR", "zh_CN"]
+    qt = ["qt_ar", "qt_de", "qt_pt_BR", "qt_zh_CN"]
+    selected = [name for name in own + qt + ["en_EN"]
+                if punes.selection.selects(folder + name + ".ts")]
+    assert selected == own
