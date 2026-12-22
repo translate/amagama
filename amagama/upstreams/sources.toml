@@ -1659,3 +1659,18 @@ files = ["mediastreamer2/po/{lang}.po"]
 sparse = ["mediastreamer2/po/*.po"]
 licence = "AGPL-3.0-or-later"
 min_age_days = 7
+
+# Kept as crowdin-github.toml wrote it, now by hand to leave out the
+# qt_<lang>.ts copies of Qt's own translations beside puNES's (#4179).
+[[block]]
+name = "crowdin-puNES"
+title = "puNES"
+source = "git"
+url = "https://github.com/punesemu/puNES"
+files = ["src/gui/designer/translations/{lang}.ts"]
+exclude = ["src/gui/designer/translations/en_EN.ts", "src/gui/designer/translations/qt_*.ts"]
+sparse = ["src/gui/designer/translations/*.ts"]
+format = "ts"
+licence = "GPL-2.0-only"
+min_age_days = 60
+weight = 0.8

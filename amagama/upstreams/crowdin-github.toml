@@ -10736,16 +10736,6 @@ format = "json"
 template = "_dev/src/assets/json/translations/en/**/ui.json"
 
 [[block]]
-name = "crowdin-puNES"
-title = "puNES"
-url = "https://github.com/punesemu/puNES"
-files = ["src/gui/designer/translations/{lang}.ts"]
-exclude = ["src/gui/designer/translations/en_EN.ts"]
-sparse = ["src/gui/designer/translations/*.ts"]
-format = "ts"
-licence = "GPL-2.0-only"
-
-[[block]]
 name = "crowdin-pufferpanel-lang"
 title = "pufferpanel"
 url = "https://github.com/pufferpanel/pufferpanel"
