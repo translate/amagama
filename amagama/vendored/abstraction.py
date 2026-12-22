@@ -50,7 +50,7 @@ class _UrlPlaceable(general.UrlPlaceable):
 
     regex = re.compile(
         r"""
-    ((((news|nttp|file|https?|ftp|irc)://)
+    ((((news|nntp|file|https?|ftp|irc)://)
     |((www|ftp)[-A-Za-z0-9]*\.))
     ([-A-Za-z0-9]+(\.[-A-Za-z0-9]+)*)
     |(\d{1,3}(\.\d{1,3}){3,3}))

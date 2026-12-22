@@ -99,3 +99,11 @@ def test_snapshot_reindexed(amagama_config, tmp_path, pg_connection):
                        (indexed("Copy {0} to {1}")[0],))
         assert cursor.fetchall() == [(len(indexed("Copy {0} to {1}")[0]), True)]
     pg_connection.commit()
+
+
+def test_nntp_url_is_a_placeable():
+    """An nntp:// URL is a placeable, as an https:// one is (#4201)."""
+    nntp = abstraction.abstract("Read nntp://news.example.org/comp.lang.python first.")[0]
+    https = abstraction.abstract("Read https://news.example.org/comp.lang.python first.")[0]
+    assert nntp == https
+    assert "nntp" not in nntp
