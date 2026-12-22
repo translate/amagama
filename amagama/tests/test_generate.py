@@ -6,6 +6,8 @@
 # the AUTHORS.md file for copyright and authorship information.
 
 
+import subprocess
+
 from amagama.licences import UNREAD, Inferred
 from amagama.updater.fetchers import FetchError
 from amagama.tests.test_updater import block
@@ -382,3 +384,52 @@ def test_report_held():
             "project is no use any more.\n\n"
             "- https://x/a: fewer than 100 stars\n- https://x/b: archived\n") in text
     assert "Kept, though" not in generate.report([], set(), {}, "cmd")
+
+
+def test_check_template_pattern(tmp_path):
+    """A template that is a pattern, matched per file as the fetcher does,
+    is read through the files it matches, not as one path (#4189)."""
+    repo = tmp_path / "repo"
+    files = {
+        "core/src/composeResources/values/strings.xml":
+            '<resources><string name="a">Save</string></resources>',
+        "core/src/composeResources/values-af/strings.xml":
+            '<resources><string name="a">Stoor</string></resources>',
+        "app/src/composeResources/values/strings.xml":
+            '<resources><string name="b">Open</string></resources>',
+        "app/src/composeResources/values-af/strings.xml":
+            '<resources><string name="b">Maak oop</string></resources>',
+        "Core/Properties/Resources.resx": '<root><data name="a"><value>Save</value></data></root>',
+        "Core/Properties/Resources.af.resx": '<root><data name="a"><value>Stoor</value></data></root>',
+        "empty/one/values/strings.xml": "<resources></resources>",
+        "empty/one/values-af/strings.xml": '<resources><string name="a">A</string></resources>',
+        # A template with units, but not the one the translation pairs with.
+        "unpaired/a/Resources.resx": '<root><data name="a"><value>Save</value></data></root>',
+        "unpaired/b/Resources.af.resx": '<root><data name="a"><value>Stoor</value></data></root>',
+        # Translations only where the block excludes them.
+        "excluded/a/Resources.resx": '<root><data name="a"><value>Save</value></data></root>',
+        "excluded/a/Resources.af.resx": '<root><data name="a"><value>Stoor</value></data></root>',
+    }
+    for name, text in files.items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(text, encoding="utf-8")
+    subprocess.run(["sh", "-c", "git init -q -b main && git add . && git -c user.name=t "
+                    "-c user.email=t@example.org commit -q -m l10n"], cwd=repo, check=True)
+    url = repo.as_uri()
+    blocks = [
+        {"name": "compose", "url": url, "format": "compose",
+         "files": ["**/composeResources/values-{lang}/strings.xml"],
+         "template": "**/composeResources/values/strings.xml"},
+        {"name": "resx", "url": url, "format": "resx", "files": ["**/Resources.{lang}.resx"],
+         "template": "**/Resources.resx"},
+        {"name": "empty", "url": url, "format": "android",
+         "files": ["empty/*/values-{lang}/strings.xml"], "template": "empty/*/values/strings.xml"},
+        {"name": "unpaired", "url": url, "format": "resx",
+         "files": ["unpaired/*/Resources.{lang}.resx"], "template": "unpaired/*/Resources.resx"},
+        {"name": "excluded", "url": url, "format": "resx",
+         "files": ["excluded/*/Resources.{lang}.resx"], "template": "excluded/*/Resources.resx",
+         "exclude": ["excluded/a/*"]},
+    ]
+    kept, problems = generate.check(blocks, pause=0)
+    assert [b["name"] for b in kept] == ["compose", "resx"]
+    assert problems == {"template has no units": 2, "no translations": 1}

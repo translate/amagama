@@ -23,7 +23,7 @@ import urllib.parse
 
 from amagama.licences import UNREAD, Inferred, later_of, normalise_licence, or_later
 from amagama.updater.fetchers import FetchError, Git, run_tool
-from amagama.updater.filemask import compile_mask
+from amagama.updater.filemask import Selection, compile_mask, fill
 from amagama.updater.formats import is_monolingual, open_store
 from amagama.updater.pairing import text
 from amagama.updater.sources import Block, _expand, sparse_patterns
@@ -673,6 +673,18 @@ def _translated(store, monolingual):
     return sum(1 for unit in store.units if not unit.isheader() and unit.istranslated())
 
 
+def _templates(template, paths):
+    """The paths template names: itself, or those it matches if it's a
+    pattern, as the fetcher matches one per file (#4189)."""
+    if not re.search(r"[*?\[]", template):
+        return [template]
+    try:
+        mask = compile_mask(template, allow_lang=False)
+    except ValueError:
+        return []
+    return [path for path in paths if mask.match(path)]
+
+
 def _empty(block, directory, paths, min_units=None):
     """Why block would import nothing, or too little: None if it wouldn't.
     With min_units, the translated units of the files read (a sample of at
@@ -681,13 +693,25 @@ def _empty(block, directory, paths, min_units=None):
     (#4112)."""
     format = block.get("format")
     template = block.get("template")
-    if template:
-        checkout_only(directory, [template])
-        if not _has_translations(_store(directory, template, format), True):
-            return "template has no units"
-    files = [path for path in paths
-             if path != template and any(matches(mask, path) for mask in block["files"])]
+    templates = set(_templates(template, paths)) if template else set()
+    # The files the fetcher would select: excludes too (#4189).
+    selection = Selection(block["files"], block.get("exclude"))
+    files = [path for path in paths if path not in templates and selection.selects(path)]
     sample = files[::-(-len(files) // EMPTY_SAMPLE)] if files else []
+    # A pattern pairs only with translations: without any, that's the reason.
+    if template and (sample or templates == {template}):
+        # A pattern's are those the sampled files pair with, as the fetcher
+        # pairs them (template_for()): one with units elsewhere would pair
+        # with none of them (#4189).
+        if templates != {template}:
+            read = sorted({fill(template, match) for match in map(selection.match, sample)
+                           if match})
+        else:
+            read = [template]
+        if read:
+            checkout_only(directory, read)
+        if not any(_has_translations(_store(directory, path, format), True) for path in read):
+            return "template has no units"
     if not sample:
         return "no translations"
     checkout_only(directory, sample)
