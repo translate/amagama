@@ -447,3 +447,25 @@ def test_names_kept_renamed():
     assert names.kept(new, ["other/{lang}.po"]) is None
     other = generate.identity("https://github.com/o/other", None, "po/en.po", False, "MIT")
     assert names.kept(other, ["po/{lang}.po"]) is None
+
+
+def test_duplicates(tmp_path):
+    """Blocks of two files reading the same files of one repository are
+    found, each named once; one file's, or other files', aren't (#4198)."""
+    (tmp_path / "sources.toml").write_text('include = ["a.toml", "b.toml"]\n' + block(
+        "hand", "git", url="https://git.example/hand", files=["po/{lang}.po"]))
+    (tmp_path / "a.toml").write_text("".join([
+        # Its mask twice: named once.
+        block("a-doc", "git", url="https://github.com/o/Doc.git",
+              files=["web/{lang}.po", "web/{lang}.po"]),
+        block("a-two", "git", url="https://git.example/two", files=["po/{lang}.po"]),
+        # One file's two blocks reading the same files: not Discover's doing.
+        block("a-two-help", "git", url="https://git.example/two", files=["po/{lang}.po"]),
+        block("a-off", "git", url="https://git.example/off", files=["po/{lang}.po"])]))
+    (tmp_path / "b.toml").write_text("".join([
+        block("b-doc", "git", url="https://github.com/o/doc", files=["web/{lang}.po"]),
+        block("b-two", "git", url="https://git.example/two", files=["other/{lang}.po"]),
+        block("b-off", "git", url="https://git.example/off", files=["po/{lang}.po"],
+              disabled="duplicates a-off")]))
+    found = generate.duplicates(load_sources(str(tmp_path / "sources.toml"), disabled=True))
+    assert found == [("github.com/o/doc", "web/{lang}.po", ["a-doc", "b-doc"])]

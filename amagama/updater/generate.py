@@ -9,6 +9,7 @@
 """What the commands writing sources-file blocks share: naming, checking
 blocks against their repositories, and writing them for review."""
 
+import collections
 import contextlib
 import contextvars
 import json
@@ -258,6 +259,20 @@ def context(blocks, prefix):
 # needn't be checked against its repository again.
 READS = ("url", "ref", "version", "files", "exclude", "format", "template", "segment",
          "languages", "licence", "licence_inferred")
+
+
+def duplicates(blocks):
+    """[(repository, file mask, names)] of enabled git blocks of different
+    files reading the same files of one repository: Discover's jobs, one
+    per file, each add a repository new to them all (#4198)."""
+    readers = collections.defaultdict(list)
+    for block in blocks:
+        if block.enabled and block.source == "git":
+            for mask in block.selection.mask_texts:
+                readers[normal_url(block.fetcher.settings["url"]), mask].append(block)
+    return [(url, mask, sorted({block.name for block in found}))
+            for (url, mask), found in sorted(readers.items())
+            if len({block.path for block in found}) > 1]
 
 
 def written(blocks, prefix):

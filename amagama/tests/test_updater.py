@@ -826,6 +826,9 @@ class TestSourcesFile(object):
     def test_shipped_sources(self):
         blocks = load_sources()
         assert len(blocks) == 5676
+        # Discover's jobs, one per file, can each add a repository (#4198).
+        from amagama.updater import generate
+        assert generate.duplicates(blocks) == []
         ubuntu = {block.name: block for block in blocks if block.name.startswith("ubuntu-")}
         lucid, noble = ubuntu["ubuntu-10.04"], ubuntu["ubuntu-24.04"]
         # GNOME 2.14's and 2.22's too, set up as 10.04 is (#4064).

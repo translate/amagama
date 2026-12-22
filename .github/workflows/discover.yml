@@ -269,6 +269,23 @@ jobs:
           EOF
           git add -u
           git "${bot[@]}" commit -qm "Regenerate the discovered sources files"
+          # Each file's job saw only the sources as they were: a repository
+          # new to two files gets a block in both (#4198).
+          python - > "$RUNNER_TEMP/duplicates.md" <<'EOF'
+          from amagama.updater import generate
+          from amagama.updater.sources import load_sources
+          found = generate.duplicates(load_sources())
+          if found:
+              print("**Read by blocks of two files**: disable all but one of each before merging:\n")
+              for url, mask, names in found:
+                  print("- %s `%s`: %s" % (url, mask, ", ".join("`%s`" % name for name in names)))
+              print()
+          EOF
+          if [ -s "$RUNNER_TEMP/duplicates.md" ]; then
+            echo "::warning::Blocks of two files read the same files; see the report's issue."
+            cat "$RUNNER_TEMP/duplicates.md" "$RUNNER_TEMP/body.md" > "$RUNNER_TEMP/body.tmp"
+            mv "$RUNNER_TEMP/body.tmp" "$RUNNER_TEMP/body.md"
+          fi
           if [ ${#dropped[@]} -gt 0 ]; then
             # The backticks are Markdown's.
             # shellcheck disable=SC2016
