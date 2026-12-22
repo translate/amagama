@@ -652,7 +652,13 @@ the run goes on with other hosts. Its blocks are skipped, not failed
 (``gnome-48: skipped: l10n.gnome.org asked us to wait (HTTP 429) until
 2026-12-18 17:41 UTC; not requested``): they keep their last fetch, are tried again next run,
 and don't add to the runs in a row a failing block is reported after, nor fail
-the run. The commands that write sources files still wait a
+the run. In a ``fetch_sources`` run, though not with ``--check``, which
+fetches nothing, each is tried once more as soon as its host's wait is over,
+in the order they were skipped, before the run goes on. At the end of the run, the blocks whose wait ends within five minutes are
+tried too, the run waiting out what is left; those with longer to wait are
+left for the next run. A host that asks again isn't tried again in that run,
+and its blocks are left for the next (``Tried again after their hosts' waits:
+15 blocks: 15 fetched, 0 unchanged, 0 failed; 0 still skipped.``). The commands that write sources files still wait a
 limit out, as they must finish.
 
 ``fetch_sources`` says one line per block, when it ends. A step that runs

@@ -6,6 +6,7 @@
 # the AUTHORS.md file for copyright and authorship information.
 
 
+import collections
 import contextlib
 import functools
 import datetime
@@ -651,6 +652,11 @@ def configured_blocks(tags=()):
         raise SystemExit(1)
 
 
+# The longest a fetch run waits at its end for a closed host's wait to end,
+# to fetch the blocks skipped for it (#4166).
+LATE_WAIT = 5 * 60
+
+
 @click.command('fetch_sources')
 @click.option('--block', 'block_names', multiple=True,
               help="Only this block (may be repeated).")
@@ -682,48 +688,100 @@ def fetch_sources(block_names, tags, check):
             print("Blocks not fetched yet, left for later runs: %d." % later)
     failed = False
     unchanged = 0
+
+    def one(block):
+        """Fetch block (or check it): "fetched", "unchanged", "failed", or
+        the HostClosed it was skipped for."""
+        nonlocal failed, unchanged
+        outcome = "fetched"
+        try:
+            if check:
+                if block.changed(cache_dir):
+                    print(block.name)
+            elif not block_names and not block.changed(cache_dir):
+                unchanged += 1
+                outcome = "unchanged"
+            else:
+                state = block.fetch(cache_dir)
+                print("%s: %d files, %d languages." % (
+                    block.name, len(state['files']), len({entry[1] for entry in state['files']})))
+                for code, sources in state['merged_languages'].items():
+                    print("%s: codes merged: %s -> %s" % (block.name, ", ".join(sources), code))
+                if state['unknown_languages']:
+                    print("%s: not language codes, skipped: %s" % (
+                        block.name, described(state['unknown_languages'])))
+                if state.get('retired_languages'):
+                    print("%s: retired codes: %s" % (
+                        block.name, described_retired(state['retired_languages'])))
+                if state.get('outside_links'):
+                    print("%s: symlinks leading outside the block, skipped: %s" % (
+                        block.name, ", ".join(state['outside_links'])))
+                if state.get('no_template'):
+                    print("%s: no English template, skipped: %s" % (
+                        block.name, ", ".join(state['no_template'])))
+                if block.mirror_note(cache_dir):
+                    print("%s: %s" % (block.name, block.mirror_note(cache_dir)))
+        except HostClosed as e:
+            # Not the source's failure: it keeps its last fetch, stays
+            # due, and its failure streak doesn't grow (#4141).
+            print("%s: skipped: %s" % (block.name, e))
+            return e
+        except FetchError as e:
+            failures = block.record_failure(cache_dir, e)
+            often = (" (%d runs in a row)" % failures["runs"]
+                     if failures["runs"] >= FAILURES_TO_REPORT else "")
+            print("%s: failed%s: %s" % (block.name, often, e))
+            failed = True
+            return "failed"
+        if check:
+            return "checked"
+        block.clear_failures(cache_dir)
+        return outcome
     # A host that rate-limits the run for long is skipped, not waited for (#4129).
+    # Its blocks skipped so far are tried once more as soon as its wait is
+    # over, in the order they were skipped, and at the end those whose wait
+    # ends within LATE_WAIT; a host that asks again isn't tried again in the
+    # run (#4166). A check fetches nothing, so it doesn't.
+    skipped, refused, outcomes = [], set(), collections.Counter()
+
+    def again(at_end=False):
+        # Until nothing is tried: a wait slept out, or a long fetch, can bring
+        # a block passed over earlier into reach.
+        tried = True
+        while tried:
+            tried = False
+            for block, e in list(skipped):
+                if e.host in refused:
+                    continue
+                wait = e.until - time.time()
+                if wait > (LATE_WAIT if at_end else 0):
+                    continue
+                if wait > 0:
+                    time.sleep(wait + 1)
+                tried = True
+                skipped.remove((block, e))
+                outcome = one(block)
+                if isinstance(outcome, HostClosed):
+                    # The host that asked, which may not be the one it
+                    # was skipped for.
+                    refused.add(outcome.host)
+                    skipped.append((block, outcome))
+                    outcome = "skipped"
+                outcomes[outcome] += 1
     with closing_rate_limited_hosts():
         for block in blocks:
-            try:
-                if check:
-                    if block.changed(cache_dir):
-                        print(block.name)
-                elif not block_names and not block.changed(cache_dir):
-                    unchanged += 1
-                else:
-                    state = block.fetch(cache_dir)
-                    print("%s: %d files, %d languages." % (
-                        block.name, len(state['files']), len({entry[1] for entry in state['files']})))
-                    for code, sources in state['merged_languages'].items():
-                        print("%s: codes merged: %s -> %s" % (block.name, ", ".join(sources), code))
-                    if state['unknown_languages']:
-                        print("%s: not language codes, skipped: %s" % (
-                            block.name, described(state['unknown_languages'])))
-                    if state.get('retired_languages'):
-                        print("%s: retired codes: %s" % (
-                            block.name, described_retired(state['retired_languages'])))
-                    if state.get('outside_links'):
-                        print("%s: symlinks leading outside the block, skipped: %s" % (
-                            block.name, ", ".join(state['outside_links'])))
-                    if state.get('no_template'):
-                        print("%s: no English template, skipped: %s" % (
-                            block.name, ", ".join(state['no_template'])))
-                    if block.mirror_note(cache_dir):
-                        print("%s: %s" % (block.name, block.mirror_note(cache_dir)))
-            except HostClosed as e:
-                # Not the source's failure: it keeps its last fetch, stays
-                # due, and its failure streak doesn't grow (#4141).
-                print("%s: skipped: %s" % (block.name, e))
-            except FetchError as e:
-                failures = block.record_failure(cache_dir, e)
-                often = (" (%d runs in a row)" % failures["runs"]
-                         if failures["runs"] >= FAILURES_TO_REPORT else "")
-                print("%s: failed%s: %s" % (block.name, often, e))
-                failed = True
-            else:
-                if not check:
-                    block.clear_failures(cache_dir)
+            outcome = one(block)
+            if isinstance(outcome, HostClosed):
+                skipped.append((block, outcome))
+            if not check:
+                again()
+        if not check:
+            again(at_end=True)
+    if outcomes:
+        print("Tried again after their hosts' waits: %d blocks: %d fetched, %d unchanged, "
+              "%d failed; %d still skipped." % (
+                  sum(outcomes.values()), outcomes["fetched"], outcomes["unchanged"],
+                  outcomes["failed"], len(skipped)))
     if unchanged:
         print("Unchanged since the last fetch: %d blocks." % unchanged)
     if not (block_names or tags or check):
