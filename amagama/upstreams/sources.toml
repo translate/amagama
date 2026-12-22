@@ -1292,7 +1292,7 @@ sparse = ["toonz/sources/translations/*/colorfx.ts", "toonz/sources/translations
 format = "ts"
 licence = "BSD-3-Clause"
 min_age_days = 60
-
+languages = {"chinese" = "zh_CN", "czech" = "cs", "french" = "fr", "german" = "de", "italian" = "it", "japanese" = "ja", "korean" = "ko", "norwegian_bokmal" = "nb", "portuguese_brazil" = "pt_BR", "russian" = "ru", "spanish" = "es", "traditional_chinese" = "zh_TW"}
 [[block]]
 name = "hosted-clifm"
 title = "clifm"
@@ -1438,9 +1438,9 @@ name = "hosted-alternc"
 title = "AlternC"
 source = "git"
 url = "https://github.com/AlternC/AlternC"
-files = ["bureau/locales/{lang}/LC_MESSAGES/alternc", "bureau/locales/{lang}/LC_MESSAGES/*.po", "awstats/bureau/locales/{lang}/LC_MESSAGES/*.po"]
-exclude = ["bureau/locales/en_US/LC_MESSAGES/alternc", "bureau/locales/en_US/LC_MESSAGES/*.po", "awstats/bureau/locales/en_US/LC_MESSAGES/*.po"]
-sparse = ["bureau/locales/*/LC_MESSAGES/alternc", "bureau/locales/*/LC_MESSAGES/*.po", "awstats/bureau/locales/*/LC_MESSAGES/*.po"]
+files = ["bureau/locales/{lang}/LC_MESSAGES/alternc", "bureau/locales/{lang}/LC_MESSAGES/*.po", "awstats/bureau/locales/{lang}/LC_MESSAGES/aws.po"]
+exclude = ["bureau/locales/en_US/LC_MESSAGES/alternc", "bureau/locales/en_US/LC_MESSAGES/*.po", "awstats/bureau/locales/en_US/LC_MESSAGES/aws.po"]
+sparse = ["bureau/locales/*/LC_MESSAGES/alternc", "bureau/locales/*/LC_MESSAGES/*.po", "awstats/bureau/locales/*/LC_MESSAGES/aws.po"]
 format = "po"
 licence = "GPL-2.0-or-later"
 min_age_days = 60
@@ -1449,6 +1449,19 @@ weight = 0.8
 # Translated since in bulk by their maintainers, partly or wholly by machine:
 # pinned to the last commit with the tool's translations.
 
+[[block]]
+name = "hosted-alternc-manual"
+title = "AlternC"
+source = "git"
+url = "https://github.com/AlternC/AlternC"
+files = ["awstats/bureau/locales/{lang}/LC_MESSAGES/aws_manual.po"]
+exclude = ["awstats/bureau/locales/en_US/LC_MESSAGES/aws_manual.po"]
+sparse = ["awstats/bureau/locales/*/LC_MESSAGES/aws_manual.po"]
+format = "po-mono"
+template = "awstats/bureau/locales/en_US/LC_MESSAGES/aws_manual.po"
+licence = "GPL-2.0-or-later"
+min_age_days = 60
+weight = 0.8
 [[block]]
 name = "crowdin-Citrine-strings"
 title = "Citrine"
@@ -1544,7 +1557,7 @@ url = "https://github.com/futureboard/futureboard-studio"
 ref = "5a2973d8372420162693387dec76dbc926987a3a"
 files = ["packages/shared/locales/{lang}/*.ftl"]
 sparse = ["packages/shared/locales/*/*.ftl", "packages/shared/locales/en-US/*.ftl"]
-format = "fluent"
+format = "properties"
 template = "packages/shared/locales/en-US/*.ftl"
 licence = "MIT"
 min_age_days = 60
@@ -1619,3 +1632,30 @@ template = "translations/en.json"
 licence = "GPL-3.0-only"
 min_age_days = 60
 weight = 0.8
+
+# Wine's translations, on its own GitLab: no file a discovery signal looks
+# for (#4171). Read from its GitHub mirror, gitlab.winehq.org behind it.
+[[block]]
+name = "wine"
+title = "Wine"
+source = "git"
+url = "https://gitlab.winehq.org/wine/wine.git"
+mirror = "https://github.com/wine-mirror/wine.git"
+ref = "master"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "LGPL-2.1-or-later"
+min_age_days = 7
+
+# mediastreamer2 moved into linphone-sdk; its old git:// remote is gone
+# (#4172).
+[[block]]
+name = "linphone-sdk-mediastreamer2"
+title = "mediastreamer2"
+source = "git"
+url = "https://gitlab.linphone.org/BC/public/linphone-sdk.git"
+ref = "master"
+files = ["mediastreamer2/po/{lang}.po"]
+sparse = ["mediastreamer2/po/*.po"]
+licence = "AGPL-3.0-or-later"
+min_age_days = 7
