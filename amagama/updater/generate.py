@@ -180,12 +180,16 @@ class Names(object):
     generated before, with their files, to their names, which are kept: a
     block's name keys its imports. before are all those blocks' names
     (default previous's): blocks reading the same can share an identity.
+    renamed maps a repository's normal_url() to those it had before
+    (a renamed GitHub repository answers its old name), whose blocks' names
+    it keeps (#4199).
     """
 
-    def __init__(self, taken=(), previous=None, before=None):
+    def __init__(self, taken=(), previous=None, before=None, renamed=None):
         self.taken = set(taken)
         self.previous = previous or {}
         self.before = set(self.previous.values()) if before is None else set(before)
+        self.renamed = renamed or {}
 
     def __contains__(self, name):
         return name in self.taken
@@ -197,9 +201,18 @@ class Names(object):
         have had it added from the forge (forge_licensed(), #4110)."""
         def key(identity):
             return identity if files is None else (identity, tuple(sorted(files)))
-        name = self.previous.get(key(identity))
-        if name is None and isinstance(identity, tuple) and identity[-1] is None:
-            name = self.previous.get(key(identity[:4] + (ANY_LICENCE,)))
+
+        def named(identity):
+            name = self.previous.get(key(identity))
+            if name is None and identity[-1] is None:
+                name = self.previous.get(key(identity[:4] + (ANY_LICENCE,)))
+            return name
+        if not isinstance(identity, tuple):
+            name = self.previous.get(key(identity))
+        else:
+            name = named(identity) or next(
+                (name for url in sorted(self.renamed.get(identity[0], ()))
+                 for name in [named((url,) + identity[1:])] if name), None)
         return name if name and name not in self.taken else None
 
     def unique(self, name):

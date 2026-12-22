@@ -440,6 +440,19 @@ def default_pushed_since(today=None):
     return datetime.date((today or datetime.date.today()).year - 1, 1, 1)
 
 
+def renamed(found):
+    """{normal_url(): normal_url()s it was asked by} of stats() whose
+    repository was asked for by another name or URL: a renamed one answers
+    its old name, so its blocks keep their names (#4199)."""
+    renames = {}
+    for key, repository in found.items():
+        asked = normal_url(key if "://" in key else "https://github.com/" + key)
+        url = normal_url(repository["url"])
+        if asked != url:
+            renames.setdefault(url, set()).add(asked)
+    return renames
+
+
 def select(found, min_stars=100, pushed_since=None, licensed=True, existing=(), held=None):
     """(repositories kept, skipped) of stats(): kept are the stats of those
     not archived or forks, with at least min_stars, pushed since the date

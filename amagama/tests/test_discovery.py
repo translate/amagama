@@ -1337,3 +1337,11 @@ def test_search_limit_wait_past_deadline(monkeypatch):
                                          deadline=30, reserve=0)
     assert asked == [] and clock.slept == []
     assert incomplete
+
+
+def test_renamed():
+    """A repository GitHub answers under another name was renamed (#4199)."""
+    found = {"old/proj": repo("Owner/Proj"), "Owner/Proj": repo("Owner/Proj"),
+             "o/same": repo("o/same"),
+             "https://gitlab.com/g/p": {"url": "https://gitlab.com/g/p"}}
+    assert discovery.renamed(found) == {"github.com/owner/proj": {"github.com/old/proj"}}

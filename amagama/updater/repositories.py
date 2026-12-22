@@ -158,6 +158,9 @@ def blocks(repositories, prefix, resolve, what, covered=(), names=None, pause=No
             return identity(url, None, settings.get("template"), settings.get("segment", False),
                             licence)
         identities = collections.Counter(identity_of(candidate) for candidate in candidates)
+        # Names in two passes, valid blocks only: those kept first, so a new
+        # block read before one generated before can't take its name (#4199).
+        made = []
         for candidate in candidates:
             settings = {key: value for key, value in candidate.items() if key != "suffix"}
             block = with_mirror(dict({"name": None, "title": title, "source": "git", "url": url},
@@ -176,15 +179,20 @@ def blocks(repositories, prefix, resolve, what, covered=(), names=None, pause=No
                     if identities[identity_of(settings)] == 1 else None)
                 for recorded in dict.fromkeys((licence, detected, later_of(detected), None)))
                 if name), None)
-            name = kept or (
-                "%s-%s" % (base, slug(candidate["suffix"])) if candidate.get("suffix") else base)
-            unique = names.unique(name)
-            block["name"] = unique
+            new = "%s-%s" % (base, slug(candidate["suffix"])) if candidate.get("suffix") else base
+            block["name"] = kept or new
             try:
                 check_block(block)
             except ValueError as e:
                 skipped[what, "not a valid block: %s" % str(e).split(": ", 1)[-1]] += 1
                 continue
+            made.append((block, kept, new))
+        for block, kept, _ in made:
+            if kept:
+                names.take(kept)
+        for block, kept, new in made:
+            unique = kept or names.unique(new)
+            block["name"] = unique
             if detected is UNREAD:
                 # For generate.with_hand_licences(), which takes it out.
                 block["licence_unread"] = True

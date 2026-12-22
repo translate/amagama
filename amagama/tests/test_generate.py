@@ -433,3 +433,17 @@ def test_check_template_pattern(tmp_path):
     kept, problems = generate.check(blocks, pause=0)
     assert [b["name"] for b in kept] == ["compose", "resx"]
     assert problems == {"template has no units": 2, "no translations": 1}
+
+
+def test_names_kept_renamed():
+    """A renamed repository's blocks keep the names they had under its old
+    URL (#4199)."""
+    old = generate.identity("https://github.com/o/app-electron", None, "po/en.po", False, "MIT")
+    names = generate.Names(previous={(old, ("po/{lang}.po",)): "mine"}, renamed={
+        generate.normal_url("https://github.com/o/app"):
+            {generate.normal_url("https://github.com/o/app-electron")}})
+    new = generate.identity("https://github.com/o/app", None, "po/en.po", False, "MIT")
+    assert names.kept(new, ["po/{lang}.po"]) == "mine"
+    assert names.kept(new, ["other/{lang}.po"]) is None
+    other = generate.identity("https://github.com/o/other", None, "po/en.po", False, "MIT")
+    assert names.kept(other, ["po/{lang}.po"]) is None
