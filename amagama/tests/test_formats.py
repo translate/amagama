@@ -8,6 +8,8 @@
 
 import subprocess
 
+import struct
+
 import pytest
 from click.testing import CliRunner
 
@@ -814,3 +816,125 @@ def test_po_utf8_declared_in_pieces(tmp_path, utf8):
     assert pieces is not None
     targets = [str(unit.target) for store in pieces for unit in store.units if not unit.isheader()]
     assert targets == expected
+
+
+def mo_bytes(entries, revision=0):
+    """An MO file of entries ({original: translation} as bytes), laid out as
+    msgfmt lays it out, with the given revision."""
+    keys = sorted(entries)
+    ids = strs = b""
+    offsets = []
+    for key in keys:
+        offsets.append((len(ids), len(key), len(strs), len(entries[key])))
+        ids += key + b"\0"
+        strs += entries[key] + b"\0"
+    start = 7 * 4 + 16 * len(keys)
+    koffsets, voffsets = [], []
+    for o1, l1, o2, l2 in offsets:
+        koffsets += [l1, o1 + start]
+        voffsets += [l2, o2 + start + len(ids)]
+    return (struct.pack("<7I", 0x950412de, revision, len(keys), 7 * 4, 7 * 4 + 8 * len(keys), 0, 0)
+            + struct.pack("<%dI" % len(koffsets), *koffsets)
+            + struct.pack("<%dI" % len(voffsets), *voffsets) + ids + strs)
+
+
+@pytest.mark.parametrize("revision", [0, 0x00010001])
+def test_mo_revisions(tmp_path, revision):
+    """An MO file of revision 1.1, which Translate Toolkit refuses, reads as
+    one of revision 0 does (#4175)."""
+    path = tmp_path / "GConf2.mo"
+    # Latin-1, as the header says: the header's charset reads it.
+    path.write_bytes(mo_bytes({
+        b"": b"Content-Type: text/plain; charset=ISO-8859-1\n"
+             b"Plural-Forms: nplurals=2; plural=(n != 1);\n",
+        b"File": "Lêer".encode("latin-1"),
+        b"menu\x04Open": b"Maak oop",
+        b"%d file\0%d files": "%d lêer\0%d lêers".encode("latin-1")}, revision))
+    store = formats.open_store(str(path))
+    units = {(unit.getcontext() or None, str(unit.source)): unit for unit in store.units
+             if not unit.isheader() and str(unit.source)}
+    assert str(units[(None, "File")].target) == "Lêer"
+    assert str(units[("menu", "Open")].target) == "Maak oop"
+    assert list(units[(None, "%d file")].target.strings) == ["%d lêer", "%d lêers"]
+    # Its header kept, with the plural rule.
+    assert "nplurals=2" in str(store.units[0].target) and store.units[0].isheader()
+
+
+def test_mo_corrupt(tmp_path):
+    """A string reaching past the end of the file is refused, not read cut
+    short (#4175)."""
+    data = bytearray(mo_bytes({b"": b"", b"File": b"Leer"}, 0x00010001))
+    # The second translation's length: much longer than the file.
+    struct.pack_into("<I", data, 28 + 16 + 8, 10_000)
+    path = tmp_path / "bad.mo"
+    path.write_bytes(bytes(data))
+    with pytest.raises(ValueError, match="out of the file"):
+        formats.open_store(str(path))
+
+
+def test_mo_overlapping_strings(tmp_path):
+    """Entries pointing at one stretch of the file many times are refused,
+    not copied once each (#4175)."""
+    count, start = 2000, 7 * 4 + 16 * 2000
+    text = b"x" * 1000
+    tables = struct.pack("<%dI" % (2 * count), *[1000, start] * count)
+    data = struct.pack("<7I", 0x950412de, 0x00010001, count, 7 * 4, 7 * 4 + 8 * count, 0, 0) \
+        + tables + tables + text
+    path = tmp_path / "overlap.mo"
+    path.write_bytes(data)
+    with pytest.raises(ValueError, match="overlap"):
+        formats.open_store(str(path))
+
+
+def test_mo_system_dependent_strings_left_out(tmp_path):
+    """A revision 1.1 file's system-dependent strings (<PRIu64> and the
+    like, in their own tables after the plain ones) are left out; its plain
+    strings read (#4175)."""
+    plain = {b"": b"Content-Type: text/plain; charset=UTF-8\n", b"File": b"Leer"}
+    keys = sorted(plain)
+    n = len(keys)
+    header = 12 * 4  # revision 1's header: 7 fields, then 5 for its system-dependent strings
+    tables = header + 16 * n
+    ids = strs = b""
+    koff, voff = [], []
+    for key in keys:
+        koff += [len(key), len(ids)]
+        ids += key + b"\0"
+        voff += [len(plain[key]), len(strs)]
+        strs += plain[key] + b"\0"
+    base = tables
+    koff = [v + (base if i % 2 else 0) for i, v in enumerate(koff)]
+    voff = [v + (base + len(ids) if i % 2 else 0) for i, v in enumerate(voff)]
+    # One system-dependent string, "%<PRIu64> files": two segments
+    # around one system-dependent part.
+    sysdep = b"PRIu64\0"
+    seg_off = base + len(ids) + len(strs)
+    original = b"%d files\0"
+    trans = b"%d leers\0"
+    strings_off = seg_off + len(sysdep)
+    orig_off = strings_off + len(original)
+    trans_off = orig_off + len(trans)
+    rec_off = trans_off + len(trans)
+    segments = struct.pack("<2I", len(sysdep), seg_off)
+
+    def record(at, text):
+        return struct.pack("<4I", at, 1, 0, 0) + struct.pack("<2I", len(text), 0xffffffff)
+    data = (struct.pack("<12I", 0x950412de, 0x00010001, n, header, header + 8 * n, 0, 0,
+                        1, rec_off, 1, rec_off + 8 + 24, rec_off + 8 + 24 + 4)
+            + struct.pack("<%dI" % len(koff), *koff) + struct.pack("<%dI" % len(voff), *voff)
+            + ids + strs + sysdep + original + trans + trans + segments
+            + record(orig_off, original) + struct.pack("<I", rec_off + 8)
+            + struct.pack("<I", rec_off + 8))
+    path = tmp_path / "sysdep.mo"
+    path.write_bytes(data)
+    store = formats.open_store(str(path))
+    sources = [str(unit.source) for unit in store.units if not unit.isheader()]
+    assert sources == ["File"]
+
+
+def test_mo_unknown_revision(tmp_path):
+    """A major revision the reader doesn't know is refused (#4175)."""
+    path = tmp_path / "future.mo"
+    path.write_bytes(mo_bytes({b"": b"", b"File": b"Leer"}, 0x00020000))
+    with pytest.raises(ValueError, match="revision 2.0"):
+        formats.open_store(str(path))

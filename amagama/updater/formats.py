@@ -24,10 +24,12 @@ import inspect
 import io
 import os
 import re
+import struct
 
 from lxml import etree
 from translate.lang.data import cldr_plural_categories
-from translate.storage import factory, po, poheader, tmx, xliff, xliff2
+from translate.misc.multistring import multistring
+from translate.storage import factory, mo, po, poheader, tmx, xliff, xliff2
 from translate.storage.base import TranslationStore, TranslationUnit
 
 from amagama.updater import aresource_compat  # noqa: F401 - patches the Android reader
@@ -504,6 +506,9 @@ def open_store(path, format=None, columns=None, header_row=False, xliff_states=N
     elif format == "strings":
         with open(path, "rb") as f:
             store = _read_strings(path, f.read())
+    elif format == "mo" or format is None and path.endswith(".mo"):
+        with open(path, "rb") as f:
+            store = _read_mo(path, f.read())
     elif format is None:
         try:
             store = factory.getobject(path)
@@ -527,6 +532,90 @@ def open_store(path, format=None, columns=None, header_row=False, xliff_states=N
         return _accepted_xliff(store, xliff_states)
     if format == "nextcloud-json":
         return _nextcloud_singulars(store)
+    return store
+
+
+def _read_mo(path, data):
+    """An MO file's store: Translate Toolkit's, or for a revision it refuses
+    (1.1, with system-dependent strings, #4175) its plain strings read here."""
+    store = mo.mofile()
+    store.filename = path
+    try:
+        store.parse(data)
+        return store
+    except Exception as e:
+        if "version" not in str(e).lower():
+            raise
+    return _mo_strings(path, data)
+
+
+def _mo_strings(path, data):
+    """A PO store of an MO file's plain string tables, whatever its revision:
+    each revision keeps them where 0.0 does, and adds the system-dependent
+    ones after (left out)."""
+    if data[:4] == b"\xde\x12\x04\x95":
+        order = "<"
+    elif data[:4] == b"\x95\x04\x12\xde":
+        order = ">"
+    else:
+        raise ValueError("not an MO file")
+    revision, count, originals, translations = struct.unpack(order + "4I", data[4:20])
+    # Revisions 0.x and 1.x keep the plain tables here; another major
+    # revision may not (#4175).
+    if revision >> 16 not in (0, 1):
+        raise ValueError("MO revision %d.%d" % (revision >> 16, revision & 0xffff))
+
+    def spans(table):
+        if table + 8 * count > len(data):
+            raise ValueError("MO string table out of the file")
+        found = []
+        for n in range(count):
+            length, offset = struct.unpack(order + "2I", data[table + 8 * n:table + 8 * n + 8])
+            if offset + length > len(data):
+                # Corrupt: refused rather than read cut short.
+                raise ValueError("MO string out of the file")
+            found.append((offset, length))
+        return found
+    spans = list(zip(spans(originals), spans(translations)))
+    # Each string is stored once: strings adding up to more than the file
+    # overlap, and would be copied once for each entry pointing at them.
+    if sum(o[1] + t[1] for o, t in spans) > len(data):
+        raise ValueError("MO strings overlap")
+    pairs = [(data[o[0]:o[0] + o[1]], data[t[0]:t[0] + t[1]]) for o, t in spans]
+    charset = "utf-8"
+    for original, translation in pairs:
+        if original == b"":
+            match = _PO_CHARSET.search(translation)
+            if match:
+                try:
+                    charset = codecs.lookup(match.group(1).decode("ascii")).name
+                except LookupError:
+                    pass
+    store = po.pofile()
+    store.filename = path
+    for original, translation in pairs:
+        if original == b"":
+            # The header, as a PO file's: its Plural-Forms tells the forms.
+            # A new pofile has a default one: it becomes the MO file's.
+            header = store.header()
+            if header is None:
+                header = po.pounit("")
+                store.addunit(header)
+            header.target = translation.decode(charset, "replace")
+            break
+    for original, translation in pairs:
+        if original == b"":
+            continue
+        context = None
+        if b"\x04" in original:
+            context, original = original.split(b"\x04", 1)
+        sources = original.decode(charset, "replace").split("\0")
+        forms = translation.decode(charset, "replace").split("\0")
+        unit = po.pounit(multistring(sources) if len(sources) > 1 else sources[0])
+        unit.target = multistring(forms) if len(sources) > 1 else forms[0]
+        if context is not None:
+            unit.setcontext(context.decode(charset, "replace"))
+        store.addunit(unit)
     return store
 
 
