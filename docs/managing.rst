@@ -632,6 +632,14 @@ With ``--no-fetch`` it fetches nothing and rebuilds from the cache as it is,
 if the cache has changed since the last rebuild (each rebuild records what it
 read): for a scheduled update when ``fetch_sources`` runs on its own schedule.
 
+``--workers N`` imports with N processes for this run instead of
+:setting:`UPDATER_WORKERS`. ``--build-only`` builds as a rebuild does, the
+checks and compaction included, and stops before the swap: the live data, its
+rollback copy, the rebuild's records and the statistics stay as they are, and a
+missing snapshot block isn't refused, as nothing is swapped in. With a sources
+file of a sample of the blocks and ``--force``, it measures a rebuild's speed
+and memory without touching the live data; the next rebuild replaces its build.
+
 A request or git command that fails in a way that can pass (a 429 Too Many
 Requests, a 500, 502, 503 or 504, a dropped connection) is tried twice more, a
 minute and then two minutes later, or after the seconds a ``Retry-After`` gives,

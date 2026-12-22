@@ -1585,9 +1585,14 @@ def discover_sources(signal, no_verify, min_stars, pushed_since, min_units, sear
 @click.option('--no-fetch', 'fetch', is_flag=True, flag_value=False, default=True,
               help="Rebuild from the cache as it is, if it changed since the last rebuild; "
               "for when fetch_sources keeps it current.")
+@click.option('--build-only', is_flag=True,
+              help="Build as a rebuild does, but don't swap it in: the live data, its rollback "
+              "copy and the rebuild's records stay as they are. For trials.")
+@click.option('--workers', type=click.IntRange(min=1), default=None,
+              help="Import processes. Default: UPDATER_WORKERS.")
 @with_appcontext
 @remembered_commits()
-def update(source_langs, force, fetch):
+def update(source_langs, force, fetch, build_only, workers):
     """Fetch the sources, rebuild from them and swap the result in."""
     from amagama.updater.pipeline import update as update_from_sources
     cache_dir = os.path.expanduser(current_app.config.get('UPDATER_CACHE_DIR'))
@@ -1600,10 +1605,11 @@ def update(source_langs, force, fetch):
             for slang in source_langs:
                 failed |= bool(update_from_sources(
                     slang, cache_dir, current_app.config.get('UPDATER_SOURCES'),
-                    current_app.config.get('UPDATER_WORKERS', 4), force,
+                    workers or current_app.config.get('UPDATER_WORKERS', 4), force,
                     first_fetches=current_app.config.get('UPDATER_FIRST_FETCHES'), fetch=fetch,
                     tags=current_app.config.get('UPDATER_TAGS'),
-                    exclude_tags=current_app.config.get('UPDATER_EXCLUDE_TAGS', ())))
+                    exclude_tags=current_app.config.get('UPDATER_EXCLUDE_TAGS', ()),
+                    build_only=build_only))
     except (OSError, ValueError, FetchError) as e:
         print(e)
         raise SystemExit(1)

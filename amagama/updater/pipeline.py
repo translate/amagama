@@ -404,7 +404,7 @@ def unchanged_blocks(blocks, cache_dir, last_built, live_built, snapshots=None):
 
 
 def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=print,
-           first_fetches=None, fetch=True, tags=None, exclude_tags=()):
+           first_fetches=None, fetch=True, tags=None, exclude_tags=(), build_only=False):
     """Fetch changed blocks, rebuild slang from every block and swap it in.
 
     The blocks are those with any of tags (None: all) and none of
@@ -439,7 +439,8 @@ def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=prin
     snapshots = [block for block in blocks if block.source == "snapshot"]
     missing = [block for block in snapshots if not tmdb._schema_exists(
         cursor, "_%s_%s" % (block.fetcher.settings["snapshot"], slang))]
-    if missing and not rebuildable(slang, blocks):
+    # Nothing is swapped in with build_only: nothing of the live data is lost.
+    if missing and not rebuildable(slang, blocks) and not build_only:
         name = missing[0].fetcher.settings["snapshot"]
         raise ValueError("Snapshot _%s_%s doesn't exist: run snapshot_db -s %s --name %s first."
                          % (name, slang, slang, name))
@@ -487,7 +488,9 @@ def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=prin
         report_failures(failed, out)
         return failed
     os.makedirs(cache_dir, exist_ok=True)
-    open(pending, "w").close()
+    # A trial build leaves the live rebuild's markers as they were (#4195).
+    if not build_only:
+        open(pending, "w").close()
     same = []
     for block in changed:
         try:
@@ -520,7 +523,8 @@ def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=prin
             out("%s: %s" % (block.name, block.mirror_note(cache_dir)))
     if all(same) and not force and not was_pending and not cache_changed \
             and not checks_changed:
-        os.remove(pending)
+        if not build_only:
+            os.remove(pending)
         out("Nothing changed.")
         report_failures(failed, out)
         return failed
@@ -529,8 +533,10 @@ def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=prin
     # the build's tables and the compacted copy deploy() writes beside them
     # are the database's largest moment, and the live data stays as it is
     # until the swap (#4024).
-    tmdb.use_schemas(OLD_PREFIX)
-    tmdb.drop_db([slang])
+    if not build_only:
+        # A trial keeps the rollback copy (#4195).
+        tmdb.use_schemas(OLD_PREFIX)
+        tmdb.drop_db([slang])
     tmdb.use_schemas(BUILD_PREFIX)
     tmdb.drop_db([slang])
     tmdb.init_db([slang])
@@ -655,6 +661,11 @@ def update(slang, cache_dir, sources_path=None, workers=1, force=False, out=prin
             "see plural_conflicts)." % conflicts)
 
     tmdb.deploy(slang, choose_plurals=False)
+    if build_only:
+        tmdb.use_schemas("")
+        out("Built '%s' as %s%s; not swapped in (--build-only)." % (slang, BUILD_PREFIX, slang))
+        report_failures(failed, out)
+        return failed
     # Dropped when the build started; this only clears one a rollback made since.
     tmdb.use_schemas(OLD_PREFIX)
     tmdb.drop_db([slang])
