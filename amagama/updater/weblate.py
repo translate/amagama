@@ -115,15 +115,20 @@ def _with_encoding(component):
 
 
 def _https(repo):
-    """repo, an scp-style git@host:path as https."""
-    match = re.fullmatch(r"[\w.-]+@([\w.-]+):(?!//)(.+)", repo)
+    """repo, if over SSH (an scp-style git@host:path or an ssh:// URL), as
+    https: the live host has no key to fetch over SSH (#4200)."""
+    # A host is a name, or an IP literal in brackets.
+    host = r"([\w.-]+|\[[0-9A-Fa-f:.]+\])"
+    match = (re.fullmatch(r"[\w.-]+@%s:(?!//)(.+)" % host, repo)
+             or re.fullmatch(r"(?:git\+)?ssh(?:\+git)?://(?:[^@/]+@)?%s(?::\d*)?/+(.+)" % host,
+                             repo, re.IGNORECASE))
     return "https://%s/%s" % match.groups() if match else repo
 
 
 def _repository(component, by_url, branches=None):
     """(repo, branch) of a component, or (None, None).
 
-    Follows a weblate:// link; an scp-style git@host:path becomes https; a
+    Follows a weblate:// link; a repository over SSH becomes https; a
     repository only in Weblate (local:) is Weblate's git export of it. An
     empty branch is the one other components of the repository name, if
     they name one (older Weblate's linked components show none).

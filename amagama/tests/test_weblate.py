@@ -126,12 +126,14 @@ def test_repositories():
         component("app", "child", "weblate://app/parent", "help/*/*.po",
                   linked_component=linked["url"]),
         component("ssh", "ui", "git@github.com:org/ssh.git", "po/*.po"),
+        component("sshurl", "ui", "ssh://github.com/org/sshurl", "po/*.po"),
         component("local", "ui", "local:", "po/*.po", git_export="https://weblate.example/git/local/ui/"),
         component("gone", "ui", "", "po/*.po"),
     ])
     # The first * of help/*/*.po is the language.
     assert found["test-app"]["files"] == ["help/{lang}/*.po", "po/{lang}.po"]
     assert found["test-ssh"]["url"] == "https://github.com/org/ssh.git"
+    assert found["test-sshurl"]["url"] == "https://github.com/org/sshurl"
     assert found["test-local"]["url"] == "https://weblate.example/git/local/ui/"
     assert "ref" not in found["test-local"]
     assert skipped == {"no repository": 1}
@@ -1128,3 +1130,20 @@ def test_english_variant_source(source, kept):
         [component("app", "ui", "https://git.example/app", "po/*.po", source=source)], "test")
     assert bool(found) == kept
     assert skipped == ({} if kept else {"source not English": 1})
+
+
+@pytest.mark.parametrize("repo, expected", [
+    ("git@github.com:org/app.git", "https://github.com/org/app.git"),
+    ("ssh://github.com/pacstall/pacstall", "https://github.com/pacstall/pacstall"),
+    ("ssh://git@gitlab.com/group/sub/app.git", "https://gitlab.com/group/sub/app.git"),
+    ("ssh://git@codeberg.org:22/org/app", "https://codeberg.org/org/app"),
+    ("git+ssh://git@github.com/org/app", "https://github.com/org/app"),
+    ("SSH://github.com/org/app", "https://github.com/org/app"),
+    ("ssh://git@[2001:db8::1]:2222/org/app", "https://[2001:db8::1]/org/app"),
+    ("git@[2001:db8::1]:org/app.git", "https://[2001:db8::1]/org/app.git"),
+    ("https://github.com/org/app", "https://github.com/org/app"),
+    ("local:", "local:"),
+])
+def test_https(repo, expected):
+    """A repository over SSH is fetched over https (#4200)."""
+    assert weblate._https(repo) == expected
