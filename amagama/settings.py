@@ -53,6 +53,8 @@ UPDATER_FIRST_FETCHES = 100
 # and none of UPDATER_EXCLUDE_TAGS.
 UPDATER_TAGS = None
 UPDATER_EXCLUDE_TAGS = []
+# A Damned Lies (l10n.gnome.org) API token, for its own request limit.
+DAMNED_LIES_TOKEN = None
 
 
 # Unit checks config

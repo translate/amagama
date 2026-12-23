@@ -1060,6 +1060,34 @@ class TestFetch(object):
         assert help_block.languages() == ["af"]
         assert ui_block.languages() == ["af", "zu"]
 
+    @pytest.mark.parametrize("token", ["abc", None])
+    def test_damned_lies_token(self, monkeypatch, site, tmp_path, token):
+        """The DAMNED_LIES_TOKEN setting goes with the statistics request,
+        kept from a redirect, and not with the tarballs (#4211)."""
+        import flask
+        root, url = site
+        sent, urlopen = [], fetchers.urlopen
+
+        def recording(request, timeout=fetchers.TIMEOUT):
+            sent.append((request.full_url.replace(url, ""),
+                         request.unredirected_hdrs.get("Authorization"),
+                         request.headers.get("Authorization")))
+            return urlopen(request, timeout)
+        monkeypatch.setattr(fetchers, "urlopen", recording)
+        app = flask.Flask(__name__)
+        app.config["DAMNED_LIES_TOKEN"] = token
+        with app.app_context():
+            DamnedLies({"release": "gnome-51", "base_url": url}).fetch(str(tmp_path / "out"))
+        assert sent == [("/api/v1/releases/gnome-51/stats", token and "Bearer abc", None),
+                        ("/languages/af/gnome-51/ui.tar.gz", None, None),
+                        ("/languages/zu/gnome-51/ui.tar.gz", None, None)]
+
+    def test_damned_lies_no_app(self, site):
+        """Outside an app, as in a test, the statistics go without a token."""
+        root, url = site
+        assert fetchers.setting("DAMNED_LIES_TOKEN") is None
+        assert DamnedLies({"release": "gnome-51", "base_url": url}).languages() == ["af", "zu"]
+
     def compendia(self, root):
         for lang in ("de", "fr"):
             path = root / "compendia" / lang / ("compendium-%s-LATEST.po" % lang)

@@ -247,6 +247,18 @@ Settings for fetching translations to import, see :ref:`sources`.
   own process with its own database connection.
 
 
+.. setting:: DAMNED_LIES_TOKEN
+
+``DAMNED_LIES_TOKEN``
+  Default: ``None``
+
+  An API token of an l10n.gnome.org account (its profile's "create token"),
+  sent with the Damned Lies blocks' requests for their release's statistics.
+  Damned Lies lets anonymous clients, all of them together, make 20 API
+  requests an hour, fewer than a fetch run's Damned Lies blocks; a token has
+  its own 500. The tarballs are downloaded without it.
+
+
 .. _settings#unit-checks-settings:
 
 Unit checks settings
