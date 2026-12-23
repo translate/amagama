@@ -6,6 +6,30 @@
     return $('<div>').text(text).html().replace(/"/g, '&quot;');
   }
 
+  // text as HTML with what can't be seen shown, as translation tools show it
+  // (#4184): each line break as a "\u21b5" before the break, and spaces and
+  // tabs at either end as "\u00b7" and "\u2192". The signs are the CSS's
+  // (.invisible-character), so copying the result, or reading it aloud, gives
+  // the text as it is, as the API does.
+  function visibleHTML(text) {
+    function marked(sign, characters) {
+      return '<span class="invisible-character" data-sign="' + sign + '">' +
+        (characters ? '<span class="invisible-character-text">' + characters + '</span>' : '') +
+        '</span>';
+    }
+    function edge(spaces) {
+      return spaces ? marked(spaces.replace(/ /g, '\u00b7').replace(/\t/g, '\u2192'), spaces) : '';
+    }
+    text = String(text);
+    var lead = /^[ \t]*/.exec(text)[0],
+        rest = text.slice(lead.length),
+        trail = /[ \t]*$/.exec(rest)[0],
+        middle = rest.slice(0, rest.length - trail.length);
+    return edge(lead) +
+      escapeHTML(middle).replace(/\r\n|\r|\n/g, marked('\u21b5') + '<br>') +
+      edge(trail);
+  }
+
   // A message from the page's catalog with each {name} replaced by values[name].
   function format(name, values) {
     return MGM.messages[name].replace(/\{(\w+)\}/g, function (match, key) {
@@ -150,9 +174,9 @@
           // On a span, not the cell, so the text keeps its direction
           // and the column stays lined up with its heading.
           resultsHTML.push('<tr><td><span', MGM.search.sourceAttributes, '>');
-          resultsHTML.push(escapeHTML(currentResult.source));
+          resultsHTML.push(visibleHTML(currentResult.source));
           resultsHTML.push('</span></td><td><span', MGM.search.targetAttributes, '>');
-          resultsHTML.push(escapeHTML(currentResult.target));
+          resultsHTML.push(visibleHTML(currentResult.target));
           resultsHTML.push('</span></td><td>');
 
           resultQuality = currentResult.quality.toFixed(2);

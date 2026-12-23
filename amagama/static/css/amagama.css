@@ -74,11 +74,27 @@
     color: green;
 }
 
+/* A line break, or a space or tab at either end, shown by its sign (#4184).
+   The sign isn't text: it isn't copied, and its alternative text is empty, so
+   it isn't read aloud. The characters it stands for stay, unseen. */
+.invisible-character::before
+{
+    content: attr(data-sign);
+    content: attr(data-sign) / "";
+    color: #767676;
+}
+
+.invisible-character-text
+{
+    font-size: 0;
+    white-space: pre;
+}
+
 .footer-links
 {
     margin-top: 20px;
     padding-left: 0;
-    color: #999;
+    color: #767676;
 }
 
 .footer-links li
