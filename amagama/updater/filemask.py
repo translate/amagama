@@ -14,6 +14,7 @@ language, shaped like a language code: af, pt_BR, sr@latin, zh-Hans,
 b+sr+Latn).
 """
 
+import functools
 import re
 
 from amagama.updater.languages import CODESET, normalise_language
@@ -27,17 +28,23 @@ SHORTEST_LANG_PATTERN = (r"[A-Za-z]{2,3}(?:[_+-][A-Za-z0-9]{1,8}|\.(?i:%s)(?=[/@
                          % CODESET)
 
 
+def check_mask(mask, allow_lang=True):
+    """Raise ValueError if mask is malformed. All compile_mask() checks:
+    once they pass, compiling can't fail."""
+    if not mask or mask.startswith("/") or ".." in mask.split("/"):
+        raise ValueError("bad filemask %r" % mask)
+    if mask.count("{lang}") > 1 or (not allow_lang and "{lang}" in mask):
+        raise ValueError("bad filemask %r: {lang} at most once%s"
+                         % (mask, "" if allow_lang else ", and not in exclude"))
+
+
 def compile_mask(mask, allow_lang=True, greedy=False):
     """The regular expression for mask; raises ValueError if it's malformed.
 
     A * matches as little as it can, unless greedy, so {lang} after it takes
     as much as it can: foo_{lang} reads foo_pt_BR as pt_BR.
     """
-    if not mask or mask.startswith("/") or ".." in mask.split("/"):
-        raise ValueError("bad filemask %r" % mask)
-    if mask.count("{lang}") > 1 or (not allow_lang and "{lang}" in mask):
-        raise ValueError("bad filemask %r: {lang} at most once%s"
-                         % (mask, "" if allow_lang else ", and not in exclude"))
+    check_mask(mask, allow_lang)
     pattern = ""
     wildcard = 0
     # Wildcards capture w0, w1, ... so a template can reuse what they matched.
@@ -75,15 +82,30 @@ class Selection(object):
     """The files a block imports: those matching a mask and no exclude."""
 
     def __init__(self, masks=None, excludes=None):
+        # Checked now, compiled when first used: compiling every block's
+        # masks was most of loading the sources (#4213).
         self.mask_texts = list(masks or [])
-        self.masks = [compile_mask(mask) for mask in self.mask_texts]
-        self._shortest = [compile_mask(mask, greedy=True) for mask in self.mask_texts]
         self.exclude_texts = list(excludes or [])
-        self.excludes = [compile_mask(mask, allow_lang=False) for mask in self.exclude_texts]
+        for mask in self.mask_texts:
+            check_mask(mask)
+        for mask in self.exclude_texts:
+            check_mask(mask, allow_lang=False)
+
+    @functools.cached_property
+    def masks(self):
+        return [compile_mask(mask) for mask in self.mask_texts]
+
+    @functools.cached_property
+    def _shortest(self):
+        return [compile_mask(mask, greedy=True) for mask in self.mask_texts]
+
+    @functools.cached_property
+    def excludes(self):
+        return [compile_mask(mask, allow_lang=False) for mask in self.exclude_texts]
 
     @property
     def gives_language(self):
-        return bool(self.masks) and all("lang" in mask.groupindex for mask in self.masks)
+        return bool(self.mask_texts) and all("{lang}" in mask for mask in self.mask_texts)
 
     def select(self, path, lang):
         """The file's language if it's selected, else None."""

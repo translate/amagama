@@ -73,6 +73,24 @@ def test_gives_language():
 def test_bad_mask(mask):
     with pytest.raises(ValueError, match="bad filemask"):
         compile_mask(mask)
+    # A selection checks its masks when made, though it compiles them
+    # only when first used (#4213).
+    with pytest.raises(ValueError, match="bad filemask"):
+        Selection([mask])
+    with pytest.raises(ValueError, match="bad filemask"):
+        Selection(["po/{lang}.po"], [mask])
+
+
+def test_selection_compiles_when_used():
+    """A selection's masks are compiled when first used, not when it's made:
+    loading the sources compiled every block's, most of its time (#4213)."""
+    selection = Selection(["po/{lang}.po", "{lang}/*.po"], ["**/qqq.po"])
+    assert not {"masks", "_shortest", "excludes"} & set(vars(selection))
+    assert selection.gives_language
+    assert not {"masks", "_shortest", "excludes"} & set(vars(selection))
+    assert selection.select("po/pt_BR.po", None) == "pt_BR"
+    assert selection.select("de/qqq.po", None) is None
+    assert {"masks", "_shortest", "excludes"} <= set(vars(selection))
 
 
 @pytest.mark.parametrize("mask, template, path, expected", [
