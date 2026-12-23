@@ -107,3 +107,36 @@ def test_nntp_url_is_a_placeable():
     https = abstraction.abstract("Read https://news.example.org/comp.lang.python first.")[0]
     assert nntp == https
     assert "nntp" not in nntp
+
+
+def test_email_matches_as_translate_toolkits():
+    """The email placeable, patched by Virtaal's placeables_compat, finds
+    what translate-toolkit's own regex does (#4214)."""
+    import random
+    import re
+
+    from translate.storage.placeables import general
+    upstream = re.compile(
+        r"((mailto:)|)[A-Za-z0-9]+[-a-zA-Z0-9._%]*@(([-A-Za-z0-9]+)\.)+[a-zA-Z]{2,4}")
+    assert general.EmailPlaceable.regex.pattern != upstream.pattern
+    rng = random.Random(4214)
+    pieces = ["a", "Z", "7", "-", ".", "_", "%", "@", "mailto:", " ", "x.org", "b.co", ":"]
+    for _ in range(5000):
+        text = "".join(rng.choice(pieces) for _ in range(rng.randint(1, 14)))
+        assert [m.span() for m in general.EmailPlaceable.regex.finditer(text)] == \
+            [m.span() for m in upstream.finditer(text)], text
+    assert abstraction.abstract("Write to mailto:help@example.org or x-y@example.org.")[0] \
+        == abstraction.abstract("Write to mailto:a@b.example.com or b@example.net.")[0]
+
+
+@pytest.mark.parametrize("text", ["aBcD" * 5000, "1" * 20000, "aBcD" * 5000 + " a@b",
+                                  "1" * 20000 + "@x"])
+def test_long_run_is_quick(text):
+    """A long run of letters or digits, with an @ after it or none, is read
+    quickly: translate-toolkit's email placeable took 85 seconds over 6,000
+    letters, as Virtaal found (its #4335); its vendored placeables_compat
+    is applied (#4214)."""
+    import time
+    start = time.perf_counter()
+    assert abstraction.EMAIL not in abstraction.abstract("Key: %s." % text)[0]
+    assert time.perf_counter() - start < 5
