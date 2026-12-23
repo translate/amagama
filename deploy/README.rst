@@ -86,6 +86,9 @@ and the updater's own::
     UPDATER_CACHE_DIR = "/srv/amagama/cache"
     # One import worker: the box has 2 GB of memory.
     UPDATER_WORKERS = 1
+    # An l10n.gnome.org account's API token: Damned Lies' anonymous API limit
+    # is shared by every anonymous client.
+    DAMNED_LIES_TOKEN = "..."
 
 The web app reads the statistics page's figures and ISO 639-3's retired
 codes from files the updater writes, so ``local_settings.py`` also has::
@@ -363,3 +366,11 @@ longer has)::
 package is installed pip only says so.
 
 A new timer also needs ``systemctl enable --now``, as the notes above say.
+
+A server set up before ``DAMNED_LIES_TOKEN`` fetches the Damned Lies blocks
+without one, sharing the anonymous API limit, and they're skipped most nights.
+Make a token on an l10n.gnome.org account's profile ("create token") and add
+it, typed at the prompt so it stays out of the shell's history; the next
+fetch uses it::
+
+    sudo -u amagama sh -c 'grep -q "^DAMNED_LIES_TOKEN" /srv/amagama/updater_settings.py && echo "already set" && exit 1; printf "Token: "; stty -echo; read -r t; stty echo; echo; printf "DAMNED_LIES_TOKEN = \"%s\"\n" "$t" >> /srv/amagama/updater_settings.py'

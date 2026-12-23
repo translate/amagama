@@ -44,6 +44,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 import zlib
 
+import flask
 from translate.storage import po
 
 from amagama import __version__
@@ -246,8 +247,16 @@ def urlopen(request, timeout=TIMEOUT):
     return _OPENER.open(request, timeout=timeout)
 
 
-def _request(url, method="GET"):
+def setting(name):
+    """The running app's setting name; None outside an app (#4211)."""
+    return flask.current_app.config.get(name) if flask.has_app_context() else None
+
+
+def _request(url, method="GET", authorization=None):
     request = urllib.request.Request(url, method=method, headers={"User-Agent": USER_AGENT})
+    if authorization:
+        # Not sent on to where a redirect leads.
+        request.add_unredirected_header("Authorization", authorization)
     try:
         return urlopen(request, timeout=TIMEOUT)
     except urllib.error.HTTPError as e:
@@ -282,8 +291,8 @@ def _read(response, url):
 
 
 @retried
-def http_bytes(url):
-    with _request(url) as response:
+def http_bytes(url, authorization=None):
+    with _request(url, authorization=authorization) as response:
         try:
             data = b"".join(_read(response, url))
         except READ_ERRORS as e:
@@ -299,9 +308,9 @@ def _check_length(response, url, got):
         raise FetchError("%s: got %d of %s bytes" % (url, got, length), transient=True)
 
 
-def http_text(url):
+def http_text(url, authorization=None):
     try:
-        return http_bytes(url).decode("utf-8")
+        return http_bytes(url, authorization).decode("utf-8")
     except UnicodeDecodeError as e:
         raise FetchError("%s: %s" % (url, e))
 
@@ -746,8 +755,12 @@ class DamnedLies(TarballPerLanguage):
     def statistics(self):
         if not hasattr(self, "_statistics"):
             url = "%s/api/v1/releases/%s/stats" % (self.base_url, self.settings["release"])
+            # Anonymous clients share one limit; a token has its own (#4211).
+            # The tarballs aren't limited, and go without it.
+            token = setting("DAMNED_LIES_TOKEN")
             try:
-                self._statistics = json.loads(http_text(url))["statistics"]
+                self._statistics = json.loads(http_text(
+                    url, "Bearer %s" % token if token else None))["statistics"]
             except (ValueError, KeyError) as e:
                 raise FetchError("%s: %s" % (url, e))
         return self._statistics
