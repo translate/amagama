@@ -464,3 +464,38 @@ def test_blocks_invalid_kept_block_takes_no_name():
     assert [b["name"] for b in found] == ["t-app"]
     assert list(skipped) == [("files", next(iter(skipped))[1])]
     assert "not a valid block" in next(iter(skipped))[1]
+
+
+QT_TS = ('<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE TS>\n<TS version="2.1" language="de">\n'
+         '<context><name>Main</name><message><source>Save</source>'
+         '<translation>Speichern</translation></message></context>\n</TS>\n')
+TYPESCRIPT = "export default {\n  save: 'Speichern',\n};\n"
+
+
+@pytest.mark.parametrize("translation, other, expected", [
+    (QT_TS, TYPESCRIPT, "ts"),
+    (TYPESCRIPT, QT_TS, None),
+])
+def test_repository_ts_without_source(tmp_path, translation, other, expected):
+    """A typeless .ts source missing from the repository is judged by the
+    first translation its pattern matches with a language code, not by
+    another .ts file before it (#4158)."""
+    repo = tmp_path / "repo"
+    config = ("files: [{source: /app/translations/App_.ts, "
+              "translation: '/app/translations/App_%two_letters_code%.ts'}]\n")
+    files = {"crowdin.yml": config, "app/main.ts": other,
+             "app/translations/App_backup.ts": other,
+             "app/translations/App_de.ts": translation}
+    for name, text in files.items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(text, encoding="utf-8")
+    subprocess.run(["sh", "-c", "git init -q -b main && git add . && git -c user.name=t "
+                    "-c user.email=t@example.org commit -q -m crowdin"], cwd=repo, check=True)
+    url = repo.as_uri()
+    assert crowdin.repository(url)[2] == {"app/translations/App_.ts": expected}
+    found, skipped = crowdin.blocks([url], "crowdin", pause=0)
+    if expected:
+        assert [(b["files"], b.get("format")) for b in found] == [
+            (["app/translations/App_{lang}.ts"], "ts")]
+    else:
+        assert (found, skipped) == ([], {("files", "type .ts"): 1})
