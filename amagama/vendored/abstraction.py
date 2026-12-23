@@ -25,6 +25,7 @@ from typing import NamedTuple
 from translate.storage.placeables import StringElem, general, parse
 
 from amagama.vendored import formatplaceables as fp
+from amagama.vendored import placeables_compat  # noqa: F401 - applies its patch on import
 from amagama.vendored import textfold
 
 ABSTRACTION_VERSION = 2
