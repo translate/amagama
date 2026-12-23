@@ -69,6 +69,10 @@ def spdx(key):
 
 # GitLab's key of a licence file it couldn't classify.
 OTHER = "other"
+# Where a licence file is looked for when GitLab links none, in this order
+# (#4197): the names, without case, start with one of LICENCE_NAMES.
+LICENCE_DIRECTORIES = (None, "licenses", "LICENSES")
+LICENCE_NAMES = ("license", "licence", "copying", "notice")
 
 
 def repository(project, licence_key=None, inferred=None, licence_unread=False):
@@ -99,14 +103,15 @@ def repository(project, licence_key=None, inferred=None, licence_unread=False):
 INFERRED = "inferred-licences-%d" % INFERENCE
 
 
-def licensed(lab, project, log=None):
+def licensed(lab, project, log=None, infer=True):
     """repository() of project with its licence: GitLab's key for it, and
     where GitLab couldn't classify the licence file, the licence inferred
     from its text; if that can't be read, licence_unread, and log, if given,
-    is told (#4110)."""
+    is told (#4110). Without infer the file isn't read, for stats that need
+    no licence (#4197)."""
     licence_key = lab.licence_key(project)
     inferred, licence_unread = None, False
-    if licence_key == OTHER:
+    if licence_key == OTHER and infer:
         try:
             inferred = lab.inferred_licence(project)
         except FetchError as e:
@@ -203,8 +208,9 @@ class GitLab(object):
             table[key] = value
         return table[key]
 
-    def names(self, project, directory=None):
-        """The names at the top of a project's default branch, or in directory."""
+    def names(self, project, directory=None, files=False):
+        """The names at the top of a project's default branch, or in
+        directory; with files, only those of files, not directories."""
         if project.get("empty_repo") or not project.get("default_branch"):
             return []
         params = {"per_page": 100}
@@ -216,11 +222,13 @@ class GitLab(object):
             for page in range(1, 1000):
                 batch = self.get("projects/%d/repository/tree" % project["id"], page=page,
                                  **params) or []
-                names += [item["name"] for item in batch]
+                names += [item["name"] for item in batch
+                          if not files or item.get("type") == "blob"]
                 if len(batch) < 100:
                     break
             return sorted(names)
-        return self._cached("names" if directory is None else "names/" + directory, project,
+        kind = "files" if files else "names"
+        return self._cached(kind if directory is None else kind + "/" + directory, project,
                             listing)
 
     def has_config(self, project, signal):
@@ -240,6 +248,22 @@ class GitLab(object):
                     "url": found.get("license_url")}
         return self._cached("licence", project, read)
 
+    def licence_file(self, project):
+        """The path of the project's licence file on its default branch, for
+        one GitLab links none for (#4197): the first LICENCE_NAMES gives in
+        the first of LICENCE_DIRECTORIES that has one, or None."""
+        top = self.names(project)
+        for directory in LICENCE_DIRECTORIES:
+            if directory is not None and directory not in top:
+                continue
+            # Files only: not licenses/ itself, nor a directory named LICENSE.
+            names = self.names(project, directory, files=True)
+            for start in LICENCE_NAMES:
+                for name in names:
+                    if name.lower().startswith(start):
+                        return name if directory is None else directory + "/" + name
+        return None
+
     def licence_key(self, project):
         """GitLab's key for a project's licence ("mit"), or None."""
         return self._licence(project)["key"]
@@ -254,13 +278,17 @@ class GitLab(object):
             branch = project.get("default_branch")
             url = self._licence(project)["url"] or ""
             match = re.search(r"/(?:-/)?blob/%s/(.+)\Z" % re.escape(branch or ""), url)
-            if not branch or not match:
+            path = urllib.parse.unquote(match.group(1)) if match and branch else \
+                self.licence_file(project)
+            if not path:
                 raise FetchError("%s: no licence file on %s" % (project["web_url"], branch))
             found = self.get("projects/%d/repository/files/%s" % (
-                project["id"], urllib.parse.quote(urllib.parse.unquote(match.group(1)), safe="")),
-                ref=branch) or {}
+                project["id"], urllib.parse.quote(path, safe="")), ref=branch) or {}
             try:
-                text = base64.b64decode(found.get("content") or "").decode("utf-8", "replace")
+                # Strictly: a character that isn't base64 is an error, not
+                # left out, so a garbled file isn't kept as read.
+                text = base64.b64decode("".join((found.get("content") or "").split()),
+                                        validate=True).decode("utf-8", "replace")
             except ValueError as e:
                 raise FetchError("%s: licence file not read: %s" % (project["web_url"], e))
             if not text.strip():

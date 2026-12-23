@@ -599,11 +599,17 @@ def forge_licences(urls, github_token=None, gitlab=None, stats=None, get=github,
     """{normal_url(): licence()} of urls' repositories on GitHub, GitLab.com
     and Codeberg that have one (repository_stats(); gitlab should give a
     project's licence, as gitlab.licensed() does). stats are those already
-    read, by URL. A licence file GitHub couldn't classify is read
-    (read_licences()). Without github_token, GitHub's are left out, and log,
+    read, by URL; a GitLab one's that left its licence file unread
+    (gitlab.licensed() without infer) is read again (#4197). A licence file
+    GitHub couldn't classify is read (read_licences()). Without github_token, GitHub's are left out, and log,
     if given, is told how many (#4110)."""
     urls = sorted({url for url in urls if url})
-    found = {url: (stats or {})[url] for url in urls if url in (stats or {})}
+    def uninferred(url, repository):
+        return (repository_path(url, "gitlab.com") is not None
+                and (repository.get("licenseInfo") or {}).get("spdxId") == UNCLASSIFIED
+                and "inferredLicence" not in repository and not repository.get("licenceUnread"))
+    found = {url: (stats or {})[url] for url in urls
+             if url in (stats or {}) and not uninferred(url, stats[url])}
     missing = [url for url in urls if url not in found]
     if not github_token:
         on_github = {github_name(url) for url in missing} - {None}

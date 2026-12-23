@@ -1076,15 +1076,18 @@ def gitlab_licensed(log=None):
                         os.path.join(cache_dir, "gitlab-discovery.json"))
     asked = []
 
-    def repository(path):
+    def repository(path, infer=True):
         asked.append(path)
         project = lab.project(path)
-        return gitlab.licensed(lab, project, log) if project else None
+        return gitlab.licensed(lab, project, log, infer) if project else None
 
     def save():
         if asked:
             lab.save()
     repository.save = save
+    # For a cut by stats, before the licences of the blocks left are read
+    # (forge_licences()): no licence file is read (#4197).
+    repository.stats = lambda path: repository(path, infer=False)
     return repository
 
 
@@ -1282,7 +1285,7 @@ def weblate_sources(url, projects, docs, no_verify, min_stars, pushed_since, kee
             urls = sorted({block["url"] for block in found if block.get("url") and (
                 urllib.parse.urlsplit(block["url"]).hostname or "").lower() not in kept_hosts})
             stats = discovery.repository_stats(
-                urls, os.environ.get("GITHUB_TOKEN"), gitlab_repository, log=log)
+                urls, os.environ.get("GITHUB_TOKEN"), gitlab_repository.stats, log=log)
             found, cut = discovery.cut_blocks(found, stats, min_stars,
                                               pushed_since.date() if pushed_since else None,
                                               keep_hosts, existing_urls(previous), held)
@@ -1437,7 +1440,7 @@ def transifex_sources(repositories, no_verify, from_file, min_stars, pushed_sinc
             stats = discovery.repository_stats(
                 [url for url in candidates
                  if (urllib.parse.urlsplit(url).hostname or "").lower() not in kept_hosts],
-                os.environ.get("GITHUB_TOKEN"), gitlab_repository, log=log)
+                os.environ.get("GITHUB_TOKEN"), gitlab_repository.stats, log=log)
             kept, cut = discovery.cut_blocks([{"url": url} for url in candidates], stats,
                                              min_stars,
                                              pushed_since.date() if pushed_since else None,
