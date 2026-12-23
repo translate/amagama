@@ -619,6 +619,7 @@ licence = "GPL-3.0-only"
 
 [[block]]
 name = "linguas-byte"
+disabled = "its translations are gone from the repository, now alainm23/byte (#4208)"
 title = "byte"
 url = "https://github.com/ellie-commons/byte"
 files = ["po/{lang}.po"]

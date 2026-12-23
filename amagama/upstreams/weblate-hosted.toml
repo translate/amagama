@@ -3631,6 +3631,7 @@ licence = "MIT"
 
 [[block]]
 name = "hosted-evox"
+disabled = "EMI-Group/evox is gone from GitHub (#4208)"
 title = "EvoX"
 url = "https://github.com/EMI-Group/evox.git"
 ref = "main"
@@ -19963,17 +19964,6 @@ sparse = ["lib/src/l10n/app_*.arb", "lib/src/l10n/app_en.arb"]
 format = "arb"
 template = "lib/src/l10n/app_en.arb"
 licence = "MPL-2.0"
-
-[[block]]
-name = "hosted-syncplay-mobile"
-title = "syncplay-mobile"
-url = "https://github.com/yuroyami/syncplay-mobile"
-ref = "master"
-files = ["shared/src/commonMain/composeResources/values-{lang}/strings.xml"]
-sparse = ["shared/src/commonMain/composeResources/values-*/strings.xml", "shared/src/commonMain/composeResources/values-en/strings.xml"]
-format = "android"
-template = "shared/src/commonMain/composeResources/values-en/strings.xml"
-licence = "OSL-3.0"
 
 [[block]]
 name = "hosted-syncthing-synctrayzor"

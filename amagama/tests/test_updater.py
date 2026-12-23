@@ -659,9 +659,10 @@ class TestSourcesFile(object):
 
     def test_castopod_by_hand(self):
         """Castopod is read by replacements.toml's blocks, leaving out the
-        Plugin.php code in each Plugins language folder (#3981); both of
-        crowdin-github.toml's are disabled, and its regeneration finds the
-        repository imported already."""
+        Plugin.php code in each Plugins language folder (#3981), from Ad
+        Aures' GitHub copy (#4208); both of crowdin-github.toml's are
+        disabled, and its regeneration finds the repository imported
+        already."""
         from amagama.updater import generate
         every = load_sources(disabled=True)
         by_name = {block.name: block for block in every}
@@ -673,7 +674,7 @@ class TestSourcesFile(object):
         assert modules.selection.select("modules/Plugins/Language/br/Plugin.php", None) is None
         assert modules.selection.select("modules/Admin/Language/br/Episode.php", None) == "br"
         _, covered, _ = generate.context(every, "crowdin")
-        assert "https://code.castopod.org/adaures/castopod" in covered
+        assert "https://github.com/ad-aures/castopod" in covered
 
     def test_vanilla_os_by_hand(self):
         """Vanilla OS's keyed apx catalogs are read by replacements.toml's block,
@@ -825,7 +826,7 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 5676
+        assert len(blocks) == 5674
         # Discover's jobs, one per file, can each add a repository (#4198).
         from amagama.updater import generate
         assert generate.duplicates(blocks) == []
