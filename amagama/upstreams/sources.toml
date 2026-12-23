@@ -1674,3 +1674,19 @@ format = "ts"
 licence = "GPL-2.0-only"
 min_age_days = 60
 weight = 0.8
+
+# Kept as weblate-hosted.toml wrote it, now by hand: its strings moved, and
+# Hosted Weblate's component still gives the old path (#4208).
+[[block]]
+name = "hosted-syncplay-mobile"
+title = "syncplay-mobile"
+url = "https://github.com/yuroyami/syncplay-mobile"
+ref = "master"
+files = ["shared/composeResources/values-{lang}/strings.xml"]
+sparse = ["shared/composeResources/values-*/strings.xml", "shared/composeResources/values-en/strings.xml"]
+format = "android"
+template = "shared/composeResources/values-en/strings.xml"
+licence = "OSL-3.0"
+source = "git"
+min_age_days = 60
+weight = 0.8
