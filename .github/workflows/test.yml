@@ -40,10 +40,13 @@ jobs:
           PYTHON_VERSION: ${{ matrix.python }}
         run: |
           # sys.settrace, coverage's default core before 3.14, makes 3.12's run
-          # take three times as long; 3.11 has no sys.monitoring.
-          if [ "$PYTHON_VERSION" != 3.11 ]; then export COVERAGE_CORE=sysmon; fi
+          # take three times as long (#3813). 3.11 has no sys.monitoring, so it
+          # runs without coverage, about twice as fast; 3.12 to 3.15 measure the
+          # same code, and only 3.14's report is uploaded (#4215).
+          cov=(--cov --cov-report=xml)
+          if [ "$PYTHON_VERSION" = 3.11 ]; then cov=(); else export COVERAGE_CORE=sysmon; fi
           pg_ctl=(/usr/lib/postgresql/*/bin/pg_ctl)
-          pytest --postgresql-exec="${pg_ctl[-1]}" --cov --cov-report=xml
+          pytest --postgresql-exec="${pg_ctl[-1]}" "${cov[@]}"
       - name: Coverage summary
         if: matrix.python == '3.14'
         run: coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
