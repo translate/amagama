@@ -26,7 +26,7 @@ from amagama.source_options import MAX_WEIGHT
 from amagama.updater import chromium, compressed, history
 from amagama.updater.fetchers import FETCHERS, FetchError, inside
 from amagama.updater.progress import Progress
-from amagama.updater.filemask import Selection, compile_mask, fill, wildcards
+from amagama.updater.filemask import Selection, check_mask, compile_mask, fill, wildcards
 from amagama.updater.formats import (CHROMIUM, check_csv_options, check_format,
                                      check_xliff_states, is_monolingual)
 from amagama.updater.languages import is_android_locale, map_language, retirement
@@ -131,7 +131,7 @@ class Block(object):
                 raise ValueError("template is for monolingual formats only")
             if not isinstance(template, str) or "{lang}" in template:
                 raise ValueError("template must be a path, without {lang}")
-            compile_mask(template, allow_lang=False)
+            check_mask(template, allow_lang=False)
             if not files or any(wildcards(mask) != wildcards(template) for mask in files):
                 raise ValueError("template must have the same wildcards as each of files")
         if self.fetcher.needs_template:
@@ -559,7 +559,7 @@ class Block(object):
             # Only once every language has been tried: a run's few may lack them.
             tried = set(available or []) <= set((previous or {}).get("language_fetched", {}))
             if self.fetcher.gives_files and not files and (due is None or tried):
-                if self.selection.masks:
+                if self.selection.mask_texts:
                     raise FetchError("no file matches %s" % ", ".join(self.selection.mask_texts))
                 raise FetchError("no files fetched")
         except BaseException:
