@@ -870,6 +870,7 @@ class TestSourcesFile(object):
         (block("a.old", "translationproject"), "can't end with .new, .old, .failed"),
         (block("a.failed", "translationproject"), "can't end with .new, .old, .failed"),
         (block("a.mirror", "translationproject"), "can't end with .new, .old, .failed"),
+        (block("a.skipped", "translationproject"), "can't end with .new, .old, .failed"),
         (block("a", "cvs"), "source must be one of"),
         (block("a", "translationproject") + block("a", "translationproject"),
          "block a: duplicate name"),

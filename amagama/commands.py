@@ -722,11 +722,15 @@ def fetch_sources(block_names, tags, check):
                 if block.mirror_note(cache_dir):
                     print("%s: %s" % (block.name, block.mirror_note(cache_dir)))
         except HostClosed as e:
-            # Not the source's failure: it keeps its last fetch, stays
-            # due, and its failure streak doesn't grow (#4141).
+            # Not the source's failure: it keeps its last fetch and stays
+            # due (#4141). Its failures in a row end here; the skip is
+            # recorded instead (#4209). A check records nothing.
             print("%s: skipped: %s" % (block.name, e))
+            if not check:
+                block.record_skip(cache_dir, e)
             return e
         except FetchError as e:
+            block.clear_skip(cache_dir)
             failures = block.record_failure(cache_dir, e)
             often = (" (%d runs in a row)" % failures["runs"]
                      if failures["runs"] >= FAILURES_TO_REPORT else "")
@@ -736,6 +740,7 @@ def fetch_sources(block_names, tags, check):
         if check:
             return "checked"
         block.clear_failures(cache_dir)
+        block.clear_skip(cache_dir)
         return outcome
     # A host that rate-limits the run for long is skipped, not waited for (#4129).
     # Its blocks skipped so far are tried once more as soon as its wait is
@@ -817,11 +822,13 @@ def record_fetch(cache_dir, blocks, waiting):
 @click.option('--tag', 'tags', multiple=True, type=click.Choice(TAGS),
               help="Only blocks with this tag (may be repeated).")
 @click.option('--failing', is_flag=True, help="Only blocks whose last fetch failed.")
+@click.option('--skipped', is_flag=True,
+              help="Only blocks the last run skipped, their host having asked it to wait.")
 @click.option('--empty', is_flag=True, help="Only blocks fetched or built with nothing to import.")
 @click.option('--never-fetched', is_flag=True, help="Only blocks not fetched yet.")
 @click.option('--json', 'as_json', is_flag=True, help="Print JSON, a list of block statuses.")
 @with_appcontext
-def sources_status(slang, tags, failing, empty, never_fetched, as_json):
+def sources_status(slang, tags, failing, skipped, empty, never_fetched, as_json):
     """Show how each block is doing: its last fetch, failures and last build."""
     cache_dir = os.path.expanduser(current_app.config.get('UPDATER_CACHE_DIR'))
     blocks = configured_blocks(tags)
@@ -833,6 +840,8 @@ def sources_status(slang, tags, failing, empty, never_fetched, as_json):
     statuses = [status.block_status(block, cache_dir, imported) for block in blocks]
     if failing:
         statuses = [s for s in statuses if s["failures"]]
+    if skipped:
+        statuses = [s for s in statuses if s["skipped"]]
     if empty:
         statuses = [s for s in statuses if status.is_empty(s)]
     if never_fetched:
