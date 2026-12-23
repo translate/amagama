@@ -21,6 +21,7 @@ import re
 import yaml
 
 from amagama.updater import repositories
+from amagama.updater.fetchers import FetchError
 from amagama.updater.filemask import compile_mask
 from amagama.updater.formats import is_monolingual
 from amagama.updater.generate import clone, matches
@@ -197,6 +198,21 @@ def typeless_xml(text, directory=""):
                 source.lower().endswith(".xml") and not repositories.format_of(source))]
 
 
+def typeless_translations(text, directory=""):
+    """{source: the file mask of its translations} for typeless_xml()'s
+    sources, whose format may have to be read from a translation (#4158)."""
+    base, entries = _entries(text, directory)
+    typeless = set(typeless_xml(text, directory))
+    found = {}
+    for entry, source in entries:
+        if source in found or source not in typeless:
+            continue
+        filemask, _ = mask(entry["translation"], _path(entry["source"]))
+        if filemask is not None:
+            found[source] = posixpath.join(base, filemask) if base else filemask
+    return found
+
+
 def gettext_sources(text, directory=""):
     """The .po sources of a crowdin.yml's gettext files, which may be keyed by
     id: their English is then in the msgstrs (po_format())."""
@@ -300,11 +316,32 @@ def configs(paths):
     return repositories.configs(paths, CONFIG)
 
 
-def xml_format(directory, source, paths):
+def _translation_text(directory, translations, paths):
+    """The text of the first of paths, in a clone at directory, that the file
+    mask translations matches with a language code for its {lang}, or None."""
+    try:
+        mask = compile_mask(translations)
+    except ValueError:
+        return None
+    for path in paths:
+        match = mask.match(path)
+        code = match.group("lang") if match else None
+        if code and code.lower() not in SOURCE_NAMES and normalise_language(CODES.get(code, code)):
+            try:
+                return repositories.read_file(directory, path)
+            except (FetchError, UnicodeError):
+                return None
+    return None
+
+
+def xml_format(directory, source, paths, translations=None):
     """The format of a typeless .xml or .ts source, from the first file it
-    matches in a clone: "android" for string resources, "ts" for Qt
-    Linguist's, else None."""
+    matches in a clone, or if it matches none the first translation its
+    translations' file mask matches (#4158): "android" for string
+    resources, "ts" for Qt Linguist's, else None."""
     text = repositories.first_text(directory, source, paths)
+    if text is None and translations:
+        text = _translation_text(directory, translations, paths)
     if text is None:
         return None
     if source.lower().endswith(".ts"):
@@ -324,9 +361,10 @@ def repository(url):
         texts, xml = {}, {}
         for path in configs(paths):
             texts[path] = repositories.read_file(directory, path)
+            translations = typeless_translations(texts[path], posixpath.dirname(path))
             for source in typeless_xml(texts[path], posixpath.dirname(path)):
                 if source not in xml:
-                    xml[source] = xml_format(directory, source, paths)
+                    xml[source] = xml_format(directory, source, paths, translations.get(source))
             for source in gettext_sources(texts[path], posixpath.dirname(path)):
                 if source not in xml and repositories.po_format(directory, source, paths):
                     xml[source] = "po-mono"
