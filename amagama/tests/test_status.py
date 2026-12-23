@@ -27,7 +27,7 @@ def test_sources_status(update):  # noqa: F811 - fixture
     [found] = json.loads(result.stdout)
     assert (found["name"], found["tags"], found["units"], found["failures"]) == (
         "tp", ["ui"], 1, 0)
-    for flag in ("--failing", "--empty", "--never-fetched"):
+    for flag in ("--failing", "--skipped", "--empty", "--never-fetched"):
         result = CliRunner().invoke(manage, ("sources_status", "--json", flag))
         assert json.loads(result.stdout) == []
 
@@ -46,6 +46,13 @@ def test_block_status(tmp_path):
     assert status.is_empty(found)
     assert status.describe(found) == ["tp: never fetched, 0 units imported",
                                       "  failed 2 runs in a row: 404 again"]
+    loaded.record_skip(cache, "asked us to wait")
+    found = status.block_status(loaded, cache)
+    assert found["failures"] == 0
+    [line] = status.describe(found)[1:]
+    assert line.startswith("  skipped ") and line.endswith(" UTC: asked us to wait")
+    loaded.clear_skip(cache)
+    assert status.block_status(loaded, cache)["skipped"] is None
 
 
 def test_check_sources(amagama_config, git_repo, tmp_path):  # noqa: F811 - fixture

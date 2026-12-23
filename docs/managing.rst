@@ -455,10 +455,10 @@ sources_status
 This subcommand shows each block of the :ref:`sources file <sources>`: when
 it was last fetched, its files and languages, the units the last build of
 ``--source-language`` (default ``en``) imported from it, and below that its
-failed runs in a row and why it was fetched from upstream rather than its
-mirror. ``--failing``, ``--empty`` (nothing to import), ``--never-fetched``
-and ``--tag`` list only those blocks, and ``--json`` prints the statuses as
-JSON:
+failed runs in a row, when and why its last run skipped it, and why it was
+fetched from upstream rather than its mirror. ``--failing``, ``--skipped``,
+``--empty`` (nothing to import), ``--never-fetched`` and ``--tag`` list only
+those blocks, and ``--json`` prints the statuses as JSON:
 
 .. code-block:: console
 
@@ -651,8 +651,12 @@ at once, without being sent, until that time has passed (a day at most), so
 the run goes on with other hosts. Its blocks are skipped, not failed
 (``gnome-48: skipped: l10n.gnome.org asked us to wait (HTTP 429) until
 2026-12-18 17:41 UTC; not requested``): they keep their last fetch, are tried again next run,
-and don't add to the runs in a row a failing block is reported after, nor fail
-the run. In a ``fetch_sources`` run, though not with ``--check``, which
+and don't fail the run. A skip ends the runs in a row a failing block is
+reported after, which start again from the block's next fetch that fails, and
+:ref:`sources_status <managing#sources-status>` shows it until a run that
+doesn't skip the block, whether it fetches the block, finds it unchanged or
+fails it (``skipped 2026-12-18 16:41 UTC: l10n.gnome.org asked us to wait
+...``). In a ``fetch_sources`` run, though not with ``--check``, which
 fetches nothing, each is tried once more as soon as its host's wait is over,
 in the order they were skipped, before the run goes on. At the end of the run, the blocks whose wait ends within five minutes are
 tried too, the run waiting out what is left; those with longer to wait are

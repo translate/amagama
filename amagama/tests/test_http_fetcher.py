@@ -609,6 +609,78 @@ def test_fetch_run_skips_closed_host(monkeypatch, amagama_config, tmp_path):
     assert a.failures(str(cache)) is None
 
 
+def test_fetch_run_skip_ends_failures(monkeypatch, amagama_config, tmp_path):
+    """A skip ends a block's failures in a row and is recorded until a run
+    that doesn't skip the block; the alert's statistics don't list it, and a
+    --check records nothing (#4209)."""
+    import json
+
+    from click.testing import CliRunner
+
+    from amagama.cli import manage
+    from amagama.tests.test_updater import block
+    from amagama.updater import sources
+
+    outcome = []
+
+    def fetch(self, cache_dir):
+        raise outcome[0]
+
+    def changed(self, cache_dir):
+        # A --check asks only this: closed, the host skips the block here too.
+        if checking:
+            raise outcome[0]
+        return not unchanged
+    checking = unchanged = False
+    monkeypatch.setattr(sources.Block, "fetch", fetch)
+    monkeypatch.setattr(sources.Block, "changed", changed)
+    path = tmp_path / "sources.toml"
+    path.write_text(block("a", "translationproject"))
+    cache = str(tmp_path / "cache")
+    stats_file = tmp_path / "stats.json"
+    amagama_config(UPDATER_SOURCES=str(path), UPDATER_CACHE_DIR=cache,
+                   STATS_FILE=str(stats_file))
+    [a] = sources.load_sources(str(path))
+    for _ in range(sources.FAILURES_TO_REPORT):
+        a.record_failure(cache, "rate limited")
+    outcome[:] = [fetchers.HostClosed("l10n.gnome.org", 0, 429)]
+    result = CliRunner().invoke(manage, ("fetch_sources",))
+    assert result.exit_code == 0, result.output
+    assert a.failures(cache) is None
+    assert a.skipped(cache)["reason"].startswith("l10n.gnome.org asked us to wait (HTTP 429)")
+    assert json.loads(stats_file.read_text())["fetch"]["failing"] == []
+    result = CliRunner().invoke(manage, ("sources_status", "--skipped"))
+    assert "  skipped " in result.output and "1 blocks." in result.output
+    assert "1 blocks." not in CliRunner().invoke(manage, ("sources_status", "--failing")).output
+
+    outcome[:] = [fetchers.FetchError("404")]
+    assert CliRunner().invoke(manage, ("fetch_sources",)).exit_code == 1
+    assert a.skipped(cache) is None
+    assert a.failures(cache)["runs"] == 1
+
+    # A check records nothing: a skip doesn't end the failures, and a check
+    # that does reach the host doesn't clear a skip.
+    outcome[:] = [fetchers.HostClosed("l10n.gnome.org", 0, 429)]
+    checking = True
+    result = CliRunner().invoke(manage, ("fetch_sources", "--check"))
+    assert result.exit_code == 0, result.output
+    assert "a: skipped: " in result.output
+    assert a.skipped(cache) is None
+    assert a.failures(cache)["runs"] == 1
+    checking = False
+    assert CliRunner().invoke(manage, ("fetch_sources",)).exit_code == 0
+    skip = a.skipped(cache)
+    assert skip is not None
+    checking, outcome[:] = False, [AssertionError("a check doesn't fetch")]
+    result = CliRunner().invoke(manage, ("fetch_sources", "--check"))
+    assert result.exit_code == 0, result.output
+    assert a.skipped(cache) == skip
+    # The host answered that nothing changed: the run didn't skip it.
+    unchanged = True
+    assert CliRunner().invoke(manage, ("fetch_sources",)).exit_code == 0
+    assert a.skipped(cache) is None
+
+
 @pytest.mark.parametrize("wait, refuse_again, tried", [
     (120, False, True),
     (120, True, True),

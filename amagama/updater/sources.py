@@ -37,6 +37,8 @@ DEFAULT_SOURCES = os.path.join(os.path.dirname(os.path.dirname(__file__)), "upst
 STATE_FILE = "fetched.json"
 # Beside a block's directory: its failed runs in a row.
 FAILED_SUFFIX = ".failed"
+# Beside a block's directory: when and why its last run skipped it (#4209).
+SKIPPED_SUFFIX = ".skipped"
 # Beside a block's directory: since when its mirror has been behind.
 MIRROR_SUFFIX = ".mirror"
 REPOSITORIES = ".repos"
@@ -238,6 +240,30 @@ class Block(object):
     def clear_failures(self, cache_dir):
         try:
             os.remove(self.directory(cache_dir) + FAILED_SUFFIX)
+        except FileNotFoundError:
+            pass
+
+    def skipped(self, cache_dir):
+        """When and why the block's last run skipped it: {"at", "reason"},
+        or None if its last run fetched it, found it unchanged or failed it."""
+        try:
+            with open(self.directory(cache_dir) + SKIPPED_SUFFIX, encoding="utf-8") as f:
+                return json.load(f)
+        except FileNotFoundError:
+            return None
+
+    def record_skip(self, cache_dir, reason):
+        """Record that the run skipped the block, for reason. That ends its
+        failures in a row: they aren't its last run's (#4209)."""
+        os.makedirs(cache_dir, exist_ok=True)
+        with open(self.directory(cache_dir) + SKIPPED_SUFFIX, "w", encoding="utf-8") as f:
+            json.dump({"at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                       "reason": str(reason)}, f, indent=1)
+        self.clear_failures(cache_dir)
+
+    def clear_skip(self, cache_dir):
+        try:
+            os.remove(self.directory(cache_dir) + SKIPPED_SUFFIX)
         except FileNotFoundError:
             pass
 
@@ -813,7 +839,7 @@ def load_sources(path=None, disabled=False):
             raise ValueError("%s: name can't contain / or start with ." % where)
         # A block keeps files beside its directory under these suffixes, so
         # a block named so would share paths with the block it's named after.
-        suffixes = (".new", ".old", FAILED_SUFFIX, MIRROR_SUFFIX)
+        suffixes = (".new", ".old", FAILED_SUFFIX, SKIPPED_SUFFIX, MIRROR_SUFFIX)
         if name.endswith(suffixes):
             raise ValueError("%s: name can't end with %s" % (where, ", ".join(suffixes)))
         names.add(name)

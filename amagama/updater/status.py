@@ -21,6 +21,7 @@ def block_status(block, cache_dir, imported=None):
     build didn't have."""
     state = block.state(cache_dir) or {}
     failures = block.failures(cache_dir) or {}
+    skip = block.skipped(cache_dir) or {}
     fetched = state.get("fetched")
     age = None
     if fetched:
@@ -36,6 +37,8 @@ def block_status(block, cache_dir, imported=None):
         "units": (imported or {}).get(block.name),
         "failures": failures.get("runs", 0),
         "error": failures.get("error"),
+        "skipped": skip.get("at"),
+        "skip_reason": skip.get("reason"),
         "mirror": block.mirror_note(cache_dir),
     }
 
@@ -57,6 +60,9 @@ def describe(status):
     lines = [line]
     if status["failures"]:
         lines.append("  failed %d runs in a row: %s" % (status["failures"], status["error"]))
+    if status["skipped"]:
+        when = datetime.datetime.fromisoformat(status["skipped"]).strftime("%Y-%m-%d %H:%M UTC")
+        lines.append("  skipped %s: %s" % (when, status["skip_reason"]))
     if status["mirror"]:
         lines.append("  " + status["mirror"])
     return lines
