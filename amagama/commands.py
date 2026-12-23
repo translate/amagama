@@ -1225,8 +1225,11 @@ def write_generated(found, skipped, command, min_age_days, weight, tags, output,
     new, gone = generate.changes(found, previous, disabled)
     click.echo("%d new and %d gone since the last run." % (len(new), len(gone)), err=True)
     if report:
+        # Why each gone block may have gone: its repository read again (#4151).
+        notes = discovery.gone_notes(gone, written, generated_sources()) if gone else {}
         with open(report, "w", encoding="utf-8") as f:
-            f.write(generate.report(found, previous, disabled, " ".join(command), note, held))
+            f.write(generate.report(found, previous, disabled, " ".join(command), note, held,
+                                    notes))
     for (what, reason), count in sorted(skipped.items()):
         click.echo("Skipped %d %s: %s." % (count, what, reason), err=True)
     if held:

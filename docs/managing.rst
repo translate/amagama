@@ -901,8 +901,13 @@ rerun by its comment's command.
 To review a rerun, every command that writes blocks takes ``--report``, a
 Markdown file of the blocks new since the file was last written, those gone,
 and those disabled with their reasons; it also prints how many are new and
-gone. Rerun a file with ``regenerate`` and propose the diff in a pull request
-with the report as its description. The monthly
+gone. Each gone block's repository is read again, once at each ref, to say why
+it may have gone: the repository or the block's ref isn't there (or it
+couldn't be read), which translation configuration files it has now (a
+``crowdin.yml`` where ``.tx/config`` was), whether the block's own files are
+still there, so it can be kept by hand under its name, and which other blocks
+already import the repository. Rerun a file with ``regenerate`` and propose
+the diff in a pull request with the report as its description. The monthly
 :file:`.github/workflows/discover.yml` reruns each file it lists in a job of
 its own, four at a time, with :file:`devsupport/regenerate-sources.sh`,
 through ``regenerate``, so a slow file costs only itself; a last job gathers

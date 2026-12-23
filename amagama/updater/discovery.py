@@ -30,8 +30,8 @@ import urllib.request
 import spdx_license_list
 
 from amagama.licences import UNREAD, Inferred, infer_licence
-from amagama.updater import (crowdin, inlang, l10ntoml, lingui, linguas, localazy, phrase,
-                              transifex, wlc)
+from amagama.updater import (crowdin, generate, inlang, l10ntoml, lingui, linguas, localazy,
+                              phrase, transifex, wlc)
 from amagama.updater.fetchers import (TIMEOUT, TRANSIENT_STATUSES, USER_AGENT, FetchError,
                                       rate_limit_wait, retrying, urlopen)
 from amagama.updater.generate import normal_url
@@ -71,6 +71,12 @@ SIGNALS = {
                            "filename:.phraseapp.yml", "filename:.phraseapp.yaml"],
                "blocks": phrase.blocks},
 }
+
+# The configuration file of each signal, by which a gone block's repository
+# tells where its translations went (gone_notes()).
+CONFIGS = {"linguas": linguas.LINGUAS, "crowdin": crowdin.CONFIG, "l10n-toml": l10ntoml.CONFIG,
+           "lingui": lingui.CONFIG, "inlang": inlang.CONFIG, "transifex": transifex.CONFIG,
+           "weblate": wlc.CONFIG, "localazy": localazy.CONFIG, "phrase": phrase.CONFIG}
 
 FIELDS = ("url stargazerCount pushedAt isArchived isFork licenseInfo { spdxId } description "
           "homepageUrl hasIssuesEnabled isMirror mirrorUrl")
@@ -640,6 +646,57 @@ def forge_licences(urls, github_token=None, gitlab=None, stats=None, get=github,
         if detected is not None:
             licences[normal_url(url)] = detected
     return licences
+
+
+def gone_notes(names, written, sources=(), tree=None, pause=1):
+    """{name: [note]} of why the blocks names, gone since the last run, may
+    have gone, for the report (#4151); written gives their settings as
+    written then. Each repository is read once, at the block's ref: whether
+    it is there, the configuration files it has of each signal (CONFIGS),
+    whether the block's own files are, so it can be kept by hand, and the
+    blocks of sources that already import it, or read a mirror of it. A
+    repository that can't be read is said so, and the report goes on."""
+    tree = tree or generate.tree
+    notes, read = {}, {}
+    for name in names:
+        settings = written.get(name) or {}
+        url = settings.get("url")
+        if not url:
+            continue
+        # The upstream, not a mirror: the generator found the block there.
+        key = (normal_url(url), settings.get("ref"))
+        if key not in read:
+            if read:
+                time.sleep(pause)
+            try:
+                read[key] = tree(url, settings.get("ref"))
+            except FetchError as e:
+                # One repository not read doesn't stop the report.
+                read[key] = e
+        paths = read[key]
+        found = []
+        if isinstance(paths, FetchError):
+            found.append("repository not read: %s" % paths)
+        else:
+            if paths is None:
+                found.append("repository or ref %s not found" % settings.get("ref", "HEAD"))
+            else:
+                signals = [signal for signal, config in CONFIGS.items()
+                           if any(config.search(path) for path in paths)]
+                found.append("configuration: %s" % ", ".join(signals) if signals
+                             else "no translation configuration left")
+                if generate.matching(settings.get("files") or [], paths, settings.get("template")):
+                    found.append("its files are still there: it can be kept by hand under its name")
+                else:
+                    found.append("its files are gone")
+        others = sorted(block.name for block in sources if block.enabled and block.name != name
+                        and normal_url(url) in {normal_url(where) for where in (
+                            (getattr(block.fetcher, "settings", None) or {}).get("url"),
+                            getattr(block, "mirror", None)) if where})
+        if others:
+            found.append("also imported by %s" % ", ".join("`%s`" % other for other in others))
+        notes[name] = found
+    return notes
 
 
 def cut_blocks(blocks, found, min_stars, pushed_since=None, keep_hosts=(), existing=(), held=None):

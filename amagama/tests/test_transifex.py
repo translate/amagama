@@ -450,7 +450,11 @@ def test_command_cut_options_need_min_stars(amagama_config, repository, tmp_path
     assert "--pushed-since and --keep-host go with --min-stars." in result.output
 
 
-def test_command_report(amagama_config, repository, tmp_path):
+def test_command_report(amagama_config, repository, tmp_path, monkeypatch):
+    # The gone block's repository, read again for the report (#4151).
+    real = generate.tree
+    monkeypatch.setattr(generate, "tree", lambda url, ref: (
+        ["README", "crowdin.yml", "po/af.po"] if url == "https://git.example/gone" else real(url, ref)))
     sources = tmp_path / "sources.toml"
     sources.write_text('include = ["transifex.toml"]\n')
     output = tmp_path / "transifex.toml"
@@ -467,7 +471,8 @@ def test_command_report(amagama_config, repository, tmp_path):
     text = report.read_text()
     assert ": 1 new, 1 gone, 1 disabled." in text.splitlines()[0]
     assert "- `tx-repo`: repo, %s (po/{lang}.po, web/po/{lang}.po)" % repository in text
-    assert "## Gone (1)\n\n- `tx-gone`" in text
+    assert ("## Gone (1)\n\n- `tx-gone`: configuration: crowdin; its files are still there: it "
+            "can be kept by hand under its name\n") in text
     assert "- `tx-off`: duplicates tool" in text
 
 
