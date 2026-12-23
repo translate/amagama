@@ -1146,6 +1146,57 @@ def test_forge_licences_reads_what_stats_left_unread():
                         "gitlab.com/g/read": "Apache-2.0"}
 
 
+def test_gone_notes(tmp_path, monkeypatch):
+    """Why each gone block may have gone: its repository read once at its
+    ref, its configuration files, its own files, and the blocks importing it
+    already (#4151)."""
+    from amagama.tests.test_updater import block
+    from amagama.updater.sources import load_sources
+    monkeypatch.setattr(discovery.time, "sleep", lambda seconds: None)
+    trees = {("https://github.com/o/moved", None): [".tx/config.old", "crowdin.yml", "po/af.po"],
+             ("https://github.com/o/dropped", "dev"): ["README", "src/main.c"],
+             ("https://github.com/o/kept", None): ["po/LINGUAS", "po/af.po", "po/zu.po"]}
+    asked = []
+
+    def tree(url, ref):
+        asked.append((url, ref))
+        if url == "https://github.com/o/flaky":
+            raise FetchError("git clone: Could not resolve host")
+        return trees.get((url, ref))
+    written = {"tx-moved": {"url": "https://github.com/o/moved", "files": ["po/{lang}.po"]},
+               "tx-dropped": {"url": "https://github.com/o/dropped", "ref": "dev",
+                              "files": ["po/{lang}.po"]},
+               "tx-kept": {"url": "https://github.com/o/kept", "files": ["po/{lang}.po"]},
+               "tx-lost": {"url": "https://github.com/o/lost", "files": ["po/{lang}.po"]},
+               "tx-flaky": {"url": "https://github.com/o/flaky", "files": ["po/{lang}.po"]},
+               "tx-mirrored": {"url": "https://gitlab.com/o/mirrored", "files": ["po/{lang}.po"]},
+               # The same repository at the same ref: read once.
+               "tx-moved-docs": {"url": "https://github.com/o/moved.git", "files": ["docs/{lang}.po"]}}
+    path = tmp_path / "sources.toml"
+    path.write_text(block("crowdin-moved", "git", url="https://github.com/O/moved.git",
+                          files=["po/{lang}.po"])
+                    + block("off", "git", url="https://github.com/o/moved", files=["x/{lang}.po"],
+                            disabled="duplicates crowdin-moved")
+                    + block("upstream", "git", url="https://git.example/o/mirrored",
+                            mirror="https://gitlab.com/o/mirrored", files=["po/{lang}.po"]))
+    notes = discovery.gone_notes(["tx-dropped", "tx-flaky", "tx-kept", "tx-lost", "tx-mirrored",
+                                  "tx-moved", "tx-moved-docs", "tx-none"],
+                                 written, load_sources(str(path), disabled=True), tree=tree)
+    assert notes == {
+        "tx-moved": ["configuration: crowdin",
+                     "its files are still there: it can be kept by hand under its name",
+                     "also imported by `crowdin-moved`"],
+        "tx-dropped": ["no translation configuration left", "its files are gone"],
+        "tx-kept": ["configuration: linguas",
+                    "its files are still there: it can be kept by hand under its name"],
+        "tx-lost": ["repository or ref HEAD not found"],
+        "tx-flaky": ["repository not read: git clone: Could not resolve host"],
+        "tx-mirrored": ["repository or ref HEAD not found", "also imported by `upstream`"],
+        "tx-moved-docs": ["configuration: crowdin", "its files are gone",
+                          "also imported by `crowdin-moved`"]}
+    assert len(asked) == 6
+
+
 def test_forge_licences_without_token():
     """Without a token, GitHub's repositories are left out, and said so."""
     logged = []
