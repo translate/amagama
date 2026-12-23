@@ -481,3 +481,55 @@ def test_cache_survives_bad_file(tmp_path):
     lab.cache["names"] = {"1:x": ["po"]}
     lab.save()
     assert json.loads(cache.read_text()) == {"names": {"1:x": ["po"]}}
+
+
+def test_licence_file_without_link():
+    """A licence GitLab can't classify and links no file for is read from
+    the first licence file at the top, else in licenses/ (#4197)."""
+    gpl = "GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007\n"
+
+    def encoded(text):
+        return {"content": base64.b64encode(text.encode("utf-8")).decode("ascii")}
+
+    def listed(names):
+        # A name ending in / is a directory's.
+        return [{"name": n.rstrip("/"), "type": "tree" if n.endswith("/") else "blob"}
+                for n in names]
+    pages = {}
+    for number, top, inside, path in (
+            (1, ["README.md", "licenses/", "src/"], ["LICENSE"], "licenses%2FLICENSE"),
+            (2, ["COPYING.md", "NOTICE", "licenses/"], ["LICENSE"], "COPYING.md"),
+            (3, ["LICENSE/", "NOTICE", "readme"], None, "NOTICE"),
+            (4, ["README.md", "LICENSES/"], ["GPL-3.0.txt", "license.txt"],
+             "LICENSES%2Flicense.txt")):
+        pages["projects/%d" % number, None, None] = {"id": number, "license": {"key": "other"}}
+        pages["projects/%d/repository/tree" % number, None, 1] = listed(top)
+        if inside:
+            directory = "LICENSES" if number == 4 else "licenses"
+            pages["projects/%d/repository/tree" % number, directory, 1] = listed(inside)
+        pages["projects/%d/repository/files/%s" % (number, path), None, None] = encoded(gpl)
+    pages["projects/5", None, None] = {"id": 5, "license": {"key": "other"}}
+    pages["projects/5/repository/tree", None, 1] = listed(["README.md"])
+    # Not base64: unread, not kept as read.
+    pages["projects/7", None, None] = {"id": 7, "license": {"key": "other"}}
+    pages["projects/7/repository/tree", None, 1] = listed(["COPYING"])
+    pages["projects/7/repository/files/COPYING", None, None] = {"content": "R1BM*IHYz"}
+    lab = Lab(pages)
+    for number in (1, 2, 3, 4):
+        assert lab.inferred_licence(project(number, "g/p%d" % number)) == "GPL-3.0-only", number
+    with pytest.raises(FetchError, match="no licence file on main"):
+        lab.inferred_licence(project(5, "g/p5"))
+    with pytest.raises(FetchError, match="licence file not read"):
+        lab.inferred_licence(project(7, "g/p7"))
+    assert not any(key.startswith("7:") for key in lab.cache.get(gitlab.INFERRED, {}))
+
+
+def test_licensed_without_inference():
+    """Stats for a cut read no licence file (#4197)."""
+    lab = Lab({("projects/2", None, None): {
+        "id": 2, "license": {"key": "other"},
+        "license_url": "https://gitlab.com/g/b/-/blob/main/COPYING"}})
+    found = gitlab.licensed(lab, project(2, "g/b"), infer=False)
+    assert found["licenseInfo"] == {"spdxId": discovery.UNCLASSIFIED}
+    assert "inferredLicence" not in found and "licenceUnread" not in found
+    assert lab.asked == [("projects/2", None, None)]

@@ -1125,6 +1125,27 @@ def test_forge_licences(monkeypatch):
     assert asked == ["https://api.github.com/repos/o/gpl/license"]
 
 
+def test_forge_licences_reads_what_stats_left_unread():
+    """A GitLab project's stats from a cut, its licence file unread, are read
+    again for its licence; those with a licence or read are used (#4197)."""
+    unread = dict(repo("x"), url="https://gitlab.com/g/other",
+                  licenseInfo={"spdxId": discovery.UNCLASSIFIED})
+    asked = []
+
+    def gitlab(path):
+        asked.append(path)
+        return dict(unread, inferredLicence="GPL-3.0-only")
+    licences = discovery.forge_licences(
+        ["https://gitlab.com/g/other", "https://gitlab.com/g/mit", "https://gitlab.com/g/read"],
+        gitlab=gitlab, codeberg=lambda url: None,
+        stats={"https://gitlab.com/g/other": unread,
+               "https://gitlab.com/g/mit": dict(repo("x"), licenseInfo={"spdxId": "MIT"}),
+               "https://gitlab.com/g/read": dict(unread, inferredLicence="Apache-2.0")})
+    assert asked == ["g/other"]
+    assert licences == {"gitlab.com/g/other": "GPL-3.0-only", "gitlab.com/g/mit": "MIT",
+                        "gitlab.com/g/read": "Apache-2.0"}
+
+
 def test_forge_licences_without_token():
     """Without a token, GitHub's repositories are left out, and said so."""
     logged = []

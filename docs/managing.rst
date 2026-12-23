@@ -836,8 +836,9 @@ A component that states no licence gets its repository's, as
 ``discover_sources`` reads it: the licence GitHub, GitLab.com or Codeberg
 detects (with "or later" if the project's own files say so for a GPL-family
 licence), or one inferred from a licence file the forge couldn't classify,
-marked ``licence_inferred``. A licence written for the block before, not
-inferred (set by hand, or the forge's then), is kept. GitHub's need
+marked ``licence_inferred``. Only those components' licence files are read,
+not those of the components that state a licence. A licence written for the
+block before, not inferred (set by hand, or the forge's then), is kept. GitHub's need
 ``GITHUB_TOKEN``; without it, their blocks are left without a licence, and
 the run says how many.
 
@@ -1098,7 +1099,10 @@ A configuration kept deeper in a repository is missed. GitLab gives no push
 date, so ``--pushed-since`` goes by a project's last activity, issues
 included, and its licence key is taken as the SPDX id (``gpl-3.0`` as
 ``GPL-3.0-only``); a licence file GitLab couldn't classify (``other``) is
-read and its licence inferred, as GitHub's are. GitLab projects have fewer stars than GitHub's: about
+read and its licence inferred, as GitHub's are. Where GitLab links no file
+for it, the first :file:`LICENSE*`, :file:`LICENCE*`, :file:`COPYING*` or
+:file:`NOTICE*` at the top of the repository is read, or in
+:file:`licenses/` or :file:`LICENSES/`. GitLab projects have fewer stars than GitHub's: about
 2,000 public ones had 25 or more in November 2026; GitLab lists at most 50,000
 this way, so a lower ``--min-stars`` may stop short, and the report says so. Each project's listings
 and licence are kept in :file:`gitlab-discovery.json` in ``UPDATER_CACHE_DIR``
