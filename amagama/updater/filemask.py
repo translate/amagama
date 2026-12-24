@@ -38,11 +38,21 @@ def check_mask(mask, allow_lang=True):
                          % (mask, "" if allow_lang else ", and not in exclude"))
 
 
-def compile_mask(mask, allow_lang=True, greedy=False):
+def _lang_pattern(greedy, languages):
+    """The pattern {lang} takes: a code's, and any of languages' names."""
+    pattern = SHORTEST_LANG_PATTERN if greedy else LANG_PATTERN
+    names = sorted({name for name in languages if name}, key=lambda name: (-len(name), name))
+    if names:
+        pattern = "(?:%s)" % "|".join([pattern] + [re.escape(name) for name in names])
+    return pattern
+
+
+def compile_mask(mask, allow_lang=True, greedy=False, languages=()):
     """The regular expression for mask; raises ValueError if it's malformed.
 
     A * matches as little as it can, unless greedy, so {lang} after it takes
-    as much as it can: foo_{lang} reads foo_pt_BR as pt_BR.
+    as much as it can: foo_{lang} reads foo_pt_BR as pt_BR. {lang} also
+    matches each key of a block's languages table (its own folder names).
     """
     check_mask(mask, allow_lang)
     pattern = ""
@@ -54,7 +64,7 @@ def compile_mask(mask, allow_lang=True, greedy=False):
                                                     "*": "[^/]*" if greedy else "[^/]*?"}[token])
             wildcard += 1
         elif token == "{lang}":
-            pattern += "(?P<lang>%s)" % (SHORTEST_LANG_PATTERN if greedy else LANG_PATTERN)
+            pattern += "(?P<lang>%s)" % _lang_pattern(greedy, languages)
         else:
             pattern += re.escape(token)
     return re.compile(pattern + r"\Z")
@@ -81,11 +91,12 @@ def fill(template, match):
 class Selection(object):
     """The files a block imports: those matching a mask and no exclude."""
 
-    def __init__(self, masks=None, excludes=None):
+    def __init__(self, masks=None, excludes=None, languages=()):
         # Checked now, compiled when first used: compiling every block's
         # masks was most of loading the sources (#4213).
         self.mask_texts = list(masks or [])
         self.exclude_texts = list(excludes or [])
+        self.lang_names = tuple(languages)
         for mask in self.mask_texts:
             check_mask(mask)
         for mask in self.exclude_texts:
@@ -93,11 +104,12 @@ class Selection(object):
 
     @functools.cached_property
     def masks(self):
-        return [compile_mask(mask) for mask in self.mask_texts]
+        return [compile_mask(mask, languages=self.lang_names) for mask in self.mask_texts]
 
     @functools.cached_property
     def _shortest(self):
-        return [compile_mask(mask, greedy=True) for mask in self.mask_texts]
+        return [compile_mask(mask, greedy=True, languages=self.lang_names)
+                for mask in self.mask_texts]
 
     @functools.cached_property
     def excludes(self):

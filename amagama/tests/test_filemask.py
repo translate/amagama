@@ -68,6 +68,24 @@ def test_gives_language():
     assert not Selection().gives_language
 
 
+def test_language_names():
+    """A block's languages table may name the folders its files are in, so
+    its masks' {lang} matches those names too (#4225)."""
+    languages = {"chinese": "zh_CN", "norwegian_bokmal": "nb",
+                 "portuguese_brazil": "pt_BR"}
+    selection = Selection(["translations/{lang}/*.po"], languages=languages)
+    assert selection.select("translations/chinese/app.po", None) == "chinese"
+    assert selection.select("translations/norwegian_bokmal/app.po", None) == "norwegian_bokmal"
+    assert selection.select("translations/fr/app.po", None) == "fr"
+    # Without a block's table, masks match codes as before.
+    assert Selection(["translations/{lang}/*.po"]).select(
+        "translations/chinese/app.po", None) is None
+    assert Selection(["*_{lang}.po"], languages=languages).select(
+        "app_norwegian_bokmal.po", None) == "norwegian_bokmal"
+    assert compile_mask("translations/{lang}/*.po", languages=languages).match(
+        "translations/portuguese_brazil/app.po")
+
+
 @pytest.mark.parametrize("mask", ["", "/po/{lang}.po", "../{lang}.po", "a/../{lang}.po",
                                   "{lang}/{lang}.po"])
 def test_bad_mask(mask):

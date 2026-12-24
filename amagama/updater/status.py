@@ -79,7 +79,7 @@ def tree_problems(block, tree=generate.tree):
     if block.template and not generate.has_template(block.template, paths):
         problems.append("template %s missing" % block.template)
     masks = block.selection.mask_texts
-    present = set(generate.matching(masks, paths))
+    present = set(generate.matching(masks, paths, languages=block.languages))
     problems += ["filemask %s matches nothing" % mask for mask in masks if mask not in present]
     return problems
 

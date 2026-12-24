@@ -83,6 +83,16 @@ def test_matching():
     assert not generate.matches("po/{lang", "po/af.po")
 
 
+def test_matching_language_names():
+    """A block's languages table names its folders, so matching checks them
+    as well as codes (#4225)."""
+    masks = ["translations/{lang}/*.po"]
+    paths = ["translations/chinese/app.po"]
+    languages = {"chinese": "zh_CN"}
+    assert generate.matching(masks, paths, languages=languages) == masks
+    assert generate.matching(masks, paths) == []
+
+
 def test_context(tmp_path):
     path = tmp_path / "sources.toml"
     path.write_text(
