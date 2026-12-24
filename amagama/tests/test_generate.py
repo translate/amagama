@@ -487,3 +487,28 @@ def test_duplicates(tmp_path):
               disabled="duplicates a-off")]))
     found = generate.duplicates(load_sources(str(tmp_path / "sources.toml"), disabled=True))
     assert found == [("github.com/o/doc", "web/{lang}.po", ["a-doc", "b-doc"])]
+
+
+def test_check_keeps_blocks_with_different_languages(tmp_path):
+    """Blocks sharing a mask tuple but with disjoint language tables are not
+    deduplicated against each other."""
+    repo = tmp_path / "repo"
+    files = {
+        "po/chinese.po": 'msgid "a"\nmsgstr "甲"\n',
+        "po/french.po": 'msgid "a"\nmsgstr "A"\n',
+    }
+    for name, text in files.items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(text, encoding="utf-8")
+    subprocess.run(["sh", "-c", "git init -q -b main && git add . && git -c user.name=t "
+                    "-c user.email=t@example.org commit -q -m l10n"], cwd=repo, check=True)
+    url = repo.as_uri()
+    blocks = [
+        {"name": "zh", "url": url, "format": "po", "files": ["po/{lang}.po"],
+         "languages": {"chinese": "zh"}},
+        {"name": "fr", "url": url, "format": "po", "files": ["po/{lang}.po"],
+         "languages": {"french": "fr"}},
+    ]
+    kept, problems = generate.check(blocks, pause=0)
+    assert [b["name"] for b in kept] == ["zh", "fr"]
+    assert problems == {}

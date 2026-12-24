@@ -844,10 +844,11 @@ def check(blocks, pause=None, clone=clone, unread=None, min_units=None):
                 for position in positions:
                     block = blocks[position]
                     template = block.get("template")
+                    languages = block.get("languages") or {}
                     present = set(matching(block["files"], paths, template,
-                                           languages=block.get("languages") or ()))
+                                           languages=languages))
                     masks = [mask for mask in block["files"] if mask in present]
-                    key = (url, used, tuple(masks), template)
+                    key = (url, used, tuple(masks), template, tuple(sorted(languages.items())))
                     if not masks or key in seen:
                         problem("duplicate after branch fallback" if masks else "filemask matches nothing")
                         continue
