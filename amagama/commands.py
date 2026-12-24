@@ -36,15 +36,16 @@ from translate.lang.identify import LanguageIdentifier
 from amagama import logsummary, stats
 from amagama.licences import normalise_licence
 from amagama.source_options import MAX_WEIGHT
-from amagama.updater import (discovery, generate, gitlab, languages, retirements, status, transifex,
-                             weblate)
+from amagama.updater import (discovery, failing, generate, gitlab, languages, retirements, status,
+                             transifex, weblate)
 from amagama.updater.fetchers import (VCS_DIRECTORIES, FetchError, HostClosed,
                                       closing_rate_limited_hosts, remembered_commits)
 from amagama.updater.formats import open_pieces, open_store
 from amagama.updater.repositories import unread_repositories
 from amagama.updater.languages import described, described_retired
-from amagama.updater.sources import (FAILURES_TO_REPORT, REPOSITORIES, TAGS, limit_first_fetches,
-                                     load_sources, select, unused_repositories)
+from amagama.updater.sources import (DEFAULT_SOURCES, FAILURES_TO_REPORT, REPOSITORIES, TAGS,
+                                     limit_first_fetches, load_sources, select,
+                                     unused_repositories)
 from amagama.tmdb import (BUILD_PREFIX, OLD_PREFIX, _table_name_cache, lang_to_table,
                           snapshot_left_out)
 
@@ -1333,6 +1334,80 @@ def weblate_sources(url, projects, docs, no_verify, min_stars, pushed_since, kee
                     previous=previous, held=held)
 
 
+def failing_readers(blocks):
+    """{path: reread(block)} for failing.propose_all(): for each generated
+    file whose generator reads repositories one by one, its blocks'
+    repositories read again as its generator would."""
+    readers = {}
+    for path in sorted({block.path for block in blocks}):
+        if not generated_file(path):
+            continue
+        try:
+            generator = generator_of(path)
+        except (OSError, ValueError, click.UsageError):
+            continue
+        read = failing.reader(generator)
+        if not read or "--prefix" not in generator[:-1]:
+            continue
+        prefix = generator[generator.index("--prefix") + 1]
+        names = generate.context(blocks, prefix)[0]
+
+        def reread(block, read=read, prefix=prefix, names=names):
+            # Read from its mirror, as its generator reads a mirrored block.
+            url = block.fetcher.settings["url"]
+            return read([url], prefix, names=names, pause=0,
+                        mirrors={url: block.mirror} if block.mirror else None)[0]
+        readers[path] = reread
+    return readers
+
+
+@click.command('fix_failing')
+@click.option('--block', 'names', multiple=True, help="A block failing to fetch; repeatable.")
+@click.option('--stats', type=click.File(encoding="utf-8"),
+              help="The live server's /api/v1/stats/ JSON, whose blocks failing to fetch "
+              "are read.")
+@click.option('--report', type=click.Path(dir_okay=False),
+              help="Markdown file to write of what was found.")
+@click.option('--write', is_flag=True, help="Make the proposed changes in the sources files.")
+@with_appcontext
+def fix_failing(names, stats, report, write):
+    """Read failing blocks' repositories again and propose fixes (#4228).
+
+    A block whose files are back needs nothing. One a generator wrote whose
+    configuration, read again, gives it other files, is written again so.
+    One whose files its project removed is kept by hand, pinned to the last
+    commit with them: a generated file's block is moved to the sources file.
+    Anything else is only said. With --write the changes are made, for
+    review in a pull request; keeping translations a project removed stays
+    a decision.
+    """
+    names = list(names)
+    if stats:
+        try:
+            failing_blocks = (json.load(stats).get("fetch") or {}).get("failing") or []
+            names += [entry["name"] for entry in failing_blocks]
+        except (ValueError, AttributeError, KeyError, TypeError):
+            raise click.UsageError("%s isn't the stats' JSON." % stats.name)
+    names = list(dict.fromkeys(names))
+    if not names:
+        click.echo("No failing blocks.", err=True)
+        return
+    blocks = generated_sources()
+    proposals = failing.propose_all(blocks, names, failing_readers(blocks))
+    text = failing.report(proposals)
+    click.echo(text, nl=False)
+    if report:
+        with open(report, "w", encoding="utf-8") as f:
+            f.write(text)
+    if write:
+        # The sources file the blocks were loaded from: the default one unless
+        # set.
+        sources = current_app.config.get('UPDATER_SOURCES') or DEFAULT_SOURCES
+        changed = failing.apply(proposals, blocks, sources, generated_file)
+        click.echo("Changed %d files%s" % (len(changed), ": " + ", ".join(
+            os.path.relpath(path) for path in changed) if changed else "."), err=True)
+
+
 # The commands a generated file's [generator] table may name.
 GENERATORS = ("weblate_sources", "transifex_sources", "discover_sources")
 HEADER = "# Generated by: amagama-manage "
@@ -1731,6 +1806,7 @@ cli_commands = (
     transifex_sources,
     discover_sources,
     regenerate,
+    fix_failing,
     sources_status,
     check_sources,
     sources_pot,

@@ -468,6 +468,44 @@ those blocks, and ``--json`` prints the statuses as JSON:
     1 blocks.
 
 
+.. _managing#fix-failing:
+
+fix_failing
+-----------
+
+This subcommand reads the repositories of git blocks failing to fetch again
+and proposes a fix for each: ``--block`` names one (repeatable), and
+``--stats`` takes the live server's ``/api/v1/stats/`` JSON, whose blocks
+failing 4 runs in a row it reads. For each block it says what it found:
+
+* its files are there now: nothing to change;
+* moved: a block ``discover_sources`` or ``transifex_sources`` wrote, whose
+  repository's configuration, read again as that generator reads one
+  repository, gives it other files or reads them otherwise (other
+  ``exclude``, ``sparse``, ``format``, ``template`` or ``languages``), is
+  written again so under its name (``weblate_sources``' blocks aren't read
+  again: Weblate's components say what they read);
+* pinned: no translation the block's masks match is left at its ref, and a
+  commit in its history removed them: the block is kept by hand, pinned to
+  the last commit with them, moved from a generated file into the sources
+  file (with that file's defaults, but its tags);
+* nothing proposed, with why: its ref gone, only its template missing (it
+  may have moved), no commit that removed its files, pinned to a commit
+  already, its repository or history not read (a timeout or a server
+  error: the next run tries again), or no git block of that name.
+
+``--report`` writes that as Markdown, and ``--write`` makes the changes, for
+review in a pull request: keeping translations a project removed stays a
+decision. Run ``sources_pot`` after a move into the sources file.
+
+.. code-block:: console
+
+    $ amagama-manage fix_failing --block crowdin-weektodo-en
+    Blocks failing to fetch, read again (#4228):
+
+    - `crowdin-weektodo-en`: pinned to the last commit with its files; filemask src/assets/languages/{lang}.json matches nothing; its configuration, read again, gives no block for it; its files were removed: the last commit with them is 32a8984a3c46fac8042354217cd41881201fbc8e
+
+
 .. _managing#swap-db:
 
 swap_db
