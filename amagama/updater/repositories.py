@@ -278,14 +278,16 @@ def candidates(files, paths, what, nothing):
     for (file_format, template, languages), group in sorted(
             groups.items(), key=lambda item: (bool(item[0][1]), item[0])):
         template = template or None
-        found_masks = matching(group["masks"], paths, template, group["sources"])
+        # The configuration's language overrides name languages too.
+        names = [name for name, _ in languages]
+        found_masks = matching(group["masks"], paths, template, group["sources"], names)
         if not found_masks:
             skipped[what, nothing] += 1
             continue
         candidate = {"suffix": group["name"] if template else None, "files": found_masks}
         # A source file a mask also matches isn't a translation.
         exclude = sorted({source for source in group["sources"]
-                          if any(matches(mask, source) for mask in found_masks)}
+                          if any(matches(mask, source, names) for mask in found_masks)}
                          | group["excluded"])
         if exclude:
             candidate["exclude"] = exclude

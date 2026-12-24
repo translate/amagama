@@ -111,17 +111,19 @@ class Block(object):
             if value is not None and (not isinstance(value, list) or not value
                                       or not all(isinstance(mask, str) for mask in value)):
                 raise ValueError("%s must be a list of filemasks" % key)
-        self.selection = Selection(files, exclude)
+        if languages is not None and (not isinstance(languages, dict) or not all(
+                isinstance(key, str) and isinstance(value, str)
+                for key, value in languages.items())):
+            raise ValueError("languages must map codes or folder names to codes, "
+                             "or to \"\" to skip")
+        self.languages = languages or {}
+        self.selection = Selection(files, exclude, self.languages)
         # Files the import needs beside the translations (.grd parts), not imported.
         self.keep = [compile_mask(mask, allow_lang=False) for mask in keep or []]
         # Without a template, each .xtb's .grd gives its English and language.
         self.grd_listed = format == CHROMIUM and template is None
         if not (self.fetcher.gives_language or self.selection.gives_language or self.grd_listed):
             raise ValueError("files must give each file's language with {lang}")
-        if languages is not None and (not isinstance(languages, dict) or not all(
-                isinstance(value, str) for value in languages.values())):
-            raise ValueError("languages must map codes to codes, or to \"\" to skip")
-        self.languages = languages or {}
         if format is not None:
             check_format(format)
         self.format = format

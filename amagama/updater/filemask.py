@@ -38,11 +38,13 @@ def check_mask(mask, allow_lang=True):
                          % (mask, "" if allow_lang else ", and not in exclude"))
 
 
-def compile_mask(mask, allow_lang=True, greedy=False):
+def compile_mask(mask, allow_lang=True, greedy=False, names=()):
     """The regular expression for mask; raises ValueError if it's malformed.
 
     A * matches as little as it can, unless greedy, so {lang} after it takes
-    as much as it can: foo_{lang} reads foo_pt_BR as pt_BR.
+    as much as it can: foo_{lang} reads foo_pt_BR as pt_BR. {lang} also
+    takes each of names, the keys of a block's languages table, so folders
+    named chinese or portuguese_brazil can be languages (#4225).
     """
     check_mask(mask, allow_lang)
     pattern = ""
@@ -54,7 +56,11 @@ def compile_mask(mask, allow_lang=True, greedy=False):
                                                     "*": "[^/]*" if greedy else "[^/]*?"}[token])
             wildcard += 1
         elif token == "{lang}":
-            pattern += "(?P<lang>%s)" % (SHORTEST_LANG_PATTERN if greedy else LANG_PATTERN)
+            code = SHORTEST_LANG_PATTERN if greedy else LANG_PATTERN
+            # The block's own names first, the longest first: what its table
+            # names is that language, not a code read inside it.
+            taken = sorted({name for name in names if name}, key=lambda name: (-len(name), name))
+            pattern += "(?P<lang>%s)" % "|".join([re.escape(name) for name in taken] + [code])
         else:
             pattern += re.escape(token)
     return re.compile(pattern + r"\Z")
@@ -81,11 +87,13 @@ def fill(template, match):
 class Selection(object):
     """The files a block imports: those matching a mask and no exclude."""
 
-    def __init__(self, masks=None, excludes=None):
+    def __init__(self, masks=None, excludes=None, names=()):
         # Checked now, compiled when first used: compiling every block's
         # masks was most of loading the sources (#4213).
         self.mask_texts = list(masks or [])
         self.exclude_texts = list(excludes or [])
+        # The keys of the block's languages table, which {lang} takes too.
+        self.names = tuple(names or ())
         for mask in self.mask_texts:
             check_mask(mask)
         for mask in self.exclude_texts:
@@ -93,11 +101,11 @@ class Selection(object):
 
     @functools.cached_property
     def masks(self):
-        return [compile_mask(mask) for mask in self.mask_texts]
+        return [compile_mask(mask, names=self.names) for mask in self.mask_texts]
 
     @functools.cached_property
     def _shortest(self):
-        return [compile_mask(mask, greedy=True) for mask in self.mask_texts]
+        return [compile_mask(mask, greedy=True, names=self.names) for mask in self.mask_texts]
 
     @functools.cached_property
     def excludes(self):

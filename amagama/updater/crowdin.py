@@ -287,7 +287,7 @@ def english_source(found, paths):
     bilingual one's msgids are in that language, so it has none."""
     source = found["template"] or found["source"]
     try:
-        mask = compile_mask(found["mask"])
+        mask = compile_mask(found["mask"], names=found["languages"])
     except ValueError:
         return found
     match = mask.match(source)

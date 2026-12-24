@@ -631,10 +631,11 @@ def tree(url, ref):
         return cloned and cloned[1]
 
 
-def matches(mask, path):
-    """Whether a filemask matches path; a mask that isn't valid matches nothing."""
+def matches(mask, path, names=()):
+    """Whether a filemask matches path, its {lang} taking names too (a
+    block's languages table); a mask that isn't valid matches nothing."""
     try:
-        return bool(compile_mask(mask).match(path))
+        return bool(compile_mask(mask, names=names).match(path))
     except ValueError:
         return False
 
@@ -647,10 +648,10 @@ def has_template(template, paths):
     return any(mask.match(path) for path in paths)
 
 
-def matching(masks, paths, template=None, sources=()):
+def matching(masks, paths, template=None, sources=(), names=()):
     """The masks matching a translation among paths: not the template, nor
     one of sources (bilingual source files); none if template isn't among
-    them."""
+    them. Their {lang} takes names too (a block's languages table)."""
     if template:
         try:
             template_mask = compile_mask(template, allow_lang=False)
@@ -661,7 +662,7 @@ def matching(masks, paths, template=None, sources=()):
         paths = [path for path in paths if not template_mask.match(path)]
     sources = set(sources)
     return sorted(mask for mask in masks
-                  if any(matches(mask, path) for path in paths if path not in sources))
+                  if any(matches(mask, path, names) for path in paths if path not in sources))
 
 
 # Files a block's check reads at most, spread over its files.
@@ -726,7 +727,7 @@ def _empty(block, directory, paths, min_units=None):
     template = block.get("template")
     templates = set(_templates(template, paths)) if template else set()
     # The files the fetcher would select: excludes too (#4189).
-    selection = Selection(block["files"], block.get("exclude"))
+    selection = Selection(block["files"], block.get("exclude"), block.get("languages") or ())
     files = [path for path in paths if path not in templates and selection.selects(path)]
     sample = files[::-(-len(files) // EMPTY_SAMPLE)] if files else []
     # A pattern pairs only with translations: without any, that's the reason.
@@ -844,7 +845,8 @@ def check(blocks, pause=None, clone=clone, unread=None, min_units=None):
                 for position in positions:
                     block = blocks[position]
                     template = block.get("template")
-                    present = set(matching(block["files"], paths, template))
+                    present = set(matching(block["files"], paths, template,
+                                           names=block.get("languages") or ()))
                     masks = [mask for mask in block["files"] if mask in present]
                     key = (url, used, tuple(masks), template)
                     if not masks or key in seen:

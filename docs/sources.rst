@@ -130,6 +130,14 @@ files it includes); a block's own settings take precedence. ``name`` and
 
       languages = { no = "nb", xxx = "" }
 
+  A filemask's ``{lang}`` takes the table's keys too, so a project whose
+  folders are named by language name can map each name to its code:
+
+  .. code-block:: toml
+
+      files = ["translations/{lang}/*.po"]
+      languages = { chinese = "zh_CN", portuguese_brazil = "pt_BR" }
+
 ``format``
   Optional reader for the block's files, when their extension doesn't say:
   ``po``, ``mo``, ``ts``, ``tmx``, ``tbx``, ``xliff``, ``csv`` or

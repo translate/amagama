@@ -429,6 +429,19 @@ def test_crowdin_own_codes():
     assert [block.get("languages") for block in found] == [{"pb": "pt_BR"}, {"pb": "pt_PT"}]
 
 
+def test_crowdin_mapped_names():
+    """A languages_mapping naming folders by language name gives a block
+    whose mask finds them through its languages table (#4225)."""
+    config = ("files: [{source: /po/en/app.po, translation: '/po/%two_letters_code%/app.po', "
+              "languages_mapping: {two_letters_code: {zh-CN: chinese, pt-BR: portuguese_brazil}}}]")
+    url = "https://github.com/org/names"
+    trees = {url: (["po/en/app.po", "po/chinese/app.po", "po/portuguese_brazil/app.po"],
+                   {"crowdin.yml": config})}
+    found, _ = generated([url], trees=trees)
+    assert [(block["files"], block.get("languages")) for block in found] == [
+        (["po/{lang}/app.po"], {"chinese": "zh_CN", "portuguese_brazil": "pt_BR"})]
+
+
 def test_files_name_from_wildcard_stem():
     """A file pattern's name is its stem without wildcards or the dot they leave."""
     config = ("files: [{source: /res/values/*.strings.xml, "
