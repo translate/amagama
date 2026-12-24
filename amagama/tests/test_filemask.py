@@ -128,6 +128,34 @@ def test_lang_after_wildcard(mask, path, lang):
     assert Selection([mask]).select(path, None) == lang
 
 
+def test_lang_takes_block_names():
+    """{lang} takes the keys of the block's languages table too, before a
+    code read inside one, and only for a block that names them (#4225)."""
+    names = ["chinese", "portuguese_brazil", "zh.Hans"]
+    selection = Selection(["translations/{lang}/*.po", "l/app_{lang}.ts", "x/{lang}.po"],
+                          names=names)
+    assert selection.select("translations/chinese/app.po", None) == "chinese"
+    assert selection.select("translations/portuguese_brazil/app.po", None) == "portuguese_brazil"
+    assert selection.select("l/app_portuguese_brazil.ts", None) == "portuguese_brazil"
+    # A code still reads as before; a name not in the table doesn't.
+    assert selection.select("translations/af/app.po", None) == "af"
+    assert selection.select("translations/klingon/app.po", None) is None
+    # The names are text, not patterns.
+    assert selection.select("x/zh.Hans.po", None) == "zh.Hans"
+    assert selection.select("x/zhxHans.po", None) is None
+    assert Selection(["translations/{lang}/*.po"]).select("translations/chinese/app.po",
+                                                          None) is None
+
+
+def test_block_names_must_be_text():
+    """A languages table built in code, not read from TOML, can have keys
+    that aren't text: refused when the block is made, not when its mask is
+    first used."""
+    with pytest.raises(ValueError, match="languages must map codes or folder names"):
+        Block("x", "X", "git", url="https://git.example/x", files=["po/{lang}.po"],
+              languages={1: "af"})
+
+
 def test_template_from_chosen_reading():
     """The English template comes from the reading the language was read
     from: foo_bar_de's is foo_bar, not foo."""

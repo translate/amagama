@@ -97,3 +97,15 @@ def test_check_remote_reads_each_tree_once(tmp_path):
         "b": ["filemask help/{lang}.po matches nothing"]}
     # The mirror is read, not the upstream.
     assert read == ["https://git.example/r", "https://github.com/GNOME/x"]
+
+
+def test_check_remote_reads_language_names(tmp_path):
+    """A block's languages table names folders its mask matches (#4225)."""
+    path = tmp_path / "sources.toml"
+    path.write_text(block("a", "git", url="https://git.example/r",
+                          files=["translations/{lang}/*.po"], languages={"chinese": "zh_CN"})
+                    + block("b", "git", url="https://git.example/s",
+                            files=["translations/{lang}/*.po"]))
+    assert status.check_remote(load_sources(str(path)), pause=0,
+                               tree=lambda url, ref: ["translations/chinese/app.po"]) == {
+        "b": ["filemask translations/{lang}/*.po matches nothing"]}

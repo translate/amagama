@@ -1306,6 +1306,21 @@ class TestFetch(object):
             ("po/af.po", "af"), ("po/pt-BR.po", "pt_BR"), ("po/sr-Latn.po", "sr@latin")]
         assert "not language codes" not in result.output
 
+    def test_language_names(self, run, git_repo):
+        """Folders named by language name are read through the block's
+        languages table (#4225)."""
+        repo, git = git_repo
+        for folder in ("chinese", "portuguese_brazil", "klingon"):
+            (repo / "translations" / folder).mkdir(parents=True)
+            (repo / "translations" / folder / "app.po").write_text(folder)
+        git("add", ".")
+        git("commit", "-q", "-m", "names")
+        result = run(block("x", "git", url=repo.as_uri(), files=["translations/{lang}/*.po"],
+                           languages={"chinese": "zh_CN", "portuguese_brazil": "pt_BR"}))
+        assert result.exit_code == 0, result.output
+        assert fetched(run.cache, "x") == [("translations/chinese/app.po", "zh_CN"),
+                                           ("translations/portuguese_brazil/app.po", "pt_BR")]
+
     def test_language_overrides(self, run, site):
         root, url = site
         result = run(block("tp", "translationproject", base_url=url + "/backups/last/",

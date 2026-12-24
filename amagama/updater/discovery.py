@@ -685,7 +685,8 @@ def gone_notes(names, written, sources=(), tree=None, pause=1):
                            if any(config.search(path) for path in paths)]
                 found.append("configuration: %s" % ", ".join(signals) if signals
                              else "no translation configuration left")
-                if generate.matching(settings.get("files") or [], paths, settings.get("template")):
+                if generate.matching(settings.get("files") or [], paths, settings.get("template"),
+                                     names=settings.get("languages") or ()):
                     found.append("its files are still there: it can be kept by hand under its name")
                 else:
                     found.append("its files are gone")

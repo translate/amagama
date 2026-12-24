@@ -81,6 +81,10 @@ def test_matching():
     # A template that isn't a valid mask matches nothing.
     assert generate.matching(["po/{lang}.po"], paths, template="res/{lang}/s.xml") == []
     assert not generate.matches("po/{lang", "po/af.po")
+    # A block's languages table names languages too (#4225).
+    assert generate.matching(["t/{lang}/a.po"], ["t/chinese/a.po"]) == []
+    assert generate.matching(["t/{lang}/a.po"], ["t/chinese/a.po"],
+                             names={"chinese": "zh_CN"}) == ["t/{lang}/a.po"]
 
 
 def test_context(tmp_path):
