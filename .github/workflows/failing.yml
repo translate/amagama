@@ -1,0 +1,156 @@
+name: Failing blocks
+
+# Weekly, read again the repositories of the blocks the live server has
+# failed to fetch 4 runs in a row, and propose fixes (#4228): a block whose
+# configuration gives it other files written again, one whose files its
+# project removed pinned to the last commit with them. Like Discover
+# sources, it pushes a branch and opens an issue with the report; a
+# maintainer opens the pull request: keeping translations a project
+# removed stays a decision.
+
+on:
+  schedule:
+    # Mondays, 08:17 UTC: after the night's fetch and the stats it gives.
+    - cron: "17 8 * * 1"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Push the branch and update the report's issue"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      # Push the branch, find its pull request (and start the tests of one
+      # already open), and open the report's issue.
+      contents: write
+      pull-requests: read
+      issues: write
+      actions: write
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: amagama
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Kept from the steps reading other repositories: only the publish
+          # step pushes.
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -e ".[recommended]"
+      - name: Settings
+        # The commands connect to a database, though this needs none.
+        run: printf 'DB_HOST = "localhost"\nSECRET_KEY = "%s"\n' "$(openssl rand -hex 24)" > "$RUNNER_TEMP/settings.py"
+      - name: Fetch the statistics
+        # The blocks failing 4 runs in a row, as the alert issue reads them.
+        run: |
+          curl -sSf --retry 3 --max-time 120 \
+              -A "amaGama failing blocks (GitHub Actions; $GITHUB_SERVER_URL/$GITHUB_REPOSITORY)" \
+              -o "$RUNNER_TEMP/stats.json" https://amagama-live.translatehouse.org/api/v1/stats/
+      - name: Propose fixes
+        timeout-minutes: 45
+        env:
+          AMAGAMA_CONFIG: ${{ runner.temp }}/settings.py
+        run: |
+          amagama-manage fix_failing --stats "$RUNNER_TEMP/stats.json" \
+              --report "$RUNNER_TEMP/report.md" --write
+          if [ -s "$RUNNER_TEMP/report.md" ]; then
+            cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: What changed
+        # A scheduled run has no inputs: one missing compares equal to false.
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
+        run: git diff
+      - name: Push the branch and open the report's issue
+        # A scheduled run publishes; a dispatch unless asked not to.
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish }}
+        env:
+          AMAGAMA_CONFIG: ${{ runner.temp }}/settings.py
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet; then
+            echo "Nothing to change."
+            exit 0
+          fi
+          # One branch: a rerun, or a run with last week's still unmerged,
+          # replaces it and updates the report's issue.
+          branch=failing-blocks
+          # The tests check the blocks' titles: a block moved into the
+          # sources file moves its title.
+          amagama-manage sources_pot
+          bot=(-c user.name="github-actions[bot]"
+               -c user.email="41898282+github-actions[bot]@users.noreply.github.com")
+          # -C: a dispatch from the branch itself has it checked out already.
+          git switch -q -C "$branch"
+          git add -u
+          git "${bot[@]}" commit -qm "Fix blocks failing to fetch"
+          gh auth setup-git
+          # The push replaces only the branch as it was before the check.
+          git fetch -q --depth=1 origin "+refs/heads/$branch:refs/remotes/origin/$branch" || true
+          lease=$(git rev-parse -q --verify "refs/remotes/origin/$branch" || true)
+          # Only this repository's branch, not a fork's of the same name.
+          number=$(gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open \
+              -f base="$GITHUB_REF_NAME" -f head="$GITHUB_REPOSITORY_OWNER:$branch" --jq '.[].number')
+          if [ -n "$number" ]; then
+            # Commits added in review aren't replaced: leave that pull request be.
+            others=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number/commits" --paginate \
+                --jq '.[] | select(.author.login != "github-actions[bot]") | .sha')
+            if [ -n "$others" ]; then
+              echo "::error::Pull request #$number has commits added in review; merge or close it first."
+              exit 1
+            fi
+          fi
+          git push --force-with-lease="$branch:$lease" origin "$branch"
+          title="Failing blocks, $(date -u +%Y-%m-%d)"
+          # The report's issue: last run's if it's still open, else a new one.
+          issue=$(gh api -X GET "repos/$GITHUB_REPOSITORY/issues" -f state=open -f creator="github-actions[bot]" \
+              --paginate --jq '.[] | select(.pull_request == null and (.title | startswith("Failing blocks, "))) | .number')
+          issue=${issue%%$'\n'*}
+          # The backticks are Markdown's.
+          # shellcheck disable=SC2016
+          {
+            printf 'Review the `%s` branch, then open its pull request; merging it closes this issue:\n\n' "$branch"
+            printf '```\ngh pr create -R %s --base %s --head %s --title "%s" --body "Closes #ISSUE"\n```\n\n' \
+                "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$branch" "$title"
+            if [ -n "$number" ]; then
+              printf 'Pull request #%s is open on the branch and now has this run'"'"'s commit.\n\n' "$number"
+            fi
+            cat "$RUNNER_TEMP/report.md"
+          } > "$RUNNER_TEMP/issue.md"
+          if [ -n "$issue" ]; then
+            sed -i "s/#ISSUE/#$issue/" "$RUNNER_TEMP/issue.md"
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$issue" -f title="$title" \
+                -F body=@"$RUNNER_TEMP/issue.md" > /dev/null
+            echo "Updated issue #$issue."
+          else
+            url=$(gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md")
+            issue=${url##*/}
+            sed -i "s/#ISSUE/#$issue/" "$RUNNER_TEMP/issue.md"
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$issue" -F body=@"$RUNNER_TEMP/issue.md" > /dev/null
+            echo "Opened issue #$issue."
+          fi
+          if [ -n "$number" ]; then
+            # A push with the workflow's token starts no workflows: test the
+            # open pull request's new commit.
+            gh workflow run test.yml --ref "$branch"
+          fi
