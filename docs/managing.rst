@@ -498,6 +498,12 @@ failing 4 runs in a row it reads. For each block it says what it found:
 review in a pull request: keeping translations a project removed stays a
 decision. Run ``sources_pot`` after a move into the sources file.
 
+Weekly, :file:`.github/workflows/failing.yml` runs it on the live server's
+statistics, and when it changes anything pushes the ``failing-blocks``
+branch and opens an issue with the report and the command that opens its
+pull request, as the Discover sources workflow does. A dispatch with
+``publish`` off shows the changes without pushing.
+
 .. code-block:: console
 
     $ amagama-manage fix_failing --block crowdin-weektodo-en
