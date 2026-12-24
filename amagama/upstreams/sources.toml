@@ -1690,3 +1690,34 @@ licence = "OSL-3.0"
 source = "git"
 min_age_days = 60
 weight = 0.8
+
+# Kept as crowdin-github.toml wrote them, now by hand: their projects removed
+# their translations from their repositories, so each is pinned to the last
+# commit with them (#4226). TYPO3-Solr keeps its translations on Crowdin
+# only; WeekToDo removed its v2 code and its crowdin.yml for v3.
+[[block]]
+name = "crowdin-ext-solr"
+title = "ext-solr"
+source = "git"
+url = "https://github.com/TYPO3-Solr/ext-solr"
+ref = "b19c924cf228bfb0967a62b7b849e51f030ad234"
+files = ["Resources/Private/Language/Modules/{lang}.*.xlf", "Resources/Private/Language/{lang}.locallang*.xlf"]
+sparse = ["Resources/Private/Language/*.locallang*.xlf", "Resources/Private/Language/Modules/*.*.xlf"]
+format = "xliff"
+licence = "GPL-3.0-only"
+min_age_days = 60
+weight = 0.8
+
+[[block]]
+name = "crowdin-weektodo-en"
+title = "weektodo"
+source = "git"
+url = "https://github.com/manuelernestog/weektodo"
+ref = "32a8984a3c46fac8042354217cd41881201fbc8e"
+files = ["src/assets/languages/{lang}.json"]
+sparse = ["src/assets/languages/*.json", "src/assets/languages/en.json"]
+format = "json"
+template = "src/assets/languages/en.json"
+licence = "GPL-3.0-only"
+min_age_days = 60
+weight = 0.8

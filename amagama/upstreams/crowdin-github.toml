@@ -7120,15 +7120,6 @@ template = "src/i18n/ui/en.json"
 licence = "CC-BY-4.0"
 
 [[block]]
-name = "crowdin-ext-solr"
-title = "ext-solr"
-url = "https://github.com/TYPO3-Solr/ext-solr"
-files = ["Resources/Private/Language/Modules/{lang}.*.xlf", "Resources/Private/Language/{lang}.locallang*.xlf"]
-sparse = ["Resources/Private/Language/*.locallang*.xlf", "Resources/Private/Language/Modules/*.*.xlf"]
-format = "xliff"
-licence = "GPL-3.0-only"
-
-[[block]]
 name = "crowdin-extension-en-US"
 title = "extension"
 url = "https://github.com/YouTube-Enhancer/extension"
@@ -12210,16 +12201,6 @@ sparse = ["src/_locales/*/messages.json", "src/_locales/en/messages.json"]
 format = "webextension"
 template = "src/_locales/en/messages.json"
 licence = "MIT"
-
-[[block]]
-name = "crowdin-weektodo-en"
-title = "weektodo"
-url = "https://github.com/manuelernestog/weektodo"
-files = ["src/assets/languages/{lang}.json"]
-sparse = ["src/assets/languages/*.json", "src/assets/languages/en.json"]
-format = "json"
-template = "src/assets/languages/en.json"
-licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-whalebird-desktop-translation"
