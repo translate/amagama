@@ -62,8 +62,8 @@ FAMILIES = {
     "text": ["csv", "csv-columns", "dtd", "joomla-ini", "laravel", "mo", "php", "po",
              "po-mono", "po-pieces", "properties", "properties-utf16", "properties-utf8",
              "strings", "xwiki-properties"],
-    "data": ["arb", "fluent", "json", "nextcloud-json", "rpm-archive", "ruby-yaml", "tar-archive",
-             "webextension", "yaml", "zip-archive"],
+    "data": ["arb", "fluent", "js-module", "json", "nextcloud-json", "rpm-archive", "ruby-yaml",
+             "tar-archive", "webextension", "yaml", "zip-archive"],
 }
 
 # An archive bomb is refused well before it fills a fuzzer's disk (#4090).

@@ -289,6 +289,24 @@ def test_update_android_plurals(update, tmp_path):
     assert lookup("af", "%d files") == ["%d lêers", "%d lêer"]
 
 
+def test_update_js_module(update, tmp_path):
+    """TypeScript modules, their English the template (#3845)."""
+    url = git_repo(tmp_path / "repo", {
+        "src/lang/en.ts": "export const lang = {\n  save: 'Save file',\n"
+                          "  menu: {open: 'Open'},\n};\n",
+        "src/lang/af.ts": "export const lang = {\n  save: 'Stoor lêer',\n"
+                          "  menu: {open: false},\n};\n",
+        "src/lang/de.ts": "export const lang = {save: t('Datei speichern')};\n",
+    })
+    result = update(block("ts", "git", url=url, format="js-module",
+                          files=["src/lang/{lang}.ts"], template="src/lang/en.ts"))
+    assert result.exit_code == 0, result.output
+    assert "Imported 1 files: 1 units (0 skipped)." in result.output
+    assert "Couldn't read 1 files" in result.output
+    assert lookup("af", "Save file") == ["Stoor lêer"]
+    assert lookup("af", "Open") == []
+
+
 def test_update_symfony_xliff(update, tmp_path):
     url = git_repo(tmp_path / "repo", {
         "translations/messages.en.xlf": symfony_xliff("en", [("save", "Save file")]),

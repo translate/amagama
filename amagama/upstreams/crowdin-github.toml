@@ -4715,7 +4715,7 @@ licence = "MIT"
 
 [[block]]
 name = "crowdin-TeleOTP"
-disabled = "TypeScript .ts files, not Qt Linguist's"
+disabled = "TypeScript modules, read by crowdin-TeleOTP-en (#3845)"
 title = "TeleOTP"
 url = "https://github.com/UselessStudio/TeleOTP"
 files = ["src/lang/{lang}.ts"]
@@ -4724,6 +4724,16 @@ sparse = ["src/lang/*.ts"]
 format = "ts"
 licence = "BSD-3-Clause"
 
+
+[[block]]
+name = "crowdin-TeleOTP-en"
+title = "TeleOTP"
+url = "https://github.com/UselessStudio/TeleOTP"
+files = ["src/lang/{lang}.ts"]
+sparse = ["src/lang/*.ts", "src/lang/en.ts"]
+format = "js-module"
+template = "src/lang/en.ts"
+licence = "BSD-3-Clause"
 [[block]]
 name = "crowdin-Telegram-Limits-localization"
 title = "Telegram-Limits"
@@ -7720,7 +7730,7 @@ licence = "MIT"
 
 [[block]]
 name = "crowdin-haruneko"
-disabled = "TypeScript .ts files, not Qt Linguist's"
+disabled = "TypeScript modules, read by crowdin-haruneko-en_US (#3845)"
 title = "haruneko"
 url = "https://github.com/manga-download/haruneko"
 files = ["web/src/i18n/locales/{lang}.ts"]
@@ -7729,6 +7739,16 @@ sparse = ["web/src/i18n/locales/*.ts"]
 format = "ts"
 licence = "Unlicense"
 
+
+[[block]]
+name = "crowdin-haruneko-en_US"
+title = "haruneko"
+url = "https://github.com/manga-download/haruneko"
+files = ["web/src/i18n/locales/{lang}.ts"]
+sparse = ["web/src/i18n/locales/*.ts", "web/src/i18n/locales/en_US.ts"]
+format = "js-module"
+template = "web/src/i18n/locales/en_US.ts"
+licence = "Unlicense"
 [[block]]
 name = "crowdin-helpdesk"
 title = "helpdesk"
@@ -10304,7 +10324,7 @@ licence = "GPL-3.0-only"
 
 [[block]]
 name = "crowdin-pingvin-share-x"
-disabled = "TypeScript .ts files, not Qt Linguist's"
+disabled = "TypeScript modules, read by crowdin-pingvin-share-x-en-US (#3845)"
 title = "pingvin-share-x"
 url = "https://github.com/smp46/pingvin-share-x"
 files = ["frontend/src/i18n/translations/{lang}.ts"]
@@ -10313,6 +10333,16 @@ sparse = ["frontend/src/i18n/translations/*.ts"]
 format = "ts"
 licence = "BSD-2-Clause"
 
+
+[[block]]
+name = "crowdin-pingvin-share-x-en-US"
+title = "pingvin-share-x"
+url = "https://github.com/smp46/pingvin-share-x"
+files = ["frontend/src/i18n/translations/{lang}.ts"]
+sparse = ["frontend/src/i18n/translations/*.ts", "frontend/src/i18n/translations/en-US.ts"]
+format = "js-module"
+template = "frontend/src/i18n/translations/en-US.ts"
+licence = "BSD-2-Clause"
 [[block]]
 name = "crowdin-pingvin-share-x-i18n"
 title = "pingvin-share-x"
@@ -11659,7 +11689,7 @@ licence = "MIT"
 
 [[block]]
 name = "crowdin-studiocms"
-disabled = "TypeScript .ts files, not Qt Linguist's"
+disabled = "TypeScript modules of under 100 units; crowdin-studiocms-en-3 reads the main set (#3845)"
 title = "studiocms"
 url = "https://github.com/withstudiocms/studiocms"
 files = ["packages/studiocms/src/handlers/plugin-i18n/{lang}.ts", "packages/studiocms/src/plugins/analytics/i18n/{lang}.ts"]
@@ -11668,6 +11698,16 @@ sparse = ["packages/studiocms/src/handlers/plugin-i18n/*.ts", "packages/studiocm
 format = "ts"
 licence = "MIT"
 
+
+[[block]]
+name = "crowdin-studiocms-en-3"
+title = "studiocms"
+url = "https://github.com/withstudiocms/studiocms"
+files = ["packages/studiocms/src/virtuals/i18n/translations/{lang}.ts"]
+sparse = ["packages/studiocms/src/virtuals/i18n/translations/*.ts", "packages/studiocms/src/virtuals/i18n/translations/en.ts"]
+format = "js-module"
+template = "packages/studiocms/src/virtuals/i18n/translations/en.ts"
+licence = "MIT"
 [[block]]
 name = "crowdin-substreamer-en"
 title = "substreamer"

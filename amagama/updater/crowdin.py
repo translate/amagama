@@ -20,7 +20,7 @@ import re
 
 import yaml
 
-from amagama.updater import repositories
+from amagama.updater import jsmodule, repositories
 from amagama.updater.fetchers import FetchError
 from amagama.updater.filemask import compile_mask
 from amagama.updater.formats import is_monolingual
@@ -98,8 +98,10 @@ def _format(source, given, xml=None):
         if found == "android" and repositories.format_of(source) == "compose":
             found = "compose"
     elif source.lower().endswith(".ts"):
-        # Read from the repository: Qt's, or TypeScript.
+        # Read from the repository: Qt's, or a TypeScript module.
         return (xml or {}).get(source, "ts")
+    elif source.lower().endswith(".js"):
+        return read
     else:
         found = repositories.format_of(source) or read
     return "po-mono" if found == "po" and read == "po-mono" else found
@@ -190,11 +192,11 @@ def _entries(text, directory):
 
 def typeless_xml(text, directory=""):
     """The sources of a crowdin.yml that give no type and whose format is in
-    the file: .xml ones with no format by name, and .ts ones (Qt Linguist's,
-    or TypeScript)."""
+    the file: .xml ones with no format by name, .ts ones (Qt Linguist's, or
+    TypeScript modules) and .js ones (JavaScript modules)."""
     return [source for entry, source in _entries(text, directory)[1]
             if source and not entry.get("type") and (
-                source.lower().endswith(".ts") or
+                source.lower().endswith((".ts", ".js")) or
                 source.lower().endswith(".xml") and not repositories.format_of(source))]
 
 
@@ -338,14 +340,19 @@ def xml_format(directory, source, paths, translations=None):
     """The format of a typeless .xml or .ts source, from the first file it
     matches in a clone, or if it matches none the first translation its
     translations' file mask matches (#4158): "android" for string
-    resources, "ts" for Qt Linguist's, else None."""
+    resources, "ts" for Qt Linguist's, "js-module" for a TypeScript or
+    JavaScript module exporting its messages (#3845), else None. A module
+    is monolingual: it's read only with its English, the source itself."""
     text = repositories.first_text(directory, source, paths)
+    own = text is not None
     if text is None and translations:
         text = _translation_text(directory, translations, paths)
     if text is None:
         return None
-    if source.lower().endswith(".ts"):
-        return "ts" if QT_TS_ROOT.match(text) else None
+    if source.lower().endswith(".ts") and QT_TS_ROOT.match(text):
+        return "ts"
+    if source.lower().endswith((".ts", ".js")):
+        return "js-module" if own and jsmodule.is_module(text) else None
     return "android" if ANDROID_ROOT.match(text) else None
 
 
@@ -353,7 +360,7 @@ def repository(url):
     """(paths, {config: text}, {source: format read from it}) of url's
     Crowdin configurations, or None if the repository isn't there; see
     repositories.read() for a config that can't be read. The formats are of
-    typeless .xml and .ts sources, and po-mono for .po ones keyed by id."""
+    typeless .xml, .ts and .js sources, and po-mono for .po ones keyed by id."""
     with clone(url, None) as cloned:
         if cloned is None:
             return None
