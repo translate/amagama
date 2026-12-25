@@ -18,10 +18,10 @@ psycopg==3.3.10
 psycopg-c==3.3.10
 pycountry==26.2.16
 PyYAML==6.0.5
-RapidFuzz==3.14.7
+RapidFuzz==4.0.1
 ruamel.yaml==0.19.1
 spdx-license-list==3.29.0
-translate-toolkit==3.21.3
+translate-toolkit==3.21.4
 typing_extensions==4.16.0
 unicode-segmentation-rs==1.0.1
 Werkzeug==3.1.9
