@@ -7,7 +7,7 @@
 
 
 """Fuzz the updater's readers of data formats: JSON (ARB, WebExtension,
-Nextcloud), YAML and Fluent.
+Nextcloud), TypeScript and JavaScript modules, YAML and Fluent.
 
 The input is a reader's name, a newline, then the file (see readers.py).
 """

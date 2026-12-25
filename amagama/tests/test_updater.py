@@ -826,7 +826,7 @@ class TestSourcesFile(object):
 
     def test_shipped_sources(self):
         blocks = load_sources()
-        assert len(blocks) == 5674
+        assert len(blocks) == 5678
         # Discover's jobs, one per file, can each add a repository (#4198).
         from amagama.updater import generate
         assert generate.duplicates(blocks) == []

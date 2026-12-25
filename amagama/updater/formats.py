@@ -36,6 +36,7 @@ from amagama.updater import aresource_compat  # noqa: F401 - patches the Android
 from amagama.updater import arb_compat  # noqa: F401 - patches ARB's null keys
 from amagama.updater import dtd_compat  # noqa: F401 - patches DTD character references
 from amagama.updater import php_compat  # noqa: F401 - patches PHP's string escapes
+from amagama.updater import jsmodule  # noqa: F401 - read by name below, frozen in fuzzing
 
 FORMATS = {
     "po": ("translate.storage.po", "pofile", {}),
@@ -84,6 +85,9 @@ MONOLINGUAL = {
     # Symfony's: each <source> is the message's id, the English is the
     # template's <target>.
     "xliff-monolingual": ("translate.storage.xliff", "xlifffile", {}),
+    # TypeScript and JavaScript modules exporting an object of messages,
+    # read as JSON is (#3845).
+    "js-module": ("amagama.updater.jsmodule", "JSModuleFile", {}),
 }
 
 

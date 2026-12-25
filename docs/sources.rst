@@ -158,9 +158,19 @@ files it includes); a block's own settings take precedence. ``name`` and
   untranslated), ``dtd``, ``yaml`` (key to message), ``ruby-yaml`` (Rails'
   locale files, each under its language's key, which ids leave out);
   ``xwiki-properties`` and
-  ``xwiki-page`` (XWiki's properties, and its wiki pages holding them); and
+  ``xwiki-page`` (XWiki's properties, and its wiki pages holding them);
   ``xliff-monolingual``, XLIFF whose ``<source>`` is the message's id and
-  whose template's ``<target>`` is the English (Symfony's).
+  whose template's ``<target>`` is the English (Symfony's); and
+  ``js-module``, a TypeScript or JavaScript module exporting its messages as
+  an object (``export default {...}``, ``export const lang = {...}`` or
+  ``module.exports = {...}``), read as ``json`` is.
+
+  A ``js-module`` file is read, never run: its object's keys are quoted or
+  bare, its values strings (perhaps joined with ``+``) or objects of them;
+  booleans, ``null``, ``undefined`` and numbers are untranslated. A spread
+  before the keys (defaults they override) is left out. Anything else that is
+  code, such as a function call, a computed key or a template literal with
+  ``${...}``, makes the file unreadable.
 
   XLIFF 1.2 and 2.0 are both read, as ``xliff`` or ``xliff-monolingual``:
   the file's ``version`` (or, without one, its namespace) says which.

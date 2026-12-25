@@ -1,0 +1,7 @@
+js-module
+export default {
+  // Navbar
+  save: 'Stoor',
+  "menu.open": "Oop " + "lêer",
+  nested: { title: `Titel`, count: 3, none: false },
+};

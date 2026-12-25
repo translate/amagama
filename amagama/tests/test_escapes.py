@@ -143,6 +143,23 @@ def test_json(tmp_path):
           lambda ns: json_object([(n, "Message %d" % n) for n in ns]))
 
 
+# JavaScript's string escapes, in a translation module (#3845).
+JS = JSON + [
+    (r"\x41\u{1F600}", "A😀"),
+    (r"it\'s", "it's"),
+    (r"line \
+joined", "line joined"),
+    (r"\q unknown", "q unknown"),
+]
+
+
+@reads("js-module")
+def test_js_module(tmp_path):
+    def write(entries):
+        return "export default %s" % json_object(entries)
+    check(tmp_path, "js-module", JS, write, lambda ns: write([(n, "Message %d" % n) for n in ns]))
+
+
 @reads("arb")
 def test_arb(tmp_path):
     check(tmp_path, "arb", JSON, json_object,
