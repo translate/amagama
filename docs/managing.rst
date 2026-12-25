@@ -149,6 +149,12 @@ named ones whether or not they have:
 
     $ amagama-manage fetch_sources --block gnome-51
     gnome-51: 6908 files, 167 languages.
+    Peak memory: 180 MB, the largest child 95 MB.
+
+The last line gives the run's own peak memory, and that of the largest
+process it started (git, an extraction tool, or for ``update`` an import
+worker). A systemd unit's memory peak counts the page cache too, so it reaches
+the unit's ``MemoryHigh`` whatever the run itself needs.
 
 Templates (``.pot``) are not kept. A block's previous download is replaced
 only once its new one is complete; a failure names the block (with how many
@@ -590,6 +596,7 @@ This subcommand refreshes a source language from the :ref:`sources file
     Plurals given other forms than the first imported: 1.
     Plurals whose forms differ from those kept: 3 (languages: 2; see plural_conflicts).
     Swapped in 'en'; the replaced copy is _old_en.
+    Peak memory: 410 MB, the largest child 690 MB.
 
 A plural is stored as up to two targets, each with all its forms (see
 :ref:`the API's plurals <api#plurals>`). Each plural whose forms differ from

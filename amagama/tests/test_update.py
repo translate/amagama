@@ -21,7 +21,7 @@ from amagama.cli import manage
 from amagama.updater import compressed
 from amagama.updater import pipeline
 from amagama.tests.test_unit_checks import DEVANAGARI, OL_CHIKI
-from amagama.tests.test_updater import QuietHandler, block, write_stats, write_tarball
+from amagama.tests.test_updater import QuietHandler, before_peak, block, write_stats, write_tarball
 from amagama.tests.test_updater import git_repo  # noqa: F401 - fixture
 
 
@@ -118,7 +118,7 @@ class TestUpdate(object):
         run("update", "-s", "en")
         result = run("update", "-s", "en")
         assert result.exit_code == 0, result.output
-        assert result.output == "Nothing changed.\n"
+        assert before_peak(result.output) == "Nothing changed.\n"
         assert schemas(pg_connection) == {"en"}
 
     def test_change_rebuilds(self, run, site, pg_connection):
@@ -164,7 +164,7 @@ class TestUpdate(object):
         assert "Imported 2 files" in result.output
         assert lookup("af", "Open file") == ["Open lêer"]
         assert lookup("af", "Save file") == ["Stoor lêer"]
-        assert run("update", "-s", "en").output == "Nothing changed.\n"
+        assert before_peak(run("update", "-s", "en").output) == "Nothing changed.\n"
 
     def test_tasks_built_a_chunk_at_a_time(self, run, monkeypatch):
         """Each block's tasks are imported as they're built, not all first."""
