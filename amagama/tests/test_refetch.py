@@ -18,7 +18,7 @@ from amagama import tmdb
 from amagama.application import amagama_server_factory
 from amagama.cli import manage
 from amagama.tests.test_update import po
-from amagama.tests.test_updater import block, write_tarball
+from amagama.tests.test_updater import before_peak, block, write_tarball
 
 
 class NoFingerprintHandler(http.server.SimpleHTTPRequestHandler):
@@ -75,7 +75,7 @@ def old_copy(pg_connection):
 def test_not_refetched_within_max_age_days(update):
     assert update(30).exit_code == 0
     result = update(30)
-    assert result.output == "Nothing changed.\n"
+    assert before_peak(result.output) == "Nothing changed.\n"
 
 
 def test_same_content_skips_rebuild(update, pg_connection):
@@ -83,7 +83,7 @@ def test_same_content_skips_rebuild(update, pg_connection):
     result = update(0)
     assert result.exit_code == 0, result.output
     assert "Fetched tp: 1 files, as last time." in result.output
-    assert result.output.endswith("Nothing changed.\n")
+    assert before_peak(result.output).endswith("Nothing changed.\n")
     assert not old_copy(pg_connection)
 
 
@@ -108,7 +108,7 @@ def test_changed_checker_rebuilds(update, tmp_path, site):
     def run(*args):
         result = CliRunner().invoke(manage, ("update", "-s", "en") + args)
         assert result.exit_code == 0, result.output
-        return result.output
+        return before_peak(result.output)
     # Not fetched again, but rebuilt for the checker, then not again.
     assert "Swapped in 'en'" in run()
     assert run() == "Nothing changed.\n"
@@ -122,7 +122,7 @@ def test_changed_checks_rebuild(update, amagama_config):
     amagama_config(UNIT_CHECKS_TTK=["endpunc"])
     result = CliRunner().invoke(manage, ("update", "-s", "en"))
     assert "Swapped in 'en'" in result.output
-    assert CliRunner().invoke(manage, ("update", "-s", "en")).output == "Nothing changed.\n"
+    assert before_peak(CliRunner().invoke(manage, ("update", "-s", "en")).output) == "Nothing changed.\n"
     amagama_config(UNIT_CHECKS_LEAVE_OUT=["endpunc"])
     assert "Swapped in 'en'" in CliRunner().invoke(manage, ("update", "-s", "en")).output
 
@@ -151,7 +151,7 @@ def test_old_copy_dropped_when_building_starts(update, site, pg_connection, monk
     assert old_copy(pg_connection)
     assert lookup("Save file") == ["Stoor dit"]
     # Nothing changed: no build, and the old copy stays.
-    assert update(0).output.endswith("Nothing changed.\n")
+    assert before_peak(update(0).output).endswith("Nothing changed.\n")
     assert old_copy(pg_connection)
 
 
@@ -217,10 +217,10 @@ def test_update_without_fetching(update, site, tmp_path):
 
     def no_fetch():
         return CliRunner().invoke(manage, ("update", "-s", "en", "--no-fetch"))
-    assert no_fetch().output == "Nothing changed.\n"
+    assert before_peak(no_fetch().output) == "Nothing changed.\n"
     # The source changes, but without a fetch the cache doesn't.
     write_tarball(str(root / "af.tgz"), {"af/bash.af.po": po("af", ("Save file", "Stoor"))})
-    assert no_fetch().output == "Nothing changed.\n"
+    assert before_peak(no_fetch().output) == "Nothing changed.\n"
     assert lookup("Save file") == ["Stoor lêer"]
     # fetch_sources brings it in; the next update --no-fetch rebuilds.
     assert CliRunner().invoke(manage, ("fetch_sources",)).exit_code == 0
@@ -232,4 +232,4 @@ def test_update_without_fetching(update, site, tmp_path):
     assert "Fetched" not in result.output
     assert "Swapped in 'en'" in result.output
     assert lookup("Save file") == ["Stoor"]
-    assert no_fetch().output == "Nothing changed.\n"
+    assert before_peak(no_fetch().output) == "Nothing changed.\n"

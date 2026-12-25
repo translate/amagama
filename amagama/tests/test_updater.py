@@ -15,6 +15,7 @@ import io
 import json
 import lzma
 import os
+import re
 import stat
 import struct
 import subprocess
@@ -374,6 +375,16 @@ def test_extract_rpm_truncated(tmp_path):
             fetchers.extract_tarball(str(path), str(tmp_path / "out"))
 
 
+PEAK = re.compile(r"Peak memory: \d+ MB(?:, the largest child \d+ MB)?\.\n\Z")
+
+
+def before_peak(output):
+    """A fetch's or rebuild's output but its last line, its peak memory (#4235)."""
+    found = PEAK.search(output)
+    assert found, output
+    return output[:found.start()]
+
+
 def block(name, source, **settings):
     """One [[block]] of a sources file."""
     lines = ['[[block]]', 'title = "%s"' % name,
@@ -552,6 +563,51 @@ def test_fetch_sources_tags(run, amagama_config):
     assert "No block named a." in result.output
     result = run(sources, "--check", "--tag", "kore")
     assert result.exit_code == 2
+
+
+def test_fetch_sources_peak_memory(run, monkeypatch):
+    """A fetch ends with its own peak memory, a failed one too; --check
+    downloads nothing and gives only the names (#4235)."""
+    from amagama.updater.sources import Block
+
+    def changed(self, cache_dir):
+        if self.name == "a":
+            raise FetchError("gone")
+        return False
+    monkeypatch.setattr(Block, "changed", changed)
+    sources = block("a", "translationproject") + block("b", "translationproject")
+    result = run(sources)
+    assert result.exit_code == 1, result.output
+    before_peak(result.output)
+    # --check lists the changed blocks, and only them.
+    monkeypatch.setattr(Block, "changed", lambda self, cache_dir: self.name == "b")
+    result = run(sources, "--check")
+    assert (result.exit_code, result.output) == (0, "b\n")
+
+
+def test_update_error_peak_memory(amagama_config, tmp_path):
+    """A rebuild stopped by an error gives its peak memory after it."""
+    amagama_config(UPDATER_SOURCES=str(tmp_path / "missing.toml"),
+                   UPDATER_CACHE_DIR=str(tmp_path / "cache"))
+    result = CliRunner().invoke(manage, ("update", "-s", "en"))
+    assert result.exit_code == 1, result.output
+    assert "missing.toml" in before_peak(result.output)
+
+
+@pytest.mark.parametrize("platform, own, child, expected", [
+    ("linux", 180 * 1024, 640 * 1024, "Peak memory: 180 MB, the largest child 640 MB."),
+    ("darwin", 180 * 2**20, 0, "Peak memory: 180 MB."),
+])
+def test_peak_memory(monkeypatch, platform, own, child, expected):
+    from amagama import commands
+
+    class Usage(object):
+        def __init__(self, maxrss):
+            self.ru_maxrss = maxrss
+    monkeypatch.setattr(commands.sys, "platform", platform)
+    monkeypatch.setattr(commands.resource, "getrusage", lambda who: Usage(
+        own if who == commands.resource.RUSAGE_SELF else child))
+    assert commands.peak_memory() == expected
 
 
 def test_fetch_sources_records_run(run, amagama_config, monkeypatch):
@@ -1558,7 +1614,7 @@ class TestFetch(object):
         result = run(block("x", "git", url=repo.as_uri(), files=["po/{lang}.po"],
                            format="json", template="en.json"))
         assert result.exit_code == 0, result.output
-        assert result.output == "x: 2 files, 2 languages.\n"
+        assert before_peak(result.output) == "x: 2 files, 2 languages.\n"
 
     def test_git_ref(self, run, git_repo):
         repo, git = git_repo
@@ -1656,7 +1712,7 @@ class TestFetch(object):
         run(GNOME % url)
         result = run(GNOME % url)
         assert result.exit_code == 0, result.output
-        assert result.output == "Unchanged since the last fetch: 1 blocks.\n"
+        assert before_peak(result.output) == "Unchanged since the last fetch: 1 blocks.\n"
         # Named, it's fetched anyway.
         assert "gnome-51: 2 files" in run(GNOME % url, "--block", "gnome-51").output
 

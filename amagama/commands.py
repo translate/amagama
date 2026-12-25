@@ -19,6 +19,7 @@ import math
 import os
 import random
 import re
+import resource
 import shutil
 import sys
 import time
@@ -798,8 +799,24 @@ def fetch_sources(block_names, tags, check):
         if unused:
             print("Removed %d repositories no block uses." % len(unused))
         record_fetch(cache_dir, configured, later)
+    if not check:
+        print(peak_memory())
     if failed:
         raise SystemExit(1)
+
+
+def peak_memory():
+    """The process's peak resident size, and the largest of its children's
+    (git, extraction tools, the rebuild's workers), as a line (#4235): the
+    unit's memory peak counts the page cache too."""
+    # Linux gives kilobytes, macOS bytes.
+    scale = 1 if sys.platform == "darwin" else 1024
+    own = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * scale
+    child = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss * scale
+    line = "Peak memory: %d MB" % round(own / 2**20)
+    if child:
+        line += ", the largest child %d MB" % round(child / 2**20)
+    return line + "."
 
 
 def record_fetch(cache_dir, blocks, waiting):
@@ -1761,7 +1778,9 @@ def update(source_langs, force, fetch, build_only, workers):
                     build_only=build_only))
     except (OSError, ValueError, FetchError) as e:
         print(e)
+        print(peak_memory())
         raise SystemExit(1)
+    print(peak_memory())
     if failed:
         # Rebuilt without them, but a scheduled run should alert.
         raise SystemExit(1)

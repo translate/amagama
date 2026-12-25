@@ -7,6 +7,7 @@
 
 
 import os
+import re
 import subprocess
 
 import pytest
@@ -234,6 +235,8 @@ def test_update_android(update, tmp_path):
                           template="res/values/strings.xml"))
     assert result.exit_code == 0, result.output
     assert "Imported 2 files: 2 units (0 skipped)." in result.output
+    # Its own peak memory, and a worker's (#4235).
+    assert re.search(r"\nPeak memory: \d+ MB, the largest child \d+ MB\.\n\Z", result.output)
     assert lookup("af", "Save file") == ["Stoor lêer"]
     assert lookup("pt_BR", "Save file") == ["Salvar arquivo"]
     assert lookup("en_XC", "Save file") == []
