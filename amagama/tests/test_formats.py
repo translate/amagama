@@ -12,6 +12,7 @@ import struct
 
 import pytest
 from click.testing import CliRunner
+from translate.storage.poparser import PoParseError
 
 from amagama.application import amagama_server_factory
 from amagama.cli import manage
@@ -309,6 +310,22 @@ def test_po_over_a_megabyte_in_pieces(tmp_path):
     pieces = list(pieces)
     assert len(pieces) > 1
     assert sum(not unit.isheader() for piece in pieces for unit in piece.units) == 70000
+
+@pytest.mark.parametrize("newline", [b"\n", b"\r\n"])
+def test_po_pieces_header_string_on_next_line(tmp_path, newline):
+    """A header whose msgid's string begins on the next line (#4237) is still
+    every piece's header."""
+    path = tmp_path / "af.po"
+    header = PO_HEADER.replace(b'msgid ""', b'msgid\n""', 1).replace(b'msgstr ""', b'msgstr\n""', 1)
+    assert header != PO_HEADER
+    path.write_bytes((header + PO_ENTRIES).replace(b"\n", newline))
+    pieces = list(po_pieces(str(path), size=40))
+    assert len(pieces) > 1
+    assert all(piece.startswith(header.replace(b"\n", newline)) for piece in pieces)
+    stores = list(open_pieces(str(path), size=40))
+    assert [str(u.target) for store in stores for u in store.units if not u.isheader()] \
+        == ["Stoor lêer", "Maak lêer oop", "Sluit", "Verlaat"]
+
 
 def test_po_pieces_domain_before_header(tmp_path):
     """Every piece keeps the header, and so its charset."""
@@ -753,6 +770,30 @@ def test_keyed_template():
     # A keyed POT has no English to pair with.
     assert not formats.keyed_template("en.po", keyed_po(*[(key, "") for key in KEYS]))
     assert not formats.keyed_template("en.po", keyed_po(*[("Open %d" % n, "") for n in range(6)]))
+
+
+def test_po_keyword_string_on_next_line():
+    """A keyword's string may begin on the next line, as gettext reads it
+    and Translate Toolkit doesn't (#4237); without a string it's still an
+    error."""
+    data = ('msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n'
+            '"Plural-Forms: nplurals=2; plural=(n != 1);\\n"\n\n'
+            'msgctxt\n"menu"\nmsgid\n"Open"\nmsgstr \n"Apri"\n\n'
+            'msgid "Save"\nmsgstr\t\n  "Salva "\n"file"\n\n'
+            'msgid "%d file"\nmsgid_plural\n"%d files"\nmsgstr[0]\n"%d file"\nmsgstr[1]\n"%d file"\n'
+            ).encode("utf-8")
+    store = formats._read_po("it.po", data)
+    units = {unit.source: unit for unit in store.units if not unit.isheader()}
+    assert (units["Open"].getcontext(), units["Open"].target) == ("menu", "Apri")
+    assert units["Save"].target == "Salva file"
+    assert list(units["%d file"].target.strings) == ["%d file", "%d file"]
+    # A plain msgstr so written for one plural form is its msgstr[0] (#4176).
+    one = data.replace(b'msgstr[0]\n"%d file"\nmsgstr[1]\n"%d file"\n', b'msgstr\n"%d file"\n')
+    store = formats._read_po("ko.po", one)
+    assert [list(u.target.strings) for u in store.units if u.hasplural()] == [["%d file"]]
+    # A keyword with no string at all is still unreadable.
+    with pytest.raises(PoParseError):
+        formats._read_po("it.po", b'msgid "Save"\nmsgstr\n\nmsgid "Open"\nmsgstr "Apri"\n')
 
 
 def test_po_plural_with_plain_msgstr():
