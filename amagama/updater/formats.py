@@ -258,6 +258,11 @@ def _without_obsolete(data):
 
 # A plain msgstr keyword: any whitespace, or none, before its string.
 _PLAIN_MSGSTR = re.compile(rb'msgstr[ \t]*"')
+_EMPTY_MSGID = re.compile(rb'msgid[ \t]+""')
+# A keyword alone on its line, its string beginning the next, as gettext
+# allows; Translate Toolkit takes it for an unterminated string (#4237).
+_KEYWORD_LINE = re.compile(rb'^((?:msgctxt|msgid|msgid_plural|msgstr(?:\[\d+\])?)[ \t]*)\r?\n(?=[ \t]*")',
+                           re.MULTILINE)
 
 
 def _indexed_plurals(data):
@@ -333,6 +338,7 @@ def _read_po(path, data, utf8=None):
     """The PO file's store; undecodable counts the entries left out."""
     # Translate Toolkit splits lines on the first msgid's ending only.
     data = _PO_DOMAIN.sub(b"", data).replace(b"\r\n", b"\n")
+    data = _KEYWORD_LINE.sub(rb"\1 ", data)
     if b"#~" in data:
         data = _without_obsolete(data)
     if b"msgid_plural" in data:
@@ -644,8 +650,10 @@ def _read_strings(path, data):
 
 
 def _is_header(entry):
+    entry = _KEYWORD_LINE.sub(rb"\1 ", b"".join(entry)).splitlines()
     lines = [line.strip() for line in entry if not line.startswith(b"#")]
-    return lines[:1] == [b'msgid ""'] and lines[1:2] != [] and lines[1].startswith(b"msgstr")
+    return bool(lines[:1]) and _EMPTY_MSGID.fullmatch(lines[0]) is not None \
+        and lines[1:2] != [] and lines[1].startswith(b"msgstr")
 
 
 def po_pieces(path, size=None):
