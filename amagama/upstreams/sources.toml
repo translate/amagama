@@ -1721,3 +1721,19 @@ template = "src/assets/languages/en.json"
 licence = "GPL-3.0-only"
 min_age_days = 60
 weight = 0.8
+
+# Kept by hand, pinned to the last commit with their files: their projects
+# removed them (fix_failing, #4228).
+[[block]]
+name = "hosted-invokeai"
+source = "git"
+min_age_days = 60
+weight = 0.8
+title = "InvokeAI"
+url = "https://github.com/invoke-ai/InvokeAI"
+ref = "9a934dcda375d71b14e576013338a53a352709d3"
+files = ["invokeai/frontend/webv2/public/locales/{lang}.json"]
+sparse = ["invokeai/frontend/webv2/public/locales/*.json", "invokeai/frontend/webv2/public/locales/en.json"]
+format = "json"
+template = "invokeai/frontend/webv2/public/locales/en.json"
+licence = "MIT"

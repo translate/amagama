@@ -9053,17 +9053,6 @@ template = "backend/src/mail/locales/en/mails.json"
 licence = "AGPL-3.0-only"
 
 [[block]]
-name = "hosted-invokeai"
-title = "InvokeAI"
-url = "https://github.com/invoke-ai/InvokeAI"
-ref = "main"
-files = ["invokeai/frontend/webv2/public/locales/{lang}.json"]
-sparse = ["invokeai/frontend/webv2/public/locales/*.json", "invokeai/frontend/webv2/public/locales/en.json"]
-format = "json"
-template = "invokeai/frontend/webv2/public/locales/en.json"
-licence = "MIT"
-
-[[block]]
 name = "hosted-iptux"
 title = "iptux"
 url = "https://github.com/iptux-src/iptux.git"
