@@ -33,6 +33,15 @@ from amagama.updater.fetchers import FetchError
 from amagama.updater.sources import load_sources
 
 
+@pytest.fixture(autouse=True)
+def default_cut_off(monkeypatch):
+    """The default cut-off as on 26 October 2026: the repositories below
+    have fixed push dates."""
+    real = discovery.default_pushed_since
+    monkeypatch.setattr(discovery, "default_pushed_since",
+                        lambda today=None: real(today or datetime.date(2026, 10, 26)))
+
+
 def searcher(counts, pages=None):
     """A get() for search(): counts maps a size range to its total; each
     page gives repositories named by range and page."""
