@@ -62,6 +62,25 @@ def test_extension_without_format(tmp_path):
     assert [u.target for u in open_store(str(path)).units if u.source] == ["Stoor lêer"]
 
 
+def test_ts_plural_without_forms(tmp_path):
+    """A TS plural with an empty or no translation element reads as
+    untranslated; one with forms keeps them (#4244)."""
+    path = tmp_path / "af.ts"
+    path.write_text(
+        '<?xml version="1.0"?><!DOCTYPE TS><TS version="2.1" language="af"><context>'
+        '<name>C</name><message numerus="yes"><source>%n file(s)</source>'
+        '<translation></translation></message><message numerus="yes">'
+        '<source>%n dir(s)</source><translation type="unfinished"/></message>'
+        '<message numerus="yes"><source>%n link(s)</source></message>'
+        '<message numerus="yes"><source>%n tab(s)</source><translation>'
+        '<numerusform>%n oortjie</numerusform><numerusform>%n oortjies</numerusform>'
+        '</translation></message></context></TS>', encoding="utf-8")
+    units = open_store(str(path)).units
+    assert [(u.target, u.istranslated(), u.isfuzzy()) for u in units[:3]] == [("", False, False)] * 3
+    assert units[3].target.strings == ["%n oortjie", "%n oortjies"]
+    assert units[3].istranslated()
+
+
 def test_unknown_format():
     with pytest.raises(ValueError, match="format must be one of android, arb, compose, csv, dtd"):
         check_format("toml")

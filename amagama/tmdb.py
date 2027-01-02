@@ -2120,11 +2120,7 @@ ORDER BY rank DESC{order};
     def _usable_unit(self, u, target_lang=None):
         """Whether to import u. With target_lang, a copied_source() isn't,
         unless target_lang is a variant of English."""
-        try:
-            target = u.target
-        except ValueError:
-            # A Qt TS plural with no forms: Translate Toolkit can't make its target.
-            return False
+        target = u.target
         plain = without_transcript(str(u.source), str(target))
         if plain != str(target) and not plain.strip():
             # Only a transcript: no translation before it.
