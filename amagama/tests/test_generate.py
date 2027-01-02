@@ -481,3 +481,17 @@ def test_duplicates(tmp_path):
               disabled="duplicates a-off")]))
     found = generate.duplicates(load_sources(str(tmp_path / "sources.toml"), disabled=True))
     assert found == [("github.com/o/doc", "web/{lang}.po", ["a-doc", "b-doc"])]
+
+
+def test_ts_plural_without_forms_counted(tmp_path):
+    """Discovery's count of translated units leaves out a TS plural with no
+    forms, rather than stopping (#4244)."""
+    path = tmp_path / "af.ts"
+    path.write_text(
+        '<?xml version="1.0"?><!DOCTYPE TS><TS version="2.1" language="af"><context>'
+        '<name>C</name><message><source>Open</source><translation>Open</translation>'
+        '</message><message numerus="yes"><source>%n file(s)</source>'
+        '<translation></translation></message></context></TS>', encoding="utf-8")
+    store = generate._store(str(tmp_path), "af.ts", None)
+    assert generate._translated(store, False) == 1
+    assert generate._has_translations(store, False)
