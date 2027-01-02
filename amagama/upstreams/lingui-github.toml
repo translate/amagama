@@ -554,6 +554,14 @@ sparse = ["apps/web/src/locales/*/messages.po"]
 licence = "Apache-2.0"
 
 [[block]]
+name = "lingui-panel"
+title = "panel"
+url = "https://github.com/ConvoyPanel/panel"
+files = ["resources/locales/{lang}/messages.po"]
+exclude = ["resources/locales/en/messages.po"]
+sparse = ["resources/locales/*/messages.po"]
+
+[[block]]
 name = "lingui-plasmic"
 title = "plasmic"
 url = "https://github.com/plasmicapp/plasmic"

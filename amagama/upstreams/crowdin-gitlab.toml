@@ -22,6 +22,15 @@ template = "common/src/main/resources/assets/**/lang/en_us.json"
 licence = "MIT"
 
 [[block]]
+name = "gitlab-crowdin-ScreenPlay"
+title = "ScreenPlay"
+url = "https://gitlab.com/kelteseth/ScreenPlay"
+files = ["ScreenPlay/translations/ScreenPlay_{lang}.ts"]
+sparse = ["ScreenPlay/translations/ScreenPlay_*.ts"]
+format = "ts"
+licence = "AGPL-3.0-only"
+
+[[block]]
 name = "gitlab-crowdin-bitcoin-cash-node"
 title = "bitcoin-cash-node"
 url = "https://gitlab.com/bitcoin-cash-node/bitcoin-cash-node"
@@ -149,6 +158,16 @@ sparse = ["app/src/playstore/res/values-*/strings.xml", "app/src/playstore/res/v
 format = "android"
 template = "app/src/playstore/res/values/strings.xml"
 licence = "AGPL-3.0-only"
+
+[[block]]
+name = "gitlab-crowdin-storyteller-en"
+title = "storyteller"
+url = "https://gitlab.com/storyteller-platform/storyteller"
+files = ["libraries/intl/messages/{lang}.json"]
+sparse = ["libraries/intl/messages/*.json", "libraries/intl/messages/en.json"]
+format = "json"
+template = "libraries/intl/messages/en.json"
+licence = "MIT"
 
 [[block]]
 name = "gitlab-crowdin-website-layout"

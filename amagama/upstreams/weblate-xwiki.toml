@@ -44,6 +44,17 @@ template = "app/src/main/res/values/strings.xml"
 licence = "LGPL-2.1-only"
 
 [[block]]
+name = "xwiki-contrib-app-launcher-default"
+title = "XWiki Contrib"
+url = "https://github.com/xwiki-contrib/app-launcher"
+ref = "master"
+files = ["app-launcher-default/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["app-launcher-default/src/main/resources/ApplicationResources.properties", "app-launcher-default/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "app-launcher-default/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
 name = "xwiki-contrib-activitypub-notifications"
 title = "XWiki Contrib"
 url = "https://github.com/xwiki-contrib/application-activitypub"
@@ -334,10 +345,10 @@ name = "xwiki-contrib-notes-application"
 title = "XWiki Contrib"
 url = "https://github.com/xwiki-contrib/application-notes"
 ref = "master"
-files = ["src/main/resources/NotesCode/Translations.{lang}.xml"]
-sparse = ["src/main/resources/NotesCode/Translations.*.xml", "src/main/resources/NotesCode/Translations.xml"]
+files = ["application-notes-ui/src/main/resources/NotesCode/Translations.{lang}.xml"]
+sparse = ["application-notes-ui/src/main/resources/NotesCode/Translations.*.xml", "application-notes-ui/src/main/resources/NotesCode/Translations.xml"]
 format = "xwiki-page"
-template = "src/main/resources/NotesCode/Translations.xml"
+template = "application-notes-ui/src/main/resources/NotesCode/Translations.xml"
 licence = "LGPL-2.1-only"
 
 [[block]]
@@ -1319,6 +1330,17 @@ template = "xwiki-platform-core/xwiki-platform-dashboard/xwiki-platform-dashboar
 licence = "LGPL-2.1-only"
 
 [[block]]
+name = "xwiki-platform-master-xwiki-platform-edit-default"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+ref = "master"
+files = ["xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-default/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-default/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-default/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-default/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
 name = "xwiki-platform-xwiki-platform-eventstream-default"
 title = "XWiki Platform"
 url = "https://github.com/xwiki/xwiki-platform"
@@ -1407,6 +1429,17 @@ template = "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-mess
 licence = "LGPL-2.1-only"
 
 [[block]]
+name = "xwiki-platform-master-xwiki-platform-livedata-livetable"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+ref = "master"
+files = ["xwiki-platform-core/xwiki-platform-livedata/xwiki-platform-livedata-livetable/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-livedata/xwiki-platform-livedata-livetable/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-livedata/xwiki-platform-livedata-livetable/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-livedata/xwiki-platform-livedata-livetable/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
 name = "xwiki-platform-xwiki-platform-localization-source-wiki"
 title = "XWiki Platform"
 url = "https://github.com/xwiki/xwiki-platform"
@@ -1492,6 +1525,17 @@ files = ["xwiki-platform-core/xwiki-platform-realtime/xwiki-platform-realtime-to
 sparse = ["xwiki-platform-core/xwiki-platform-realtime/xwiki-platform-realtime-toolbar-webjar/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-realtime/xwiki-platform-realtime-toolbar-webjar/src/main/resources/ApplicationResources_*.properties"]
 format = "xwiki-properties"
 template = "xwiki-platform-core/xwiki-platform-realtime/xwiki-platform-realtime-toolbar-webjar/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-master-xwiki-platform-records-macro"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+ref = "master"
+files = ["xwiki-platform-core/xwiki-platform-records/xwiki-platform-records-macro/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-records/xwiki-platform-records-macro/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-records/xwiki-platform-records-macro/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-records/xwiki-platform-records-macro/src/main/resources/ApplicationResources.properties"
 licence = "LGPL-2.1-only"
 
 [[block]]
@@ -1591,6 +1635,17 @@ files = ["xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-rest/xwiki
 sparse = ["xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-rest/xwiki-platform-user-rest-default/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-rest/xwiki-platform-user-rest-default/src/main/resources/ApplicationResources_*.properties"]
 format = "xwiki-properties"
 template = "xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-rest/xwiki-platform-user-rest-default/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-master-xwiki-platform-web-war"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+ref = "master"
+files = ["xwiki-platform-core/xwiki-platform-web/xwiki-platform-web-war/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-web/xwiki-platform-web-war/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-web/xwiki-platform-web-war/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-web/xwiki-platform-web-war/src/main/resources/ApplicationResources.properties"
 licence = "LGPL-2.1-only"
 
 [[block]]
@@ -2133,6 +2188,28 @@ template = "xwiki-platform-core/xwiki-platform-image/xwiki-platform-image-lightb
 licence = "LGPL-2.1-only"
 
 [[block]]
+name = "xwiki-platform-master-xwiki-platform-index-tree-ui"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+ref = "master"
+files = ["xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-ui/src/main/resources/XWiki/PinnedChildPagesTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-ui/src/main/resources/XWiki/PinnedChildPagesTranslations.*.xml", "xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-ui/src/main/resources/XWiki/PinnedChildPagesTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-ui/src/main/resources/XWiki/PinnedChildPagesTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-master-xwiki-platform-legacy-notification-activitymacro"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+ref = "master"
+files = ["xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-notifications/xwiki-platform-legacy-notification-activitymacro/src/main/resources/XWiki/Notifications/Code/Legacy/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-notifications/xwiki-platform-legacy-notification-activitymacro/src/main/resources/XWiki/Notifications/Code/Legacy/Translations.*.xml", "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-notifications/xwiki-platform-legacy-notification-activitymacro/src/main/resources/XWiki/Notifications/Code/Legacy/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-notifications/xwiki-platform-legacy-notification-activitymacro/src/main/resources/XWiki/Notifications/Code/Legacy/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
 name = "xwiki-platform-xwiki-platform-logging-ui"
 title = "XWiki Platform"
 url = "https://github.com/xwiki/xwiki-platform"
@@ -2141,6 +2218,17 @@ files = ["xwiki-platform-core/xwiki-platform-logging/xwiki-platform-logging-ui/s
 sparse = ["xwiki-platform-core/xwiki-platform-logging/xwiki-platform-logging-ui/src/main/resources/XWiki/Logging/Code/Translations.*.xml", "xwiki-platform-core/xwiki-platform-logging/xwiki-platform-logging-ui/src/main/resources/XWiki/Logging/Code/Translations.xml"]
 format = "xwiki-page"
 template = "xwiki-platform-core/xwiki-platform-logging/xwiki-platform-logging-ui/src/main/resources/XWiki/Logging/Code/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-master-xwiki-platform-observation-ui"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+ref = "master"
+files = ["xwiki-platform-core/xwiki-platform-observation/xwiki-platform-observation-ui/src/main/resources/XWiki/Observation/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-observation/xwiki-platform-observation-ui/src/main/resources/XWiki/Observation/Translations.*.xml", "xwiki-platform-core/xwiki-platform-observation/xwiki-platform-observation-ui/src/main/resources/XWiki/Observation/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-observation/xwiki-platform-observation-ui/src/main/resources/XWiki/Observation/Translations.xml"
 licence = "LGPL-2.1-only"
 
 [[block]]
@@ -2218,6 +2306,17 @@ files = ["xwiki-platform-core/xwiki-platform-statistics/xwiki-platform-statistic
 sparse = ["xwiki-platform-core/xwiki-platform-statistics/xwiki-platform-statistics-ui/src/main/resources/Stats/Translations.*.xml", "xwiki-platform-core/xwiki-platform-statistics/xwiki-platform-statistics-ui/src/main/resources/Stats/Translations.xml"]
 format = "xwiki-page"
 template = "xwiki-platform-core/xwiki-platform-statistics/xwiki-platform-statistics-ui/src/main/resources/Stats/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-master-xwiki-platform-tag-ui-tagcloudtranslations"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+ref = "master"
+files = ["xwiki-platform-core/xwiki-platform-tag/xwiki-platform-tag-ui/src/main/resources/XWiki/TagCloudTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-tag/xwiki-platform-tag-ui/src/main/resources/XWiki/TagCloudTranslations.*.xml", "xwiki-platform-core/xwiki-platform-tag/xwiki-platform-tag-ui/src/main/resources/XWiki/TagCloudTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-tag/xwiki-platform-tag-ui/src/main/resources/XWiki/TagCloudTranslations.xml"
 licence = "LGPL-2.1-only"
 
 [[block]]
@@ -2306,6 +2405,1506 @@ files = ["xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/mai
 sparse = ["xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/XWiki/XWikiSyntaxTranslations.*.xml", "xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/XWiki/XWikiSyntaxTranslations.xml"]
 format = "xwiki-page"
 template = "xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/XWiki/XWikiSyntaxTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-oldcore-18-10-x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-oldcore/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-oldcore/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-oldcore/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-oldcore/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-attachment-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-attachment-picker-macro-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-picker/xwiki-platform-attachment-picker-macro/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-picker/xwiki-platform-attachment-picker-macro/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-picker/xwiki-platform-attachment-picker-macro/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-picker/xwiki-platform-attachment-picker-macro/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-attachment-validation-default-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-validation/xwiki-platform-attachment-validation-default/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-validation/xwiki-platform-attachment-validation-default/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-validation/xwiki-platform-attachment-validation-default/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-validation/xwiki-platform-attachment-validation-default/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-blocknote-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknote-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknote-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknote-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknote-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-blocknote-webjar-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknote-webjar/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknote-webjar/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknote-webjar/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-blocknote/xwiki-platform-blocknote-webjar/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-component-wiki-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-component/xwiki-platform-component-wiki/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-component/xwiki-platform-component-wiki/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-component/xwiki-platform-component-wiki/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-component/xwiki-platform-component-wiki/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-csrf-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-csrf/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-csrf/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-csrf/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-csrf/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-dashboard-macro-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-dashboard/xwiki-platform-dashboard-macro/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-dashboard/xwiki-platform-dashboard-macro/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-dashboard/xwiki-platform-dashboard-macro/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-dashboard/xwiki-platform-dashboard-macro/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-display-macro-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-display/xwiki-platform-display-macro/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-display/xwiki-platform-display-macro/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-display/xwiki-platform-display-macro/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-display/xwiki-platform-display-macro/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-edit-default-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-default/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-default/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-default/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-default/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-eventstream-default-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-eventstream/xwiki-platform-eventstream-default/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-eventstream/xwiki-platform-eventstream-default/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-eventstream/xwiki-platform-eventstream-default/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-eventstream/xwiki-platform-eventstream-default/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-extension-handler-xar-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-handlers/xwiki-platform-extension-handler-xar/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-handlers/xwiki-platform-extension-handler-xar/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-handlers/xwiki-platform-extension-handler-xar/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-handlers/xwiki-platform-extension-handler-xar/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-extension-script-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-script/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-script/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-script/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-script/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-extension-security-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-security/xwiki-platform-extension-security-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-security/xwiki-platform-extension-security-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-security/xwiki-platform-extension-security-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-security/xwiki-platform-extension-security-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-extension-security-index-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-security/xwiki-platform-extension-security-index/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-security/xwiki-platform-extension-security-index/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-security/xwiki-platform-extension-security-index/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-security/xwiki-platform-extension-security-index/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-extension-security-notifications-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-security/xwiki-platform-extension-security-notifications/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-security/xwiki-platform-extension-security-notifications/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-security/xwiki-platform-extension-security-notifications/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-security/xwiki-platform-extension-security-notifications/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-flavor-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-flavor/xwiki-platform-flavor-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-flavor/xwiki-platform-flavor-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-flavor/xwiki-platform-flavor-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-flavor/xwiki-platform-flavor-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-icon-default-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-icon/xwiki-platform-icon-default/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-icon/xwiki-platform-icon-default/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-icon/xwiki-platform-icon-default/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-icon/xwiki-platform-icon-default/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-icon-macro-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-icon/xwiki-platform-icon-macro/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-icon/xwiki-platform-icon-macro/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-icon/xwiki-platform-icon-macro/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-icon/xwiki-platform-icon-macro/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-index-tree-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-job-handler-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-job/xwiki-platform-job-handler/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-job/xwiki-platform-job-handler/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-job/xwiki-platform-job-handler/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-job/xwiki-platform-job-handler/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-legacy-messagestream-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-messagestream/xwiki-platform-legacy-messagestream-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-messagestream/xwiki-platform-legacy-messagestream-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-messagestream/xwiki-platform-legacy-messagestream-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-messagestream/xwiki-platform-legacy-messagestream-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-like-notifications-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-like/xwiki-platform-like-notifications/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-like/xwiki-platform-like-notifications/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-like/xwiki-platform-like-notifications/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-like/xwiki-platform-like-notifications/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-livedata-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-livedata/xwiki-platform-livedata-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-livedata/xwiki-platform-livedata-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-livedata/xwiki-platform-livedata-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-livedata/xwiki-platform-livedata-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-livedata-livetable-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-livedata/xwiki-platform-livedata-livetable/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-livedata/xwiki-platform-livedata-livetable/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-livedata/xwiki-platform-livedata-livetable/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-livedata/xwiki-platform-livedata-livetable/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-livedata-macro-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-livedata/xwiki-platform-livedata-macro/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-livedata/xwiki-platform-livedata-macro/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-livedata/xwiki-platform-livedata-macro/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-livedata/xwiki-platform-livedata-macro/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-localization-macro-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-localization/xwiki-platform-localization-macro/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-localization/xwiki-platform-localization-macro/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-localization/xwiki-platform-localization-macro/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-localization/xwiki-platform-localization-macro/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-localization-source-wiki-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-localization/xwiki-platform-localization-sources/xwiki-platform-localization-source-wiki/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-localization/xwiki-platform-localization-sources/xwiki-platform-localization-source-wiki/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-localization/xwiki-platform-localization-sources/xwiki-platform-localization-source-wiki/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-localization/xwiki-platform-localization-sources/xwiki-platform-localization-source-wiki/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-mentions-notifications-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-mentions/xwiki-platform-mentions-notifications/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-mentions/xwiki-platform-mentions-notifications/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-mentions/xwiki-platform-mentions-notifications/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-mentions/xwiki-platform-mentions-notifications/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-model-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-model/xwiki-platform-model-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-model/xwiki-platform-model-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-model/xwiki-platform-model-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-model/xwiki-platform-model-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-model-validation-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-model/xwiki-platform-model-validation/xwiki-platform-model-validation-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-model/xwiki-platform-model-validation/xwiki-platform-model-validation-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-model/xwiki-platform-model-validation/xwiki-platform-model-validation-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-model/xwiki-platform-model-validation/xwiki-platform-model-validation-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-model-validation-default-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-model/xwiki-platform-model-validation/xwiki-platform-model-validation-default/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-model/xwiki-platform-model-validation/xwiki-platform-model-validation-default/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-model/xwiki-platform-model-validation/xwiki-platform-model-validation-default/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-model/xwiki-platform-model-validation/xwiki-platform-model-validation-default/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-netflux-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-netflux/xwiki-platform-netflux-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-netflux/xwiki-platform-netflux-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-netflux/xwiki-platform-netflux-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-netflux/xwiki-platform-netflux-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-notifications-filters-default-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-filters/xwiki-platform-notifications-filters-default/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-filters/xwiki-platform-notifications-filters-default/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-filters/xwiki-platform-notifications-filters-default/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-filters/xwiki-platform-notifications-filters-default/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-notifications-notifiers-default-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-notifiers/xwiki-platform-notifications-notifiers-default/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-notifiers/xwiki-platform-notifications-notifiers-default/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-notifiers/xwiki-platform-notifications-notifiers-default/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-notifiers/xwiki-platform-notifications-notifiers-default/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-office-macro-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-office/xwiki-platform-office-macro/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-office/xwiki-platform-office-macro/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-office/xwiki-platform-office-macro/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-office/xwiki-platform-office-macro/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-pagetemplate-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-pagetemplate/xwiki-platform-pagetemplate-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-pagetemplate/xwiki-platform-pagetemplate-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-pagetemplate/xwiki-platform-pagetemplate-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-pagetemplate/xwiki-platform-pagetemplate-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-ratings-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-ratings/xwiki-platform-ratings-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-ratings/xwiki-platform-ratings-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-ratings/xwiki-platform-ratings-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-ratings/xwiki-platform-ratings-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-realtime-toolbar-webjar-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-realtime/xwiki-platform-realtime-toolbar-webjar/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-realtime/xwiki-platform-realtime-toolbar-webjar/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-realtime/xwiki-platform-realtime-toolbar-webjar/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-realtime/xwiki-platform-realtime-toolbar-webjar/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-records-macro-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-records/xwiki-platform-records-macro/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-records/xwiki-platform-records-macro/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-records/xwiki-platform-records-macro/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-records/xwiki-platform-records-macro/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-refactoring-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-refactoring/xwiki-platform-refactoring-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-refactoring/xwiki-platform-refactoring-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-refactoring/xwiki-platform-refactoring-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-refactoring/xwiki-platform-refactoring-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-refactoring-default-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-refactoring/xwiki-platform-refactoring-default/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-refactoring/xwiki-platform-refactoring-default/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-refactoring/xwiki-platform-refactoring-default/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-refactoring/xwiki-platform-refactoring-default/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-rendering-macro-context-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-macros/xwiki-platform-rendering-macro-context/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-macros/xwiki-platform-rendering-macro-context/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-macros/xwiki-platform-rendering-macro-context/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-macros/xwiki-platform-rendering-macro-context/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-rendering-macro-include-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-macros/xwiki-platform-rendering-macro-include/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-macros/xwiki-platform-rendering-macro-include/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-macros/xwiki-platform-rendering-macro-include/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-macros/xwiki-platform-rendering-macro-include/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-rendering-wikimacro-store-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-wikimacro/xwiki-platform-rendering-wikimacro-store/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-wikimacro/xwiki-platform-rendering-wikimacro-store/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-wikimacro/xwiki-platform-rendering-wikimacro-store/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-wikimacro/xwiki-platform-rendering-wikimacro-store/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-rendering-xwiki-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-xwiki/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-xwiki/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-xwiki/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-xwiki/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-rest-server-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-security-authentication-default-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-authentication/xwiki-platform-security-authentication-default/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-authentication/xwiki-platform-security-authentication-default/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-authentication/xwiki-platform-security-authentication-default/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-authentication/xwiki-platform-security-authentication-default/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-security-requiredrights-default-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-default/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-default/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-default/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-default/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-security-requiredrights-macro-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-macro/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-macro/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-macro/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-macro/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-security-requiredrights-rest-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-rest/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-rest/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-rest/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-rest/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-security-requiredrights-ui-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-ui/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-ui/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-ui/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-ui/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-skin-skinx-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-skin/xwiki-platform-skin-skinx/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-skin/xwiki-platform-skin-skinx/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-skin/xwiki-platform-skin-skinx/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-skin/xwiki-platform-skin-skinx/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-template-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-template/xwiki-platform-template-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-template/xwiki-platform-template-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-template/xwiki-platform-template-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-template/xwiki-platform-template-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-uiextension-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-uiextension/xwiki-platform-uiextension-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-uiextension/xwiki-platform-uiextension-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-uiextension/xwiki-platform-uiextension-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-uiextension/xwiki-platform-uiextension-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-url-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-url/xwiki-platform-url-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-url/xwiki-platform-url-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-url/xwiki-platform-url-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-url/xwiki-platform-url-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-user-rest-default-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-rest/xwiki-platform-user-rest-default/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-rest/xwiki-platform-user-rest-default/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-rest/xwiki-platform-user-rest-default/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-rest/xwiki-platform-user-rest-default/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-web-war-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-web/xwiki-platform-web-war/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-web/xwiki-platform-web-war/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-web/xwiki-platform-web-war/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-web/xwiki-platform-web-war/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-wiki-default-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-default/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-default/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-default/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-default/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-wysiwyg-api-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-wysiwyg/xwiki-platform-wysiwyg-api/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-wysiwyg/xwiki-platform-wysiwyg-api/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-wysiwyg/xwiki-platform-wysiwyg-api/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-wysiwyg/xwiki-platform-wysiwyg-api/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-administration-ui-admintranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-administration/xwiki-platform-administration-ui/src/main/resources/XWiki/AdminTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-administration/xwiki-platform-administration-ui/src/main/resources/XWiki/AdminTranslations.*.xml", "xwiki-platform-core/xwiki-platform-administration/xwiki-platform-administration-ui/src/main/resources/XWiki/AdminTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-administration/xwiki-platform-administration-ui/src/main/resources/XWiki/AdminTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-annotation-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-annotation/xwiki-platform-annotation-ui/src/main/resources/AnnotationCode/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-annotation/xwiki-platform-annotation-ui/src/main/resources/AnnotationCode/Translations.*.xml", "xwiki-platform-core/xwiki-platform-annotation/xwiki-platform-annotation-ui/src/main/resources/AnnotationCode/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-annotation/xwiki-platform-annotation-ui/src/main/resources/AnnotationCode/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-application-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-application/xwiki-platform-application-ui/src/main/resources/Applications/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-application/xwiki-platform-application-ui/src/main/resources/Applications/Translations.*.xml", "xwiki-platform-core/xwiki-platform-application/xwiki-platform-application-ui/src/main/resources/Applications/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-application/xwiki-platform-application-ui/src/main/resources/Applications/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-appwithinminutes-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-appwithinminutes/xwiki-platform-appwithinminutes-ui/src/main/resources/AppWithinMinutes/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-appwithinminutes/xwiki-platform-appwithinminutes-ui/src/main/resources/AppWithinMinutes/Translations.*.xml", "xwiki-platform-core/xwiki-platform-appwithinminutes/xwiki-platform-appwithinminutes-ui/src/main/resources/AppWithinMinutes/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-appwithinminutes/xwiki-platform-appwithinminutes-ui/src/main/resources/AppWithinMinutes/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-attachment-picker-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-picker/xwiki-platform-attachment-picker-ui/src/main/resources/Attachment/Picker/Code/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-picker/xwiki-platform-attachment-picker-ui/src/main/resources/Attachment/Picker/Code/Translations.*.xml", "xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-picker/xwiki-platform-attachment-picker-ui/src/main/resources/Attachment/Picker/Code/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-picker/xwiki-platform-attachment-picker-ui/src/main/resources/Attachment/Picker/Code/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-attachment-ui-attachmentselectortranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-ui/src/main/resources/XWiki/AttachmentSelectorTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-ui/src/main/resources/XWiki/AttachmentSelectorTranslations.*.xml", "xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-ui/src/main/resources/XWiki/AttachmentSelectorTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-ui/src/main/resources/XWiki/AttachmentSelectorTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-attachment-validation-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-validation/xwiki-platform-attachment-validation-ui/src/main/resources/XWiki/Attachment/Validation/Code/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-validation/xwiki-platform-attachment-validation-ui/src/main/resources/XWiki/Attachment/Validation/Code/Translations.*.xml", "xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-validation/xwiki-platform-attachment-validation-ui/src/main/resources/XWiki/Attachment/Validation/Code/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-attachment/xwiki-platform-attachment-validation/xwiki-platform-attachment-validation-ui/src/main/resources/XWiki/Attachment/Validation/Code/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-captcha-jcaptcha-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-captcha/xwiki-platform-captcha-jcaptcha/xwiki-platform-captcha-jcaptcha-ui/src/main/resources/XWiki/Captcha/JCaptcha/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-captcha/xwiki-platform-captcha-jcaptcha/xwiki-platform-captcha-jcaptcha-ui/src/main/resources/XWiki/Captcha/JCaptcha/Translations.*.xml", "xwiki-platform-core/xwiki-platform-captcha/xwiki-platform-captcha-jcaptcha/xwiki-platform-captcha-jcaptcha-ui/src/main/resources/XWiki/Captcha/JCaptcha/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-captcha/xwiki-platform-captcha-jcaptcha/xwiki-platform-captcha-jcaptcha-ui/src/main/resources/XWiki/Captcha/JCaptcha/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-captcha-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-captcha/xwiki-platform-captcha-ui/src/main/resources/XWiki/Captcha/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-captcha/xwiki-platform-captcha-ui/src/main/resources/XWiki/Captcha/Translations.*.xml", "xwiki-platform-core/xwiki-platform-captcha/xwiki-platform-captcha-ui/src/main/resources/XWiki/Captcha/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-captcha/xwiki-platform-captcha-ui/src/main/resources/XWiki/Captcha/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-ckeditor-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-ckeditor/xwiki-platform-ckeditor-ui/src/main/resources/CKEditor/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-ckeditor/xwiki-platform-ckeditor-ui/src/main/resources/CKEditor/Translations.*.xml", "xwiki-platform-core/xwiki-platform-ckeditor/xwiki-platform-ckeditor-ui/src/main/resources/CKEditor/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-ckeditor/xwiki-platform-ckeditor-ui/src/main/resources/CKEditor/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-dashboard-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-dashboard/xwiki-platform-dashboard-ui/src/main/resources/Dashboard/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-dashboard/xwiki-platform-dashboard-ui/src/main/resources/Dashboard/Translations.*.xml", "xwiki-platform-core/xwiki-platform-dashboard/xwiki-platform-dashboard-ui/src/main/resources/Dashboard/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-dashboard/xwiki-platform-dashboard-ui/src/main/resources/Dashboard/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-distribution-flavor-tour-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-distribution/xwiki-platform-distribution-flavor/xwiki-platform-distribution-flavor-tour/src/main/resources/Tour/HomepageTour/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-distribution/xwiki-platform-distribution-flavor/xwiki-platform-distribution-flavor-tour/src/main/resources/Tour/HomepageTour/Translations.*.xml", "xwiki-platform-distribution/xwiki-platform-distribution-flavor/xwiki-platform-distribution-flavor-tour/src/main/resources/Tour/HomepageTour/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-distribution/xwiki-platform-distribution-flavor/xwiki-platform-distribution-flavor-tour/src/main/resources/Tour/HomepageTour/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-edit-ui-edittranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-ui/src/main/resources/XWiki/EditTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-ui/src/main/resources/XWiki/EditTranslations.*.xml", "xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-ui/src/main/resources/XWiki/EditTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-ui/src/main/resources/XWiki/EditTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-export-pdf-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-ui/src/main/resources/XWiki/PDFExport/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-ui/src/main/resources/XWiki/PDFExport/Translations.*.xml", "xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-ui/src/main/resources/XWiki/PDFExport/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-ui/src/main/resources/XWiki/PDFExport/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-extension-security-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-security/xwiki-platform-extension-security-ui/src/main/resources/XWiki/Extension/Security/Code/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-security/xwiki-platform-extension-security-ui/src/main/resources/XWiki/Extension/Security/Code/Translations.*.xml", "xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-security/xwiki-platform-extension-security-ui/src/main/resources/XWiki/Extension/Security/Code/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-extension/xwiki-platform-extension-security/xwiki-platform-extension-security-ui/src/main/resources/XWiki/Extension/Security/Code/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-flamingo-theme-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-flamingo/xwiki-platform-flamingo-theme/xwiki-platform-flamingo-theme-ui/src/main/resources/FlamingoThemesCode/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-flamingo/xwiki-platform-flamingo-theme/xwiki-platform-flamingo-theme-ui/src/main/resources/FlamingoThemesCode/Translations.*.xml", "xwiki-platform-core/xwiki-platform-flamingo/xwiki-platform-flamingo-theme/xwiki-platform-flamingo-theme-ui/src/main/resources/FlamingoThemesCode/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-flamingo/xwiki-platform-flamingo-theme/xwiki-platform-flamingo-theme-ui/src/main/resources/FlamingoThemesCode/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-help-ui-contributorstranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/Help/Applications/Contributors/Code/ContributorsTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/Help/Applications/Contributors/Code/ContributorsTranslations.*.xml", "xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/Help/Applications/Contributors/Code/ContributorsTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/Help/Applications/Contributors/Code/ContributorsTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-help-ui-moviestranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/Help/Applications/Movies/Code/MoviesTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/Help/Applications/Movies/Code/MoviesTranslations.*.xml", "xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/Help/Applications/Movies/Code/MoviesTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/Help/Applications/Movies/Code/MoviesTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-help-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/Help/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/Help/Translations.*.xml", "xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/Help/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/Help/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-help-ui-translations-1810x-1"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/Help/Code/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/Help/Code/Translations.*.xml", "xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/Help/Code/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/Help/Code/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-help-ui-xwikisyntaxtranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/XWiki/XWikiSyntaxTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/XWiki/XWikiSyntaxTranslations.*.xml", "xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/XWiki/XWikiSyntaxTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-help/xwiki-platform-help-ui/src/main/resources/XWiki/XWikiSyntaxTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-icon-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-icon/xwiki-platform-icon-ui/src/main/resources/IconThemesCode/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-icon/xwiki-platform-icon-ui/src/main/resources/IconThemesCode/Translations.*.xml", "xwiki-platform-core/xwiki-platform-icon/xwiki-platform-icon-ui/src/main/resources/IconThemesCode/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-icon/xwiki-platform-icon-ui/src/main/resources/IconThemesCode/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-image-lightbox-ui-lightboxtranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-image/xwiki-platform-image-lightbox/xwiki-platform-image-lightbox-ui/src/main/resources/XWiki/Lightbox/LightboxTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-image/xwiki-platform-image-lightbox/xwiki-platform-image-lightbox-ui/src/main/resources/XWiki/Lightbox/LightboxTranslations.*.xml", "xwiki-platform-core/xwiki-platform-image/xwiki-platform-image-lightbox/xwiki-platform-image-lightbox-ui/src/main/resources/XWiki/Lightbox/LightboxTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-image/xwiki-platform-image-lightbox/xwiki-platform-image-lightbox-ui/src/main/resources/XWiki/Lightbox/LightboxTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-image-style-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-image/xwiki-platform-image-style/xwiki-platform-image-style-ui/src/main/resources/Image/Style/Code/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-image/xwiki-platform-image-style/xwiki-platform-image-style-ui/src/main/resources/Image/Style/Code/Translations.*.xml", "xwiki-platform-core/xwiki-platform-image/xwiki-platform-image-style/xwiki-platform-image-style-ui/src/main/resources/Image/Style/Code/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-image/xwiki-platform-image-style/xwiki-platform-image-style-ui/src/main/resources/Image/Style/Code/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-index-tree-macro-documenttreetranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-macro/src/main/resources/XWiki/DocumentTreeTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-macro/src/main/resources/XWiki/DocumentTreeTranslations.*.xml", "xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-macro/src/main/resources/XWiki/DocumentTreeTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-macro/src/main/resources/XWiki/DocumentTreeTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-index-tree-ui-pinnedchildpagestranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-ui/src/main/resources/XWiki/PinnedChildPagesTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-ui/src/main/resources/XWiki/PinnedChildPagesTranslations.*.xml", "xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-ui/src/main/resources/XWiki/PinnedChildPagesTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-ui/src/main/resources/XWiki/PinnedChildPagesTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-index-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-ui/src/main/resources/Index/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-ui/src/main/resources/Index/Translations.*.xml", "xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-ui/src/main/resources/Index/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-ui/src/main/resources/Index/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-invitation-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-invitation/xwiki-platform-invitation-ui/src/main/resources/Invitation/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-invitation/xwiki-platform-invitation-ui/src/main/resources/Invitation/Translations.*.xml", "xwiki-platform-core/xwiki-platform-invitation/xwiki-platform-invitation-ui/src/main/resources/Invitation/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-invitation/xwiki-platform-invitation-ui/src/main/resources/Invitation/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-legacy-events-hibernate-ui-legacynotificationadministrationtranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-events-hibernate/xwiki-platform-legacy-events-hibernate-ui/src/main/resources/XWiki/Notifications/Code/LegacyNotificationAdministrationTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-events-hibernate/xwiki-platform-legacy-events-hibernate-ui/src/main/resources/XWiki/Notifications/Code/LegacyNotificationAdministrationTranslations.*.xml", "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-events-hibernate/xwiki-platform-legacy-events-hibernate-ui/src/main/resources/XWiki/Notifications/Code/LegacyNotificationAdministrationTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-events-hibernate/xwiki-platform-legacy-events-hibernate-ui/src/main/resources/XWiki/Notifications/Code/LegacyNotificationAdministrationTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-legacy-notification-activitymacro-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-notifications/xwiki-platform-legacy-notification-activitymacro/src/main/resources/XWiki/Notifications/Code/Legacy/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-notifications/xwiki-platform-legacy-notification-activitymacro/src/main/resources/XWiki/Notifications/Code/Legacy/Translations.*.xml", "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-notifications/xwiki-platform-legacy-notification-activitymacro/src/main/resources/XWiki/Notifications/Code/Legacy/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-notifications/xwiki-platform-legacy-notification-activitymacro/src/main/resources/XWiki/Notifications/Code/Legacy/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-like-ui-liketranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-like/xwiki-platform-like-ui/src/main/resources/XWiki/Like/LikeTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-like/xwiki-platform-like-ui/src/main/resources/XWiki/Like/LikeTranslations.*.xml", "xwiki-platform-core/xwiki-platform-like/xwiki-platform-like-ui/src/main/resources/XWiki/Like/LikeTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-like/xwiki-platform-like-ui/src/main/resources/XWiki/Like/LikeTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-logging-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-logging/xwiki-platform-logging-ui/src/main/resources/XWiki/Logging/Code/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-logging/xwiki-platform-logging-ui/src/main/resources/XWiki/Logging/Code/Translations.*.xml", "xwiki-platform-core/xwiki-platform-logging/xwiki-platform-logging-ui/src/main/resources/XWiki/Logging/Code/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-logging/xwiki-platform-logging-ui/src/main/resources/XWiki/Logging/Code/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-mail-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-mail/xwiki-platform-mail-ui/src/main/resources/Mail/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-mail/xwiki-platform-mail-ui/src/main/resources/Mail/Translations.*.xml", "xwiki-platform-core/xwiki-platform-mail/xwiki-platform-mail-ui/src/main/resources/Mail/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-mail/xwiki-platform-mail-ui/src/main/resources/Mail/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-mentions-ui-mentionstranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-mentions/xwiki-platform-mentions-ui/src/main/resources/XWiki/Mentions/MentionsTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-mentions/xwiki-platform-mentions-ui/src/main/resources/XWiki/Mentions/MentionsTranslations.*.xml", "xwiki-platform-core/xwiki-platform-mentions/xwiki-platform-mentions-ui/src/main/resources/XWiki/Mentions/MentionsTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-mentions/xwiki-platform-mentions-ui/src/main/resources/XWiki/Mentions/MentionsTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-menu-ui-menutranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-menu/xwiki-platform-menu-ui/src/main/resources/Menu/MenuTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-menu/xwiki-platform-menu-ui/src/main/resources/Menu/MenuTranslations.*.xml", "xwiki-platform-core/xwiki-platform-menu/xwiki-platform-menu-ui/src/main/resources/Menu/MenuTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-menu/xwiki-platform-menu-ui/src/main/resources/Menu/MenuTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-model-validation-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-model/xwiki-platform-model-validation/xwiki-platform-model-validation-ui/src/main/resources/XWiki/EntityNameValidation/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-model/xwiki-platform-model-validation/xwiki-platform-model-validation-ui/src/main/resources/XWiki/EntityNameValidation/Translations.*.xml", "xwiki-platform-core/xwiki-platform-model/xwiki-platform-model-validation/xwiki-platform-model-validation-ui/src/main/resources/XWiki/EntityNameValidation/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-model/xwiki-platform-model-validation/xwiki-platform-model-validation-ui/src/main/resources/XWiki/EntityNameValidation/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-notifications-macro-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-macro/xwiki-platform-notifications-macro-ui/src/main/resources/XWiki/Notifications/Code/Macro/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-macro/xwiki-platform-notifications-macro-ui/src/main/resources/XWiki/Notifications/Code/Macro/Translations.*.xml", "xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-macro/xwiki-platform-notifications-macro-ui/src/main/resources/XWiki/Notifications/Code/Macro/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-macro/xwiki-platform-notifications-macro-ui/src/main/resources/XWiki/Notifications/Code/Macro/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-notifications-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-ui/src/main/resources/XWiki/Notifications/Code/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-ui/src/main/resources/XWiki/Notifications/Code/Translations.*.xml", "xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-ui/src/main/resources/XWiki/Notifications/Code/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-ui/src/main/resources/XWiki/Notifications/Code/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-observation-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-observation/xwiki-platform-observation-ui/src/main/resources/XWiki/Observation/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-observation/xwiki-platform-observation-ui/src/main/resources/XWiki/Observation/Translations.*.xml", "xwiki-platform-core/xwiki-platform-observation/xwiki-platform-observation-ui/src/main/resources/XWiki/Observation/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-observation/xwiki-platform-observation-ui/src/main/resources/XWiki/Observation/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-office-ui-officeimportertranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-office/xwiki-platform-office-ui/src/main/resources/XWiki/OfficeImporterTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-office/xwiki-platform-office-ui/src/main/resources/XWiki/OfficeImporterTranslations.*.xml", "xwiki-platform-core/xwiki-platform-office/xwiki-platform-office-ui/src/main/resources/XWiki/OfficeImporterTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-office/xwiki-platform-office-ui/src/main/resources/XWiki/OfficeImporterTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-pagetemplate-ui-templateprovidertranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-pagetemplate/xwiki-platform-pagetemplate-ui/src/main/resources/XWiki/TemplateProviderTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-pagetemplate/xwiki-platform-pagetemplate-ui/src/main/resources/XWiki/TemplateProviderTranslations.*.xml", "xwiki-platform-core/xwiki-platform-pagetemplate/xwiki-platform-pagetemplate-ui/src/main/resources/XWiki/TemplateProviderTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-pagetemplate/xwiki-platform-pagetemplate-ui/src/main/resources/XWiki/TemplateProviderTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-panels-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-panels/xwiki-platform-panels-ui/src/main/resources/PanelsCode/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-panels/xwiki-platform-panels-ui/src/main/resources/PanelsCode/Translations.*.xml", "xwiki-platform-core/xwiki-platform-panels/xwiki-platform-panels-ui/src/main/resources/PanelsCode/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-panels/xwiki-platform-panels-ui/src/main/resources/PanelsCode/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-panels-ui-translations-1810x-1"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-panels/xwiki-platform-panels-ui/src/main/resources/Panels/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-panels/xwiki-platform-panels-ui/src/main/resources/Panels/Translations.*.xml", "xwiki-platform-core/xwiki-platform-panels/xwiki-platform-panels-ui/src/main/resources/Panels/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-panels/xwiki-platform-panels-ui/src/main/resources/Panels/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-ratings-ui-ratingstranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-ratings/xwiki-platform-ratings-ui/src/main/resources/XWiki/Ratings/RatingsTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-ratings/xwiki-platform-ratings-ui/src/main/resources/XWiki/Ratings/RatingsTranslations.*.xml", "xwiki-platform-core/xwiki-platform-ratings/xwiki-platform-ratings-ui/src/main/resources/XWiki/Ratings/RatingsTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-ratings/xwiki-platform-ratings-ui/src/main/resources/XWiki/Ratings/RatingsTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-refactoring-ui-refactoringtranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-refactoring/xwiki-platform-refactoring-ui/src/main/resources/Refactoring/Code/RefactoringTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-refactoring/xwiki-platform-refactoring-ui/src/main/resources/Refactoring/Code/RefactoringTranslations.*.xml", "xwiki-platform-core/xwiki-platform-refactoring/xwiki-platform-refactoring-ui/src/main/resources/Refactoring/Code/RefactoringTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-refactoring/xwiki-platform-refactoring-ui/src/main/resources/Refactoring/Code/RefactoringTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-release-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-release/xwiki-platform-release-ui/src/main/resources/ReleaseCode/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-release/xwiki-platform-release-ui/src/main/resources/ReleaseCode/Translations.*.xml", "xwiki-platform-core/xwiki-platform-release/xwiki-platform-release-ui/src/main/resources/ReleaseCode/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-release/xwiki-platform-release-ui/src/main/resources/ReleaseCode/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-rendering-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-ui/src/main/resources/Rendering/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-ui/src/main/resources/Rendering/Translations.*.xml", "xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-ui/src/main/resources/Rendering/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-rendering/xwiki-platform-rendering-ui/src/main/resources/Rendering/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-repository-server-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-repository/xwiki-platform-repository-server-ui/src/main/resources/ExtensionCode/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-repository/xwiki-platform-repository-server-ui/src/main/resources/ExtensionCode/Translations.*.xml", "xwiki-platform-core/xwiki-platform-repository/xwiki-platform-repository-server-ui/src/main/resources/ExtensionCode/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-repository/xwiki-platform-repository-server-ui/src/main/resources/ExtensionCode/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-scheduler-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-scheduler/xwiki-platform-scheduler-ui/src/main/resources/Scheduler/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-scheduler/xwiki-platform-scheduler-ui/src/main/resources/Scheduler/Translations.*.xml", "xwiki-platform-core/xwiki-platform-scheduler/xwiki-platform-scheduler-ui/src/main/resources/Scheduler/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-scheduler/xwiki-platform-scheduler-ui/src/main/resources/Scheduler/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-search-solr-ui-solrsearchadminindexingusertranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-search/xwiki-platform-search-solr/xwiki-platform-search-solr-ui/src/main/resources/XWiki/SolrSearchAdminIndexingUserTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-search/xwiki-platform-search-solr/xwiki-platform-search-solr-ui/src/main/resources/XWiki/SolrSearchAdminIndexingUserTranslations.*.xml", "xwiki-platform-core/xwiki-platform-search/xwiki-platform-search-solr/xwiki-platform-search-solr-ui/src/main/resources/XWiki/SolrSearchAdminIndexingUserTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-search/xwiki-platform-search-solr/xwiki-platform-search-solr-ui/src/main/resources/XWiki/SolrSearchAdminIndexingUserTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-search-solr-ui-solrtranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-search/xwiki-platform-search-solr/xwiki-platform-search-solr-ui/src/main/resources/Main/SolrTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-search/xwiki-platform-search-solr/xwiki-platform-search-solr-ui/src/main/resources/Main/SolrTranslations.*.xml", "xwiki-platform-core/xwiki-platform-search/xwiki-platform-search-solr/xwiki-platform-search-solr-ui/src/main/resources/Main/SolrTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-search/xwiki-platform-search-solr/xwiki-platform-search-solr-ui/src/main/resources/Main/SolrTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-security-authentication-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-authentication/xwiki-platform-security-authentication-ui/src/main/resources/XWiki/Authentication/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-authentication/xwiki-platform-security-authentication-ui/src/main/resources/XWiki/Authentication/Translations.*.xml", "xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-authentication/xwiki-platform-security-authentication-ui/src/main/resources/XWiki/Authentication/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-authentication/xwiki-platform-security-authentication-ui/src/main/resources/XWiki/Authentication/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-skin-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-skin/xwiki-platform-skin-ui/src/main/resources/SkinsCode/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-skin/xwiki-platform-skin-ui/src/main/resources/SkinsCode/Translations.*.xml", "xwiki-platform-core/xwiki-platform-skin/xwiki-platform-skin-ui/src/main/resources/SkinsCode/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-skin/xwiki-platform-skin-ui/src/main/resources/SkinsCode/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-statistics-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-statistics/xwiki-platform-statistics-ui/src/main/resources/Stats/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-statistics/xwiki-platform-statistics-ui/src/main/resources/Stats/Translations.*.xml", "xwiki-platform-core/xwiki-platform-statistics/xwiki-platform-statistics-ui/src/main/resources/Stats/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-statistics/xwiki-platform-statistics-ui/src/main/resources/Stats/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-tour-ui-tourtranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-tour/xwiki-platform-tour-ui/src/main/resources/TourCode/TourTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-tour/xwiki-platform-tour-ui/src/main/resources/TourCode/TourTranslations.*.xml", "xwiki-platform-core/xwiki-platform-tour/xwiki-platform-tour-ui/src/main/resources/TourCode/TourTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-tour/xwiki-platform-tour-ui/src/main/resources/TourCode/TourTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-tree-macro-treetranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-tree/xwiki-platform-tree-macro/src/main/resources/Macros/TreeTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-tree/xwiki-platform-tree-macro/src/main/resources/Macros/TreeTranslations.*.xml", "xwiki-platform-core/xwiki-platform-tree/xwiki-platform-tree-macro/src/main/resources/Macros/TreeTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-tree/xwiki-platform-tree-macro/src/main/resources/Macros/TreeTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-user-directory-ui-userdirectorytranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-directory/xwiki-platform-user-directory-ui/src/main/resources/XWiki/UserDirectoryTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-directory/xwiki-platform-user-directory-ui/src/main/resources/XWiki/UserDirectoryTranslations.*.xml", "xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-directory/xwiki-platform-user-directory-ui/src/main/resources/XWiki/UserDirectoryTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-directory/xwiki-platform-user-directory-ui/src/main/resources/XWiki/UserDirectoryTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-user-profile-ui-userprofiletranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-profile/xwiki-platform-user-profile-ui/src/main/resources/XWiki/UserProfileTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-profile/xwiki-platform-user-profile-ui/src/main/resources/XWiki/UserProfileTranslations.*.xml", "xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-profile/xwiki-platform-user-profile-ui/src/main/resources/XWiki/UserProfileTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-profile/xwiki-platform-user-profile-ui/src/main/resources/XWiki/UserProfileTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-whatsnew-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-whatsnew/xwiki-platform-whatsnew-ui/src/main/resources/WhatsNew/Code/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-whatsnew/xwiki-platform-whatsnew-ui/src/main/resources/WhatsNew/Code/Translations.*.xml", "xwiki-platform-core/xwiki-platform-whatsnew/xwiki-platform-whatsnew-ui/src/main/resources/WhatsNew/Code/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-whatsnew/xwiki-platform-whatsnew-ui/src/main/resources/WhatsNew/Code/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-wiki-ui-common-commontranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-ui/xwiki-platform-wiki-ui-common/src/main/resources/WikiManager/CommonTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-ui/xwiki-platform-wiki-ui-common/src/main/resources/WikiManager/CommonTranslations.*.xml", "xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-ui/xwiki-platform-wiki-ui-common/src/main/resources/WikiManager/CommonTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-ui/xwiki-platform-wiki-ui-common/src/main/resources/WikiManager/CommonTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-wiki-ui-mainwiki-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-ui/xwiki-platform-wiki-ui-mainwiki/src/main/resources/WikiManager/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-ui/xwiki-platform-wiki-ui-mainwiki/src/main/resources/WikiManager/Translations.*.xml", "xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-ui/xwiki-platform-wiki-ui-mainwiki/src/main/resources/WikiManager/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-ui/xwiki-platform-wiki-ui-mainwiki/src/main/resources/WikiManager/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-wiki-ui-wiki-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-ui/xwiki-platform-wiki-ui-wiki/src/main/resources/WikiManager/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-ui/xwiki-platform-wiki-ui-wiki/src/main/resources/WikiManager/Translations.*.xml", "xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-ui/xwiki-platform-wiki-ui-wiki/src/main/resources/WikiManager/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-wiki/xwiki-platform-wiki-ui/xwiki-platform-wiki-ui-wiki/src/main/resources/WikiManager/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-wysiwyg-ui-translations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-wysiwyg/xwiki-platform-wysiwyg-ui/src/main/resources/XWiki/WYSIWYG/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-wysiwyg/xwiki-platform-wysiwyg-ui/src/main/resources/XWiki/WYSIWYG/Translations.*.xml", "xwiki-platform-core/xwiki-platform-wysiwyg/xwiki-platform-wysiwyg-ui/src/main/resources/XWiki/WYSIWYG/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-wysiwyg/xwiki-platform-wysiwyg-ui/src/main/resources/XWiki/WYSIWYG/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.10.x-xwiki-platform-xclass-ui-xclasstranslations-1810x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform"
+version = "stable-18.10.x"
+ref = "stable-18.10.x"
+files = ["xwiki-platform-core/xwiki-platform-xclass/xwiki-platform-xclass-ui/src/main/resources/XWiki/XClassTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-xclass/xwiki-platform-xclass-ui/src/main/resources/XWiki/XClassTranslations.*.xml", "xwiki-platform-core/xwiki-platform-xclass/xwiki-platform-xclass-ui/src/main/resources/XWiki/XClassTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-xclass/xwiki-platform-xclass-ui/src/main/resources/XWiki/XClassTranslations.xml"
 licence = "LGPL-2.1-only"
 
 [[block]]
@@ -2414,6 +4013,18 @@ files = ["xwiki-platform-core/xwiki-platform-display/xwiki-platform-display-macr
 sparse = ["xwiki-platform-core/xwiki-platform-display/xwiki-platform-display-macro/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-display/xwiki-platform-display-macro/src/main/resources/ApplicationResources_*.properties"]
 format = "xwiki-properties"
 template = "xwiki-platform-core/xwiki-platform-display/xwiki-platform-display-macro/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-17.10.x-xwiki-platform-edit-default-1710x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform.git"
+version = "stable-17.10.x"
+ref = "stable-17.10.x"
+files = ["xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-default/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-default/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-default/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-default/src/main/resources/ApplicationResources.properties"
 licence = "LGPL-2.1-only"
 
 [[block]]
@@ -3257,6 +4868,18 @@ template = "xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/x
 licence = "LGPL-2.1-only"
 
 [[block]]
+name = "xwiki-platform-stable-17.10.x-xwiki-platform-index-tree-ui-pinnedchildpagestranslations-1710x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform.git"
+version = "stable-17.10.x"
+ref = "stable-17.10.x"
+files = ["xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-ui/src/main/resources/XWiki/PinnedChildPagesTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-ui/src/main/resources/XWiki/PinnedChildPagesTranslations.*.xml", "xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-ui/src/main/resources/XWiki/PinnedChildPagesTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-ui/src/main/resources/XWiki/PinnedChildPagesTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
 name = "xwiki-platform-stable-17.10.x-xwiki-platform-index-ui-translations-1710x"
 title = "XWiki Platform"
 url = "https://github.com/xwiki/xwiki-platform.git"
@@ -3290,6 +4913,18 @@ files = ["xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-events
 sparse = ["xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-events-hibernate/xwiki-platform-legacy-events-hibernate-ui/src/main/resources/XWiki/Notifications/Code/LegacyNotificationAdministrationTranslations.*.xml", "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-events-hibernate/xwiki-platform-legacy-events-hibernate-ui/src/main/resources/XWiki/Notifications/Code/LegacyNotificationAdministrationTranslations.xml"]
 format = "xwiki-page"
 template = "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-events-hibernate/xwiki-platform-legacy-events-hibernate-ui/src/main/resources/XWiki/Notifications/Code/LegacyNotificationAdministrationTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-17.10.x-xwiki-platform-legacy-notification-activitymacro-translations-1710x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform.git"
+version = "stable-17.10.x"
+ref = "stable-17.10.x"
+files = ["xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-notifications/xwiki-platform-legacy-notification-activitymacro/src/main/resources/XWiki/Notifications/Code/Legacy/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-notifications/xwiki-platform-legacy-notification-activitymacro/src/main/resources/XWiki/Notifications/Code/Legacy/Translations.*.xml", "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-notifications/xwiki-platform-legacy-notification-activitymacro/src/main/resources/XWiki/Notifications/Code/Legacy/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-notifications/xwiki-platform-legacy-notification-activitymacro/src/main/resources/XWiki/Notifications/Code/Legacy/Translations.xml"
 licence = "LGPL-2.1-only"
 
 [[block]]
@@ -3386,6 +5021,18 @@ files = ["xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifi
 sparse = ["xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-ui/src/main/resources/XWiki/Notifications/Code/Translations.*.xml", "xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-ui/src/main/resources/XWiki/Notifications/Code/Translations.xml"]
 format = "xwiki-page"
 template = "xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-ui/src/main/resources/XWiki/Notifications/Code/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-17.10.x-xwiki-platform-observation-ui-translations-1710x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform.git"
+version = "stable-17.10.x"
+ref = "stable-17.10.x"
+files = ["xwiki-platform-core/xwiki-platform-observation/xwiki-platform-observation-ui/src/main/resources/XWiki/Observation/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-observation/xwiki-platform-observation-ui/src/main/resources/XWiki/Observation/Translations.*.xml", "xwiki-platform-core/xwiki-platform-observation/xwiki-platform-observation-ui/src/main/resources/XWiki/Observation/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-observation/xwiki-platform-observation-ui/src/main/resources/XWiki/Observation/Translations.xml"
 licence = "LGPL-2.1-only"
 
 [[block]]
@@ -3782,6 +5429,18 @@ files = ["xwiki-platform-core/xwiki-platform-display/xwiki-platform-display-macr
 sparse = ["xwiki-platform-core/xwiki-platform-display/xwiki-platform-display-macro/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-display/xwiki-platform-display-macro/src/main/resources/ApplicationResources_*.properties"]
 format = "xwiki-properties"
 template = "xwiki-platform-core/xwiki-platform-display/xwiki-platform-display-macro/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.4.x-xwiki-platform-edit-default-184x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform.git"
+version = "stable-18.4.x"
+ref = "stable-18.4.x"
+files = ["xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-default/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-default/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-default/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-edit/xwiki-platform-edit-default/src/main/resources/ApplicationResources.properties"
 licence = "LGPL-2.1-only"
 
 [[block]]
@@ -4301,6 +5960,18 @@ template = "xwiki-platform-core/xwiki-platform-user/xwiki-platform-user-rest/xwi
 licence = "LGPL-2.1-only"
 
 [[block]]
+name = "xwiki-platform-stable-18.4.x-xwiki-platform-web-war-184x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform.git"
+version = "stable-18.4.x"
+ref = "stable-18.4.x"
+files = ["xwiki-platform-core/xwiki-platform-web/xwiki-platform-web-war/src/main/resources/ApplicationResources_{lang}.properties"]
+sparse = ["xwiki-platform-core/xwiki-platform-web/xwiki-platform-web-war/src/main/resources/ApplicationResources.properties", "xwiki-platform-core/xwiki-platform-web/xwiki-platform-web-war/src/main/resources/ApplicationResources_*.properties"]
+format = "xwiki-properties"
+template = "xwiki-platform-core/xwiki-platform-web/xwiki-platform-web-war/src/main/resources/ApplicationResources.properties"
+licence = "LGPL-2.1-only"
+
+[[block]]
 name = "xwiki-platform-stable-18.4.x-xwiki-platform-wiki-default-184x"
 title = "XWiki Platform"
 url = "https://github.com/xwiki/xwiki-platform.git"
@@ -4637,6 +6308,18 @@ template = "xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/x
 licence = "LGPL-2.1-only"
 
 [[block]]
+name = "xwiki-platform-stable-18.4.x-xwiki-platform-index-tree-ui-pinnedchildpagestranslations-184x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform.git"
+version = "stable-18.4.x"
+ref = "stable-18.4.x"
+files = ["xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-ui/src/main/resources/XWiki/PinnedChildPagesTranslations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-ui/src/main/resources/XWiki/PinnedChildPagesTranslations.*.xml", "xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-ui/src/main/resources/XWiki/PinnedChildPagesTranslations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-index/xwiki-platform-index-tree/xwiki-platform-index-tree-ui/src/main/resources/XWiki/PinnedChildPagesTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
 name = "xwiki-platform-stable-18.4.x-xwiki-platform-index-ui-translations-184x"
 title = "XWiki Platform"
 url = "https://github.com/xwiki/xwiki-platform.git"
@@ -4670,6 +6353,18 @@ files = ["xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-events
 sparse = ["xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-events-hibernate/xwiki-platform-legacy-events-hibernate-ui/src/main/resources/XWiki/Notifications/Code/LegacyNotificationAdministrationTranslations.*.xml", "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-events-hibernate/xwiki-platform-legacy-events-hibernate-ui/src/main/resources/XWiki/Notifications/Code/LegacyNotificationAdministrationTranslations.xml"]
 format = "xwiki-page"
 template = "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-events-hibernate/xwiki-platform-legacy-events-hibernate-ui/src/main/resources/XWiki/Notifications/Code/LegacyNotificationAdministrationTranslations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.4.x-xwiki-platform-legacy-notification-activitymacro-translations-184x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform.git"
+version = "stable-18.4.x"
+ref = "stable-18.4.x"
+files = ["xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-notifications/xwiki-platform-legacy-notification-activitymacro/src/main/resources/XWiki/Notifications/Code/Legacy/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-notifications/xwiki-platform-legacy-notification-activitymacro/src/main/resources/XWiki/Notifications/Code/Legacy/Translations.*.xml", "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-notifications/xwiki-platform-legacy-notification-activitymacro/src/main/resources/XWiki/Notifications/Code/Legacy/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-legacy/xwiki-platform-legacy-notifications/xwiki-platform-legacy-notification-activitymacro/src/main/resources/XWiki/Notifications/Code/Legacy/Translations.xml"
 licence = "LGPL-2.1-only"
 
 [[block]]
@@ -4766,6 +6461,18 @@ files = ["xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifi
 sparse = ["xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-ui/src/main/resources/XWiki/Notifications/Code/Translations.*.xml", "xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-ui/src/main/resources/XWiki/Notifications/Code/Translations.xml"]
 format = "xwiki-page"
 template = "xwiki-platform-core/xwiki-platform-notifications/xwiki-platform-notifications-ui/src/main/resources/XWiki/Notifications/Code/Translations.xml"
+licence = "LGPL-2.1-only"
+
+[[block]]
+name = "xwiki-platform-stable-18.4.x-xwiki-platform-observation-ui-translations-184x"
+title = "XWiki Platform"
+url = "https://github.com/xwiki/xwiki-platform.git"
+version = "stable-18.4.x"
+ref = "stable-18.4.x"
+files = ["xwiki-platform-core/xwiki-platform-observation/xwiki-platform-observation-ui/src/main/resources/XWiki/Observation/Translations.{lang}.xml"]
+sparse = ["xwiki-platform-core/xwiki-platform-observation/xwiki-platform-observation-ui/src/main/resources/XWiki/Observation/Translations.*.xml", "xwiki-platform-core/xwiki-platform-observation/xwiki-platform-observation-ui/src/main/resources/XWiki/Observation/Translations.xml"]
+format = "xwiki-page"
+template = "xwiki-platform-core/xwiki-platform-observation/xwiki-platform-observation-ui/src/main/resources/XWiki/Observation/Translations.xml"
 licence = "LGPL-2.1-only"
 
 [[block]]

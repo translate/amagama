@@ -598,6 +598,15 @@ template = "src/Data/translations/en.txt"
 licence = "GPL-3.0-or-later"
 
 [[block]]
+name = "hosted-arch-os-installer"
+title = "Arch OS"
+url = "https://github.com/murkl/arch-os.git"
+ref = "main"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-3.0-or-later"
+
+[[block]]
 name = "hosted-armcord"
 title = "Legcord"
 url = "https://github.com/Legcord/Legcord.git"
@@ -1455,6 +1464,17 @@ template = "app/src/main/res/values/strings.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "hosted-aurora-droid"
+title = "Aurora Droid"
+url = "https://gitlab.com/AuroraOSS/auroradroid.git"
+ref = "master"
+files = ["app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
+format = "android"
+template = "app/src/main/res/values/strings.xml"
+licence = "GPL-3.0-or-later"
+
+[[block]]
 name = "hosted-aurora-store"
 title = "Aurora Store"
 url = "https://gitlab.com/AuroraOSS/AuroraStore.git"
@@ -1732,6 +1752,17 @@ ref = "master"
 files = ["locale/{lang}/LC_MESSAGES/BingWallpaper.po"]
 sparse = ["locale/*/LC_MESSAGES/BingWallpaper.po"]
 licence = "GPL-3.0-only"
+
+[[block]]
+name = "hosted-birthday-adapter-screenshot_captions"
+title = "Birthday Adapter"
+url = "https://github.com/SufficientlySecure/birthday-calendar.git"
+ref = "develop"
+files = ["tools/screenshots/strings/values-{lang}/strings.xml"]
+sparse = ["tools/screenshots/strings/values-*/strings.xml", "tools/screenshots/strings/values/strings.xml"]
+format = "android"
+template = "tools/screenshots/strings/values/strings.xml"
+licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "hosted-birthday-adapter"
@@ -2568,7 +2599,7 @@ licence = "GPL-3.0-or-later"
 
 [[block]]
 name = "hosted-castbay"
-title = "castbay"
+title = "Weenas"
 url = "https://github.com/weenas/castbay.git"
 ref = "main"
 files = ["app/src/main/res/values-{lang}/strings.xml"]
@@ -3426,14 +3457,113 @@ template = "app/src/main/res/values/strings.xml"
 licence = "GPL-3.0-or-later"
 
 [[block]]
+name = "hosted-echo-music-appearance-settings"
+title = "Echo Music"
+url = "https://github.com/EchoMusicApp/Echo-Music.git"
+ref = "main"
+files = ["app/src/main/res/values-{lang}/appearance_settings_strings.xml"]
+sparse = ["app/src/main/res/values-*/appearance_settings_strings.xml", "app/src/main/res/values/appearance_settings_strings.xml"]
+format = "android"
+template = "app/src/main/res/values/appearance_settings_strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "hosted-echo-music-discord-strings"
+title = "Echo Music"
+url = "https://github.com/EchoMusicApp/Echo-Music.git"
+ref = "main"
+files = ["app/src/main/res/values-{lang}/discord_strings.xml"]
+sparse = ["app/src/main/res/values-*/discord_strings.xml", "app/src/main/res/values/discord_strings.xml"]
+format = "android"
+template = "app/src/main/res/values/discord_strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "hosted-echo-music-relaunched-edition"
-title = "Echo Music Relaunched Edition"
-url = "https://github.com/EchoMusicApp/Echo-Music"
+title = "Echo Music"
+url = "https://github.com/EchoMusicApp/Echo-Music.git"
 ref = "main"
 files = ["app/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
 format = "android"
 template = "app/src/main/res/values/strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "hosted-echo-music-echo-strings"
+title = "Echo Music"
+url = "https://github.com/EchoMusicApp/Echo-Music.git"
+ref = "main"
+files = ["app/src/main/res/values-{lang}/echo_strings.xml"]
+sparse = ["app/src/main/res/values-*/echo_strings.xml", "app/src/main/res/values/echo_strings.xml"]
+format = "android"
+template = "app/src/main/res/values/echo_strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "hosted-echo-music-glass-settings"
+title = "Echo Music"
+url = "https://github.com/EchoMusicApp/Echo-Music.git"
+ref = "main"
+files = ["app/src/main/res/values-{lang}/glass_settings_strings.xml"]
+sparse = ["app/src/main/res/values-*/glass_settings_strings.xml", "app/src/main/res/values/glass_settings_strings.xml"]
+format = "android"
+template = "app/src/main/res/values/glass_settings_strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "hosted-echo-music-lyrics"
+title = "Echo Music"
+url = "https://github.com/EchoMusicApp/Echo-Music.git"
+ref = "main"
+files = ["lyrics/src/main/res/values-{lang}/strings.xml"]
+sparse = ["lyrics/src/main/res/values-*/strings.xml", "lyrics/src/main/res/values/strings.xml"]
+format = "android"
+template = "lyrics/src/main/res/values/strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "hosted-echo-music-music-flow"
+title = "Echo Music"
+url = "https://github.com/EchoMusicApp/Echo-Music.git"
+ref = "main"
+files = ["app/src/main/res/values-{lang}/music_flow_strings.xml"]
+sparse = ["app/src/main/res/values-*/music_flow_strings.xml", "app/src/main/res/values/music_flow_strings.xml"]
+format = "android"
+template = "app/src/main/res/values/music_flow_strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "hosted-echo-music-playback"
+title = "Echo Music"
+url = "https://github.com/EchoMusicApp/Echo-Music.git"
+ref = "main"
+files = ["playback/src/main/res/values-{lang}/strings.xml"]
+sparse = ["playback/src/main/res/values-*/strings.xml", "playback/src/main/res/values/strings.xml"]
+format = "android"
+template = "playback/src/main/res/values/strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "hosted-echo-music-share-card"
+title = "Echo Music"
+url = "https://github.com/EchoMusicApp/Echo-Music.git"
+ref = "main"
+files = ["app/src/main/res/values-{lang}/share_card_strings.xml"]
+sparse = ["app/src/main/res/values-*/share_card_strings.xml", "app/src/main/res/values/share_card_strings.xml"]
+format = "android"
+template = "app/src/main/res/values/share_card_strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "hosted-echo-music-updater"
+title = "Echo Music"
+url = "https://github.com/EchoMusicApp/Echo-Music.git"
+ref = "main"
+files = ["app/src/main/res/values-{lang}/updater_strings.xml"]
+sparse = ["app/src/main/res/values-*/updater_strings.xml", "app/src/main/res/values/updater_strings.xml"]
+format = "android"
+template = "app/src/main/res/values/updater_strings.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -3588,7 +3718,7 @@ licence = "ISC"
 [[block]]
 name = "hosted-evmap"
 title = "EVMap"
-url = "https://github.com/ev-map/EVMap"
+url = "https://github.com/ev-map/EVMap.git"
 ref = "master"
 files = ["app/src/main/res/values-{lang}/strings.xml"]
 sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
@@ -3599,7 +3729,7 @@ licence = "MIT"
 [[block]]
 name = "hosted-evmap-2"
 title = "EVMap"
-url = "https://github.com/ev-map/EVMap"
+url = "https://github.com/ev-map/EVMap.git"
 ref = "master"
 files = ["app/src/automotive/res/values-{lang}/strings.xml"]
 sparse = ["app/src/automotive/res/values-*/strings.xml", "app/src/automotive/res/values/strings.xml"]
@@ -3610,7 +3740,7 @@ licence = "MIT"
 [[block]]
 name = "hosted-evmap-3"
 title = "EVMap"
-url = "https://github.com/ev-map/EVMap"
+url = "https://github.com/ev-map/EVMap.git"
 ref = "master"
 files = ["app/src/foss/res/values-{lang}/strings.xml"]
 sparse = ["app/src/foss/res/values-*/strings.xml", "app/src/foss/res/values/strings.xml"]
@@ -3621,23 +3751,13 @@ licence = "MIT"
 [[block]]
 name = "hosted-evmap-4"
 title = "EVMap"
-url = "https://github.com/ev-map/EVMap"
+url = "https://github.com/ev-map/EVMap.git"
 ref = "master"
 files = ["app/src/google/res/values-{lang}/strings.xml"]
 sparse = ["app/src/google/res/values-*/strings.xml", "app/src/google/res/values/strings.xml"]
 format = "android"
 template = "app/src/google/res/values/strings.xml"
 licence = "MIT"
-
-[[block]]
-name = "hosted-evox"
-disabled = "EMI-Group/evox is gone from GitHub (#4208)"
-title = "EvoX"
-url = "https://github.com/EMI-Group/evox.git"
-ref = "main"
-files = ["docs/source/locale/{lang}/LC_MESSAGES/docs.po"]
-sparse = ["docs/source/locale/*/LC_MESSAGES/docs.po"]
-licence = "BSD-3-Clause"
 
 [[block]]
 name = "hosted-ewesticker"
@@ -4190,6 +4310,17 @@ template = "frontend/public/locales/en/common.json"
 licence = "Apache-2.0"
 
 [[block]]
+name = "hosted-flood-for-transmission"
+title = "Flood for Transmission"
+url = "https://github.com/johman10/flood-for-transmission.git"
+ref = "master"
+files = ["src/locales/{lang}.json"]
+sparse = ["src/locales/*.json", "src/locales/en.json"]
+format = "json"
+template = "src/locales/en.json"
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "hosted-flop"
 title = "flop!"
 url = "https://framagit.org/flopedt/FlOpEDT.git"
@@ -4401,6 +4532,15 @@ files = ["tr/fmit_{lang}.ts"]
 sparse = ["tr/fmit_*.ts"]
 format = "ts"
 licence = "GPL-2.0-or-later"
+
+[[block]]
+name = "hosted-fogproject"
+title = "FOG Project"
+url = "https://github.com/FOGProject/fogproject.git"
+ref = "working-1.9"
+files = ["packages/web/management/languages/{lang}.UTF-8/LC_MESSAGES/messages.po"]
+sparse = ["packages/web/management/languages/*.UTF-8/LC_MESSAGES/messages.po"]
+licence = "GPL-3.0-only"
 
 [[block]]
 name = "hosted-fokus-launcher"
@@ -8648,21 +8788,12 @@ template = "app/src/main/res/values/strings.xml"
 licence = "GPL-3.0-or-later"
 
 [[block]]
-name = "hosted-homm3bg-fan-made-mission-book-title-page-with-toc"
-title = "Homm3BG: Fan-Made Mission Book"
-url = "https://github.com/Heegu-sama/Homm3BG"
-ref = "main"
-files = ["translations/title_with_toc.tex/{lang}.po"]
-sparse = ["translations/title_with_toc.tex/*.po"]
-licence = "MIT"
-
-[[block]]
 name = "hosted-homm3bg-fan-made-mission-book-2"
 title = "Homm3BG: Fan-Made Mission Book"
 url = "https://github.com/qwrtln/Homm3BG-mission-book"
 ref = "main"
-files = ["translations/bloody_grail.tex/{lang}.po"]
-sparse = ["translations/bloody_grail.tex/*.po"]
+files = ["translations/bloody_grail.typ/{lang}.po"]
+sparse = ["translations/bloody_grail.typ/*.po"]
 licence = "CC-BY-SA-4.0"
 
 [[block]]
@@ -8670,8 +8801,8 @@ name = "hosted-homm3bg-fan-made-mission-book-3"
 title = "Homm3BG: Fan-Made Mission Book"
 url = "https://github.com/qwrtln/Homm3BG-mission-book"
 ref = "main"
-files = ["translations/arcane_artillery.tex/{lang}.po", "translations/astral_run.tex/{lang}.po", "translations/back_cover.tex/{lang}.po", "translations/castle_greek_gift.tex/{lang}.po", "translations/castle_sicilian_dragon.tex/{lang}.po", "translations/castle_two_knights_defense.tex/{lang}.po", "translations/chain_link.tex/{lang}.po", "translations/close_to_enemies.tex/{lang}.po", "translations/credits.tex/{lang}.po", "translations/dragoncurse_castle.tex/{lang}.po", "translations/emerald_island.tex/{lang}.po", "translations/feedback_page.tex/{lang}.po", "translations/force_of_will.tex/{lang}.po", "translations/inferno_deal_with_the_devil.tex/{lang}.po", "translations/inferno_devilish_plan.tex/{lang}.po", "translations/inferno_steadwicks_fall.tex/{lang}.po", "translations/intro_and_toc.tex/{lang}.po", "translations/language_metadata.tex/{lang}.po", "translations/notes.tex/{lang}.po", "translations/random_scenario.tex/{lang}.po", "translations/sentinels.tex/{lang}.po", "translations/stand_united.tex/{lang}.po", "translations/the_ambushed_accord.tex/{lang}.po", "translations/the_fractured_kingdoms.tex/{lang}.po", "translations/the_hunt.tex/{lang}.po", "translations/titans_stronghold.tex/{lang}.po", "translations/title_page.tex/{lang}.po", "translations/trial_by_combat.tex/{lang}.po", "translations/wandering_dragons.tex/{lang}.po"]
-sparse = ["translations/arcane_artillery.tex/*.po", "translations/astral_run.tex/*.po", "translations/back_cover.tex/*.po", "translations/castle_greek_gift.tex/*.po", "translations/castle_sicilian_dragon.tex/*.po", "translations/castle_two_knights_defense.tex/*.po", "translations/chain_link.tex/*.po", "translations/close_to_enemies.tex/*.po", "translations/credits.tex/*.po", "translations/dragoncurse_castle.tex/*.po", "translations/emerald_island.tex/*.po", "translations/feedback_page.tex/*.po", "translations/force_of_will.tex/*.po", "translations/inferno_deal_with_the_devil.tex/*.po", "translations/inferno_devilish_plan.tex/*.po", "translations/inferno_steadwicks_fall.tex/*.po", "translations/intro_and_toc.tex/*.po", "translations/language_metadata.tex/*.po", "translations/notes.tex/*.po", "translations/random_scenario.tex/*.po", "translations/sentinels.tex/*.po", "translations/stand_united.tex/*.po", "translations/the_ambushed_accord.tex/*.po", "translations/the_fractured_kingdoms.tex/*.po", "translations/the_hunt.tex/*.po", "translations/titans_stronghold.tex/*.po", "translations/title_page.tex/*.po", "translations/trial_by_combat.tex/*.po", "translations/wandering_dragons.tex/*.po"]
+files = ["translations/arcane_artillery.typ/{lang}.po", "translations/astral_run.typ/{lang}.po", "translations/back_cover.typ/{lang}.po", "translations/castle_greek_gift.typ/{lang}.po", "translations/castle_sicilian_dragon.typ/{lang}.po", "translations/castle_two_knights_defense.typ/{lang}.po", "translations/chain_link.typ/{lang}.po", "translations/close_to_enemies.typ/{lang}.po", "translations/competitive_play.typ/{lang}.po", "translations/credits.typ/{lang}.po", "translations/dragoncurse_castle.typ/{lang}.po", "translations/emerald_island.typ/{lang}.po", "translations/feedback_page.typ/{lang}.po", "translations/force_of_will.typ/{lang}.po", "translations/inferno_deal_with_the_devil.typ/{lang}.po", "translations/inferno_devilish_plan.typ/{lang}.po", "translations/inferno_steadwicks_fall.typ/{lang}.po", "translations/intro_and_toc.typ/{lang}.po", "translations/introduction.typ/{lang}.po", "translations/language_metadata.typ/{lang}.po", "translations/mystical_foreland.typ/{lang}.po", "translations/notes.typ/{lang}.po", "translations/random_scenario.typ/{lang}.po", "translations/sentinels.typ/{lang}.po", "translations/stand_united.typ/{lang}.po", "translations/the_ambushed_accord.typ/{lang}.po", "translations/the_fractured_kingdoms.typ/{lang}.po", "translations/the_hunt.typ/{lang}.po", "translations/titans_stronghold.typ/{lang}.po", "translations/title_page.typ/{lang}.po", "translations/trial_by_combat.typ/{lang}.po", "translations/wandering_dragons.typ/{lang}.po"]
+sparse = ["translations/arcane_artillery.typ/*.po", "translations/astral_run.typ/*.po", "translations/back_cover.typ/*.po", "translations/castle_greek_gift.typ/*.po", "translations/castle_sicilian_dragon.typ/*.po", "translations/castle_two_knights_defense.typ/*.po", "translations/chain_link.typ/*.po", "translations/close_to_enemies.typ/*.po", "translations/competitive_play.typ/*.po", "translations/credits.typ/*.po", "translations/dragoncurse_castle.typ/*.po", "translations/emerald_island.typ/*.po", "translations/feedback_page.typ/*.po", "translations/force_of_will.typ/*.po", "translations/inferno_deal_with_the_devil.typ/*.po", "translations/inferno_devilish_plan.typ/*.po", "translations/inferno_steadwicks_fall.typ/*.po", "translations/intro_and_toc.typ/*.po", "translations/introduction.typ/*.po", "translations/language_metadata.typ/*.po", "translations/mystical_foreland.typ/*.po", "translations/notes.typ/*.po", "translations/random_scenario.typ/*.po", "translations/sentinels.typ/*.po", "translations/stand_united.typ/*.po", "translations/the_ambushed_accord.typ/*.po", "translations/the_fractured_kingdoms.typ/*.po", "translations/the_hunt.typ/*.po", "translations/titans_stronghold.typ/*.po", "translations/title_page.typ/*.po", "translations/trial_by_combat.typ/*.po", "translations/wandering_dragons.typ/*.po"]
 licence = "MIT"
 
 [[block]]
@@ -10062,7 +10193,7 @@ licence = "GPL-3.0-only"
 [[block]]
 name = "hosted-kimai-theme"
 title = "Kimai - Time tracking"
-url = "https://github.com/kevinpapst/TablerBundle"
+url = "https://github.com/kevinpapst/TablerBundle.git"
 ref = "main"
 files = ["translations/TablerBundle.{lang}.xlf"]
 sparse = ["translations/TablerBundle.*.xlf", "translations/TablerBundle.en.xlf"]
@@ -10313,15 +10444,26 @@ template = "backend/templates/l10n/en.json"
 licence = "AGPL-3.0-or-later"
 
 [[block]]
-name = "hosted-kitshn"
+name = "hosted-kitshn-android"
 title = "kitshn (for Tandoor)"
-url = "https://github.com/aimok04/kitshn"
+url = "https://github.com/kitshn-app/kitshn"
 ref = "main"
 files = ["androidApp/src/main/res/values-{lang}/strings.xml"]
 sparse = ["androidApp/src/main/res/values-*/strings.xml", "androidApp/src/main/res/values/strings.xml"]
 format = "android"
 template = "androidApp/src/main/res/values/strings.xml"
 licence = "GPL-3.0-or-later"
+
+[[block]]
+name = "hosted-kitshn-android-acra"
+title = "kitshn (for Tandoor)"
+url = "https://github.com/kitshn-app/kitshn"
+ref = "main"
+files = ["shared/src/androidMain/res/values-{lang}/acra_strings.xml"]
+sparse = ["shared/src/androidMain/res/values-*/acra_strings.xml", "shared/src/androidMain/res/values/acra_strings.xml"]
+format = "android"
+template = "shared/src/androidMain/res/values/acra_strings.xml"
+licence = "GPL-3.0-only"
 
 [[block]]
 name = "hosted-kitsune"
@@ -10431,7 +10573,7 @@ licence = "GPL-3.0-or-later"
 [[block]]
 name = "hosted-komikku-app"
 title = "Komikku-App"
-url = "https://github.com/komikku-app/anikku"
+url = "https://github.com/komikku-app/anikku.git"
 ref = "master"
 files = ["i18n-ank/src/commonMain/moko-resources/{lang}/strings.xml"]
 sparse = ["i18n-ank/src/commonMain/moko-resources/*/strings.xml", "i18n-ank/src/commonMain/moko-resources/base/strings.xml"]
@@ -10442,7 +10584,7 @@ licence = "Apache-2.0"
 [[block]]
 name = "hosted-komikku-app-2"
 title = "Komikku-App"
-url = "https://github.com/komikku-app/komikku"
+url = "https://github.com/komikku-app/komikku.git"
 ref = "master"
 files = ["i18n-kmk/src/commonMain/moko-resources/{lang}/strings.xml"]
 sparse = ["i18n-kmk/src/commonMain/moko-resources/*/strings.xml", "i18n-kmk/src/commonMain/moko-resources/base/strings.xml"]
@@ -10813,14 +10955,14 @@ template = "composeApp/src/commonMain/composeResources/values/strings.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
-name = "hosted-limusic"
+name = "hosted-limusic-ui"
 title = "Limusic"
 url = "https://github.com/SimoHypers/limusic.git"
 ref = "dev"
-files = ["ui/src/lib/locales/{lang}.json"]
-sparse = ["ui/src/lib/locales/*.json", "ui/src/lib/locales/en.json"]
+files = ["locales/{lang}.json"]
+sparse = ["locales/*.json", "locales/en.json"]
 format = "json"
-template = "ui/src/lib/locales/en.json"
+template = "locales/en.json"
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -11157,6 +11299,28 @@ template = "Maccy/Settings/en.lproj/StorageSettings.strings"
 licence = "MIT"
 
 [[block]]
+name = "hosted-maglev-android"
+title = "Maglev"
+url = "https://github.com/Kaos599/Maglev.git"
+ref = "feature/app-languages"
+files = ["modules/maglev-engine/android/src/main/res/values-{lang}/strings.xml"]
+sparse = ["modules/maglev-engine/android/src/main/res/values-*/strings.xml", "modules/maglev-engine/android/src/main/res/values/strings.xml"]
+format = "android"
+template = "modules/maglev-engine/android/src/main/res/values/strings.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "hosted-maglev-app-ui"
+title = "Maglev"
+url = "https://github.com/Kaos599/Maglev.git"
+ref = "feature/app-languages"
+files = ["locales/{lang}.json"]
+sparse = ["locales/*.json", "locales/en.json"]
+format = "json"
+template = "locales/en.json"
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "hosted-magpie"
 title = "Magpie"
 url = "https://github.com/Blinue/Magpie"
@@ -11183,8 +11347,8 @@ name = "hosted-maintainerr"
 title = "Maintainerr"
 url = "https://github.com/Maintainerr/Maintainerr.git"
 ref = "development"
-files = ["apps/ui/src/locales/{lang}.po"]
-sparse = ["apps/ui/src/locales/*.po"]
+files = ["apps/server/src/modules/notifications/locales/{lang}.po", "apps/ui/src/locales/{lang}.po"]
+sparse = ["apps/server/src/modules/notifications/locales/*.po", "apps/ui/src/locales/*.po"]
 licence = "MIT"
 
 [[block]]
@@ -12702,86 +12866,14 @@ template = "src/lib/l10n/app_en.arb"
 licence = "GPL-3.0-or-later"
 
 [[block]]
-name = "hosted-mue-8.0-mue-tab-achievements"
-title = "Mue"
-url = "https://github.com/mue/mue.git"
-version = "8.0"
-ref = "8.0"
-files = ["src/i18n/{lang}/_achievements.yml"]
-sparse = ["src/i18n/*/_achievements.yml", "src/i18n/en-GB/_achievements.yml"]
-format = "yaml"
-template = "src/i18n/en-GB/_achievements.yml"
-licence = "BSD-3-Clause"
-
-[[block]]
-name = "hosted-mue-8.0-mue-tab-addons"
-title = "Mue"
-url = "https://github.com/mue/mue.git"
-version = "8.0"
-ref = "8.0"
-files = ["src/i18n/{lang}/_addons.yml"]
-sparse = ["src/i18n/*/_addons.yml", "src/i18n/en-GB/_addons.yml"]
-format = "yaml"
-template = "src/i18n/en-GB/_addons.yml"
-licence = "BSD-3-Clause"
-
-[[block]]
-name = "hosted-mue-8.0-mue-tab-main"
-title = "Mue"
-url = "https://github.com/mue/mue.git"
-version = "8.0"
-ref = "8.0"
-files = ["src/i18n/{lang}/main.yml"]
-sparse = ["src/i18n/*/main.yml", "src/i18n/en-GB/main.yml"]
-format = "yaml"
-template = "src/i18n/en-GB/main.yml"
-licence = "BSD-3-Clause"
-
-[[block]]
-name = "hosted-mue-8.0-mue-tab-marketplace"
-title = "Mue"
-url = "https://github.com/mue/mue.git"
-version = "8.0"
-ref = "8.0"
-files = ["src/i18n/{lang}/_marketplace.yml"]
-sparse = ["src/i18n/*/_marketplace.yml", "src/i18n/en-GB/_marketplace.yml"]
-format = "yaml"
-template = "src/i18n/en-GB/_marketplace.yml"
-licence = "BSD-3-Clause"
-
-[[block]]
-name = "hosted-mue-8.0-mue-tab-settings"
-title = "Mue"
-url = "https://github.com/mue/mue.git"
-version = "8.0"
-ref = "8.0"
-files = ["src/i18n/{lang}/_settings.yml"]
-sparse = ["src/i18n/*/_settings.yml", "src/i18n/en-GB/_settings.yml"]
-format = "yaml"
-template = "src/i18n/en-GB/_settings.yml"
-licence = "BSD-3-Clause"
-
-[[block]]
-name = "hosted-mue-8.0-mue-tab-welcome"
-title = "Mue"
-url = "https://github.com/mue/mue.git"
-version = "8.0"
-ref = "8.0"
-files = ["src/i18n/{lang}/_welcome.yml"]
-sparse = ["src/i18n/*/_welcome.yml", "src/i18n/en-GB/_welcome.yml"]
-format = "yaml"
-template = "src/i18n/en-GB/_welcome.yml"
-licence = "BSD-3-Clause"
-
-[[block]]
-name = "hosted-mue-main"
+name = "hosted-mue"
 title = "Mue"
 url = "https://github.com/mue/mue.git"
 ref = "main"
 files = ["src/i18n/locales/{lang}.json"]
-sparse = ["src/i18n/locales/*.json", "src/i18n/locales/en_GB.json"]
+sparse = ["src/i18n/locales/*.json", "src/i18n/locales/en-GB.json"]
 format = "json"
-template = "src/i18n/locales/en_GB.json"
+template = "src/i18n/locales/en-GB.json"
 licence = "BSD-3-Clause"
 
 [[block]]
@@ -12937,6 +13029,17 @@ template = "myExpenses/src/main/res/values/strings.xml"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "hosted-my-expenses-testdata"
+title = "My Expenses"
+url = "https://github.com/mtotschnig/MyExpenses"
+ref = "master"
+files = ["myExpenses/src/androidTest/res/values-{lang}/onboarding.xml"]
+sparse = ["myExpenses/src/androidTest/res/values-*/onboarding.xml", "myExpenses/src/androidTest/res/values/onboarding.xml"]
+format = "android"
+template = "myExpenses/src/androidTest/res/values/onboarding.xml"
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "hosted-my-expenses-7"
 title = "My Expenses"
 url = "https://github.com/mtotschnig/MyExpenses"
@@ -12985,8 +13088,8 @@ name = "hosted-mydia"
 title = "Mydia"
 url = "https://github.com/getmydia/mydia.git"
 ref = "master"
-files = ["priv/gettext/{lang}/LC_MESSAGES/default.po", "priv/gettext/{lang}/LC_MESSAGES/errors.po"]
-sparse = ["priv/gettext/*/LC_MESSAGES/default.po", "priv/gettext/*/LC_MESSAGES/errors.po"]
+files = ["web/i18n/{lang}/LC_MESSAGES/default.po", "web/i18n/{lang}/LC_MESSAGES/errors.po"]
+sparse = ["web/i18n/*/LC_MESSAGES/default.po", "web/i18n/*/LC_MESSAGES/errors.po"]
 licence = "AGPL-3.0-or-later"
 
 [[block]]
@@ -13015,6 +13118,17 @@ ref = "0.12.x"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 licence = "GPL-3.0-or-later"
+
+[[block]]
+name = "hosted-nanokvm-os"
+title = "NanoKVM OS"
+url = "https://github.com/dormancygrace/NanoKVM-OS.git"
+ref = "main"
+files = ["web/src/i18n/locales/{lang}.json"]
+sparse = ["web/src/i18n/locales/*.json", "web/src/i18n/locales/en.json"]
+format = "json"
+template = "web/src/i18n/locales/en.json"
+licence = "GPL-3.0-only"
 
 [[block]]
 name = "hosted-nautilus-my-computer"
@@ -15947,6 +16061,17 @@ template = "lib/i18n/en.i18n.yaml"
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "hosted-node-red-contrib-home-assistant-websocket"
+title = "node-red-contrib-home-assistant-websocket"
+url = "https://github.com/zachowj/node-red-contrib-home-assistant-websocket.git"
+ref = "main"
+files = ["locales/{lang}/index.json"]
+sparse = ["locales/*/index.json", "locales/en-US/index.json"]
+format = "json"
+template = "locales/en-US/index.json"
+licence = "MIT"
+
+[[block]]
 name = "hosted-nora"
 title = "Nora"
 url = "https://github.com/nonbili/Nora"
@@ -16065,11 +16190,11 @@ licence = "GPL-3.0-only"
 
 [[block]]
 name = "hosted-omikuji"
-title = "Omikuji"
-url = "https://github.com/omikuji-launcher/omikuji.git"
+title = "Mitsuki"
+url = "https://github.com/mitsuki-launcher/mitsuki.git"
 ref = "master"
-files = ["crates/omikuji/i18n/omikuji_{lang}.ts"]
-sparse = ["crates/omikuji/i18n/omikuji_*.ts"]
+files = ["crates/mitsuki/i18n/mitsuki_{lang}.ts"]
+sparse = ["crates/mitsuki/i18n/mitsuki_*.ts"]
 format = "ts"
 licence = "GPL-3.0-or-later"
 
@@ -16245,19 +16370,9 @@ template = "lib/l10n/intl_en.arb"
 licence = "GPL-3.0-only"
 
 [[block]]
-name = "hosted-openorienteering"
-title = "OpenOrienteering"
-url = "https://github.com/OpenOrienteering/mapper.git"
-ref = "translations"
-files = ["translations/OpenOrienteering_{lang}.ts", "translations/map_symbols_{lang}.ts", "translations/qt_{lang}.ts"]
-sparse = ["translations/OpenOrienteering_*.ts", "translations/map_symbols_*.ts", "translations/qt_*.ts"]
-format = "ts"
-licence = "GPL-3.0-or-later"
-
-[[block]]
 name = "hosted-openreads"
 title = "Openreads"
-url = "https://github.com/mateusz-bak/openreads-android"
+url = "https://github.com/mateusz-bak/openreads"
 ref = "master"
 files = ["assets/translations/{lang}.json"]
 sparse = ["assets/translations/*.json", "assets/translations/en-US.json"]
@@ -16497,8 +16612,8 @@ name = "hosted-openwrt-luci"
 title = "OpenWrt"
 url = "https://github.com/openwrt/luci"
 ref = "master"
-files = ["applications/luci-app-acl/po/{lang}/acl.po", "applications/luci-app-acme/po/{lang}/acme.po", "applications/luci-app-adblock-fast/po/{lang}/adblock-fast.po", "applications/luci-app-adblock/po/{lang}/adblock.po", "applications/luci-app-adguardhome/po/{lang}/adguardhome.po", "applications/luci-app-advanced-reboot/po/{lang}/advanced-reboot.po", "applications/luci-app-antiblock/po/{lang}/antiblock.po", "applications/luci-app-apinger/po/{lang}/apinger.po", "applications/luci-app-aria2/po/{lang}/aria2.po", "applications/luci-app-attendedsysupgrade/po/{lang}/attendedsysupgrade.po", "applications/luci-app-babeld/po/{lang}/babeld.po", "applications/luci-app-banip/po/{lang}/banip.po", "applications/luci-app-bcp38/po/{lang}/bcp38.po", "applications/luci-app-bmx7/po/{lang}/bmx7.po", "applications/luci-app-chrony/po/{lang}/chrony.po", "applications/luci-app-clamav/po/{lang}/clamav.po", "applications/luci-app-cloudflared/po/{lang}/cloudflared.po", "applications/luci-app-commands/po/{lang}/commands.po", "applications/luci-app-coovachilli/po/{lang}/coovachilli.po", "applications/luci-app-crowdsec-firewall-bouncer/po/{lang}/crowdsec-firewall-bouncer.po", "applications/luci-app-csshnpd/po/{lang}/csshnpd.po", "applications/luci-app-dawn/po/{lang}/dawn.po", "applications/luci-app-ddns/po/{lang}/ddns.po", "applications/luci-app-dockerman/po/{lang}/dockerman.po", "applications/luci-app-dump1090/po/{lang}/dump1090.po", "applications/luci-app-email/po/{lang}/email.po", "applications/luci-app-eoip/po/{lang}/eoip.po", "applications/luci-app-example/po/{lang}/example.po", "applications/luci-app-filebrowser/po/{lang}/filebrowser.po", "applications/luci-app-filemanager/po/{lang}/filemanager.po", "applications/luci-app-firewall/po/{lang}/firewall.po", "applications/luci-app-frpc/po/{lang}/frpc.po", "applications/luci-app-frps/po/{lang}/frps.po", "applications/luci-app-fwknopd/po/{lang}/fwknopd.po", "applications/luci-app-gps/po/{lang}/gps.po", "applications/luci-app-hd-idle/po/{lang}/hd-idle.po", "applications/luci-app-https-dns-proxy/po/{lang}/https-dns-proxy.po", "applications/luci-app-irqbalance/po/{lang}/irqbalance.po", "applications/luci-app-keepalived/po/{lang}/keepalived.po", "applications/luci-app-ksmbd/po/{lang}/ksmbd.po", "applications/luci-app-ledtrig-rssi/po/{lang}/ledtrig-rssi.po", "applications/luci-app-ledtrig-switch/po/{lang}/ledtrig-switch.po", "applications/luci-app-ledtrig-usbport/po/{lang}/ledtrig-usbport.po", "applications/luci-app-librespeed/po/{lang}/librespeed.po", "applications/luci-app-libreswan/po/{lang}/libreswan.po", "applications/luci-app-lldpd/po/{lang}/lldpd.po", "applications/luci-app-lorawan-basicstation/po/{lang}/lorawan-basicstation.po", "applications/luci-app-lxc/po/{lang}/lxc.po", "applications/luci-app-minidlna/po/{lang}/minidlna.po", "applications/luci-app-mosquitto/po/{lang}/mosquitto.po", "applications/luci-app-mwan3/po/{lang}/mwan3.po", "applications/luci-app-natmap/po/{lang}/natmap.po", "applications/luci-app-nextdns/po/{lang}/nextdns.po", "applications/luci-app-nlbwmon/po/{lang}/nlbwmon.po", "applications/luci-app-nut/po/{lang}/nut.po", "applications/luci-app-ocserv/po/{lang}/ocserv.po", "applications/luci-app-olsr-services/po/{lang}/olsr-services.po", "applications/luci-app-olsr-viz/po/{lang}/olsr-viz.po", "applications/luci-app-olsr/po/{lang}/olsr.po", "applications/luci-app-omcproxy/po/{lang}/omcproxy.po", "applications/luci-app-openlist/po/{lang}/openlist.po", "applications/luci-app-openwisp/po/{lang}/openwisp.po", "applications/luci-app-p910nd/po/{lang}/p910nd.po", "applications/luci-app-package-manager/po/{lang}/package-manager.po", "applications/luci-app-pagekitec/po/{lang}/pagekitec.po", "applications/luci-app-pbr/po/{lang}/pbr.po", "applications/luci-app-privoxy/po/{lang}/privoxy.po", "applications/luci-app-qos-legacy/po/{lang}/qos-legacy.po", "applications/luci-app-radicale3/po/{lang}/radicale3.po", "applications/luci-app-rp-pppoe-server/po/{lang}/rp-pppoe-server.po", "applications/luci-app-rustdesk-server/po/{lang}/rustdesk-server.po", "applications/luci-app-samba4/po/{lang}/samba4.po", "applications/luci-app-ser2net/po/{lang}/ser2net.po", "applications/luci-app-sfp-info/po/{lang}/sfp-info.po", "applications/luci-app-shunt/po/{lang}/shunt.po", "applications/luci-app-smartdns/po/{lang}/smartdns.po", "applications/luci-app-snmpd/po/{lang}/snmpd.po", "applications/luci-app-softether/po/{lang}/softether.po", "applications/luci-app-sqm/po/{lang}/sqm.po", "applications/luci-app-squid/po/{lang}/squid.po", "applications/luci-app-sshtunnel/po/{lang}/sshtunnel.po", "applications/luci-app-statistics/po/{lang}/statistics.po", "applications/luci-app-strongswan-swanctl/po/{lang}/strongswan-swanctl.po", "applications/luci-app-tailscale-community/po/{lang}/tailscale-community.po", "applications/luci-app-tinyproxy/po/{lang}/tinyproxy.po", "applications/luci-app-tor/po/{lang}/tor.po", "applications/luci-app-transmission/po/{lang}/transmission.po", "applications/luci-app-travelmate/po/{lang}/travelmate.po", "applications/luci-app-ttyd/po/{lang}/ttyd.po", "applications/luci-app-uapi/po/{lang}/uapi.po", "applications/luci-app-udpxy/po/{lang}/udpxy.po", "applications/luci-app-uhttpd/po/{lang}/uhttpd.po", "applications/luci-app-unbound/po/{lang}/unbound.po", "applications/luci-app-upnp/po/{lang}/upnp.po", "applications/luci-app-usteer/po/{lang}/usteer.po", "applications/luci-app-ustreamer/po/{lang}/ustreamer.po", "applications/luci-app-v2raya/po/{lang}/v2raya.po", "applications/luci-app-vnstat2/po/{lang}/vnstat2.po", "applications/luci-app-watchcat/po/{lang}/watchcat.po", "applications/luci-app-weechat/po/{lang}/weechat.po", "applications/luci-app-wifihistory/po/{lang}/wifihistory.po", "applications/luci-app-wifischedule/po/{lang}/wifischedule.po", "applications/luci-app-wol/po/{lang}/wol.po", "applications/luci-app-xfrpc/po/{lang}/xfrpc.po", "applications/luci-app-xinetd/po/{lang}/xinetd.po", "modules/luci-base/po/{lang}/base.po", "modules/luci-mod-battstatus/po/{lang}/battstatus.po", "modules/luci-mod-dashboard/po/{lang}/dashboard.po", "modules/luci-mod-dsl/po/{lang}/dsl.po"]
-sparse = ["applications/luci-app-acl/po/*/acl.po", "applications/luci-app-acme/po/*/acme.po", "applications/luci-app-adblock-fast/po/*/adblock-fast.po", "applications/luci-app-adblock/po/*/adblock.po", "applications/luci-app-adguardhome/po/*/adguardhome.po", "applications/luci-app-advanced-reboot/po/*/advanced-reboot.po", "applications/luci-app-antiblock/po/*/antiblock.po", "applications/luci-app-apinger/po/*/apinger.po", "applications/luci-app-aria2/po/*/aria2.po", "applications/luci-app-attendedsysupgrade/po/*/attendedsysupgrade.po", "applications/luci-app-babeld/po/*/babeld.po", "applications/luci-app-banip/po/*/banip.po", "applications/luci-app-bcp38/po/*/bcp38.po", "applications/luci-app-bmx7/po/*/bmx7.po", "applications/luci-app-chrony/po/*/chrony.po", "applications/luci-app-clamav/po/*/clamav.po", "applications/luci-app-cloudflared/po/*/cloudflared.po", "applications/luci-app-commands/po/*/commands.po", "applications/luci-app-coovachilli/po/*/coovachilli.po", "applications/luci-app-crowdsec-firewall-bouncer/po/*/crowdsec-firewall-bouncer.po", "applications/luci-app-csshnpd/po/*/csshnpd.po", "applications/luci-app-dawn/po/*/dawn.po", "applications/luci-app-ddns/po/*/ddns.po", "applications/luci-app-dockerman/po/*/dockerman.po", "applications/luci-app-dump1090/po/*/dump1090.po", "applications/luci-app-email/po/*/email.po", "applications/luci-app-eoip/po/*/eoip.po", "applications/luci-app-example/po/*/example.po", "applications/luci-app-filebrowser/po/*/filebrowser.po", "applications/luci-app-filemanager/po/*/filemanager.po", "applications/luci-app-firewall/po/*/firewall.po", "applications/luci-app-frpc/po/*/frpc.po", "applications/luci-app-frps/po/*/frps.po", "applications/luci-app-fwknopd/po/*/fwknopd.po", "applications/luci-app-gps/po/*/gps.po", "applications/luci-app-hd-idle/po/*/hd-idle.po", "applications/luci-app-https-dns-proxy/po/*/https-dns-proxy.po", "applications/luci-app-irqbalance/po/*/irqbalance.po", "applications/luci-app-keepalived/po/*/keepalived.po", "applications/luci-app-ksmbd/po/*/ksmbd.po", "applications/luci-app-ledtrig-rssi/po/*/ledtrig-rssi.po", "applications/luci-app-ledtrig-switch/po/*/ledtrig-switch.po", "applications/luci-app-ledtrig-usbport/po/*/ledtrig-usbport.po", "applications/luci-app-librespeed/po/*/librespeed.po", "applications/luci-app-libreswan/po/*/libreswan.po", "applications/luci-app-lldpd/po/*/lldpd.po", "applications/luci-app-lorawan-basicstation/po/*/lorawan-basicstation.po", "applications/luci-app-lxc/po/*/lxc.po", "applications/luci-app-minidlna/po/*/minidlna.po", "applications/luci-app-mosquitto/po/*/mosquitto.po", "applications/luci-app-mwan3/po/*/mwan3.po", "applications/luci-app-natmap/po/*/natmap.po", "applications/luci-app-nextdns/po/*/nextdns.po", "applications/luci-app-nlbwmon/po/*/nlbwmon.po", "applications/luci-app-nut/po/*/nut.po", "applications/luci-app-ocserv/po/*/ocserv.po", "applications/luci-app-olsr-services/po/*/olsr-services.po", "applications/luci-app-olsr-viz/po/*/olsr-viz.po", "applications/luci-app-olsr/po/*/olsr.po", "applications/luci-app-omcproxy/po/*/omcproxy.po", "applications/luci-app-openlist/po/*/openlist.po", "applications/luci-app-openwisp/po/*/openwisp.po", "applications/luci-app-p910nd/po/*/p910nd.po", "applications/luci-app-package-manager/po/*/package-manager.po", "applications/luci-app-pagekitec/po/*/pagekitec.po", "applications/luci-app-pbr/po/*/pbr.po", "applications/luci-app-privoxy/po/*/privoxy.po", "applications/luci-app-qos-legacy/po/*/qos-legacy.po", "applications/luci-app-radicale3/po/*/radicale3.po", "applications/luci-app-rp-pppoe-server/po/*/rp-pppoe-server.po", "applications/luci-app-rustdesk-server/po/*/rustdesk-server.po", "applications/luci-app-samba4/po/*/samba4.po", "applications/luci-app-ser2net/po/*/ser2net.po", "applications/luci-app-sfp-info/po/*/sfp-info.po", "applications/luci-app-shunt/po/*/shunt.po", "applications/luci-app-smartdns/po/*/smartdns.po", "applications/luci-app-snmpd/po/*/snmpd.po", "applications/luci-app-softether/po/*/softether.po", "applications/luci-app-sqm/po/*/sqm.po", "applications/luci-app-squid/po/*/squid.po", "applications/luci-app-sshtunnel/po/*/sshtunnel.po", "applications/luci-app-statistics/po/*/statistics.po", "applications/luci-app-strongswan-swanctl/po/*/strongswan-swanctl.po", "applications/luci-app-tailscale-community/po/*/tailscale-community.po", "applications/luci-app-tinyproxy/po/*/tinyproxy.po", "applications/luci-app-tor/po/*/tor.po", "applications/luci-app-transmission/po/*/transmission.po", "applications/luci-app-travelmate/po/*/travelmate.po", "applications/luci-app-ttyd/po/*/ttyd.po", "applications/luci-app-uapi/po/*/uapi.po", "applications/luci-app-udpxy/po/*/udpxy.po", "applications/luci-app-uhttpd/po/*/uhttpd.po", "applications/luci-app-unbound/po/*/unbound.po", "applications/luci-app-upnp/po/*/upnp.po", "applications/luci-app-usteer/po/*/usteer.po", "applications/luci-app-ustreamer/po/*/ustreamer.po", "applications/luci-app-v2raya/po/*/v2raya.po", "applications/luci-app-vnstat2/po/*/vnstat2.po", "applications/luci-app-watchcat/po/*/watchcat.po", "applications/luci-app-weechat/po/*/weechat.po", "applications/luci-app-wifihistory/po/*/wifihistory.po", "applications/luci-app-wifischedule/po/*/wifischedule.po", "applications/luci-app-wol/po/*/wol.po", "applications/luci-app-xfrpc/po/*/xfrpc.po", "applications/luci-app-xinetd/po/*/xinetd.po", "modules/luci-base/po/*/base.po", "modules/luci-mod-battstatus/po/*/battstatus.po", "modules/luci-mod-dashboard/po/*/dashboard.po", "modules/luci-mod-dsl/po/*/dsl.po"]
+files = ["applications/luci-app-acl/po/{lang}/acl.po", "applications/luci-app-acme/po/{lang}/acme.po", "applications/luci-app-adblock-fast/po/{lang}/adblock-fast.po", "applications/luci-app-adblock/po/{lang}/adblock.po", "applications/luci-app-adguardhome/po/{lang}/adguardhome.po", "applications/luci-app-advanced-reboot/po/{lang}/advanced-reboot.po", "applications/luci-app-antiblock/po/{lang}/antiblock.po", "applications/luci-app-apinger/po/{lang}/apinger.po", "applications/luci-app-aria2/po/{lang}/aria2.po", "applications/luci-app-attendedsysupgrade/po/{lang}/attendedsysupgrade.po", "applications/luci-app-babeld/po/{lang}/babeld.po", "applications/luci-app-banip/po/{lang}/banip.po", "applications/luci-app-bcp38/po/{lang}/bcp38.po", "applications/luci-app-bmx7/po/{lang}/bmx7.po", "applications/luci-app-chrony/po/{lang}/chrony.po", "applications/luci-app-clamav/po/{lang}/clamav.po", "applications/luci-app-cloudflared/po/{lang}/cloudflared.po", "applications/luci-app-commands/po/{lang}/commands.po", "applications/luci-app-coovachilli/po/{lang}/coovachilli.po", "applications/luci-app-crowdsec-firewall-bouncer/po/{lang}/crowdsec-firewall-bouncer.po", "applications/luci-app-csshnpd/po/{lang}/csshnpd.po", "applications/luci-app-dawn/po/{lang}/dawn.po", "applications/luci-app-ddns/po/{lang}/ddns.po", "applications/luci-app-dockerman/po/{lang}/dockerman.po", "applications/luci-app-dump1090/po/{lang}/dump1090.po", "applications/luci-app-email/po/{lang}/email.po", "applications/luci-app-eoip/po/{lang}/eoip.po", "applications/luci-app-example/po/{lang}/example.po", "applications/luci-app-filebrowser/po/{lang}/filebrowser.po", "applications/luci-app-filemanager/po/{lang}/filemanager.po", "applications/luci-app-firewall/po/{lang}/firewall.po", "applications/luci-app-frpc/po/{lang}/frpc.po", "applications/luci-app-frps/po/{lang}/frps.po", "applications/luci-app-fwknopd/po/{lang}/fwknopd.po", "applications/luci-app-gps/po/{lang}/gps.po", "applications/luci-app-hd-idle/po/{lang}/hd-idle.po", "applications/luci-app-https-dns-proxy/po/{lang}/https-dns-proxy.po", "applications/luci-app-irqbalance/po/{lang}/irqbalance.po", "applications/luci-app-keepalived/po/{lang}/keepalived.po", "applications/luci-app-ksmbd/po/{lang}/ksmbd.po", "applications/luci-app-ledtrig-rssi/po/{lang}/ledtrig-rssi.po", "applications/luci-app-ledtrig-switch/po/{lang}/ledtrig-switch.po", "applications/luci-app-ledtrig-usbport/po/{lang}/ledtrig-usbport.po", "applications/luci-app-librespeed/po/{lang}/librespeed.po", "applications/luci-app-libreswan/po/{lang}/libreswan.po", "applications/luci-app-lldpd/po/{lang}/lldpd.po", "applications/luci-app-lorawan-basicstation/po/{lang}/lorawan-basicstation.po", "applications/luci-app-lxc/po/{lang}/lxc.po", "applications/luci-app-mdns-gate/po/{lang}/mdns-gate.po", "applications/luci-app-minidlna/po/{lang}/minidlna.po", "applications/luci-app-mosquitto/po/{lang}/mosquitto.po", "applications/luci-app-mwan3/po/{lang}/mwan3.po", "applications/luci-app-natmap/po/{lang}/natmap.po", "applications/luci-app-nextdns/po/{lang}/nextdns.po", "applications/luci-app-nlbwmon/po/{lang}/nlbwmon.po", "applications/luci-app-nut/po/{lang}/nut.po", "applications/luci-app-ocserv/po/{lang}/ocserv.po", "applications/luci-app-olsr-services/po/{lang}/olsr-services.po", "applications/luci-app-olsr-viz/po/{lang}/olsr-viz.po", "applications/luci-app-olsr/po/{lang}/olsr.po", "applications/luci-app-omcproxy/po/{lang}/omcproxy.po", "applications/luci-app-openlist/po/{lang}/openlist.po", "applications/luci-app-openwisp/po/{lang}/openwisp.po", "applications/luci-app-p910nd/po/{lang}/p910nd.po", "applications/luci-app-package-manager/po/{lang}/package-manager.po", "applications/luci-app-pagekitec/po/{lang}/pagekitec.po", "applications/luci-app-pbr/po/{lang}/pbr.po", "applications/luci-app-privoxy/po/{lang}/privoxy.po", "applications/luci-app-qos-legacy/po/{lang}/qos-legacy.po", "applications/luci-app-radicale3/po/{lang}/radicale3.po", "applications/luci-app-rp-pppoe-server/po/{lang}/rp-pppoe-server.po", "applications/luci-app-rustdesk-server/po/{lang}/rustdesk-server.po", "applications/luci-app-samba4/po/{lang}/samba4.po", "applications/luci-app-ser2net/po/{lang}/ser2net.po", "applications/luci-app-sfp-info/po/{lang}/sfp-info.po", "applications/luci-app-shunt/po/{lang}/shunt.po", "applications/luci-app-smartdns/po/{lang}/smartdns.po", "applications/luci-app-snmpd/po/{lang}/snmpd.po", "applications/luci-app-softether/po/{lang}/softether.po", "applications/luci-app-sqm/po/{lang}/sqm.po", "applications/luci-app-squid/po/{lang}/squid.po", "applications/luci-app-sshtunnel/po/{lang}/sshtunnel.po", "applications/luci-app-statistics/po/{lang}/statistics.po", "applications/luci-app-strongswan-swanctl/po/{lang}/strongswan-swanctl.po", "applications/luci-app-tailscale-community/po/{lang}/tailscale-community.po", "applications/luci-app-tinyproxy/po/{lang}/tinyproxy.po", "applications/luci-app-tor/po/{lang}/tor.po", "applications/luci-app-transmission/po/{lang}/transmission.po", "applications/luci-app-travelmate/po/{lang}/travelmate.po", "applications/luci-app-ttyd/po/{lang}/ttyd.po", "applications/luci-app-uapi/po/{lang}/uapi.po", "applications/luci-app-udpxy/po/{lang}/udpxy.po", "applications/luci-app-uhttpd/po/{lang}/uhttpd.po", "applications/luci-app-unbound/po/{lang}/unbound.po", "applications/luci-app-upnp/po/{lang}/upnp.po", "applications/luci-app-usteer/po/{lang}/usteer.po", "applications/luci-app-ustreamer/po/{lang}/ustreamer.po", "applications/luci-app-v2raya/po/{lang}/v2raya.po", "applications/luci-app-vnstat2/po/{lang}/vnstat2.po", "applications/luci-app-watchcat/po/{lang}/watchcat.po", "applications/luci-app-weechat/po/{lang}/weechat.po", "applications/luci-app-wifihistory/po/{lang}/wifihistory.po", "applications/luci-app-wifischedule/po/{lang}/wifischedule.po", "applications/luci-app-wol/po/{lang}/wol.po", "applications/luci-app-xfrpc/po/{lang}/xfrpc.po", "applications/luci-app-xinetd/po/{lang}/xinetd.po", "modules/luci-base/po/{lang}/base.po", "modules/luci-mod-battstatus/po/{lang}/battstatus.po", "modules/luci-mod-dashboard/po/{lang}/dashboard.po", "modules/luci-mod-dsl/po/{lang}/dsl.po"]
+sparse = ["applications/luci-app-acl/po/*/acl.po", "applications/luci-app-acme/po/*/acme.po", "applications/luci-app-adblock-fast/po/*/adblock-fast.po", "applications/luci-app-adblock/po/*/adblock.po", "applications/luci-app-adguardhome/po/*/adguardhome.po", "applications/luci-app-advanced-reboot/po/*/advanced-reboot.po", "applications/luci-app-antiblock/po/*/antiblock.po", "applications/luci-app-apinger/po/*/apinger.po", "applications/luci-app-aria2/po/*/aria2.po", "applications/luci-app-attendedsysupgrade/po/*/attendedsysupgrade.po", "applications/luci-app-babeld/po/*/babeld.po", "applications/luci-app-banip/po/*/banip.po", "applications/luci-app-bcp38/po/*/bcp38.po", "applications/luci-app-bmx7/po/*/bmx7.po", "applications/luci-app-chrony/po/*/chrony.po", "applications/luci-app-clamav/po/*/clamav.po", "applications/luci-app-cloudflared/po/*/cloudflared.po", "applications/luci-app-commands/po/*/commands.po", "applications/luci-app-coovachilli/po/*/coovachilli.po", "applications/luci-app-crowdsec-firewall-bouncer/po/*/crowdsec-firewall-bouncer.po", "applications/luci-app-csshnpd/po/*/csshnpd.po", "applications/luci-app-dawn/po/*/dawn.po", "applications/luci-app-ddns/po/*/ddns.po", "applications/luci-app-dockerman/po/*/dockerman.po", "applications/luci-app-dump1090/po/*/dump1090.po", "applications/luci-app-email/po/*/email.po", "applications/luci-app-eoip/po/*/eoip.po", "applications/luci-app-example/po/*/example.po", "applications/luci-app-filebrowser/po/*/filebrowser.po", "applications/luci-app-filemanager/po/*/filemanager.po", "applications/luci-app-firewall/po/*/firewall.po", "applications/luci-app-frpc/po/*/frpc.po", "applications/luci-app-frps/po/*/frps.po", "applications/luci-app-fwknopd/po/*/fwknopd.po", "applications/luci-app-gps/po/*/gps.po", "applications/luci-app-hd-idle/po/*/hd-idle.po", "applications/luci-app-https-dns-proxy/po/*/https-dns-proxy.po", "applications/luci-app-irqbalance/po/*/irqbalance.po", "applications/luci-app-keepalived/po/*/keepalived.po", "applications/luci-app-ksmbd/po/*/ksmbd.po", "applications/luci-app-ledtrig-rssi/po/*/ledtrig-rssi.po", "applications/luci-app-ledtrig-switch/po/*/ledtrig-switch.po", "applications/luci-app-ledtrig-usbport/po/*/ledtrig-usbport.po", "applications/luci-app-librespeed/po/*/librespeed.po", "applications/luci-app-libreswan/po/*/libreswan.po", "applications/luci-app-lldpd/po/*/lldpd.po", "applications/luci-app-lorawan-basicstation/po/*/lorawan-basicstation.po", "applications/luci-app-lxc/po/*/lxc.po", "applications/luci-app-mdns-gate/po/*/mdns-gate.po", "applications/luci-app-minidlna/po/*/minidlna.po", "applications/luci-app-mosquitto/po/*/mosquitto.po", "applications/luci-app-mwan3/po/*/mwan3.po", "applications/luci-app-natmap/po/*/natmap.po", "applications/luci-app-nextdns/po/*/nextdns.po", "applications/luci-app-nlbwmon/po/*/nlbwmon.po", "applications/luci-app-nut/po/*/nut.po", "applications/luci-app-ocserv/po/*/ocserv.po", "applications/luci-app-olsr-services/po/*/olsr-services.po", "applications/luci-app-olsr-viz/po/*/olsr-viz.po", "applications/luci-app-olsr/po/*/olsr.po", "applications/luci-app-omcproxy/po/*/omcproxy.po", "applications/luci-app-openlist/po/*/openlist.po", "applications/luci-app-openwisp/po/*/openwisp.po", "applications/luci-app-p910nd/po/*/p910nd.po", "applications/luci-app-package-manager/po/*/package-manager.po", "applications/luci-app-pagekitec/po/*/pagekitec.po", "applications/luci-app-pbr/po/*/pbr.po", "applications/luci-app-privoxy/po/*/privoxy.po", "applications/luci-app-qos-legacy/po/*/qos-legacy.po", "applications/luci-app-radicale3/po/*/radicale3.po", "applications/luci-app-rp-pppoe-server/po/*/rp-pppoe-server.po", "applications/luci-app-rustdesk-server/po/*/rustdesk-server.po", "applications/luci-app-samba4/po/*/samba4.po", "applications/luci-app-ser2net/po/*/ser2net.po", "applications/luci-app-sfp-info/po/*/sfp-info.po", "applications/luci-app-shunt/po/*/shunt.po", "applications/luci-app-smartdns/po/*/smartdns.po", "applications/luci-app-snmpd/po/*/snmpd.po", "applications/luci-app-softether/po/*/softether.po", "applications/luci-app-sqm/po/*/sqm.po", "applications/luci-app-squid/po/*/squid.po", "applications/luci-app-sshtunnel/po/*/sshtunnel.po", "applications/luci-app-statistics/po/*/statistics.po", "applications/luci-app-strongswan-swanctl/po/*/strongswan-swanctl.po", "applications/luci-app-tailscale-community/po/*/tailscale-community.po", "applications/luci-app-tinyproxy/po/*/tinyproxy.po", "applications/luci-app-tor/po/*/tor.po", "applications/luci-app-transmission/po/*/transmission.po", "applications/luci-app-travelmate/po/*/travelmate.po", "applications/luci-app-ttyd/po/*/ttyd.po", "applications/luci-app-uapi/po/*/uapi.po", "applications/luci-app-udpxy/po/*/udpxy.po", "applications/luci-app-uhttpd/po/*/uhttpd.po", "applications/luci-app-unbound/po/*/unbound.po", "applications/luci-app-upnp/po/*/upnp.po", "applications/luci-app-usteer/po/*/usteer.po", "applications/luci-app-ustreamer/po/*/ustreamer.po", "applications/luci-app-v2raya/po/*/v2raya.po", "applications/luci-app-vnstat2/po/*/vnstat2.po", "applications/luci-app-watchcat/po/*/watchcat.po", "applications/luci-app-weechat/po/*/weechat.po", "applications/luci-app-wifihistory/po/*/wifihistory.po", "applications/luci-app-wifischedule/po/*/wifischedule.po", "applications/luci-app-wol/po/*/wol.po", "applications/luci-app-xfrpc/po/*/xfrpc.po", "applications/luci-app-xinetd/po/*/xinetd.po", "modules/luci-base/po/*/base.po", "modules/luci-mod-battstatus/po/*/battstatus.po", "modules/luci-mod-dashboard/po/*/dashboard.po", "modules/luci-mod-dsl/po/*/dsl.po"]
 licence = "Apache-2.0"
 
 [[block]]
@@ -17124,6 +17239,17 @@ template = "app/src/main/res/values/strings.xml"
 licence = "AGPL-3.0-or-later"
 
 [[block]]
+name = "hosted-pexiov"
+title = "Pexiov"
+url = "https://github.com/Rinrroy/Pexiov.git"
+ref = "main"
+files = ["app/src/main/res/values-{lang}/strings.xml"]
+sparse = ["app/src/main/res/values-*/strings.xml", "app/src/main/res/values/strings.xml"]
+format = "android"
+template = "app/src/main/res/values/strings.xml"
+licence = "AGPL-3.0-only"
+
+[[block]]
 name = "hosted-pfa"
 title = "Privacy Friendly Apps"
 url = "https://github.com/SeCuSo/privacy-friendly-notes"
@@ -17654,6 +17780,17 @@ files = ["cosmic-applet-workspaces/i18n/{lang}/cosmic_applet_workspaces.ftl"]
 sparse = ["cosmic-applet-workspaces/i18n/*/cosmic_applet_workspaces.ftl", "cosmic-applet-workspaces/i18n/en/cosmic_applet_workspaces.ftl"]
 format = "fluent"
 template = "cosmic-applet-workspaces/i18n/en/cosmic_applet_workspaces.ftl"
+licence = "GPL-3.0-only"
+
+[[block]]
+name = "hosted-pop-os-cosmic-applibrary"
+title = "Pop OS"
+url = "https://github.com/pop-os/cosmic-applibrary.git"
+ref = "master"
+files = ["i18n/{lang}/cosmic_app_library.ftl"]
+sparse = ["i18n/*/cosmic_app_library.ftl", "i18n/en/cosmic_app_library.ftl"]
+format = "fluent"
+template = "i18n/en/cosmic_app_library.ftl"
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -18813,6 +18950,28 @@ sparse = ["locale/*/LC_MESSAGES/application.po"]
 licence = "AGPL-3.0-or-later"
 
 [[block]]
+name = "hosted-silex-desktop-dashboard"
+title = "Silex"
+url = "https://github.com/silexlabs/Silex.git"
+ref = "main"
+files = ["desktop/dashboard/src/locales/{lang}.json"]
+sparse = ["desktop/dashboard/src/locales/*.json", "desktop/dashboard/src/locales/en.json"]
+format = "json"
+template = "desktop/dashboard/src/locales/en.json"
+licence = "AGPL-3.0-only"
+
+[[block]]
+name = "hosted-silex-editor"
+title = "Silex"
+url = "https://github.com/silexlabs/Silex.git"
+ref = "main"
+files = ["editor/locales/{lang}.json"]
+sparse = ["editor/locales/*.json", "editor/locales/en.json"]
+format = "json"
+template = "editor/locales/en.json"
+licence = "AGPL-3.0-only"
+
+[[block]]
 name = "hosted-simple-dhcp-server"
 title = "Simple DHCP Server"
 url = "https://github.com/niccokunzmann/simple_dhcp_server.git"
@@ -18825,8 +18984,8 @@ licence = "MIT"
 
 [[block]]
 name = "hosted-simple-notes-sync"
-title = "Simple Notes Sync"
-url = "https://github.com/inventory69/simple-notes-sync"
+title = "notedav"
+url = "https://github.com/notedav/notedav-android.git"
 ref = "main"
 files = ["android/app/src/main/res/values-{lang}/strings.xml"]
 sparse = ["android/app/src/main/res/values-*/strings.xml", "android/app/src/main/res/values/strings.xml"]
@@ -18909,6 +19068,17 @@ files = ["app/src/main/res/values-{lang}/strings_feed.xml"]
 sparse = ["app/src/main/res/values-*/strings_feed.xml", "app/src/main/res/values/strings_feed.xml"]
 format = "android"
 template = "app/src/main/res/values/strings_feed.xml"
+licence = "GPL-3.0-or-later"
+
+[[block]]
+name = "hosted-skytube-filter"
+title = "SkyTube"
+url = "https://github.com/SkyTubeTeam/SkyTube.git"
+ref = "master"
+files = ["app/src/main/res/values-{lang}/strings_filter.xml"]
+sparse = ["app/src/main/res/values-*/strings_filter.xml", "app/src/main/res/values/strings_filter.xml"]
+format = "android"
+template = "app/src/main/res/values/strings_filter.xml"
 licence = "GPL-3.0-or-later"
 
 [[block]]
@@ -21291,6 +21461,18 @@ licence = "BSD-3-Clause"
 licence_inferred = true
 
 [[block]]
+name = "hosted-tailsocks-tailshare"
+title = "TailSocks"
+url = "https://github.com/bropines/tailsocks.git"
+ref = "main"
+files = ["app/src/main/res/values-{lang}/strings_tailshare.xml"]
+sparse = ["app/src/main/res/values-*/strings_tailshare.xml", "app/src/main/res/values/strings_tailshare.xml"]
+format = "android"
+template = "app/src/main/res/values/strings_tailshare.xml"
+licence = "BSD-3-Clause"
+licence_inferred = true
+
+[[block]]
 name = "hosted-tailsocks-tiles_intro"
 title = "TailSocks"
 url = "https://github.com/bropines/tailsocks.git"
@@ -21299,6 +21481,18 @@ files = ["app/src/main/res/values-{lang}/strings_tiles_intro.xml"]
 sparse = ["app/src/main/res/values-*/strings_tiles_intro.xml", "app/src/main/res/values/strings_tiles_intro.xml"]
 format = "android"
 template = "app/src/main/res/values/strings_tiles_intro.xml"
+licence = "BSD-3-Clause"
+licence_inferred = true
+
+[[block]]
+name = "hosted-tailsocks-transfers"
+title = "TailSocks"
+url = "https://github.com/bropines/tailsocks.git"
+ref = "main"
+files = ["app/src/main/res/values-{lang}/strings_transfers.xml"]
+sparse = ["app/src/main/res/values-*/strings_transfers.xml", "app/src/main/res/values/strings_transfers.xml"]
+format = "android"
+template = "app/src/main/res/values/strings_transfers.xml"
 licence = "BSD-3-Clause"
 licence_inferred = true
 
@@ -21517,50 +21711,6 @@ sparse = ["Thunderbird/Thunderbird/Localization/*.lproj/Localizable.strings", "T
 format = "strings"
 template = "Thunderbird/Thunderbird/Localization/en.lproj/Localizable.strings"
 licence = "MPL-2.0"
-
-[[block]]
-name = "hosted-tella-mobile-strings"
-title = "Tella"
-url = "https://github.com/Horizontal-org/Tella-Android.git"
-ref = "develop"
-files = ["mobile/src/main/res/values-{lang}/strings.xml"]
-sparse = ["mobile/src/main/res/values-*/strings.xml", "mobile/src/main/res/values/strings.xml"]
-format = "android"
-template = "mobile/src/main/res/values/strings.xml"
-licence = "MIT"
-
-[[block]]
-name = "hosted-tella-shared-ui-strings"
-title = "Tella"
-url = "https://github.com/Horizontal-org/Tella-Android.git"
-ref = "develop"
-files = ["mobile/src/main/res/values-{lang}/shared-ui.xml"]
-sparse = ["mobile/src/main/res/values-*/shared-ui.xml", "shared-ui/src/main/res/values/shared-ui.xml"]
-format = "android"
-template = "shared-ui/src/main/res/values/shared-ui.xml"
-licence = "MIT"
-
-[[block]]
-name = "hosted-tella-tella-locking-ui-strings"
-title = "Tella"
-url = "https://github.com/Horizontal-org/Tella-Android.git"
-ref = "develop"
-files = ["mobile/src/main/res/values-{lang}/lock_strings.xml"]
-sparse = ["mobile/src/main/res/values-*/lock_strings.xml", "mobile/src/main/res/values/lock_strings.xml"]
-format = "android"
-template = "mobile/src/main/res/values/lock_strings.xml"
-licence = "MIT"
-
-[[block]]
-name = "hosted-tella-vault-strings"
-title = "Tella"
-url = "https://github.com/Horizontal-org/Tella-Android.git"
-ref = "develop"
-files = ["mobile/src/main/res/values-{lang}/vault_strings.xml"]
-sparse = ["mobile/src/main/res/values-*/vault_strings.xml", "mobile/src/main/res/values/vault_strings.xml"]
-format = "android"
-template = "mobile/src/main/res/values/vault_strings.xml"
-licence = "MIT"
 
 [[block]]
 name = "hosted-terminology"
@@ -22754,6 +22904,17 @@ template = "app/src/main/res/values/strings.xml"
 licence = "MIT"
 
 [[block]]
+name = "hosted-trguing"
+title = "TrguiNG"
+url = "https://github.com/openscopeproject/TrguiNG.git"
+ref = "master"
+files = ["src/i18n/locales/{lang}.json"]
+sparse = ["src/i18n/locales/*.json", "src/i18n/locales/en.json"]
+format = "json"
+template = "src/i18n/locales/en.json"
+licence = "AGPL-3.0-only"
+
+[[block]]
 name = "hosted-trifa-a-tox-client-for-android-2"
 title = "TRIfA - a Tox Client for Android"
 url = "https://github.com/zoff99/ToxAndroidRefImpl"
@@ -23385,17 +23546,6 @@ template = "ultrasonic/src/main/res/values/strings.xml"
 licence = "GPL-3.0-or-later"
 
 [[block]]
-name = "hosted-umamo"
-title = "Umamo"
-url = "https://github.com/umamoorg/umamo"
-ref = "master"
-files = ["module/ui/src/commonMain/composeResources/values-{lang}/strings.xml"]
-sparse = ["module/ui/src/commonMain/composeResources/values-*/strings.xml", "module/ui/src/commonMain/composeResources/values/strings.xml"]
-format = "compose"
-template = "module/ui/src/commonMain/composeResources/values/strings.xml"
-licence = "GPL-3.0-only"
-
-[[block]]
 name = "hosted-unexpected-keyboard"
 title = "Unexpected-Keyboard"
 url = "https://github.com/Julow/Unexpected-Keyboard/"
@@ -23988,7 +24138,7 @@ licence = "BSD-3-Clause"
 [[block]]
 name = "hosted-vito0912-yaabsa"
 title = "Vito0912"
-url = "https://github.com/Vito0912/yaabsa"
+url = "https://github.com/Vito0912/yaabsa.git"
 ref = "master"
 files = ["l10n/app_{lang}.arb"]
 sparse = ["l10n/app_*.arb", "l10n/app_en.arb"]
@@ -24972,6 +25122,17 @@ format = "ts"
 licence = "GPL-3.0-or-later"
 
 [[block]]
+name = "hosted-wiredpanda-site"
+title = "wiRedPanda"
+url = "https://github.com/GIBIS-UNIFESP/wiRedPanda"
+ref = "site"
+files = ["src/i18n/texts/{lang}.json"]
+sparse = ["src/i18n/texts/*.json", "src/i18n/texts/en.json"]
+format = "json"
+template = "src/i18n/texts/en.json"
+licence = "GPL-3.0-only"
+
+[[block]]
 name = "hosted-wishlist"
 title = "Wishlist"
 url = "https://github.com/cmintey/wishlist.git"
@@ -25041,6 +25202,17 @@ ref = "main"
 files = ["src/wtforms/locale/{lang}/LC_MESSAGES/wtforms.po"]
 sparse = ["src/wtforms/locale/*/LC_MESSAGES/wtforms.po"]
 licence = "BSD-3-Clause"
+
+[[block]]
+name = "hosted-wyrmrss"
+title = "WyrmRSS"
+url = "https://github.com/wyrmrss/WyrmRSS.git"
+ref = "main"
+files = ["web/src/locales/{lang}.json"]
+sparse = ["web/src/locales/*.json", "web/src/locales/en.json"]
+format = "json"
+template = "web/src/locales/en.json"
+licence = "AGPL-3.0-only"
 
 [[block]]
 name = "hosted-xcsoar"
@@ -25427,6 +25599,25 @@ template = "app/src/main/res/values/strings.xml"
 licence = "GPL-3.0-or-later"
 
 [[block]]
+name = "hosted-zrythm-user-manual"
+title = "Zrythm"
+url = "https://github.com/zrythm/zrythm.git"
+ref = "master"
+files = ["doc/user/locale/{lang}/LC_MESSAGES/sphinx.po", "doc/user/locale/{lang}/LC_MESSAGES/zrythm-manual.po"]
+sparse = ["doc/user/locale/*/LC_MESSAGES/sphinx.po", "doc/user/locale/*/LC_MESSAGES/zrythm-manual.po"]
+licence = "GFDL-1.3-or-later"
+
+[[block]]
+name = "hosted-zrythm-zrythm"
+title = "Zrythm"
+url = "https://github.com/zrythm/zrythm.git"
+ref = "master"
+files = ["i18n/zrythm_{lang}.ts"]
+sparse = ["i18n/zrythm_*.ts"]
+format = "ts"
+licence = "AGPL-3.0-or-later"
+
+[[block]]
 name = "hosted-zulip"
 title = "Zulip"
 url = "https://github.com/zulip/zulip-desktop.git"
@@ -25487,6 +25678,16 @@ sparse = ["translations/app/*.json", "translations/app/en_US.json"]
 format = "json"
 template = "translations/app/en_US.json"
 licence = "AGPL-3.0-or-later"
+
+[[block]]
+name = "hosted-evox"
+disabled = "EMI-Group/evox is gone from GitHub (#4208)"
+title = "EvoX"
+url = "https://github.com/EMI-Group/evox.git"
+ref = "main"
+files = ["docs/source/locale/{lang}/LC_MESSAGES/docs.po"]
+sparse = ["docs/source/locale/*/LC_MESSAGES/docs.po"]
+licence = "BSD-3-Clause"
 
 [[block]]
 name = "hosted-keycloak-4"

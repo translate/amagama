@@ -835,6 +835,14 @@ sparse = ["po/*.po"]
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "linguas-dopewars"
+title = "dopewars"
+url = "https://github.com/benmwebb/dopewars"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-2.0-only"
+
+[[block]]
 name = "linguas-drawing"
 title = "drawing"
 url = "https://github.com/maoschanz/drawing"
@@ -850,6 +858,14 @@ url = "https://github.com/Revisto/drum-machine"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 licence = "GPL-3.0-or-later"
+
+[[block]]
+name = "linguas-dynamic-wallpaper"
+title = "dynamic-wallpaper"
+url = "https://github.com/dusansimic/dynamic-wallpaper"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-2.0-only"
 
 [[block]]
 name = "linguas-efl"
@@ -880,6 +896,14 @@ title = "elinks"
 url = "https://github.com/rkd77/elinks"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
+
+[[block]]
+name = "linguas-elogind"
+title = "elogind"
+url = "https://github.com/elogind/elogind"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-2.0-only"
 
 [[block]]
 name = "linguas-epiphany"
@@ -1017,6 +1041,15 @@ url = "https://github.com/fontforge/fontforge"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 licence = "GPL-3.0-or-later"
+
+[[block]]
+name = "linguas-freedv-gui"
+title = "freedv-gui"
+url = "https://github.com/freedv/freedv-gui"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "LGPL-2.1-only"
+licence_inferred = true
 
 [[block]]
 name = "linguas-freetuxtv"
@@ -1317,6 +1350,14 @@ sparse = ["po/*.po"]
 licence = "GPL-2.0-only"
 
 [[block]]
+name = "linguas-gpodder"
+title = "gpodder"
+url = "https://github.com/gpodder/gpodder"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-3.0-or-later"
+
+[[block]]
 name = "linguas-gpredict"
 title = "gpredict"
 url = "https://github.com/csete/gpredict"
@@ -1596,8 +1637,7 @@ licence = "GPL-2.0-only"
 [[block]]
 name = "linguas-liferea"
 title = "liferea"
-url = "https://codeberg.org/lwindolf/liferea"
-mirror = "https://github.com/lwindolf/liferea"
+url = "https://github.com/lwindolf/liferea"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 licence = "GPL-2.0-only"
@@ -1688,10 +1728,10 @@ licence_inferred = true
 name = "linguas-mediastreamer2"
 disabled = "moved into linphone-sdk (linphone-sdk-mediastreamer2); its git:// remote is unreachable (#4172)"
 title = "mediastreamer2"
-url = "git://git.linphone.org/mediastreamer2.git"
+url = "https://github.com/BelledonneCommunications/mediastreamer2"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
-licence = "AGPL-3.0-or-later"
+licence = "AGPL-3.0-only"
 
 [[block]]
 name = "linguas-meld"
@@ -1799,8 +1839,15 @@ licence = "GPL-3.0-or-later"
 name = "linguas-nano"
 disabled = "duplicates Translation Project domain nano"
 title = "nano"
-url = "git://git.sv.gnu.org/nano.git"
-mirror = "https://github.com/madnight/nano"
+url = "https://github.com/madnight/nano"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-3.0-or-later"
+
+[[block]]
+name = "linguas-nano-win"
+title = "nano-win"
+url = "https://github.com/lhmouse/nano-win"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 licence = "GPL-3.0-or-later"
@@ -1838,6 +1885,14 @@ url = "https://github.com/hamonikr/nimf"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 licence = "LGPL-3.0-or-later"
+
+[[block]]
+name = "linguas-nordend"
+title = "nordend"
+url = "https://github.com/0rgl/nordend"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "MIT"
 
 [[block]]
 name = "linguas-nudoku"
@@ -1894,6 +1949,14 @@ licence_inferred = true
 name = "linguas-packet"
 title = "packet"
 url = "https://github.com/nozwock/packet"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-3.0-or-later"
+
+[[block]]
+name = "linguas-pacmanager"
+title = "pacmanager"
+url = "https://github.com/perseo22/pacmanager"
 files = ["po/{lang}.po"]
 sparse = ["po/*.po"]
 licence = "GPL-3.0-or-later"
@@ -2530,6 +2593,14 @@ sparse = ["po/*.po"]
 licence = "GPL-3.0-only"
 
 [[block]]
+name = "linguas-win10-task-manager-on-linux"
+title = "win10-task-manager-on-linux"
+url = "https://github.com/0FL01/win10-task-manager-on-linux"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-3.0-or-later"
+
+[[block]]
 name = "linguas-wireplumber"
 disabled = "duplicates Damned Lies module WirePlumber"
 title = "wireplumber"
@@ -2639,6 +2710,14 @@ sparse = ["po/*.po"]
 licence = "GPL-2.0-only"
 
 [[block]]
+name = "linguas-xviewer"
+title = "xviewer"
+url = "https://github.com/linuxmint/xviewer"
+files = ["po/{lang}.po"]
+sparse = ["po/*.po"]
+licence = "GPL-2.0-only"
+
+[[block]]
 name = "linguas-xz"
 title = "xz"
 url = "https://github.com/tukaani-project/xz"
@@ -2665,8 +2744,8 @@ licence = "GPL-3.0-or-later"
 name = "linguas-zaptide"
 title = "zaptide"
 url = "https://github.com/luminusOS/zaptide"
-files = ["po/{lang}.po"]
-sparse = ["po/*.po"]
+files = ["data/po/{lang}.po"]
+sparse = ["data/po/*.po"]
 licence = "GPL-3.0-or-later"
 
 [[block]]

@@ -271,7 +271,7 @@ licence = "MIT"
 [[block]]
 name = "inlang-nah.pet-messages"
 title = "nah.pet"
-url = "https://github.com/heyitswit/nah.pet"
+url = "https://github.com/anclavehq/nah.pet"
 files = ["messages/{lang}.json"]
 sparse = ["messages/*.json", "messages/en.json"]
 format = "json"
@@ -491,13 +491,3 @@ sparse = ["messages/*.json", "messages/en.json"]
 format = "json"
 template = "messages/en.json"
 licence = "AGPL-3.0-only"
-
-[[block]]
-name = "inlang-zotlit-messages"
-title = "zotlit"
-url = "https://github.com/aidenlx/zotlit"
-files = ["messages/{lang}.json"]
-sparse = ["messages/*.json", "messages/en.json"]
-format = "json"
-template = "messages/en.json"
-licence = "AGPL-3.0-or-later"

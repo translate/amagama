@@ -300,13 +300,6 @@ files = ["translation/{lang}/core.po", "translation/{lang}/devices.po", "transla
 sparse = ["translation/*/core.po", "translation/*/devices.po", "translation/*/diagnostics.po", "translation/*/web_admin.po", "translation/*/web_user.po"]
 
 [[block]]
-name = "transifex-CDDA-Breeze"
-title = "CDDA-Breeze"
-url = "https://github.com/WhiteCloud0123/CDDA-Breeze"
-files = ["lang/po/{lang}.po"]
-sparse = ["lang/po/*.po"]
-
-[[block]]
 name = "transifex-CDDA-Game-Launcher"
 title = "CDDA-Game-Launcher"
 url = "https://github.com/Fris0uman/CDDA-Game-Launcher"
@@ -2707,14 +2700,6 @@ licence = "LGPL-3.0-or-later"
 licence_inferred = true
 
 [[block]]
-name = "transifex-dupeguru"
-title = "dupeguru"
-url = "https://github.com/arsenetar/dupeguru"
-files = ["locale/{lang}/LC_MESSAGES/columns.po", "locale/{lang}/LC_MESSAGES/core.po", "locale/{lang}/LC_MESSAGES/ui.po"]
-sparse = ["locale/*/LC_MESSAGES/columns.po", "locale/*/LC_MESSAGES/core.po", "locale/*/LC_MESSAGES/ui.po"]
-licence = "GPL-3.0-only"
-
-[[block]]
 name = "transifex-eden-duo"
 disabled = "duplicates transifex-mirror: a fork on Eden's own Transifex project"
 title = "eden-duo"
@@ -3876,17 +3861,6 @@ sparse = ["docs/user/locale/*/LC_MESSAGES/abandoned-projects.po", "docs/user/loc
 licence = "MIT"
 
 [[block]]
-name = "transifex-runnerup-arrayxml"
-title = "runnerup"
-url = "https://github.com/jonasoreland/runnerup"
-files = ["common/src/main/res/values-{lang}/array.xml"]
-sparse = ["common/src/main/res/values-*/array.xml", "common/src/main/res/values/array.xml"]
-format = "android"
-template = "common/src/main/res/values/array.xml"
-languages = {"bg" = "bg_BG", "cs" = "cs_CZ", "de" = "de_DE", "el" = "el_GR", "es" = "es_ES", "fr" = "fr_FR", "hu" = "hu_HU", "ignore_ar" = "ar", "ignore_ar_AA" = "ar_AA", "ignore_ar_EG" = "ar_EG", "ignore_ar_SA" = "ar_SA", "ignore_ar_SY" = "ar_SY", "ignore_de_CH" = "de_CH", "ignore_el" = "el", "ignore_en_NL" = "en_NL", "ignore_en_US" = "en_US", "ignore_eu_ES" = "eu_ES", "ignore_hi_IN" = "hi_IN", "ignore_hr" = "hr", "ignore_it_CH" = "it_CH", "ignore_it_IT" = "it_IT", "ignore_ku_IQ" = "ku_IQ", "ignore_nb" = "nb", "ignore_nl_BE" = "nl_BE", "ignore_ru_RU" = "ru_RU", "ignore_sr" = "sr", "ignore_zh_TW" = "zh_TW", "lt" = "lt_LT", "mn" = "mn_MN", "pt" = "pt_PT", "sv" = "sv_SE", "tr" = "tr_TR", "zh" = "zh_CN", "zh-rTW" = "zh_TW"}
-licence = "GPL-3.0-only"
-
-[[block]]
 name = "transifex-runnerup-cuesxml"
 title = "runnerup"
 url = "https://github.com/jonasoreland/runnerup"
@@ -3894,7 +3868,7 @@ files = ["app/res/values-{lang}/cues.xml"]
 sparse = ["app/res/values-*/cues.xml", "app/res/values/cues.xml"]
 format = "android"
 template = "app/res/values/cues.xml"
-languages = {"bg" = "bg_BG", "cs" = "cs_CZ", "de" = "de_DE", "el" = "el_GR", "es" = "es_ES", "fr" = "fr_FR", "hu" = "hu_HU", "ignore_ar" = "ar", "ignore_ar_AA" = "ar_AA", "ignore_ar_EG" = "ar_EG", "ignore_ar_SA" = "ar_SA", "ignore_ar_SY" = "ar_SY", "ignore_de_CH" = "de_CH", "ignore_el" = "el", "ignore_en_NL" = "en_NL", "ignore_en_US" = "en_US", "ignore_eu_ES" = "eu_ES", "ignore_hi_IN" = "hi_IN", "ignore_hr" = "hr", "ignore_it_CH" = "it_CH", "ignore_it_IT" = "it_IT", "ignore_ku_IQ" = "ku_IQ", "ignore_nb" = "nb", "ignore_nl_BE" = "nl_BE", "ignore_ru_RU" = "ru_RU", "ignore_sr" = "sr", "ignore_zh_TW" = "zh_TW", "lt" = "lt_LT", "mn" = "mn_MN", "pt" = "pt_PT", "sv" = "sv_SE", "tr" = "tr_TR", "zh" = "zh_CN", "zh-rTW" = "zh_TW"}
+languages = {"bg" = "", "cs" = "", "cs-rCZ" = "", "da-rDK" = "", "de" = "", "de-rDE" = "", "el" = "", "es" = "", "es-rES" = "", "fr" = "", "fr-rCA" = "", "hu" = "", "ignore_ar" = "ar", "ignore_ar_AA" = "ar_AA", "ignore_ar_EG" = "ar_EG", "ignore_ar_SA" = "ar_SA", "ignore_ar_SY" = "ar_SY", "ignore_de_CH" = "de_CH", "ignore_el" = "el", "ignore_en_NL" = "en_NL", "ignore_en_US" = "en_US", "ignore_eu_ES" = "eu_ES", "ignore_hi_IN" = "hi_IN", "ignore_hr" = "hr", "ignore_it_CH" = "it_CH", "ignore_it_IT" = "it_IT", "ignore_ku_IQ" = "ku_IQ", "ignore_nb" = "nb", "ignore_nl_BE" = "nl_BE", "ignore_ru_RU" = "ru_RU", "ignore_sr" = "sr", "ignore_zh_TW" = "zh_TW", "in" = "", "iw" = "", "kn-rIN" = "", "ko" = "", "lt" = "", "mn" = "", "nb-rNO" = "", "nl-rNL" = "", "pt" = "", "pt-rBR" = "", "ru" = "", "sv" = "", "tr" = "", "zh" = "", "zh-rHK" = "", "zh-rTW" = ""}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -3905,7 +3879,7 @@ files = ["common/src/main/res/values-{lang}/strings.xml"]
 sparse = ["common/src/main/res/values-*/strings.xml", "common/src/main/res/values/strings.xml"]
 format = "android"
 template = "common/src/main/res/values/strings.xml"
-languages = {"bg" = "bg_BG", "cs" = "cs_CZ", "de" = "de_DE", "el" = "el_GR", "es" = "es_ES", "fr" = "fr_FR", "hu" = "hu_HU", "ignore_ar" = "ar", "ignore_ar_AA" = "ar_AA", "ignore_ar_EG" = "ar_EG", "ignore_ar_SA" = "ar_SA", "ignore_ar_SY" = "ar_SY", "ignore_de_CH" = "de_CH", "ignore_el" = "el", "ignore_en_NL" = "en_NL", "ignore_en_US" = "en_US", "ignore_eu_ES" = "eu_ES", "ignore_hi_IN" = "hi_IN", "ignore_hr" = "hr", "ignore_it_CH" = "it_CH", "ignore_it_IT" = "it_IT", "ignore_ku_IQ" = "ku_IQ", "ignore_nb" = "nb", "ignore_nl_BE" = "nl_BE", "ignore_ru_RU" = "ru_RU", "ignore_sr" = "sr", "ignore_zh_TW" = "zh_TW", "lt" = "lt_LT", "mn" = "mn_MN", "pt" = "pt_PT", "sv" = "sv_SE", "tr" = "tr_TR", "zh" = "zh_CN", "zh-rTW" = "zh_TW"}
+languages = {"bg" = "", "cs" = "", "cs-rCZ" = "", "da-rDK" = "", "de" = "", "de-rDE" = "", "el" = "", "es" = "", "es-rES" = "", "fr" = "", "fr-rCA" = "", "hu" = "", "ignore_ar" = "ar", "ignore_ar_AA" = "ar_AA", "ignore_ar_EG" = "ar_EG", "ignore_ar_SA" = "ar_SA", "ignore_ar_SY" = "ar_SY", "ignore_de_CH" = "de_CH", "ignore_el" = "el", "ignore_en_NL" = "en_NL", "ignore_en_US" = "en_US", "ignore_eu_ES" = "eu_ES", "ignore_hi_IN" = "hi_IN", "ignore_hr" = "hr", "ignore_it_CH" = "it_CH", "ignore_it_IT" = "it_IT", "ignore_ku_IQ" = "ku_IQ", "ignore_nb" = "nb", "ignore_nl_BE" = "nl_BE", "ignore_ru_RU" = "ru_RU", "ignore_sr" = "sr", "ignore_zh_TW" = "zh_TW", "in" = "", "iw" = "", "kn-rIN" = "", "ko" = "", "lt" = "", "mn" = "", "nb-rNO" = "", "nl-rNL" = "", "pt" = "", "pt-rBR" = "", "ru" = "", "sv" = "", "tr" = "", "zh" = "", "zh-rHK" = "", "zh-rTW" = ""}
 licence = "GPL-3.0-only"
 
 [[block]]
@@ -4045,6 +4019,14 @@ title = "substanced"
 url = "https://github.com/Pylons/substanced"
 files = ["substanced/locale/{lang}/LC_MESSAGES/substanced.po"]
 sparse = ["substanced/locale/*/LC_MESSAGES/substanced.po"]
+
+[[block]]
+name = "transifex-supertux"
+title = "supertux"
+url = "https://github.com/SuperTux/supertux"
+files = ["data/levels/bonus1/{lang}.po", "data/levels/revenge_in_redmond/{lang}.po", "data/levels/world1/{lang}.po", "data/levels/world2/{lang}.po", "data/locale/{lang}.po"]
+sparse = ["data/levels/bonus1/*.po", "data/levels/revenge_in_redmond/*.po", "data/levels/world1/*.po", "data/levels/world2/*.po", "data/locale/*.po"]
+licence = "GPL-3.0-only"
 
 [[block]]
 name = "transifex-synfig"
