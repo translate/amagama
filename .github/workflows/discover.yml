@@ -2,8 +2,9 @@ name: Discover sources
 
 # Monthly, regenerate the generated sources files and propose what changed
 # for review: new candidates, blocks gone, and the disabled ones. It pushes a
-# branch and opens an issue with the report; a maintainer opens the pull
-# request when it's ready (#3938).
+# branch and opens an issue with each file's counts (or failure), the
+# reports being in the run's summary and artifacts; a maintainer opens the
+# pull request when it's ready (#3938).
 
 on:
   schedule:
@@ -192,16 +193,17 @@ jobs:
             cp "$file" amagama/upstreams/
           done
           cp "$RUNNER_TEMP"/regenerated/*.md "$RUNNER_TEMP/reports/"
-      - name: What changed
-        # A scheduled run has no inputs: one missing compares equal to false.
-        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
-        run: |
-          git diff --stat
+          # The full reports, also each file's artifact; the issue has only
+          # their counts (#4245).
           for report in "$RUNNER_TEMP"/reports/*.md; do
             printf '### %s\n\n' "$(basename "$report" .md)"
             cat "$report"
             echo
-          done
+          done >> "$GITHUB_STEP_SUMMARY"
+      - name: What changed
+        # A scheduled run has no inputs: one missing compares equal to false.
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
+        run: git diff --stat
       - name: Push the branch and open the report's issue
         # A scheduled run publishes; a dispatch unless asked not to.
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish }}
@@ -216,11 +218,14 @@ jobs:
           # One branch: a rerun, or a run with last month's still unmerged,
           # replaces it and updates the report's issue.
           branch=discovered-sources
-          for report in "$RUNNER_TEMP"/reports/*.md; do
-            printf '### %s\n\n' "$(basename "$report" .md)"
-            cat "$report"
-            echo
-          done > "$RUNNER_TEMP/body.md"
+          python - "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+              "$RUNNER_TEMP"/reports/*.md > "$RUNNER_TEMP/body.md" <<'EOF'
+          import pathlib, sys
+          from amagama.updater import generate
+          url, *reports = sys.argv[1:]
+          print(generate.issue_summary(
+              [(pathlib.Path(p).stem, pathlib.Path(p).read_text()) for p in reports], url), end="")
+          EOF
           bot=(-c user.name="github-actions[bot]"
                -c user.email="41898282+github-actions[bot]@users.noreply.github.com")
           git "${bot[@]}" commit -qam "Regenerate the discovered sources files"
