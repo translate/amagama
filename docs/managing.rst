@@ -965,10 +965,11 @@ through ``regenerate``, so a slow file costs only itself; a last job gathers
 the files and reports and, when it publishes, runs ``amagama-manage
 sources_pot`` and the block count in ``test_shipped_sources``. A file whose job stopped before its end is
 kept as it was, and the report says so. Run by hand, it takes ``files`` (some of
-its files, by name without ``.toml``) and ``publish`` (off: print what changed
-and the reports, push nothing), to try a change on a few files.
-When a file changed, it pushes the result to the ``discovered-sources`` branch
-and opens an issue with the reports. A rerun replaces the branch, updates that
+its files, by name without ``.toml``) and ``publish`` (off: print what changed,
+push nothing), to try a change on a few files. The reports are in the run's
+summary. When a file changed, it pushes the result to the ``discovered-sources``
+branch and opens an issue with each file's counts, or that it failed, linking
+the run, whose ``regenerated-<file>`` artifacts hold the reports too. A rerun replaces the branch, updates that
 issue, and starts the tests of a pull request already open on the branch; if
 that pull request has commits added in review, the rerun fails and pushes
 nothing, so merge or close it first. A maintainer reviews the branch and opens
